@@ -1148,9 +1148,20 @@ function funnyName(taken, random = Math.random) {
   }
 }
 
+// src/board/visibility.ts
+var ORCHESTRATOR2 = "orchestrator";
+var visibilityOn = (phaseOf) => (message, participant) => {
+  if (message.from === participant.name) return true;
+  if (participant.slice === ORCHESTRATOR2 && participant.run === message.run) return true;
+  if (message.from === `${participant.plan}/${ORCHESTRATOR2}` && participant.run === message.run) return true;
+  if (message.phase == null) return true;
+  const phase = phaseOf(message.run, message.phase);
+  return !(phase && phase.blind && phase.closedAt == null);
+};
+
 // src/board/board.ts
 var SLICE_STATES = /* @__PURE__ */ new Set(["ready", "running", "done", "blocked"]);
-var ORCHESTRATOR2 = "orchestrator";
+var ORCHESTRATOR3 = "orchestrator";
 var WAIT_POLL_MS = 1e3;
 var LINE_WIDTH = 100;
 var STALE_MS = 10 * 60 * 1e3;
@@ -1509,16 +1520,21 @@ async function openBoard(dbPath = SQLITE_PATH) {
     const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run2);
     return r ? toPhase(r) : null;
   };
+  const phaseAt = (run2, ord) => {
+    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(run2, ord);
+    return r ? toPhase(r) : null;
+  };
+  const visibleTo = visibilityOn(phaseAt);
   const phaseOrchestrator = (by, verb) => {
     const fresh = participantById(by.id);
-    if (fresh.slice !== ORCHESTRATOR2) throw new Error(`${verb}: only the run's orchestrator opens and closes phases, not ${fresh.name}`);
+    if (fresh.slice !== ORCHESTRATOR3) throw new Error(`${verb}: only the run's orchestrator opens and closes phases, not ${fresh.name}`);
     if (runRow(fresh.run).state === "closed") throw new Error(`run ${fresh.run} is closed`);
     return fresh;
   };
   const lastSeq = () => Number(db.prepare("SELECT COALESCE(MAX(seq), 0) AS s FROM messages").get().s);
   const openPlans = (repo) => db.prepare("SELECT DISTINCT plan FROM runs WHERE repo = ? AND state = 'open'").all(repo).map((r) => String(r.plan));
   const activeNames = (repo) => {
-    const rows = db.prepare(`${PARTICIPANT_SQL} WHERE r.repo = ? AND r.state = 'open' AND p.ended_at IS NULL AND p.slice != '${ORCHESTRATOR2}'`).all(repo);
+    const rows = db.prepare(`${PARTICIPANT_SQL} WHERE r.repo = ? AND r.state = 'open' AND p.ended_at IS NULL AND p.slice != '${ORCHESTRATOR3}'`).all(repo);
     return new Map(rows.map((r) => [nameHandle(nickOf(r)), `${r.plan}/${r.slice}`]));
   };
   const insertMessage = (p, body, about, kind, named, extra = {}) => {
@@ -1577,7 +1593,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
            ORDER BY m.seq`
       ).all(me.repo, Number(db.prepare("SELECT since_seq FROM participants WHERE id = ?").get(me.id).since_seq), me.id, me.id);
       const woken = (r) => named(toMessage(r)) || wakes(toMessage(r), me, me.subscriptions);
-      const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r));
+      const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r)).filter((r) => visibleTo(toMessage(r), me));
       const rows = mentionsOnly ? heard.filter(woken) : heard;
       const mark = db.prepare("INSERT INTO deliveries (participant, seq) VALUES (?, ?)");
       for (const r of rows) mark.run(me.id, Number(r.seq));
@@ -1625,7 +1641,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
       link: r.link == null ? null : String(r.link),
       protocol: r.protocol == null ? null : String(r.protocol),
       open,
-      runners: open ? count(`SELECT COUNT(*) AS n FROM participants WHERE run = ? AND slice != '${ORCHESTRATOR2}' AND ended_at IS NULL`) : 0,
+      runners: open ? count(`SELECT COUNT(*) AS n FROM participants WHERE run = ? AND slice != '${ORCHESTRATOR3}' AND ended_at IS NULL`) : 0,
       done: count("SELECT COUNT(*) AS n FROM slices WHERE run = ? AND state = 'done'"),
       of: count("SELECT COUNT(*) AS n FROM slices WHERE run = ?")
     };
@@ -1677,7 +1693,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
         seats.forEach((s, i) => insertSlice(run2, s, i));
         const orchestrator = db.prepare("INSERT INTO participants (run, slice, since_seq, joined_at, subs, nick) VALUES (?, ?, ?, ?, ?, ?)").run(
           run2,
-          ORCHESTRATOR2,
+          ORCHESTRATOR3,
           lastSeq(),
           now(),
           JSON.stringify(profile.defaults.orchestrator),
@@ -1706,7 +1722,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     addSlice(run2, spec) {
       const r = runRow(run2);
       if (r.state !== "open") throw new Error(`run ${run2} is closed`);
-      if (spec.id === ORCHESTRATOR2) throw new Error(`"${ORCHESTRATOR2}" is not a slice`);
+      if (spec.id === ORCHESTRATOR3) throw new Error(`"${ORCHESTRATOR3}" is not a slice`);
       return transaction(() => {
         const ids = db.prepare("SELECT id FROM slices WHERE run = ?").all(run2).map((x) => String(x.id));
         if (ids.includes(spec.id)) throw new Error(`slice ${spec.id} is already in run ${run2}`);
@@ -1714,7 +1730,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
         if (unknown.length) throw new Error(`unknown blocker ${unknown.join(", ")} in run ${run2}`);
         const ord = Number(db.prepare("SELECT COALESCE(MAX(ord), -1) AS o FROM slices WHERE run = ?").get(run2).o) + 1;
         insertSlice(run2, spec, ord);
-        const orchestrator = db.prepare("SELECT id FROM participants WHERE run = ? AND slice = ?").get(run2, ORCHESTRATOR2);
+        const orchestrator = db.prepare("SELECT id FROM participants WHERE run = ? AND slice = ?").get(run2, ORCHESTRATOR3);
         insertMessage(participantById(Number(orchestrator.id)), `added ${spec.id}: ${spec.title}`, null, "event");
         return toRun(runRow(run2)).slices.find((x) => x.id === spec.id);
       });
@@ -1745,7 +1761,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
         if (!open) throw new Error(`phase close: no phase is open in run ${o.run}`);
         insertMessage(o, `phase ${open.ord} closed: ${open.name}`, null, "event", void 0, { event: EVENTS["phase-closed"].name });
         db.prepare("UPDATE phases SET closed_at = ? WHERE run = ? AND ord = ?").run(now(), o.run, open.ord);
-        return toPhase(db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(o.run, open.ord));
+        return phaseAt(o.run, open.ord);
       });
     },
     currentPhase(run2) {
@@ -1754,7 +1770,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     closeRun(run2) {
       runRow(run2);
       transaction(() => {
-        const author = db.prepare("SELECT id FROM participants WHERE run = ? AND slice = ?").get(run2, ORCHESTRATOR2) ?? db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run2);
+        const author = db.prepare("SELECT id FROM participants WHERE run = ? AND slice = ?").get(run2, ORCHESTRATOR3) ?? db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run2);
         if (author) insertMessage(participantById(Number(author.id)), `run ${run2} closed`, null, "event", void 0, { event: EVENTS.closed.name });
         db.prepare("UPDATE runs SET state = 'closed', closed_at = ? WHERE id = ?").run(now(), run2);
         bump(String(runRow(run2).repo));
@@ -1839,7 +1855,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     flagStale(at = /* @__PURE__ */ new Date()) {
       const silentBefore = at.getTime() - STALE_MS;
       return transaction(() => {
-        const quiet = db.prepare("SELECT p.id, p.last_call, p.joined_at FROM participants p JOIN runs r ON r.id = p.run WHERE r.state = 'open' AND p.slice = ? AND p.ended_at IS NULL AND p.quiet_flagged = 0").all(ORCHESTRATOR2);
+        const quiet = db.prepare("SELECT p.id, p.last_call, p.joined_at FROM participants p JOIN runs r ON r.id = p.run WHERE r.state = 'open' AND p.slice = ? AND p.ended_at IS NULL AND p.quiet_flagged = 0").all(ORCHESTRATOR3);
         for (const o of quiet) {
           const silentSince = Date.parse(String(o.last_call ?? o.joined_at));
           if (silentSince >= silentBefore) continue;
@@ -1852,9 +1868,9 @@ async function openBoard(dbPath = SQLITE_PATH) {
           const id = Number(r.id);
           const members = db.prepare("SELECT id, slice, last_call, joined_at FROM participants WHERE run = ? AND ended_at IS NULL").all(id);
           if (!members.length || members.some((m) => Date.parse(String(m.last_call ?? m.joined_at)) >= silentBefore)) continue;
-          const author = members.find((m) => String(m.slice) === ORCHESTRATOR2) ?? members[0];
+          const author = members.find((m) => String(m.slice) === ORCHESTRATOR3) ?? members[0];
           const group = String(r.plan);
-          insertMessage(participantById(Number(author.id)), `run ${id} (${group}) is stale: every member silent; close it or dispatch again`, null, "event", [`${group}/${ORCHESTRATOR2}`], {
+          insertMessage(participantById(Number(author.id)), `run ${id} (${group}) is stale: every member silent; close it or dispatch again`, null, "event", [`${group}/${ORCHESTRATOR3}`], {
             event: EVENTS.stale.name
           });
           db.prepare("UPDATE runs SET stale_flagged = 1 WHERE id = ?").run(id);
@@ -1869,7 +1885,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     join({ run: run2, slice, doing, files, worktree, on }) {
       const r = runRow(run2);
       if (r.state !== "open") throw new Error(`run ${run2} is closed`);
-      if (slice === ORCHESTRATOR2) throw new Error(`"${ORCHESTRATOR2}" is not a slice`);
+      if (slice === ORCHESTRATOR3) throw new Error(`"${ORCHESTRATOR3}" is not a slice`);
       const profile = profileOf(String(r.kind ?? "plan"));
       if (files.length && !profile.claims) throw new Error(`join: a ${profile.kind} run has no claims`);
       const where = worktree && profile.worktree ? path2.resolve(worktree) : null;
@@ -2091,7 +2107,7 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
       }
       const everClaimed = db.prepare("SELECT 1 FROM claim_log WHERE repo = ? AND path = ? AND participant = ?");
       for (const r of people) {
-        if (String(r.slice) === ORCHESTRATOR2 || !isLive(Number(r.id))) continue;
+        if (String(r.slice) === ORCHESTRATOR3 || !isLive(Number(r.id))) continue;
         const name = `${r.plan}/${r.slice}`;
         for (const d of JSON.parse(String(r.files))) {
           const f = files.get(relPath(repo, d.path) ?? d.path);
@@ -2102,7 +2118,7 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
       const roster = people.map((r) => {
         const id = Number(r.id);
         const slice = String(r.slice);
-        const orchestrator = slice === ORCHESTRATOR2;
+        const orchestrator = slice === ORCHESTRATOR3;
         const s = sliceOf.get(`${r.run}/${slice}`);
         const ended = r.ended_at != null;
         const state = orchestrator ? runOpen.get(Number(r.run)) ? "watching" : "done" : s?.state === "done" ? "done" : ended ? "ended" : lockHolder === id ? "merging" : Number(r.waiting) === 1 ? "waiting" : "working";
@@ -2232,11 +2248,12 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
   board.openPhase = counted("openPhase", board.openPhase);
   board.closePhase = counted("closePhase", board.closePhase);
   const read = board.read;
-  board.read = (seq, by) => {
+  board.read = ((seq, by) => {
     const m = read(seq);
-    if (by) transaction(() => countCall(by, "read"));
-    return m;
-  };
+    if (!by) return m;
+    transaction(() => countCall(by, "read"));
+    return visibleTo(m, participantById(by.id)) ? m : null;
+  });
   return board;
 }
 
@@ -2883,7 +2900,7 @@ ${USAGE}`);
         if (!(e instanceof CliError)) throw e;
       }
       const m = board.read(seq, by);
-      emit(m, fullText(m));
+      emit(m, m ? fullText(m) : "");
       break;
     }
     case "deliver": {
