@@ -208,6 +208,13 @@ const shellWord = (w: string): string => (/^[\w@%+=:,./-]+$/.test(w) ? w : `"${w
 const self = (): string[] => ["node", shellWord(process.argv[1].replace(/\\/g, "/"))];
 
 /** The line that starts a runner's listener: the exact command, --as included (D61). */
+/** The open phase as a member is told it at join (D36). */
+const phaseLine = (p: { ord: number; name: string; blind: boolean; who: string[]; yours: boolean }, slot: string | null): string => {
+  const kind = p.blind ? "blind: you see no other seat's post until it closes" : "open";
+  const you = p.yours ? `your slot ${slot} is in it: act now` : `your slot ${slot ?? "(none)"} is not in it (${p.who.join(", ")}): wait for its close`;
+  return `phase ${p.ord} ${p.name} is open, ${kind}; ${you}`;
+};
+
 const listenNow = (runner: string): string =>
   `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 
@@ -453,8 +460,12 @@ async function main(board: Board): Promise<void> {
       const commands = shared ? seatCommands(runner.name) : null;
       // a seat posts what it compares as a table, what flows as mermaid: low-effort seats do what the board prints (D2)
       const drawing = profileOf(runner.kind).member === "seat" ? SEAT_POSTS_DRAW : null;
-      emit({ runner: runner.name, nick: runner.nick, roster, ...(shared ? { as: runner.name, commands } : {}), ...(drawing ? { drawing } : {}), next }, () => {
+      // a phase is state: a member joining after its phase-opened event is told here, never left to hear it (D36)
+      const open = board.currentPhase(runner.run);
+      const phase = open ? { ord: open.ord, name: open.name, blind: open.blind, who: open.who, yours: !!runner.slot && open.who.includes(runner.slot) } : null;
+      emit({ runner: runner.name, nick: runner.nick, roster, phase, ...(shared ? { as: runner.name, commands } : {}), ...(drawing ? { drawing } : {}), next }, () => {
         console.log(`you are ${runner.name}, ${runner.nick}: @${runner.slice} or @${runner.nick.replace(/\s+/g, "")} mentions you`);
+        if (phase) console.log(phaseLine(phase, runner.slot ?? null));
         for (const r of roster) console.log(rosterLine(r));
         if (as) console.log(as);
         for (const c of commands ?? []) console.log(c);

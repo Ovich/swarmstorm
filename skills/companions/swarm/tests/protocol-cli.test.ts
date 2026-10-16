@@ -184,3 +184,28 @@ test("listener-line-has-background: join, post and doing print the listener as w
   ].map((out) => out.trimEnd().split("\n").at(-1)!);
   for (const l of lines) assert.match(l, /^start your listener now.* wait --mentions --background --as pricing\/advocate$/);
 });
+
+test("join-tells-open-phase: a seat joining after phase-opened is told the open phase and whether its slot is in it (D36)", () => {
+  const seats = path.join(toolRoot, "seats.json");
+  fs.writeFileSync(seats, SEATS);
+  const r = run("open", "--kind", "brainstorm", "--group", "pricing", "--title", "Pricing tiers", "--seats", seats);
+  assert.equal(r.status, 0, r.stderr);
+  const id = String(Number(r.stdout.split("\n")[0].trim()));
+  assert.equal(run("phase", "open", "pitches", "--blind", "--who", "proposer", ...ORCHESTRATOR).status, 0);
+  const advocate = run("join", "--run", id, "--seat", "advocate", "--doing", "late");
+  assert.equal(advocate.status, 0, advocate.stderr);
+  assert.match(advocate.stdout, /phase 1 pitches is open, blind[^\n]*your slot proposer is in it: act now/);
+  const skeptic = run("join", "--run", id, "--seat", "skeptic", "--doing", "late", "--json");
+  assert.equal(skeptic.status, 0, skeptic.stderr);
+  assert.deepEqual(JSON.parse(skeptic.stdout).phase, { ord: 1, name: "pitches", blind: true, who: ["proposer"], yours: false });
+});
+
+test("join-without-phase: no phase line and phase null when none is open", () => {
+  const seats = path.join(toolRoot, "seats.json");
+  fs.writeFileSync(seats, SEATS);
+  const r = run("open", "--kind", "brainstorm", "--group", "pricing", "--title", "Pricing tiers", "--seats", seats);
+  const id = String(Number(r.stdout.split("\n")[0].trim()));
+  const j = run("join", "--run", id, "--seat", "advocate", "--doing", "early", "--json");
+  assert.equal(JSON.parse(j.stdout).phase, null);
+  assert.doesNotMatch(run("join", "--run", id, "--seat", "skeptic", "--doing", "early").stdout, /^phase /m);
+});

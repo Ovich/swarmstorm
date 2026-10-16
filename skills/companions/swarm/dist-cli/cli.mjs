@@ -2641,6 +2641,11 @@ var printDelivery = (d) => {
 };
 var shellWord = (w) => /^[\w@%+=:,./-]+$/.test(w) ? w : `"${w.replace(/(["\\$`])/g, "\\$1")}"`;
 var self = () => ["node", shellWord(process.argv[1].replace(/\\/g, "/"))];
+var phaseLine = (p, slot) => {
+  const kind = p.blind ? "blind: you see no other seat's post until it closes" : "open";
+  const you = p.yours ? `your slot ${slot} is in it: act now` : `your slot ${slot ?? "(none)"} is not in it (${p.who.join(", ")}): wait for its close`;
+  return `phase ${p.ord} ${p.name} is open, ${kind}; ${you}`;
+};
 var listenNow = (runner) => `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 var unmatchedLines = (board, p, body) => {
   const roster = board.roster(p.repo);
@@ -2850,8 +2855,11 @@ ${USAGE}`);
       const as = shared ? `pass --as ${runner.name} on every call: this checkout is shared, the board cannot tell you apart` : null;
       const commands = shared ? seatCommands(runner.name) : null;
       const drawing = profileOf(runner.kind).member === "seat" ? SEAT_POSTS_DRAW : null;
-      emit({ runner: runner.name, nick: runner.nick, roster, ...shared ? { as: runner.name, commands } : {}, ...drawing ? { drawing } : {}, next }, () => {
+      const open = board.currentPhase(runner.run);
+      const phase = open ? { ord: open.ord, name: open.name, blind: open.blind, who: open.who, yours: !!runner.slot && open.who.includes(runner.slot) } : null;
+      emit({ runner: runner.name, nick: runner.nick, roster, phase, ...shared ? { as: runner.name, commands } : {}, ...drawing ? { drawing } : {}, next }, () => {
         console.log(`you are ${runner.name}, ${runner.nick}: @${runner.slice} or @${runner.nick.replace(/\s+/g, "")} mentions you`);
+        if (phase) console.log(phaseLine(phase, runner.slot ?? null));
         for (const r of roster) console.log(rosterLine(r));
         if (as) console.log(as);
         for (const c of commands ?? []) console.log(c);
