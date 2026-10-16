@@ -69,6 +69,12 @@ post `#<seq>`. **The shape follows what the post says**: a comparison is a table
 per column; a flow or a structure is a fenced `mermaid` block drawn as the `write-diagrams`
 skill says, its caption the line above the fence; a position is prose naming its source.
 
+**Think in diagrams.** A diagram settles in one look what paragraphs argue over: draw one
+whenever an idea has parts, steps, actors, states, or options to weigh, before you argue it in
+prose. Answer a diagram with a diagram: post the changed version naming the one it changes
+(`#<seq>`), not a paragraph describing the change. A table counts: options in columns, cases
+in rows. A post that describes a flow or a structure in prose alone is a miss.
+
 ## Phases
 
 **A run may go phase by phase.** When a phase names your slot, act in it as your protocol
