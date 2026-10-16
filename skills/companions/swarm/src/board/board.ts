@@ -709,6 +709,13 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     openedAt: String(r.opened_at),
     closedAt: r.closed_at == null ? null : String(r.closed_at),
   });
+  /** Phase `ord` of `run`, open or closed, or null. */
+  const phaseAt = (run: RunId, ord: number): Phase | null => {
+    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(run, ord) as Row | undefined;
+    return r ? toPhase(r) : null;
+  };
+  /** The phase `m` was posted in, or null outside any phase: what `wakes` reads of it (swarm-protocols D6). */
+  const phasePostedIn = (m: Message): Phase | null => (m.phase == null ? null : phaseAt(m.run, m.phase));
   const openPhaseOf = (run: RunId): Phase | null => {
     const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run) as Row | undefined;
     return r ? toPhase(r) : null;
@@ -834,8 +841,12 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
            ORDER BY m.seq`,
         )
         .all(me.repo, Number((db.prepare("SELECT since_seq FROM participants WHERE id = ?").get(me.id) as Row).since_seq), me.id, me.id) as Row[];
-      // a wake (D59): a mention, an urgent post, or an event the caller subscribed to in its scope
-      const woken = (r: Row): boolean => named(toMessage(r)) || wakes(toMessage(r), me, me.subscriptions);
+      // a wake (D59): a mention, an urgent post, the phase it was posted in (swarm-protocols D6), or an event the caller
+      // subscribed to in its scope
+      const woken = (r: Row): boolean => {
+        const m = toMessage(r);
+        return named(m) || wakes(m, me, me.subscriptions, phasePostedIn(m));
+      };
       // of its own run, everything; of another run, only what wakes the caller (plan D2)
       const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r))
         // a post hidden by an open blind phase is neither delivered nor marked: the next deliver after close hands it over (D18)
@@ -866,7 +877,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
       });
     });
     // a wait --mentions gives what woke it in full; deliver, mentions in full and the rest one line
-    const full = (m: Message): boolean => named(m) || (mentionsOnly && wakes(m, me, me.subscriptions));
+    const full = (m: Message): boolean => named(m) || (mentionsOnly && wakes(m, me, me.subscriptions, phasePostedIn(m)));
     return {
       full: messages.filter(full),
       lines: messages.filter((m) => !full(m)).map(messageLine),

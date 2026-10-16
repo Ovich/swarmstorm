@@ -88,12 +88,22 @@ export function mentions(m: Message, me: Participant): boolean {
   return m.mentions.includes(me.name) || m.mentions.includes(`${me.plan}/*`);
 }
 
-/** A message that ends `me`'s `wait --mentions`: a mention, an always event, or a subscribed event in its scope. */
-export function wakes(m: Message, me: Participant, subs: Subscription[]): boolean {
+/** The phase a message was posted in, as `wakes` reads it: blind or open, and the slots it is for. */
+export type WakingPhase = { blind: boolean; who: string[] };
+
+/** A message that ends `me`'s `wait --mentions`: a mention, an always event, in a brainstorm run the phase it was
+ *  posted in (swarm-protocols D6, D19, D20), or a subscribed event in its scope. `phase`: the phase `m` was posted in,
+ *  null outside any phase. In `me`'s own brainstorm run, a blind phase's `phase-closed` wakes every seat once, and a
+ *  post of an open phase wakes the seats whose slot is in its `who`; plan runs read no phase. */
+export function wakes(m: Message, me: Participant, subs: Subscription[], phase: WakingPhase | null): boolean {
   if (m.from === me.name) return false;
   if (mentions(m, me)) return true;
   const e = eventOf(m);
+  if (e && EVENTS[e].always) return true;
+  if (phase && me.kind === "brainstorm" && m.run === me.run) {
+    if (phase.blind && e === "phase-closed") return true;
+    if (!phase.blind && me.slot != null && phase.who.includes(me.slot)) return true;
+  }
   if (!e) return false;
-  if (EVENTS[e].always) return true;
   return subs.some((s) => s.event === e && (s.scope === "any" || m.run === me.run));
 }
