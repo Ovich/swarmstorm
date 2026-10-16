@@ -1,22 +1,26 @@
 // A picked run's members, a closed run's as they ended, one row of cards under the tabs, orchestrator first (D7, D20):
-// each card its member (code, then nick), its status, the slice, what it does. A card clicked
+// each card its member (code, then nick), its activity, the slice, what it does. A card clicked
 // follows the member and narrows the conversation; clicked again, released.
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Ear } from "lucide-react";
 import type { SnapshotRunner } from "../../../../../swarm/src/board/snapshot.ts";
-import { hhmm, ORCHESTRATOR } from "../../../lib/board/view.ts";
+import { activityOf, callAge, hhmm, ORCHESTRATOR, TIPS, type Activity } from "../../../lib/board/view.ts";
 import { RunnerName } from "./chips.tsx";
 
-/** What the card's right side says: ended, quiet, or since when, with today's RunnerCard states. */
-function statusOf(p: SnapshotRunner): { text: string; className: string } {
-  if (p.state === "ended" || p.state === "done") return { text: p.ended ? `ended ${hhmm(p.ended)}` : "ended", className: "ended" };
-  if (p.stale) return { text: `quiet ${Math.max(1, Math.round((Date.now() - Date.parse(p.lastCall)) / 60000))} min`, className: "quiet" };
-  const doing = p.listening && p.slice !== ORCHESTRATOR ? "listening" : p.state;
-  return { text: `${doing} · since ${hhmm(p.joined)}`, className: p.state };
+/** How often the strip's clock moves, so a card ages from working to quiet to stale with no board change. */
+const CLOCK_TICK_MS = 30_000;
+
+/** What the card's right side says: `ended hh:mm`, or the activity and the age of the member's last act (D29). */
+function activityText(p: SnapshotRunner, activity: Activity, now: number): string {
+  if (activity === "ended") return p.ended ? `ended ${hhmm(p.ended)}` : "ended";
+  return `${activity} · ${callAge(p, now)}`;
 }
 
-function AgentCard({ p, hue, followed, onFollow }: { p: SnapshotRunner; hue: number; followed: boolean; onFollow: () => void }) {
+function AgentCard({ p, hue, followed, now, onFollow }: { p: SnapshotRunner; hue: number; followed: boolean; now: number; onFollow: () => void }) {
   const orch = p.slice === ORCHESTRATOR;
-  const status = statusOf(p);
+  const activity = activityOf(p, now);
+  // the listener, as a badge apart from the label; never on the orchestrator's card (D31, D32)
+  const hears = p.listening && !orch && activity !== "ended";
   return (
     <button
       className={["card", orch && "orch", p.state].filter(Boolean).join(" ")}
@@ -27,9 +31,14 @@ function AgentCard({ p, hue, followed, onFollow }: { p: SnapshotRunner; hue: num
     >
       <span className="top">
         <RunnerName name={p.runner} />
-        <span className={`state ${status.className}`}>
+        <span className={`state ${activity}`}>
           <i />
-          {status.text}
+          {activityText(p, activity, now)}
+          {hears && (
+            <span className="ear" data-tip={TIPS.listening} aria-label={TIPS.listening} role="img">
+              <Ear aria-hidden />
+            </span>
+          )}
         </span>
       </span>
       <span className="slice">{orch ? "orchestrator" : p.title ? `${p.slice} · ${p.title}` : p.slice}</span>
@@ -50,11 +59,17 @@ export function AgentStrip({
   follow: string | null;
   onFollow: (runner: string | null) => void;
 }) {
+  // the strip's own clock: every card's activity is read against it (the PendingCards precedent)
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), CLOCK_TICK_MS);
+    return () => clearInterval(tick);
+  }, []);
   if (agents.length === 0) return null;
   return (
     <section className={follow ? "agent-strip following" : "agent-strip"} data-component="AgentStrip" aria-label="Agents">
       {agents.map((p) => (
-        <AgentCard key={p.runner} p={p} hue={hue} followed={follow === p.runner} onFollow={() => onFollow(follow === p.runner ? null : p.runner)} />
+        <AgentCard key={p.runner} p={p} hue={hue} followed={follow === p.runner} now={now} onFollow={() => onFollow(follow === p.runner ? null : p.runner)} />
       ))}
     </section>
   );

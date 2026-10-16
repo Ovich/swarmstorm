@@ -42,6 +42,33 @@ export function hhmm(iso: string): string {
 
 export const basename = (p: string): string => p.split(/[\\/]/).pop() ?? p;
 
+// ── a member card's activity (D29, D30, D32) ─────────────────────────────────────────
+/** A member card's main label. */
+export type Activity = "working" | "quiet" | "stale" | "waiting" | "merging" | "ended";
+/** From this long since its last act, a live member reads `quiet`. */
+export const QUIET_MS = 5 * 60_000;
+/** From this long since its last act, a live member reads `stale`. */
+export const STALE_MS = 10 * 60_000;
+
+const sinceLastAct = (p: SnapshotRunner, now: number): number => now - Date.parse(p.lastAct);
+
+/** The card's main label of a member at `now` (ms since epoch): ended or done, then merging, then a foreground wait,
+ *  then the age of its last act. The orchestrator's card reads its activity only, never waiting (D32). */
+export const activityOf = (p: SnapshotRunner, now: number): Activity => {
+  if (p.state === "ended" || p.state === "done") return "ended";
+  if (p.state === "merging") return "merging";
+  if (p.state === "waiting" && p.slice !== ORCHESTRATOR) return "waiting";
+  const age = sinceLastAct(p, now);
+  return age < QUIET_MS ? "working" : age < STALE_MS ? "quiet" : "stale";
+};
+
+/** The age of a member's last act: `just now` under a minute, `<n> min`, then `<n> h` from an hour. */
+export const callAge = (p: SnapshotRunner, now: number): string => {
+  const minutes = Math.floor(Math.max(0, sinceLastAct(p, now)) / 60_000);
+  if (minutes < 1) return "just now";
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h`;
+};
+
 // ── mentions and members ────────────────────────────────────────────────────────────
 
 /** What resolving a mention needs: every run's group on the repository, and the active runners'
@@ -243,6 +270,7 @@ export const TIPS = {
   joined: "Joined: a member arrived on the board and took its slice or seat.",
   ended: "Ended: the member left the board and its claims were released.",
   blind: "Blind phase: while it is open, the seats do not see each other's posts. You see every post.",
+  listening: "hears mentions",
 } as const;
 
 /** A board event's tip, by its word or its stored name. */
