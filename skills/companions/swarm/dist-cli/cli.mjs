@@ -1359,6 +1359,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
   upkeep("participants", "calls", "calls INTEGER NOT NULL DEFAULT 0");
   upkeep("participants", "waiting", "waiting INTEGER NOT NULL DEFAULT 0");
   upkeep("participants", "listening", "listening INTEGER NOT NULL DEFAULT 0");
+  upkeep("participants", "last_act", "last_act TEXT");
   upkeep("participants", "nick", "nick TEXT");
   upkeep("participants", "wait_gen", "wait_gen INTEGER NOT NULL DEFAULT 0");
   upkeep("participants", "merged", "merged INTEGER NOT NULL DEFAULT 0");
@@ -2014,11 +2015,11 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
       return deliverTo(p, false);
     },
     wait(p, opts = {}) {
-      const { timeoutMs, mentionsOnly = false } = opts;
-      const column = mentionsOnly ? "listening" : "waiting";
+      const { timeoutMs, mentionsOnly = false, background = false } = opts;
+      const column = background ? "listening" : "waiting";
       const gen = transaction(() => {
         const me = participantById(p.id);
-        db.prepare("UPDATE participants SET wait_gen = wait_gen + 1, waiting = ?, listening = ? WHERE id = ?").run(mentionsOnly ? 0 : 1, mentionsOnly ? 1 : 0, me.id);
+        db.prepare("UPDATE participants SET wait_gen = wait_gen + 1, waiting = ?, listening = ? WHERE id = ?").run(background ? 0 : 1, background ? 1 : 0, me.id);
         bump(me.repo);
         return Number(db.prepare("SELECT wait_gen FROM participants WHERE id = ?").get(me.id).wait_gen);
       });
@@ -2145,7 +2146,8 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
           calls: Number(r.calls ?? 0),
           listening: !ended && Number(r.listening) === 1,
           on: subsOf(r).map((x) => formatSubscriptions([x])),
-          lastCall: String(r.last_call ?? r.joined_at)
+          lastCall: String(r.last_call ?? r.joined_at),
+          lastAct: String(r.last_act ?? r.last_call ?? r.joined_at)
         };
       });
       const events = db.prepare("SELECT * FROM (SELECT * FROM messages WHERE repo = ? ORDER BY seq DESC LIMIT ?) ORDER BY seq").all(repo, EVENTS_SHOWN).map((r) => {
@@ -2229,7 +2231,7 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
   };
   const countCall = (p, verb) => {
     const at = now();
-    db.prepare("UPDATE participants SET calls = calls + 1, last_call = ? WHERE id = ?").run(at, p.id);
+    db.prepare("UPDATE participants SET calls = calls + 1, last_call = ?, last_act = ? WHERE id = ?").run(at, at, p.id);
     db.prepare("INSERT INTO call_log (participant, at, verb) VALUES (?, ?, ?)").run(p.id, at, verb);
     db.prepare("UPDATE runs SET stale_flagged = 0 WHERE id = ? AND stale_flagged = 1").run(p.run);
     if (Number(db.prepare("UPDATE participants SET quiet_flagged = 0 WHERE id = ? AND quiet_flagged = 1").run(p.id).changes) > 0 && runRow(p.run).state === "open")
@@ -2516,8 +2518,9 @@ var USAGE = [
   "  endorse [--as <member>] <seq>                                   # backs an agreement; prints the endorsement's seq",
   "  read    <seq>",
   "  deliver [--as <member>]                                         # what you have not had: mentions in full, the rest one line",
-  "  wait    [--as <member>] [--timeout <ms>] [--mentions]           # blocks until a message for you, then says how to re-arm; nothing on timeout or end; a newer wait supersedes it",
+  "  wait    [--as <member>] [--timeout <ms>] [--mentions] [--background] # blocks until a message for you, then says how to re-arm; nothing on timeout or end; a newer wait supersedes it",
   "          # --mentions: only a mention of you, an urgent post or an event you subscribed to ends it; the rest stays for deliver",
+  "          # --background: your listener, run as a background task while you work (the page shows the ear); without it the page shows you waiting",
   "  roster  [--repo <path>]",
   "  end     [--as <member>]                                         # claims or flags what you wrote unclaimed, then releases your claims and the lock",
   "  status                                                          # data home, open runs",
@@ -2638,7 +2641,7 @@ var printDelivery = (d) => {
 };
 var shellWord = (w) => /^[\w@%+=:,./-]+$/.test(w) ? w : `"${w.replace(/(["\\$`])/g, "\\$1")}"`;
 var self = () => ["node", shellWord(process.argv[1].replace(/\\/g, "/"))];
-var listenNow = (runner) => `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--as", shellWord(runner)].join(" ")}`;
+var listenNow = (runner) => `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 var unmatchedLines = (board, p, body) => {
   const roster = board.roster(p.repo);
   const runners = roster.filter((r) => r.slice !== "orchestrator");
@@ -2923,8 +2926,9 @@ ${USAGE}`);
       const timeout = raw === void 0 ? void 0 : Number(raw);
       if (timeout !== void 0 && !(timeout >= 0)) fail(`--timeout takes milliseconds, got ${raw}`);
       const mentionsOnly = args.has("--mentions");
+      const background = args.has("--background");
       const upkeepTicks = setInterval(() => boardUpkeep(board), WAIT_UPKEEP_TICK_MS);
-      const d = withNext(p, await board.wait(p, { timeoutMs: timeout, mentionsOnly }).finally(() => clearInterval(upkeepTicks)));
+      const d = withNext(p, await board.wait(p, { timeoutMs: timeout, mentionsOnly, background }).finally(() => clearInterval(upkeepTicks)));
       if (d.superseded) {
         emit(d, "superseded by a newer wait");
         break;
@@ -2935,10 +2939,11 @@ ${USAGE}`);
       }
       const again = [...self(), "wait"];
       if (mentionsOnly) again.push("--mentions");
+      if (background) again.push("--background");
       if (args.flag("--as")) again.push("--as", shellWord(args.flag("--as")));
       if (raw !== void 0) again.push("--timeout", raw);
       if (asJson) again.push("--json");
-      const next = `answer on the thread if needed, then start this listener again, in the background while you work, in the foreground when you are waiting: ${again.join(" ")}`;
+      const next = background ? `answer on the thread if needed, then start this listener again, in the background while you work: ${again.join(" ")}` : `answer on the thread if needed, then wait again in the foreground while you are waiting, or add --background to it as your listener while you work: ${again.join(" ")}`;
       emit({ next, ...d }, () => {
         console.log(next);
         printDelivery(d);
