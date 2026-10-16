@@ -141,8 +141,8 @@ saved: <date>, from run <run id>
   description, the recommended one first and marked, with one line of why it fits this goal.
   A custom protocol may be the recommendation: shown first, its phase table in full, the
   closest preset it was built from named.
-- **The slots filled.** Per slot of the recommended protocol, its personas: seat id and
-  one-line role; the skeptic always.
+- **The slots filled.** Per slot of the recommended protocol, its seats: seat id, name, and
+  one line each for persona and role; the skeptic always.
 - **The mandate defaults**: the strategy's other fields (section 5), each with its value.
 
 The person approves, or edits any part. **An edit to the protocol is a custom protocol**:
@@ -160,7 +160,7 @@ The board's first section under the human part: a `field: value` table, written 
 | goal | one line + the brief | from the ask, or the answer of section 1 |
 | questions | the initial decisions rows, status open | from the goal, ordered as a tree |
 | protocol | the label; `custom (from <preset>)` for a custom one; its phase table follows the strategy table | the one recommended in section 4 |
-| seats | one row each: seat id, its slot, role prompt in full, written as the `orchestrate` skill's `references/roles.md` says, and the events that wake it (`on`, the seats file's field): the skeptic `on: ["agreement"]`, so every agreement reaches it unmentioned; others none. The skeptic's role prompt asks for the diagram or the table whenever a claim is about a flow, a structure or a comparison, and has it endorse no agreement on a comparison without its table | the protocol's slots filled, skeptic included |
+| seats | one row each, in the seat-row format below: seat id, its slot, **name**, **persona** and **role** in full, written as the `orchestrate` skill's `references/roles.md` says, and the events that wake it (`on`, the seats file's field): the skeptic `on: ["agreement"]`, so every agreement reaches it unmentioned; others none. The skeptic's role asks for the diagram or the table whenever a claim is about a flow, a structure or a comparison, and has it endorse no agreement on a comparison without its table | the protocol's slots filled, skeptic included |
 | seat cap | the most seats | 4 under open floor, 9 otherwise |
 | document | none, or the repository-relative path of the shared document seats edit section by section | none |
 | evidence | a set, for all or per seat: `codebase`, `documents`, `web`, `connected`, or `none` | `codebase, documents` |
@@ -170,6 +170,18 @@ The board's first section under the human part: a `field: value` table, written 
 | new questions | seats may raise them: yes · no | yes |
 | arbiter | orchestrator · person | person |
 | board | the brainstorm board's file, group, tags | this board |
+
+**A seat row** defines the seat by three named fields, never one free-text prompt:
+
+| Field | Says |
+|---|---|
+| name | the persona's name, a first name: how the seat is called on the thread |
+| persona | who: background and expertise, what it values, its voice, what it notices first |
+| role | what: its slot and the slot's kind, its responsibility in the run, its rules, what it must never do, what it may touch |
+
+| seat id | slot | name | persona | role | on |
+|---|---|---|---|---|---|
+| operator | voices | Mira | ran the system in production for years; values what fails quietly and what it costs to recover; speaks plainly, with an incident behind each point; notices first what happens when a part is down | a voice: states and defends the operating view on each open question, every claim sourced; never drafts the decision for another seat, never edits a file | none |
 
 **The skeptic** is a slot of every protocol, fixed: it endorses agreements and checks sources.
 
@@ -204,7 +216,7 @@ Take seat `<seat id>` in run `<run id>` with the `swarm-brainstorm-runner` skill
 
 **Join**: `<the exact join command, --as included>`. **You**: `--as <group>/<seat id>` on every call.
 
-**Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill; your slot `<slot>`. **The protocol**: `<label>`; read the `swarm-brainstorm-runner` skill's `references/<protocol>.md` (a custom protocol: the reference of the preset it was built from, and the phase table under the strategy where it differs). **The questions**: its decisions rows with status open.
+**You are** `<name>`. **Your persona**: <the row's persona, in full>. **Your role**: <the row's role, in full>; your slot `<slot>`. Both come from the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill. **The protocol**: `<label>`; read the `swarm-brainstorm-runner` skill's `references/<protocol>.md` (a custom protocol: the reference of the preset it was built from, and the phase table under the strategy where it differs). **The questions**: its decisions rows with status open.
 
 **Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **You may edit**: <nothing | `<path>`, by section, in a phase whose workspace is the document, as your protocol reference says>.
 ```
