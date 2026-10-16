@@ -318,3 +318,11 @@ test("wait-poll-no-last-act: a pending wait's looks move lastCall, not lastAct",
   const r = rosterOf(advocate);
   assert.ok(Date.parse(r.lastCall) - Date.parse(r.lastAct) >= 1000, `lastCall ${r.lastCall}, lastAct ${r.lastAct}`);
 });
+
+test("blind-open-wakes-its-seats: a blind phase's opening wakes the seats its who names, and only them (D37)", async () => {
+  const d = debate();
+  for (const p of [d.advocate, d.skeptic, d.judge]) board.deliver(p);
+  board.openPhase(d.orchestrator, { name: "openings", blind: true, who: ["proposer"] });
+  assert.ok((await woken(d.advocate)).full.some((m) => m.event === "phase-opened"), "the proposer is woken by the opening");
+  assert.deepEqual(await woken(d.skeptic), { full: [], lines: [] }, "a seat outside who is not woken");
+});

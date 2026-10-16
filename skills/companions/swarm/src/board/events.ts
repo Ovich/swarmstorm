@@ -94,7 +94,7 @@ export type WakingPhase = { blind: boolean; who: string[] };
 /** A message that ends `me`'s `wait --mentions`: a mention, an always event, in a brainstorm run the phase it was
  *  posted in (swarm-protocols D6, D19, D20), or a subscribed event in its scope. `phase`: the phase `m` was posted in,
  *  null outside any phase. In `me`'s own brainstorm run, a blind phase's `phase-closed` wakes every seat once, and a
- *  post of an open phase wakes the seats whose slot is in its `who`; plan runs read no phase. */
+ *  post of an open phase wakes the seats whose slot is in its `who`, as does any phase's `phase-opened`; plan runs read no phase. */
 export function wakes(m: Message, me: Participant, subs: Subscription[], phase: WakingPhase | null): boolean {
   if (m.from === me.name) return false;
   if (mentions(m, me)) return true;
@@ -102,6 +102,8 @@ export function wakes(m: Message, me: Participant, subs: Subscription[], phase: 
   if (e && EVENTS[e].always) return true;
   if (phase && me.kind === "brainstorm" && m.run === me.run) {
     if (phase.blind && e === "phase-closed") return true;
+    // the phase's own opening wakes the seats it is for, blind or open: a blind phase hides posts, not its start (D37)
+    if (e === "phase-opened" && me.slot != null && phase.who.includes(me.slot)) return true;
     if (!phase.blind && me.slot != null && phase.who.includes(me.slot)) return true;
   }
   if (!e) return false;
