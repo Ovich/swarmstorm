@@ -187,7 +187,7 @@ By group, in the order work usually happens. The folder under `skills/` is the g
 |---|---|---|
 | [aiview](skills/companions/aiview/SKILL.md) | A viewer at `localhost:4321` and an index, driven by the agent from a CLI. Called by the other skills; directly, to show a document or query the index | *"Open docs/notes/cache-idea.md in aiview, tagged payments."* |
 | [swarm-plan-runner](skills/companions/swarm-plan-runner/SKILL.md) | A slice runner whose brief names a swarm run: joining the board, claiming files, the merge lock. Loaded by the slice runner, beside execute-slice | *"Run slice S2 on board run 23."* |
-| [swarm-brainstorm-runner](skills/companions/swarm-brainstorm-runner/SKILL.md) | A seat in an auto brainstorm whose brief names a swarm run: the phases, posting and agreeing, the shared document. Loaded by the seat runner | *"Take seat skeptic in run 24."* |
+| [swarm-brainstorm-runner](skills/companions/swarm-brainstorm-runner/SKILL.md) | A seat in an auto brainstorm whose brief names a swarm run: exchanging ideas, the seat's loop, one reference per protocol. Loaded by the seat runner | *"Take seat skeptic in run 24."* |
 
 `write-diagrams`, `interview`, the tracker protocol in `write-plan` and the companion app are the shared layer the others delegate to. `roadmap` sits above the loop: it names the next slot, and a board, a plan or a run finishing tells it to redraw. House rules in `AGENTS.md` win over general principles wherever the two disagree.
 

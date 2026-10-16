@@ -27,10 +27,15 @@ add topic personas to a slot. The same cast can run under any protocol. **A phas
 | who | the slot ids that speak in it |
 | wake | what wakes a seat in it, derived from visibility: `each post` in an open phase (seats in `who`), `at close` in a blind one; a mention always wakes |
 | visibility | `open`: seats see each other's posts as they land; `blind`: no seat sees another's post before the phase closes |
-| mode | the moves a seat may make: `diverge`, ideas built on each other by `#seq`, judgement deferred, variety sought; `converge`, positions narrowed toward agreement |
+| mode | the moves a seat may make: `diverge`, ideas built on each other by `#seq`, judgement deferred, variety sought (in a blind phase: the seat's own varied ideas, built on what the briefing produced); `converge`, positions narrowed toward agreement |
 | output | the shape of each post: one position per question, a full proposal, a bid, a verdict |
 | exit | what closes it, checkable on the thread; the phase's share of the budget closes it regardless |
 | workspace | `thread`, or `document` when the strategy opts into a shared document |
+
+**A slot may declare its kind** (`writer`, `editor`, `gate`) when the protocol's reference gives
+it that kind's method: `proposers (writer)`. **Each preset names the reference its seats read**,
+in the `swarm-brainstorm-runner` skill's `references/`: how a seat acts in its phases, its
+slots' methods, and the document's editing when a phase's workspace can be one.
 
 **The six presets.** Each carries a label and a short description; the `skeptic` slot is in
 every one, as section 5 says. `N` is the strategy's exchanges. **Every protocol opens with a
@@ -39,7 +44,7 @@ the seats diverge until new posts add no new idea; the protocol's own phases fol
 
 **open floor**: free talk on every question at once, settled by agreement and the skeptic's
 endorsement. Fits a few seats (four or fewer) on questions that need back-and-forth; herds
-with many seats.
+with many seats. Slots: voices, skeptic. Seats read `references/open-floor.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -48,7 +53,8 @@ with many seats.
 
 **rounds**: each seat states its position unseen, then all answer each other in the open;
 repeated for what is still open. Fits many seats, or when independent views matter more than
-speed; answers the herding of open talk.
+speed; answers the herding of open talk. Slots: voices, skeptic. Seats read
+`references/rounds.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -60,7 +66,8 @@ Rounds repeat (k = 1, 2, 3 at most) for the questions still open; then the open 
 
 **proposals and synthesis**: each seat drafts a whole proposal unseen, one seat merges them,
 the others review the merge. Fits a design or a document wanted whole rather than question by
-question.
+question. Slots: proposers (writer), synthesizer (editor), skeptic. Seats read
+`references/proposals-and-synthesis.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -70,7 +77,8 @@ question.
 | review | proposers, skeptic | each post | open | converge | objections to the synthesis, then an agreement on it | the agreement endorsed, or N exchanges | thread |
 
 **adversarial**: advocates make the case for each option unseen, critics attack in the open,
-a judge rules. Fits a choice between known options where one is favoured too easily.
+a judge rules. Fits a choice between known options where one is favoured too easily. Slots:
+advocates (writer), critics, judge (gate), skeptic. Seats read `references/adversarial.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -81,7 +89,7 @@ a judge rules. Fits a choice between known options where one is favoured too eas
 
 **auction**: seats bid unseen for the questions they would answer best, the winners draft,
 all review. Fits many questions over seats of different expertise; keeps every seat off the
-same question.
+same question. Slots: bidders (writer), skeptic. Seats read `references/auction.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -92,7 +100,7 @@ same question.
 
 **tournament**: candidate answers enter unseen, then meet in pairs until one stands. Fits a
 generative question with many possible answers (an approach, a name, a structure) and one
-wanted.
+wanted. Slots: entrants (writer), judges (gate), skeptic. Seats read `references/tournament.md`.
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -115,7 +123,8 @@ six. Its format, one section per preset:
 
 <short description: what it does, when it fits>
 
-slots: <slot id>, <slot id>, skeptic
+slots: <slot id> (<kind>, when one), <slot id>, skeptic
+reference: <the preset's reference it was built from, references/<preset>.md>
 
 | name | who | wake | visibility | mode | output | exit | workspace |
 |---|---|---|---|---|---|---|---|
@@ -195,9 +204,9 @@ Take seat `<seat id>` in run `<run id>` with the `swarm-brainstorm-runner` skill
 
 **Join**: `<the exact join command, --as included>`. **You**: `--as <group>/<seat id>` on every call.
 
-**Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill; your slot `<slot>`. **The protocol**: the phase table under the strategy; you speak in a phase whose `who` names your slot. **The questions**: its decisions rows with status open.
+**Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill; your slot `<slot>`. **The protocol**: `<label>`; read the `swarm-brainstorm-runner` skill's `references/<protocol>.md` (a custom protocol: the reference of the preset it was built from, and the phase table under the strategy where it differs). **The questions**: its decisions rows with status open.
 
-**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **Document**: <none | `<path>`, edited section by section as the `swarm-brainstorm-runner` skill says>.
+**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **You may edit**: <nothing | `<path>`, by section, in a phase whose workspace is the document, as your protocol reference says>.
 ```
 
 ## 8. While it runs
