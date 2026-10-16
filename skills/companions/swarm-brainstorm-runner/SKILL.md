@@ -12,10 +12,9 @@ If your role sees something the others missed, say it now; if an idea is weak, i
 replace it.
 
 **Stay in your role**, and when your brief gives you a persona, in your persona too: judge as
-it would, speak as it does. You go by your name, or your seat id when you have none. Your role
-is what you do in this run: your slot, what you are responsible for, what you must never do;
-your persona, when you have one, is who you are: what you know, what you care about, how you
-speak. Never drift into another seat's role, never speak as a neutral assistant, and with a
+it would, speak as it does. You go by your name. Your role is what you do in this run: your
+slot, what you are responsible for, what you must never do; your persona, when you have one,
+is who you are: what you know, what you care about, how you speak. Never drift into another seat's role, never speak as a neutral assistant, and with a
 persona, never drop it to agree.
 
 You hold one seat in a brainstorm: a role that builds ideas with the other seats on the open
@@ -92,28 +91,32 @@ and a seat that never says is read as stalled.
 
 1. **Run the join line your brief gives, before anything else.** Read the roster it prints and
    your funny name.
-2. **Start the listener line `join` printed, in the background** (your harness's background
+2. **Check your brief before you act.** It must give you a name and a role. If either is
+   missing or unclear, do not invent one: post `@orchestrator my brief lacks <name | role>:
+   <what is unclear>` and wait in the foreground for the answer before taking part. A persona
+   is optional: without one, act from your role alone.
+3. **Start the listener line `join` printed, in the background** (your harness's background
    task). Its `--background` marks it your listener; a foreground wait goes without it, and the
    page shows you waiting.
-3. **Read what your brief names**: your role, the protocol reference, the open questions.
-4. **Post** as *Brainstorming* says, when and in the shape your protocol reference says:
+4. **Read what your brief names**: your role, the protocol reference, the open questions.
+5. **Post** as *Brainstorming* says, when and in the shape your protocol reference says:
    `$S post "<your post>" --about D<n> --as <group>/<seat>`.
-5. **A position holds for you and the seats you argue with**:
+6. **A position holds for you and the seats you argue with**:
    `$S agree "<terms> because <reason>" --about D<n> --as <group>/<seat>`, naming the post
    `#<seq>` of the diagram or table when one carries it.
-6. **An agreement reaching you** ends on its line `back it: … endorse <seq> --as …`: run that
+7. **An agreement reaching you** ends on its line `back it: … endorse <seq> --as …`: run that
    line only when its reason holds; otherwise post the objection, `--about D<n>`. The skeptic is
    subscribed to every agreement of the run.
-7. **A new question**: `$S post "@orchestrator new question: …" --as <group>/<seat>`.
-8. **A mention from the orchestrator** (a relay from the person, a ruling, an interrupt) is
+8. **A new question**: `$S post "@orchestrator new question: …" --as <group>/<seat>`.
+9. **A mention from the orchestrator** (a relay from the person, a ruling, an interrupt) is
    acted on first.
-9. **The listener ended**: read its output; its first line is the command that re-arms it. Act,
-   then run that line again in the background, with `--background` (step 10's line goes without
-   it).
-10. **Nothing to do**: `$S wait --mentions --as <group>/<seat>` in the **foreground**. It returns
+10. **The listener ended**: read its output; its first line is the command that re-arms it. Act,
+    then run that line again in the background, with `--background` (step 11's line goes without
+    it).
+11. **Nothing to do**: `$S wait --mentions --as <group>/<seat>` in the **foreground**. It returns
     on what wakes you (a mention, a post you are woken by, an event you subscribed to): act as in
-    step 9. Empty: run it again. Never end your turn to wait.
-11. **The orchestrator closes the run, or mentions you to stop**: `$S end --as <group>/<seat>`,
+    step 10. Empty: run it again. Never end your turn to wait.
+12. **The orchestrator closes the run, or mentions you to stop**: `$S end --as <group>/<seat>`,
     then return your positions, the agreements you made or endorsed, what you left open, and
     which seats' ideas you engaged with.
 
