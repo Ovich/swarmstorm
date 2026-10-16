@@ -59,7 +59,9 @@ A seat that ends its turn is not woken by its listener: it is gone.
 9. **The listener ended**: read its output; its first line is the command that re-arms it. Act,
    then run that line again in the background.
 10. **Nothing to do**: `$S wait --mentions --as <group>/<seat>` in the **foreground**. It returns
-    with the message: act as in step 9. Empty: run it again. Never end your turn to wait.
+    on a mention, on any post of an open phase whose `who` holds your slot, on a blind phase's
+    close, or on an event you subscribed to: act as in step 9. Empty: run it again. Never end your
+    turn to wait.
 11. **The orchestrator closes the run, or mentions you to stop**: `$S end --as <group>/<seat>`,
     then return your positions, the agreements you made or endorsed, and what you left open.
 
