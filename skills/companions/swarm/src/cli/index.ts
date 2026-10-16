@@ -514,8 +514,9 @@ async function main(board: Board): Promise<void> {
       } catch (e) {
         if (!(e instanceof CliError)) throw e;
       }
+      // a post an open blind phase hides from the caller reads as nothing (swarm-protocols D18)
       const m = board.read(seq, by);
-      emit(m, fullText(m));
+      emit(m, m ? fullText(m) : "");
       break;
     }
     case "deliver": {

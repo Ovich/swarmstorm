@@ -12,6 +12,7 @@ import { statsOf, summarize, type Stats, type StatsScope } from "./stats.ts";
 import { type Kind, profileOf } from "./kinds.ts";
 import { type EventName, type Subscription, EVENTS, formatSubscriptions, mentions as mentionsMe, parseSubscriptions as parseOn, wakes } from "./events.ts";
 import { funnyName } from "./names.ts";
+import { visibilityOn } from "./visibility.ts";
 
 export type RunId = number;
 export type { Kind } from "./kinds.ts";
@@ -246,8 +247,10 @@ export interface Board {
   post(p: Participant, body: string, opts?: { about?: string; kind?: MessageKind }): Message;
   /** An agreement backed; throws on a message that is not an agreement, or on one's own. */
   endorse(p: Participant, seq: number): Message;
-  /** `by`: the runner reading, when known, counted as a call of its own (D66). */
-  read(seq: number, by?: Participant): Message;
+  /** `by`: the runner reading, when known, counted as a call of its own (D66). Throws `unknown message #<seq>`. */
+  read(seq: number): Message;
+  /** With `by`: null while the post is hidden from it by an open blind phase (swarm-protocols D8, D18). */
+  read(seq: number, by: Participant | undefined): Message | null;
   deliver(p: Participant): Delivery; // own run's items + what wakes p from any run (plan D2); undelivered since last time; marks them delivered; stamps the last call
   /** The first delivery, or empty on timeout or once `p` has ended (D49). `mentionsOnly`: only a
    *  message that mentions `p`, is urgent, or is an event `p` subscribed to (D59) ends it, and only those are marked delivered; the rest
@@ -710,6 +713,11 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run) as Row | undefined;
     return r ? toPhase(r) : null;
   };
+  const phaseAt = (run: RunId, ord: number): Phase | null => {
+    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(run, ord) as Row | undefined;
+    return r ? toPhase(r) : null;
+  };
+  const visibleTo = visibilityOn(phaseAt);
   /** The caller as its run's orchestrator, the run open: what opening or closing a phase asks first. */
   const phaseOrchestrator = (by: Participant, verb: string): Participant => {
     const fresh = participantById(by.id);
@@ -829,7 +837,9 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
       // a wake (D59): a mention, an urgent post, or an event the caller subscribed to in its scope
       const woken = (r: Row): boolean => named(toMessage(r)) || wakes(toMessage(r), me, me.subscriptions);
       // of its own run, everything; of another run, only what wakes the caller (plan D2)
-      const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r));
+      const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r))
+        // a post hidden by an open blind phase is neither delivered nor marked: the next deliver after close hands it over (D18)
+        .filter((r) => visibleTo(toMessage(r), me));
       const rows = mentionsOnly ? heard.filter(woken) : heard;
       const mark = db.prepare("INSERT INTO deliveries (participant, seq) VALUES (?, ?)");
       for (const r of rows) mark.run(me.id, Number(r.seq));
@@ -1029,7 +1039,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
         // posted before it closes: it carries the phase it announces
         insertMessage(o, `phase ${open.ord} closed: ${open.name}`, null, "event", undefined, { event: EVENTS["phase-closed"].name });
         db.prepare("UPDATE phases SET closed_at = ? WHERE run = ? AND ord = ?").run(now(), o.run, open.ord);
-        return toPhase(db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(o.run, open.ord) as Row);
+        return phaseAt(o.run, open.ord)!;
       });
     },
 
@@ -1626,10 +1636,11 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   board.openPhase = counted("openPhase", board.openPhase);
   board.closePhase = counted("closePhase", board.closePhase);
   const read = board.read;
-  board.read = (seq, by) => {
+  board.read = ((seq: number, by?: Participant): Message | null => {
     const m = read(seq);
-    if (by) transaction(() => countCall(by, "read"));
-    return m;
-  };
+    if (!by) return m;
+    transaction(() => countCall(by, "read"));
+    return visibleTo(m, participantById(by.id)) ? m : null;
+  }) as Board["read"];
   return board;
 }
