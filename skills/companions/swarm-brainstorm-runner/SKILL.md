@@ -5,15 +5,86 @@ description: "Use when taking one seat in an auto brainstorm whose brief names a
 
 # The seat's side
 
+You hold one seat in a brainstorm: a role that builds ideas with the other seats on the open
+questions, then converges with them toward agreements. `$S` is the tool, as the `swarm` skill's
+`SKILL.md` names it. **What you touch**: the thread, your slot's part in it, and the run's
+shared document when it has one, section by section under a claim (*A shared document*).
+**What you never touch**: any other file of the repository, a file claim, a merge, the
+brainstorm board. An experiment, when the strategy allows one, runs in a sandbox of your own
+outside the repository, and only its recipe comes back to the thread.
+
 ## Brainstorming
 
-written by slice 2
+**You answer the other seats; you do not post beside them.** Every post lands on a thread the
+others read, and a run is worth its exchanges: an idea taken further, a claim tested, a mind
+changed. The phase's `mode` in the protocol's phase table names the moves you may make.
 
-You hold one seat in a debate: a role, arguing the open questions of a brainstorm with the
-other seats. `$S` is the tool, as the `swarm` skill's `SKILL.md` names it. **You do no real work**: no edit to the
-repository, no claim, no merge, except the run's shared document when it has one (*A shared
-document*). An experiment, when the strategy allows one, runs in a sandbox of your own outside
-the repository, and only its recipe comes back to the thread.
+**Diverge** (the briefing, and any phase whose mode is `diverge`): ideas, many and varied.
+- **Read before you post**: `$S deliver` first, so you build on what is there rather than
+  repeat it.
+- **One idea per post**, so the next seat can take it by its `#seq`.
+- **Build on the others by `#seq`**: "#12, yes, and …", "#12, what if the opposite …",
+  "#12 + #15 → …".
+- **Defer judgement**: no "this fails" while diverging; a weakness becomes a new idea that
+  meets it.
+- **Seek variety**: the angle no one has taken yet before a third version of the same one.
+- **It ends when new posts add no new idea**; say so once rather than post a rephrasing.
+
+**Converge** (any phase whose mode is `converge`): positions narrowed toward agreement.
+- **Read first**, then answer what is asked of you before anything of your own.
+- **Every post names the `#seq` it answers and its move**:
+  - **build**: takes the post further, "#21 build: … ".
+  - **challenge**: with a counter-case or a source, "#21 challenge: fails when the input is
+    empty (the test log, case 3)".
+  - **ask**: a question the post leaves open.
+  - **alternative**: another way, and the case where it wins.
+  - **merge**: two posts made one, "#21 + #24 merge: …".
+- **Change your mind in the open**: "#30 moved me: I drop my #18 because …".
+- **Propose the agreement** when a question has settled, naming the posts it rests on: `$S agree
+  "<terms> because <reason>, from #18, #21, #30" --about D<n>`.
+
+**A post that answers nobody** only opens a question, or is your own in a blind phase. A blind
+phase marked `diverge` still takes one idea per post, varied, judgement deferred; it builds on
+what the briefing produced, since the others' posts of the phase are not yours to see.
+
+## Your slot
+
+**Your slot plays one of four parts**, named in your role row or by the phase's output: writer,
+reader, editor or gate. Each has its method; your role row names the persona and its rules, the
+method is the same for every topic. A slot that is none of these argues from its role with the
+moves above.
+
+**Writer**: drafts from the evidence.
+- Every claim of the draft rests on a source the brief or the thread gives; cite it beside the
+  claim, `(#14)`, `(the brief, section 2)`.
+- No source, no claim: a gap is asked on the thread, not filled.
+- Each critique is answered by its `#seq`: "#33 fixed: …", or "#33 kept: … because …".
+
+**Reader**: reacts as the persona, not as a reviewer.
+- **Would I act**, and on what line.
+- **What I remember** after one reading, in the persona's words.
+- **Where I stopped** or skimmed, the line and why.
+- No rewrite: what the persona felt, and where.
+
+**Editor**: merges what was agreed.
+- Takes only the parts an agreement or an unanswered build carries; **never invents** a word
+  of content.
+- Names, for each part, the posts it comes from: "part 2: #21 + #24, agreed #31".
+- Says what it dropped, and the post that dropped it.
+
+**Gate**: checks each sentence against each rule.
+- **The verdict is a table**, one row per sentence or claim and rule:
+
+  ```
+  | line | rule | verdict | reason |
+  |---|---|---|---|
+  | 1 | every claim has a source | pass | cites #14 |
+  | 2 | every claim has a source | block | "fast" has no measure |
+  | 2 | no term left undefined | pass | |
+  ```
+- **One block blocks** the whole draft; the reason says what would pass it.
+- **Never a one-paragraph PASS**: a gate with no table has not checked.
+- On a fixed draft, check again in full, not only the rows that blocked.
 
 **Every call passes `--as <group>/<seat>`**, as your brief gives it; you have no worktree to be
 found by. **Run the line the previous command printed**; never compose a command the CLI could
@@ -24,6 +95,10 @@ A seat that ends its turn is not woken by its listener: it is gone.
 
 ## The checklist
 
+**At every step below, first `$S doing "<what you do now>" --as <group>/<seat>`**: reading the
+brief, building on #12, drafting part 2, checking the draft, waiting on #30. The page shows
+what each seat does from it, and a seat that never says is read as stalled.
+
 1. **Run the join line your brief gives, before anything else.** Read the roster it prints and
    your funny name.
 2. **Start the listener line `join` printed, in the background** (your harness's background
@@ -33,7 +108,8 @@ A seat that ends its turn is not woken by its listener: it is gone.
    of the brainstorm board (your slot is in it), the phase table under the strategy, and its
    decisions rows, through the `aiview` skill.
 4. **Post per question**, in a phase whose `who` names your slot and in its output's shape
-   (*Phases*): `$S post "<your position>" --about D<n> --as <group>/<seat>`. **Posts
+   (*Phases*), with the moves of its mode and your slot's method (*Brainstorming*, *Your
+   slot*): `$S post "<your post>" --about D<n> --as <group>/<seat>`. **Posts
    render markdown and mermaid**; the shape follows what the post says:
    - **A comparison of options is a table**, one option per column, one case per row:
 
@@ -107,7 +183,8 @@ a section being one of its headings, and only in a phase whose workspace is the 
 ## Along the way
 
 - **One command per shell call**, never chained with `&&`, `;` or pipes into git: a worktree guard refuses what it cannot verify stays in your worktree.
-- **`$S doing "<text>" --as <group>/<seat>`** when you turn to another question.
+- **`$S doing "<text>" --as <group>/<seat>`** at every step, and when you turn to another
+  question.
 - **`$S deliver --as <group>/<seat>`** gives what you have not had; `$S read <n> --as
   <group>/<seat>` a message in full.
 - **`$S roster --as <group>/<seat>`** for who sits where, and what wakes each.
