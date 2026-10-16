@@ -9070,6 +9070,7 @@ function wakes(m, me, subs, phase) {
   if (e && EVENTS[e].always) return true;
   if (phase && me.kind === "brainstorm" && m.run === me.run) {
     if (phase.blind && e === "phase-closed") return true;
+    if (e === "phase-opened" && me.slot != null && phase.who.includes(me.slot)) return true;
     if (!phase.blind && me.slot != null && phase.who.includes(me.slot)) return true;
   }
   if (!e) return false;

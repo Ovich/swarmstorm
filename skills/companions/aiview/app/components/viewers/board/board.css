@@ -202,7 +202,7 @@
 /* SL7: the agent strip (D7, D20) and the claims row; the page a column: tabs, strip, conversation, claims */
 /* the cards wrap onto as many rows as they need, never a horizontal scroll */
 /* two rows at most, the rest scrolled to: rows of one height so the cap is exact */
-.board .agent-strip { --row: 77px; flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); grid-auto-rows: var(--row); gap: 10px; padding: 12px 2px; max-height: calc(2 * var(--row) + 10px + 24px); overflow-y: auto; }
+.board .agent-strip { --row: 77px; flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(236px, calc((100% - 40px) / 5)), 1fr)); /* at most five cards a row */ grid-auto-rows: var(--row); gap: 10px; padding: 12px 2px; max-height: calc(2 * var(--row) + 10px + 24px); overflow-y: auto; }
 .board .agent-strip .card { min-width: 0; }
 .board .agent-strip.following .card[aria-pressed="false"] { opacity: .45; }
 .board .agent-strip .card.ended, .board .agent-strip .card.done { opacity: .55; }
