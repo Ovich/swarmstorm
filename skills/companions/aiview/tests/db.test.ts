@@ -69,14 +69,18 @@ test("register: pdf titles by filename, explicit kind", () => {
   assert.equal(d.title, "cv-live.pdf");
 });
 
-test("a swarm document lists with its kind and the swarm format, titled by its file", () => {
+test("a swarm document lists with its kind and the swarm format, titled Swarm board · <project>, the project's slug while it has no title (swarm-protocols D34)", () => {
   const abs = write("docs/2026-10-09-plan-run-7.swarm.json", JSON.stringify({ run: "7", url: "http://127.0.0.1:4777/run/7" }));
-  const d = index.register(abs);
+  const d = index.register(abs, { project: "charrette" });
   assert.equal(d.kind, "swarm");
-  assert.equal(d.title, "2026-10-09-plan-run-7.swarm.json");
+  assert.equal(d.title, "Swarm board · charrette");
+  assert.equal(d.file_path, "docs/2026-10-09-plan-run-7.swarm.json", "the file name stays the document's path");
   const listed = index.all().find((x) => x.id === d.id)!;
   assert.equal(listed.kind, "swarm");
   assert.equal(listed.format, "swarm");
+  assert.equal(listed.title, "Swarm board · charrette");
+  index.upsertProject("charrette", { title: "Charrette" });
+  assert.equal(index.get(d.id)!.title, "Swarm board · Charrette", "a renamed project follows");
 });
 
 test("all: newest created_at first, exists + format computed", () => {

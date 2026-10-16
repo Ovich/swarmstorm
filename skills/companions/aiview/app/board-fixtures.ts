@@ -55,6 +55,7 @@ const runner = (
   ended: string | null = null,
   on: string[] = [],
   lastCall: string = ended ?? joined,
+  lastAct: string = lastCall,
 ): SnapshotRunner => {
   const i = name.lastIndexOf("/");
   return {
@@ -73,6 +74,7 @@ const runner = (
     listening: false,
     on,
     lastCall: at(lastCall),
+    lastAct: at(lastAct),
   };
 };
 

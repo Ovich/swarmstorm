@@ -5,18 +5,18 @@ import { agents, archive, claimRows, conversation, feed, filters, flagAnswer, fl
 
 const AT = "2026-10-14T10:00:00Z";
 const run = (id: number, group: string, code: string, open = true): RunSummary => ({
-  run: id, kind: "plan", plan: group, group, code, title: `${group} title`, link: null, open, runners: 0, done: 1, of: 3,
+  run: id, kind: "plan", plan: group, group, code, title: `${group} title`, link: null, protocol: null, open, runners: 0, done: 1, of: 3,
 });
 const member = (group: string, slice: string, nick: string, state: SnapshotRunner["state"] = "working"): SnapshotRunner => ({
   runner: `${group}/${slice}`, nick, plan: group, slice, title: slice, doing: "", state, stale: false,
-  files: [], joined: AT, ended: null, calls: 0, listening: false, on: [], lastCall: AT,
+  files: [], joined: AT, ended: null, calls: 0, listening: false, on: [], lastCall: AT, lastAct: AT,
 });
 let seq = 0;
 const item = (runId: number, from: string, body: string, over: Partial<SnapshotEvent> = {}): SnapshotEvent => ({
   seq: ++seq, at: AT, kind: "msg", from, body, about: null, run: runId, channel: runId, ...over,
 });
 const board = (runs: RunSummary[], roster: SnapshotRunner[] = [], events: SnapshotEvent[] = [], files: BoardSnapshot["files"] = []): BoardSnapshot => ({
-  repo: "/r/.git", name: "r", runs, lock: null, roster, events, queues: {}, files, flags: [],
+  repo: "/r/.git", name: "r", runs, lock: null, roster, events, queues: {}, files, flags: [], phases: [],
 });
 
 // alpha (AL, run 1) and beta (BE, run 2) open, gamma (GA, run 3) closed
@@ -28,9 +28,12 @@ const ROSTER = [
   member("beta", "orchestrator", "Proud Lynx"),
   member("gamma", "orchestrator", "Wise Crow", "ended"),
 ];
-const bodies = (items: Item[]): string[] => items.map((i) => i.text);
-const one = (items: Item[], text: string): Item => {
-  const found = items.find((i) => i.text === text);
+/** The items a post or an event makes: every item but a phase's header (swarm-protocols S5.1). */
+type Posted = Exclude<Item, { kind: "phase" }>;
+const posted = (items: Item[]): Posted[] => items.filter((i): i is Posted => i.kind !== "phase");
+const bodies = (items: Item[]): string[] => posted(items).map((i) => i.text);
+const one = (items: Item[], text: string): Posted => {
+  const found = posted(items).find((i) => i.text === text);
   if (!found) throw new Error(`no item ${text}`);
   return found;
 };
@@ -121,7 +124,7 @@ describe("conversation: what an item is (D8, D16)", () => {
       item(1, "alpha/S1", "merged abc: rebase your branch onto it.", { kind: "event", event: "merged" }),
     ];
     const items = conversation(board(RUNS, ROSTER, events), { run: null, follow: null });
-    expect(items.map((i) => (i.kind === "event" ? ["event", null, null] : [i.kind, i.tier, i.word]))).toEqual([
+    expect(posted(items).map((i) => (i.kind === "event" ? ["event", null, null] : [i.kind, i.tier, i.word]))).toEqual([
       ["urgent", "act", "! urgent"],
       ["flag", "act", "⚑ flag · open"],
       ["quiet", "wait", "◷ quiet 12 min"],
@@ -129,7 +132,7 @@ describe("conversation: what an item is (D8, D16)", () => {
       ["message", "talk", null],
       ["event", null, null],
     ]);
-    expect(items.every((i) => i.tip !== null || (i.kind === "message"))).toBe(true);
+    expect(posted(items).every((i) => i.tip !== null || (i.kind === "message"))).toBe(true);
   });
 
   test("a flag settled by an agreement about its path reads decided; an endorsed agreement says so", () => {
@@ -144,7 +147,7 @@ describe("conversation: what an item is (D8, D16)", () => {
   test("consecutive messages of one member join; another member between them breaks the run", () => {
     const events = [item(1, "alpha/S1", "one"), item(1, "alpha/S1", "two"), item(2, "beta/S2", "three"), item(1, "alpha/S1", "four")];
     const items = conversation(board(RUNS, ROSTER, events), { run: null, follow: null });
-    expect(items.map((i) => (i.kind === "event" ? null : i.joined))).toEqual([false, true, false, false]);
+    expect(posted(items).map((i) => (i.kind === "event" ? null : i.joined))).toEqual([false, true, false, false]);
   });
 });
 

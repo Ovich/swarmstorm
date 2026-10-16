@@ -19,10 +19,10 @@ afterEach(cleanup);
 vi.stubGlobal("matchMedia", () => ({ matches: false }));
 
 const AT = "2026-10-14T10:00:00Z";
-const RUN: RunSummary = { run: 1, kind: "plan", plan: "alpha", group: "alpha", code: "AL", title: "Alpha", link: null, open: true, runners: 2, done: 0, of: 2 };
+const RUN: RunSummary = { run: 1, kind: "plan", plan: "alpha", group: "alpha", code: "AL", title: "Alpha", link: null, protocol: null, open: true, runners: 2, done: 0, of: 2 };
 const member = (slice: string, nick: string): SnapshotRunner => ({
   runner: `alpha/${slice}`, nick, plan: "alpha", slice, title: slice, doing: "", state: "working", stale: false,
-  files: [], joined: AT, ended: null, calls: 0, listening: false, on: [], lastCall: AT,
+  files: [], joined: AT, ended: null, calls: 0, listening: false, on: [], lastCall: AT, lastAct: AT,
 });
 let seq = 0;
 const item = (from: string, body: string, over: Partial<SnapshotEvent> = {}): SnapshotEvent => ({
@@ -41,7 +41,7 @@ const EVENTS = [
 ];
 const SNAP: BoardSnapshot = {
   repo: "/r/.git", name: "r", runs: [RUN], lock: null, roster: [member("S1", "Sleepy Otter"), member("S2", "Brave Badger"), member("orchestrator", "Calm Owl")],
-  events: EVENTS, queues: {}, files: [{ path: "a.ts", holders: ["alpha/S1"], interface: false }], flags: [],
+  events: EVENTS, queues: {}, files: [{ path: "a.ts", holders: ["alpha/S1"], interface: false }], flags: [], phases: [],
 };
 
 const show = () => {
