@@ -19,6 +19,8 @@ export interface ClaimsDeps {
   fold(s: string): string;
   slashes(rel: string): string;
   doingOf(id: number): string;
+  /** The run's shared document, whose sections a brainstorm run's seats claim (D9); null for none. */
+  documentOf(run: number): string | null;
 }
 
 export interface Claims {
@@ -58,7 +60,7 @@ type Row = Record<string, unknown>;
 type ClaimRow = { participant: number; kind: string; since: number };
 
 export function claimsOf(deps: ClaimsDeps): Claims {
-  const { db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf } = deps;
+  const { db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf, documentOf } = deps;
 
   /** A flag lives while a claim on its path does; a notice while both its holders' claims do. */
   const clearFlags = (): void => {
@@ -161,6 +163,37 @@ export function claimsOf(deps: ClaimsDeps): Claims {
     if (turn && turn.granted_at == null) db.prepare("UPDATE lock_requests SET granted_at = ? WHERE rowid = ?").run(at, Number(turn.id));
     else if (!turn || anew) db.prepare("INSERT INTO lock_requests (repo, participant, asked_at, granted_at) VALUES (?, ?, ?, ?)").run(p.repo, p.id, at, at);
   };
+  /** In a run whose kind has no file claims, the gate let `verb` through on a document (D9): the
+   *  claim key `<document>#<heading>` that `file` names, spelled as a live claim on that section
+   *  already stores it, the heading compared trimmed and case-insensitive (D22). Throws on another
+   *  path or on the bare document. */
+  const sectionKey = (me: Participant, file: string, verb: string): string => {
+    const document = documentOf(me.run)!;
+    const hash = file.indexOf("#");
+    const rel = relPath(me.repo, hash < 0 ? file : file.slice(0, hash));
+    const heading = hash < 0 ? "" : file.slice(hash + 1).trim();
+    if (!rel || fold(rel) !== fold(document) || !heading) throw new Error(`${verb}: claim a section of ${document}, as ${document}#<heading>`);
+    const wanted = heading.toLowerCase();
+    const prefix = fold(`${document}#`);
+    const held = (db.prepare("SELECT DISTINCT path FROM claims WHERE repo = ?").all(me.repo) as Row[])
+      .map((r) => String(r.path))
+      .find((x) => fold(x).startsWith(prefix) && x.slice(prefix.length).trim().toLowerCase() === wanted);
+    return held ?? `${document}#${heading}`;
+  };
+  /** A section has one holder (D21): claimed when free, refused naming its holder when held. */
+  const claimSection = (me: Participant, file: string): EditAllowed | EditHeld =>
+    transaction((): EditAllowed | EditHeld => {
+      const key = sectionKey(me, file, "claim");
+      const others = holdersOf(me.repo, key).filter((c) => c.participant !== me.id);
+      if (others.length) {
+        const holder = participantById(others[0].participant);
+        return { allowed: false, refusal: `${key} is held by ${holder.name} (${holder.nick}: ${doingOf(holder.id)}). A section has one holder: claim another, or wait for its release.` };
+      }
+      hold(me, key, "inside");
+      return { allowed: true, sharedWith: [], notice: null };
+    });
+  /** File claims are the kind's; otherwise the run claims sections of its document. */
+  const claimsFiles = (me: Participant): boolean => profileOf(me.kind).claims;
   const declared = (id: number): Declared[] => JSON.parse(String((db.prepare("SELECT files FROM participants WHERE id = ?").get(id) as Row).files)) as Declared[];
 
   return {
@@ -233,6 +266,8 @@ export function claimsOf(deps: ClaimsDeps): Claims {
     },
 
     checkEdit(me, file, opts = {}) {
+      // a section has no interface: the flag is ignored there
+      if (!claimsFiles(me)) return claimSection(me, file);
       const kind = opts.interface ? "interface" : "inside";
       const rel = relPath(me.repo, file);
       if (!rel) return { allowed: true, sharedWith: [], notice: null }; // outside the repository: no claim
@@ -308,7 +343,7 @@ export function claimsOf(deps: ClaimsDeps): Claims {
     },
 
     release(me, file) {
-      const rel = relPath(me.repo, file);
+      const rel = claimsFiles(me) ? relPath(me.repo, file) : sectionKey(me, file, "release");
       if (!rel) return;
       transaction(() => {
         const r = db.prepare("DELETE FROM claims WHERE repo = ? AND path = ? AND participant = ?").run(me.repo, rel, me.id);

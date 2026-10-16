@@ -22,6 +22,7 @@ const VALUE_FLAGS = new Set([
   "--blockers",
   "--role",
   "--link",
+  "--document",
   "--since",
 ]);
 /** Flags taking every value up to the next flag: `--files a b c`, or `--files "a,b,c"`. */

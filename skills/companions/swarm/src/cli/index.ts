@@ -22,7 +22,7 @@ const WAIT_UPKEEP_TICK_MS = 1000;
 
 const USAGE = [
   "usage: swarm <verb> [--json]        (swarm --help code: the claim and merge verbs)",
-  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator)",
+  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
   "          # --plan <slug> --slices <file.json>: the same as --kind plan --group <slug> --seats <file.json>",
   '          # the seats file: [{"id", "title", "role"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", …]}]',
   "  slice   <id> --run <id> --state ready|running|done|blocked      # (orchestrator)",
@@ -50,9 +50,10 @@ const USAGE = [
 
 /** The verbs of a kind with claims (a plan run's), apart from the core (D22). */
 const CODE_USAGE = [
-  "usage: swarm <verb> [--json]        the code verbs; refused on a run whose kind has no claims",
+  "usage: swarm <verb> [--json]        the code verbs; refused on a run whose kind has no claims, but claim and release in a brainstorm run opened with --document",
   "  claim   [--as <runner>] <path> [--interface] [--new]            # before editing a file: exit 0 claimed, 3 held until you post about it (the post claims it); --new: a file you create",
-  "  release [--as <runner>] <path>                                  # gives up a claim",
+  "  claim   --as <seat> <document>#<heading>                        # a brainstorm run with a document: one holder per section, exit 0 claimed, 3 held (names the holder)",
+  "  release [--as <runner>] <path>                                  # gives up a claim (<document>#<heading> for a section)",
   "  merge-lock --onto <branch> [--as <runner>]                      # one merge at a time per repository; claims or flags what your branch wrote unclaimed",
   "  merged  [--as <runner>] <sha> --files <path>...                 # releases the lock, tells who must rebase and who was refused the lock, names whom to tell of a resolved conflict",
 ].join("\n");
@@ -244,6 +245,18 @@ function resolveClaimPath(file: string): string {
   return fail(`no such file: ${here}${fromRoot && fromRoot !== here ? ` nor ${fromRoot}` : ""}; pass --new if you are creating it`);
 }
 
+/** What `claim` and `release` name: a file, or a section `<document>#<heading>` (D9) when the
+ *  path has a `#` and is no file, the document resolved and the section key repository-relative. */
+function claimTarget(spec: string): { target: string; shown: string } {
+  const hash = spec.indexOf("#");
+  if (hash > 0 && !fs.existsSync(path.resolve(spec))) {
+    const key = `${repoRelative(resolveClaimPath(spec.slice(0, hash)))}${spec.slice(hash)}`;
+    return { target: key, shown: key };
+  }
+  const abs = resolveClaimPath(spec);
+  return { target: abs, shown: repoRelative(abs) };
+}
+
 /** Repository-relative, forward slashes: what the board stores and every answer names. */
 function repoRelative(abs: string): string {
   const root = worktreeOf(process.cwd());
@@ -263,6 +276,12 @@ function parseFile(spec: string): Declared {
   const m = spec.match(/^(.*):(interface|inside)$/);
   const d = m ? { path: m[1], interface: m[2] === "interface" } : { path: spec, interface: false };
   return { ...d, path: repoRelative(resolveClaimPath(d.path)) };
+}
+
+/** `open --document`: the shared document, repository-relative, resolved as a claim's path is (D6). */
+function documentArg(): string | null {
+  const doc = args.flag("--document");
+  return doc === undefined ? null : repoRelative(resolveClaimPath(doc));
 }
 
 function readSlices(file: string): SliceSpec[] {
@@ -368,7 +387,7 @@ async function main(board: Board): Promise<void> {
       const { kind, group } = openKindAndGroup();
       const plan = group;
       const seatsFile = args.flag("--seats") ?? args.flag("--slices") ?? fail(`open: --seats <file.json> is required (or --slices)\n${USAGE}`);
-      const run = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, seats: readSlices(seatsFile) });
+      const run = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), seats: readSlices(seatsFile) });
       // the person watches the project's board in aiview, pinned first (plan D17, D30, D39)
       const doc = registerBoardDocument({ toolRoot: toolRoot(), cwd: process.cwd(), repo: run.repo });
       if (!doc.registered) {
@@ -541,9 +560,8 @@ async function main(board: Board): Promise<void> {
     case "claim": {
       const p = caller(board);
       const file = args.positional[0] ?? fail("claim: which path?");
-      const abs = resolveClaimPath(file);
-      const rel = repoRelative(abs);
-      const verdict = board.checkEdit(p, abs, { interface: args.has("--interface") });
+      const { target, shown: rel } = claimTarget(file);
+      const verdict = board.checkEdit(p, target, { interface: args.has("--interface") });
       // held (D41): exit 3, the runner posts about the path and claims again
       if (!verdict.allowed) process.exitCode = 3;
       emitHeard(p, verdict, () => {
@@ -559,9 +577,9 @@ async function main(board: Board): Promise<void> {
     case "release": {
       const p = caller(board);
       const file = args.positional[0] ?? fail("release: which path?");
-      const abs = resolveClaimPath(file);
-      board.release(p, abs);
-      emit({ runner: p.name, released: repoRelative(abs) }, `${p.name} released ${repoRelative(abs)}`);
+      const { target, shown } = claimTarget(file);
+      board.release(p, target);
+      emit({ runner: p.name, released: shown }, `${p.name} released ${shown}`);
       break;
     }
     case "merge-lock": {

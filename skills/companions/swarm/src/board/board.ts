@@ -41,6 +41,8 @@ export interface Run {
   group: string;
   title: string;
   link: string | null; // the plan document's URL, opaque (D44)
+  /** The shared document a brainstorm run's seats claim sections of (`<document>#<heading>`, D9), repository-relative; null for none. */
+  document: string | null;
   state: "open" | "closed";
   slices: Slice[];
 }
@@ -172,8 +174,9 @@ export type BoardSnapshot = {
 };
 
 export interface Board {
-  /** `kind` defaults to plan; throws on an unknown kind. The group is stored as the plan (D44). */
-  openRun(input: { repo: string; kind?: Kind; group: string; title: string; link?: string | null; seats: SeatSpec[] }): Run;
+  /** `kind` defaults to plan; throws on an unknown kind. The group is stored as the plan (D44).
+   *  `document`, repository-relative, opts a brainstorm run into section claims (D9); throws on a plan run or a path outside the repository. */
+  openRun(input: { repo: string; kind?: Kind; group: string; title: string; link?: string | null; document?: string | null; seats: SeatSpec[] }): Run;
   /** `done` also releases the slice runner's claims and lock: the orchestrator's way to free a stale runner. */
   setSliceState(run: RunId, slice: string, state: SliceState): void;
   /** A seat added mid-run (D60): after the last, `ready`; refused on an id already in the run, an
@@ -486,6 +489,8 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   // 1: written by the board itself in a runner's name (a flag, a merge notice), never a runner's own word
   upkeep("messages", "by_board", "by_board INTEGER NOT NULL DEFAULT 0");
   upkeep("runs", "link", "link TEXT");
+  // the shared document of a brainstorm run whose seats claim its sections (D9)
+  upkeep("runs", "document", "document TEXT");
   // a board event's data beside its text: a merged event's recipients (D11)
   upkeep("messages", "meta", "meta TEXT");
   // the branch a merge lands in, named by merge-lock --onto (D9)
@@ -586,6 +591,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     group: String(r.plan),
     title: String(r.title),
     link: r.link == null ? null : String(r.link),
+    document: r.document == null ? null : String(r.document),
     state: r.state === "closed" ? "closed" : "open",
     slices: (db.prepare("SELECT * FROM slices WHERE run = ? ORDER BY ord").all(Number(r.id)) as Row[]).map((s) => ({
       id: String(s.id),
@@ -682,10 +688,18 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     return board.read(seq);
   };
 
-  /** A code verb on a kind with no claims is refused before any write (D22, D25). */
+  /** The run's shared document (D9), null for none. */
+  const documentOf = (run: RunId): string | null => {
+    const r = db.prepare("SELECT document FROM runs WHERE id = ?").get(run) as Row | undefined;
+    return r?.document == null ? null : String(r.document);
+  };
+
+  /** A code verb on a kind with no claims is refused before any write (D22, D25); a run with a
+   *  document still lets claim and release through, on its sections (D9). */
   const gated = (p: Participant, verb: string): Participant => {
-    if (!profileOf(p.kind).claims) throw new Error(`${verb}: a ${p.kind} run has no claims`);
-    return p;
+    if (profileOf(p.kind).claims) return p;
+    if ((verb === "claim" || verb === "release") && documentOf(p.run) !== null) return p;
+    throw new Error(`${verb}: a ${p.kind} run has no claims`);
   };
 
   const live = (p: Participant): Participant => {
@@ -727,7 +741,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   };
 
   const doingOf = (id: number): string => String((db.prepare("SELECT doing FROM participants WHERE id = ?").get(id) as Row).doing) || "no note";
-  const claims = claimsOf({ db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf });
+  const claims = claimsOf({ db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf, documentOf });
   /** `fromWait`: a wait's own look, not a call of the runner's.
    *  `mentionsOnly`: only what mentions `p` or is urgent is taken and marked; the rest stays. */
   const deliverTo = (p: Participant, fromWait: boolean, mentionsOnly = false): Delivery => {
@@ -853,11 +867,19 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   };
 
   const board: Board = {
-    openRun({ repo, kind = "plan", group, title, link, seats }) {
+    openRun({ repo, kind = "plan", group, title, link, document, seats }) {
       const profile = profileOf(kind);
+      let shared: string | null = null;
+      if (document != null) {
+        if (profile.kind !== "brainstorm") throw new Error("open: --document is for a brainstorm run");
+        shared = relPath(repo, document);
+        if (!shared || shared.split("/").includes("..")) throw new Error(`open: --document ${document} is outside the repository`);
+      }
       const id = transaction(() => {
         // the group is stored as the plan (D44)
-        const r = db.prepare("INSERT INTO runs (repo, kind, plan, title, link, opened_at) VALUES (?, ?, ?, ?, ?, ?)").run(repo, profile.kind, group, title, link ?? null, now());
+        const r = db
+          .prepare("INSERT INTO runs (repo, kind, plan, title, link, document, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+          .run(repo, profile.kind, group, title, link ?? null, shared, now());
         const run = Number(r.lastInsertRowid);
         seats.forEach((s, i) => insertSlice(run, s, i));
         // a funny name as a member gets at join (plan D17)

@@ -165,7 +165,7 @@ function wakes(m, me, subs) {
 
 // src/board/claims.ts
 function claimsOf(deps) {
-  const { db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf } = deps;
+  const { db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf, documentOf } = deps;
   const clearFlags = () => {
     db.prepare("DELETE FROM flags WHERE NOT EXISTS (SELECT 1 FROM claims c WHERE c.repo = flags.repo AND c.path = flags.path)").run();
     db.prepare(
@@ -241,6 +241,28 @@ function claimsOf(deps) {
     if (turn && turn.granted_at == null) db.prepare("UPDATE lock_requests SET granted_at = ? WHERE rowid = ?").run(at, Number(turn.id));
     else if (!turn || anew) db.prepare("INSERT INTO lock_requests (repo, participant, asked_at, granted_at) VALUES (?, ?, ?, ?)").run(p.repo, p.id, at, at);
   };
+  const sectionKey = (me, file, verb) => {
+    const document = documentOf(me.run);
+    const hash = file.indexOf("#");
+    const rel = relPath(me.repo, hash < 0 ? file : file.slice(0, hash));
+    const heading = hash < 0 ? "" : file.slice(hash + 1).trim();
+    if (!rel || fold(rel) !== fold(document) || !heading) throw new Error(`${verb}: claim a section of ${document}, as ${document}#<heading>`);
+    const wanted = heading.toLowerCase();
+    const prefix = fold(`${document}#`);
+    const held = db.prepare("SELECT DISTINCT path FROM claims WHERE repo = ?").all(me.repo).map((r) => String(r.path)).find((x) => fold(x).startsWith(prefix) && x.slice(prefix.length).trim().toLowerCase() === wanted);
+    return held ?? `${document}#${heading}`;
+  };
+  const claimSection = (me, file) => transaction(() => {
+    const key = sectionKey(me, file, "claim");
+    const others = holdersOf(me.repo, key).filter((c) => c.participant !== me.id);
+    if (others.length) {
+      const holder = participantById(others[0].participant);
+      return { allowed: false, refusal: `${key} is held by ${holder.name} (${holder.nick}: ${doingOf(holder.id)}). A section has one holder: claim another, or wait for its release.` };
+    }
+    hold(me, key, "inside");
+    return { allowed: true, sharedWith: [], notice: null };
+  });
+  const claimsFiles = (me) => profileOf(me.kind).claims;
   const declared = (id) => JSON.parse(String(db.prepare("SELECT files FROM participants WHERE id = ?").get(id).files));
   return {
     clearFlags,
@@ -302,6 +324,7 @@ function claimsOf(deps) {
       });
     },
     checkEdit(me, file, opts = {}) {
+      if (!claimsFiles(me)) return claimSection(me, file);
       const kind = opts.interface ? "interface" : "inside";
       const rel = relPath(me.repo, file);
       if (!rel) return { allowed: true, sharedWith: [], notice: null };
@@ -365,7 +388,7 @@ function claimsOf(deps) {
       });
     },
     release(me, file) {
-      const rel = relPath(me.repo, file);
+      const rel = claimsFiles(me) ? relPath(me.repo, file) : sectionKey(me, file, "release");
       if (!rel) return;
       transaction(() => {
         const r = db.prepare("DELETE FROM claims WHERE repo = ? AND path = ? AND participant = ?").run(me.repo, rel, me.id);
@@ -1323,6 +1346,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
   upkeep("participants", "merged", "merged INTEGER NOT NULL DEFAULT 0");
   upkeep("messages", "by_board", "by_board INTEGER NOT NULL DEFAULT 0");
   upkeep("runs", "link", "link TEXT");
+  upkeep("runs", "document", "document TEXT");
   upkeep("messages", "meta", "meta TEXT");
   upkeep("merge_locks", "onto", "onto TEXT");
   upkeep("merge_locks", "reflog_mark", "reflog_mark INTEGER");
@@ -1401,6 +1425,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     group: String(r.plan),
     title: String(r.title),
     link: r.link == null ? null : String(r.link),
+    document: r.document == null ? null : String(r.document),
     state: r.state === "closed" ? "closed" : "open",
     slices: db.prepare("SELECT * FROM slices WHERE run = ? ORDER BY ord").all(Number(r.id)).map((s) => ({
       id: String(s.id),
@@ -1465,9 +1490,14 @@ async function openBoard(dbPath = SQLITE_PATH) {
     bump(p.repo);
     return board.read(seq);
   };
+  const documentOf = (run2) => {
+    const r = db.prepare("SELECT document FROM runs WHERE id = ?").get(run2);
+    return r?.document == null ? null : String(r.document);
+  };
   const gated = (p, verb) => {
-    if (!profileOf(p.kind).claims) throw new Error(`${verb}: a ${p.kind} run has no claims`);
-    return p;
+    if (profileOf(p.kind).claims) return p;
+    if ((verb === "claim" || verb === "release") && documentOf(p.run) !== null) return p;
+    throw new Error(`${verb}: a ${p.kind} run has no claims`);
   };
   const live = (p) => {
     const fresh = participantById(p.id);
@@ -1494,7 +1524,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     return null;
   };
   const doingOf = (id) => String(db.prepare("SELECT doing FROM participants WHERE id = ?").get(id).doing) || "no note";
-  const claims = claimsOf({ db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf });
+  const claims = claimsOf({ db, transaction, bump, now, lastSeq, participantById, isLive, insertMessage, relPath, fold, slashes, doingOf, documentOf });
   const deliverTo = (p, fromWait, mentionsOnly = false) => {
     const me = participantById(p.id);
     const named = (m) => mentions(m, me) || (m.kind === "agreement" || m.kind === "endorsement") && m.about != null && claims.holds(me, m.about);
@@ -1590,10 +1620,16 @@ async function openBoard(dbPath = SQLITE_PATH) {
     db.prepare("INSERT OR REPLACE INTO run_stats (run, repo, kind, closed_at, body) VALUES (?, ?, ?, ?, ?)").run(run2, String(r.repo), body.kind, String(r.closed_at), JSON.stringify(body));
   };
   const board = {
-    openRun({ repo, kind = "plan", group, title, link, seats }) {
+    openRun({ repo, kind = "plan", group, title, link, document, seats }) {
       const profile = profileOf(kind);
+      let shared = null;
+      if (document != null) {
+        if (profile.kind !== "brainstorm") throw new Error("open: --document is for a brainstorm run");
+        shared = relPath(repo, document);
+        if (!shared || shared.split("/").includes("..")) throw new Error(`open: --document ${document} is outside the repository`);
+      }
       const id = transaction(() => {
-        const r = db.prepare("INSERT INTO runs (repo, kind, plan, title, link, opened_at) VALUES (?, ?, ?, ?, ?, ?)").run(repo, profile.kind, group, title, link ?? null, now());
+        const r = db.prepare("INSERT INTO runs (repo, kind, plan, title, link, document, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(repo, profile.kind, group, title, link ?? null, shared, now());
         const run2 = Number(r.lastInsertRowid);
         seats.forEach((s, i) => insertSlice(run2, s, i));
         const orchestrator = db.prepare("INSERT INTO participants (run, slice, since_seq, joined_at, subs, nick) VALUES (?, ?, ?, ?, ?, ?)").run(
@@ -2146,6 +2182,7 @@ var VALUE_FLAGS = /* @__PURE__ */ new Set([
   "--blockers",
   "--role",
   "--link",
+  "--document",
   "--since"
 ]);
 var LIST_FLAGS = /* @__PURE__ */ new Set(["--files"]);
@@ -2351,7 +2388,7 @@ var asJson = args.has("--json");
 var WAIT_UPKEEP_TICK_MS = 1e3;
 var USAGE = [
   "usage: swarm <verb> [--json]        (swarm --help code: the claim and merge verbs)",
-  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator)",
+  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
   "          # --plan <slug> --slices <file.json>: the same as --kind plan --group <slug> --seats <file.json>",
   '          # the seats file: [{"id", "title", "role"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", \u2026]}]',
   "  slice   <id> --run <id> --state ready|running|done|blocked      # (orchestrator)",
@@ -2377,9 +2414,10 @@ var USAGE = [
   "a member is <group>/<seat>, the orchestrator <group>/orchestrator; without --as, the runner joined from this worktree"
 ].join("\n");
 var CODE_USAGE = [
-  "usage: swarm <verb> [--json]        the code verbs; refused on a run whose kind has no claims",
+  "usage: swarm <verb> [--json]        the code verbs; refused on a run whose kind has no claims, but claim and release in a brainstorm run opened with --document",
   "  claim   [--as <runner>] <path> [--interface] [--new]            # before editing a file: exit 0 claimed, 3 held until you post about it (the post claims it); --new: a file you create",
-  "  release [--as <runner>] <path>                                  # gives up a claim",
+  "  claim   --as <seat> <document>#<heading>                        # a brainstorm run with a document: one holder per section, exit 0 claimed, 3 held (names the holder)",
+  "  release [--as <runner>] <path>                                  # gives up a claim (<document>#<heading> for a section)",
   "  merge-lock --onto <branch> [--as <runner>]                      # one merge at a time per repository; claims or flags what your branch wrote unclaimed",
   "  merged  [--as <runner>] <sha> --files <path>...                 # releases the lock, tells who must rebase and who was refused the lock, names whom to tell of a resolved conflict"
 ].join("\n");
@@ -2518,6 +2556,15 @@ function resolveClaimPath(file) {
   if (args.has("--new")) return here;
   return fail(`no such file: ${here}${fromRoot && fromRoot !== here ? ` nor ${fromRoot}` : ""}; pass --new if you are creating it`);
 }
+function claimTarget(spec) {
+  const hash = spec.indexOf("#");
+  if (hash > 0 && !fs3.existsSync(path4.resolve(spec))) {
+    const key = `${repoRelative(resolveClaimPath(spec.slice(0, hash)))}${spec.slice(hash)}`;
+    return { target: key, shown: key };
+  }
+  const abs = resolveClaimPath(spec);
+  return { target: abs, shown: repoRelative(abs) };
+}
 function repoRelative(abs) {
   const root = worktreeOf(process.cwd());
   const rel = root ? path4.relative(root, abs) : abs;
@@ -2532,6 +2579,10 @@ function parseFile(spec) {
   const m = spec.match(/^(.*):(interface|inside)$/);
   const d = m ? { path: m[1], interface: m[2] === "interface" } : { path: spec, interface: false };
   return { ...d, path: repoRelative(resolveClaimPath(d.path)) };
+}
+function documentArg() {
+  const doc = args.flag("--document");
+  return doc === void 0 ? null : repoRelative(resolveClaimPath(doc));
 }
 function readSlices(file) {
   let raw;
@@ -2623,7 +2674,7 @@ ${USAGE}`);
       const plan = group;
       const seatsFile = args.flag("--seats") ?? args.flag("--slices") ?? fail(`open: --seats <file.json> is required (or --slices)
 ${USAGE}`);
-      const run2 = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, seats: readSlices(seatsFile) });
+      const run2 = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), seats: readSlices(seatsFile) });
       const doc = registerBoardDocument({ toolRoot: toolRoot(), cwd: process.cwd(), repo: run2.repo });
       if (!doc.registered) {
         console.error(`swarm: ${doc.reason}: the run is open; its board is read in aiview once aiview is installed and knows this project`);
@@ -2790,9 +2841,8 @@ ${USAGE}`);
     case "claim": {
       const p = caller(board);
       const file = args.positional[0] ?? fail("claim: which path?");
-      const abs = resolveClaimPath(file);
-      const rel = repoRelative(abs);
-      const verdict = board.checkEdit(p, abs, { interface: args.has("--interface") });
+      const { target, shown: rel } = claimTarget(file);
+      const verdict = board.checkEdit(p, target, { interface: args.has("--interface") });
       if (!verdict.allowed) process.exitCode = 3;
       emitHeard(p, verdict, () => {
         if (!verdict.allowed) return console.log(verdict.refusal);
@@ -2804,9 +2854,9 @@ ${USAGE}`);
     case "release": {
       const p = caller(board);
       const file = args.positional[0] ?? fail("release: which path?");
-      const abs = resolveClaimPath(file);
-      board.release(p, abs);
-      emit({ runner: p.name, released: repoRelative(abs) }, `${p.name} released ${repoRelative(abs)}`);
+      const { target, shown } = claimTarget(file);
+      board.release(p, target);
+      emit({ runner: p.name, released: shown }, `${p.name} released ${shown}`);
       break;
     }
     case "merge-lock": {
