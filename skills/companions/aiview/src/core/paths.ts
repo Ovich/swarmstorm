@@ -38,6 +38,9 @@ export function kindFromName(file: string): string {
   return parts.length >= 3 ? parts[parts.length - 2].toLowerCase() : "";
 }
 
+/** The swarm board's title, by the project it belongs to (D34). */
+export const swarmBoardTitle = (project: string): string => `Swarm board · ${project}`;
+
 export function titleOf(text: string, file: string): string {
   if (isSwarm(file)) return path.basename(file);
   const m = isHtml(file)

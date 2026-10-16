@@ -7,12 +7,14 @@ type Said = Exclude<Item, { kind: "event" | "phase" }>;
 type BoardEventItem = Extract<Item, { kind: "event" }>;
 type PhaseHeaderItem = Extract<Item, { kind: "phase" }>;
 
-/** A word that explains itself (D9): dotted-underlined, focusable, its tip read by `TipLayer`. */
-function TipWord({ word, tip, className }: { word: string; tip: string | null; className?: string }) {
-  if (!tip) return <span className={className}>{word}</span>;
+/** A word that explains itself (D9): dotted-underlined, focusable, its tip read by `TipLayer`.
+ *  A `#<n>` in it ("flag settled by #n") links to row n when shown, as in a post body (D33). */
+function TipWord({ word, tip, className, shown }: { word: string; tip: string | null; className?: string; shown?: ReadonlySet<number> }) {
+  const text = <RichText text={word} mentions={false} shown={shown} />;
+  if (!tip) return <span className={className}>{text}</span>;
   return (
     <span className={["tip", className].filter(Boolean).join(" ")} tabIndex={0} data-tip={tip}>
-      {word}
+      {text}
     </span>
   );
 }
@@ -35,7 +37,7 @@ function SaidItem({ item, fresh, seqs }: { item: Said; fresh: boolean; seqs: Rea
       {!item.joined && (
         <div className="head">
           <RunnerName name={item.from} />
-          {item.word && <TipWord word={item.word} tip={item.tip} className="what" />}
+          {item.word && <TipWord word={item.word} tip={item.tip} className="what" shown={seqs} />}
         </div>
       )}
       <div className="text">

@@ -385,7 +385,8 @@ function itemOf(snap: BoardSnapshot, e: SnapshotEvent, run: RunSummary, ctx: Men
   if (flagOf(e)) {
     const answer = flagAnswer(e, snap.events);
     if (answer.state === "settled") return said("settled", "decided", `⚑ flag settled by #${answer.seq}`, TIPS.settled, "settled");
-    return said("flag", "act", "⚑ flag · open", TIPS.flag, answer.state);
+    if (answer.state === "answered") return said("flag", "act", `⚑ flag answered by #${answer.seq}`, TIPS.flag, "answered");
+    return said("flag", "act", "⚑ flag · open", TIPS.flag, "open");
   }
   if (isQuiet(e)) {
     const minutes = /(\d+)\s*min/.exec(e.body)?.[1];

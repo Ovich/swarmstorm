@@ -8,11 +8,13 @@ import { resolveProject, type Project } from "./projects.ts";
 import {
   formatOf,
   isPdf,
+  isSwarm,
   kindFromName,
   projectRoot,
   readDoc,
   titleOf,
   toAbs,
+  swarmBoardTitle,
   toStored,
   type DocFormat,
 } from "./paths.ts";
@@ -200,8 +202,14 @@ export function openIndex(dbPath: string = SQLITE_PATH, root: string = STORE_ROO
   `);
   db.exec("DROP TABLE IF EXISTS revisions");
 
+  /** A project's display name: its title, else its slug. */
+  const projectNameOf = (slug: string): string =>
+    (db.prepare("SELECT title FROM projects WHERE slug = ?").get(slug) as { title: string | null } | undefined)?.title || slug;
+
+  /** The swarm board reads by its project, not its file name (D34), read at each load so a renamed project follows. */
   const parse = (row: Row): Document => ({
     ...row,
+    title: isSwarm(row.file_path) ? swarmBoardTitle(projectNameOf(row.project)) : row.title,
     tags: JSON.parse(row.tags) as string[],
     abs_path: toAbs(row.file_path, root),
   });

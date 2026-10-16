@@ -62,7 +62,7 @@ export function RunsTable({
           show: (
             <>
               {perFile.length > 0 && (
-                <span className="settled">
+                <span className="settled-marks">
                   {perFile.map((f) => (
                     <i key={f.path} className={f.agreement === null ? "no" : undefined} title={f.path} />
                   ))}
