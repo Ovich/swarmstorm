@@ -60,7 +60,7 @@ brief carries `--as <group>/<seat>` and the join line; a seat runs on the plugin
 
 ## Watching the thread
 
-- **Listen in the background from the open, to every event**: `$S wait --as <plan>/orchestrator`,
+- **Listen in the background from the open, to every event**: `$S wait --background --as <plan>/orchestrator`,
   without `--mentions`, started with the harness's background-task feature. A runner's `merged`
   and `end` mention nobody, and its report reaches you minutes after them. When it ends, read
   its output, act, and start again the command its first line names; empty, start it again.

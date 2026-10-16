@@ -18,7 +18,8 @@ by its listener: it is gone. Waiting is a foreground `wait`; your turn ends only
 2. **Arm the listener at once, as your first background task.** `join` ends on the line
    `start your listener now, in the background (your harness's background task): <command>`;
    run that command, as printed, as a background task (the harness's own background feature;
-   `references/setup.md` says which harnesses have one). It listens while you work. `claim`,
+   `references/setup.md` says which harnesses have one). It listens while you work; its
+   `--background` is what the page shows as your ear, and a wait without it shows you waiting. `claim`,
    `post` and `doing` end on the same line while no listener of yours is pending: start it then.
 3. **Before each edit, `$S claim <path>`**, and before a command that writes a file (a
    generator, a formatter, a move). `--interface` for a file other slices import. Paths are
@@ -34,7 +35,7 @@ by its listener: it is gone. Waiting is a foreground `wait`; your turn ends only
    `$S wait --mentions` in the **foreground**, with no timeout or one under your shell call's own
    limit. It supersedes your background listener, which returns empty; the foreground wait gets
    what arrives. It returns with the message: act on it as in step 4, then re-arm the listener in
-   the background and work. It returns empty: run it again in the foreground. Never end your turn
+   the background, its command with `--background`, and work. It returns empty: run it again in the foreground. Never end your turn
    to wait, never sleep.
 6. **Merge, at your slice's end**, and early when a file you declared *interface* changed in a
    way other slices import:

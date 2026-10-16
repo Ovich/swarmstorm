@@ -40,8 +40,9 @@ const USAGE = [
   "  endorse [--as <member>] <seq>                                   # backs an agreement; prints the endorsement's seq",
   "  read    <seq>",
   "  deliver [--as <member>]                                         # what you have not had: mentions in full, the rest one line",
-  "  wait    [--as <member>] [--timeout <ms>] [--mentions]           # blocks until a message for you, then says how to re-arm; nothing on timeout or end; a newer wait supersedes it",
+  "  wait    [--as <member>] [--timeout <ms>] [--mentions] [--background] # blocks until a message for you, then says how to re-arm; nothing on timeout or end; a newer wait supersedes it",
   "          # --mentions: only a mention of you, an urgent post or an event you subscribed to ends it; the rest stays for deliver",
+  "          # --background: your listener, run as a background task while you work (the page shows the ear); without it the page shows you waiting",
   "  roster  [--repo <path>]",
   "  end     [--as <member>]                                         # claims or flags what you wrote unclaimed, then releases your claims and the lock",
   "  status                                                          # data home, open runs",
@@ -208,9 +209,9 @@ const self = (): string[] => ["node", shellWord(process.argv[1].replace(/\\/g, "
 
 /** The line that starts a runner's listener: the exact command, --as included (D61). */
 const listenNow = (runner: string): string =>
-  `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--as", shellWord(runner)].join(" ")}`;
+  `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 
-/** A verb's output, then the listener line when the caller has no `wait --mentions` pending and has
+/** A verb's output, then the listener line when the caller has no `wait --background` pending and has
  *  not ended (D61), once per call; --json carries it as `next`. */
 /** One line per `@…` of `body` that names no member (D63): the closest active names, at most three. */
 const unmatchedLines = (board: Board, p: Participant, body: string): string[] => {
@@ -531,9 +532,11 @@ async function main(board: Board): Promise<void> {
       const timeout = raw === undefined ? undefined : Number(raw);
       if (timeout !== undefined && !(timeout >= 0)) fail(`--timeout takes milliseconds, got ${raw}`);
       const mentionsOnly = args.has("--mentions");
+      // the listener, run in the background while the member works; without it, a foreground wait (swarm-protocols D31)
+      const background = args.has("--background");
       // a run whose members all wait still gets its quiet and stale events: the wait keeps the upkeep going
       const upkeepTicks = setInterval(() => boardUpkeep(board), WAIT_UPKEEP_TICK_MS);
-      const d = withNext(p, await board.wait(p, { timeoutMs: timeout, mentionsOnly }).finally(() => clearInterval(upkeepTicks)));
+      const d = withNext(p, await board.wait(p, { timeoutMs: timeout, mentionsOnly, background }).finally(() => clearInterval(upkeepTicks)));
       if (d.superseded) {
         emit(d, "superseded by a newer wait"); // a newer wait of this runner gets what arrives (D64)
         break;
@@ -545,10 +548,13 @@ async function main(board: Board): Promise<void> {
       // the runner's next step, before the message: the exact command that re-arms this listener (D49)
       const again = [...self(), "wait"];
       if (mentionsOnly) again.push("--mentions");
+      if (background) again.push("--background");
       if (args.flag("--as")) again.push("--as", shellWord(args.flag("--as")!));
       if (raw !== undefined) again.push("--timeout", raw);
       if (asJson) again.push("--json");
-      const next = `answer on the thread if needed, then start this listener again, in the background while you work, in the foreground when you are waiting: ${again.join(" ")}`;
+      const next = background
+        ? `answer on the thread if needed, then start this listener again, in the background while you work: ${again.join(" ")}`
+        : `answer on the thread if needed, then wait again in the foreground while you are waiting, or add --background to it as your listener while you work: ${again.join(" ")}`;
       emit({ next, ...d }, () => {
         console.log(next);
         printDelivery(d);

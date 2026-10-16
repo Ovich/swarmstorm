@@ -18,7 +18,8 @@ A seat that ends its turn is not woken by its listener: it is gone.
 1. **Run the join line your brief gives, before anything else.** Read the roster it prints and
    your funny name.
 2. **Start the listener line `join` printed, in the background** (your harness's background
-   task).
+   task). Its `--background` marks it your listener; a foreground wait goes without it, and the page
+   shows you waiting.
 3. **Read your role, the protocol and the open questions**: your row in the strategy section
    of the brainstorm board (your slot is in it), the phase table under the strategy, and its
    decisions rows, through the `aiview` skill.
@@ -57,7 +58,7 @@ A seat that ends its turn is not woken by its listener: it is gone.
 8. **A mention from the orchestrator** (a relay from the person, a ruling, an interrupt) is
    acted on first.
 9. **The listener ended**: read its output; its first line is the command that re-arms it. Act,
-   then run that line again in the background.
+   then run that line again in the background, with `--background` (step 10's line goes without it).
 10. **Nothing to do**: `$S wait --mentions --as <group>/<seat>` in the **foreground**. It returns
     on a mention, on any post of an open phase whose `who` holds your slot, on a blind phase's
     close, or on an event you subscribed to: act as in step 9. Empty: run it again. Never end your

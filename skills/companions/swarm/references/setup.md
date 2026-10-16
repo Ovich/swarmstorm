@@ -23,7 +23,7 @@ auto mode:
 
 ## Harnesses that notify on a background task's end
 
-The listener (`$S wait --mentions` in the background) needs a harness that tells the agent when
+The listener (`$S wait --mentions --background` in the background) needs a harness that tells the agent when
 its background task ends. Read 2026-10-08:
 
 | Harness | Background task's end | Source |

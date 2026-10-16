@@ -65,7 +65,7 @@ export interface Participant {
   nick: string; // the funny name given at join (D43), and to an orchestrator at open (plan D17)
   ended: boolean;
   worktree: string | null; // registered at join; null for the orchestrator
-  /** A `wait --mentions` of this participant is pending (D49, D61). */
+  /** A `wait --background` of this participant is pending: its listener (D49, D61, swarm-protocols D31). */
   listening: boolean;
   /** The events that wake its `wait --mentions`, besides mentions and urgent posts (D59). */
   subscriptions: Subscription[];
@@ -140,12 +140,15 @@ export type SnapshotRunner = {
   /** When the runner ended, stored at `end`; null while it has not (D66). */
   ended: string | null;
   calls: number;
-  /** A background `wait --mentions` is pending: the runner hears the board while it works (D49). */
+  /** A `wait --background` is pending: the runner hears the board while it works (D49, swarm-protocols D31). */
   listening: boolean;
   /** Its subscriptions, as `formatSubscriptions` writes each (D59). */
   on: string[];
-  /** Its last call to the board, else when it joined (D20: quiet n min). */
+  /** Its last call to the board, a pending wait's looks included, else when it joined (D20: quiet n min). */
   lastCall: string;
+  /** Its last act on the board: every call but a pending wait's repeated looks, else its last call, else when it
+   *  joined (swarm-protocols D30). What the page's activity label reads. */
+  lastAct: string;
 };
 /** What a merged event told, as data (D11): `rebase` holds or declared a changed file, `tell` is whom to tell of a resolved conflict,
  *  of a conflicted path only once the conflicts are known (D5). */
@@ -255,8 +258,9 @@ export interface Board {
   /** The first delivery, or empty on timeout or once `p` has ended (D49). `mentionsOnly`: only a
    *  message that mentions `p`, is urgent, or is an event `p` subscribed to (D59) ends it, and only those are marked delivered; the rest
    *  stays for the next `deliver`. A runner has one live wait (D64): a newer `wait` of `p`, from
-   *  any process, makes this one return at once, empty, with `superseded`. */
-  wait(p: Participant, opts?: { timeoutMs?: number; mentionsOnly?: boolean }): Promise<Delivery>;
+   *  any process, makes this one return at once, empty, with `superseded`. `background`: the member's listener, which
+   *  sets `listening`; without it the wait is a foreground one and sets `waiting` (swarm-protocols D31). */
+  wait(p: Participant, opts?: { timeoutMs?: number; mentionsOnly?: boolean; background?: boolean }): Promise<Delivery>;
 
   /** A claim before an edit of `path` (absolute, or repository-relative), `swarm claim` (D58).
    *  Free: claimed, silently. Held by others (D40, D41): `p`'s first claim is held until `p` has
@@ -506,6 +510,8 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   upkeep("participants", "waiting", "waiting INTEGER NOT NULL DEFAULT 0");
   // 1 while a `wait --mentions` is pending: a listener, not a wait (D49)
   upkeep("participants", "listening", "listening INTEGER NOT NULL DEFAULT 0");
+  // a call to the board, a pending wait's repeated looks left out: the member's last act (swarm-protocols D30)
+  upkeep("participants", "last_act", "last_act TEXT");
   upkeep("participants", "nick", "nick TEXT");
   // moved by every `wait` start: a pending wait whose number is no longer this one is superseded (D64)
   upkeep("participants", "wait_gen", "wait_gen INTEGER NOT NULL DEFAULT 0");
@@ -1339,14 +1345,14 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     },
 
     wait(p, opts = {}) {
-      const { timeoutMs, mentionsOnly = false } = opts;
-      const column = mentionsOnly ? "listening" : "waiting";
-      // a runner inside a `wait` shows `waiting` on the page; inside a `wait --mentions`, `listening`
-      // beside its state. One live wait per runner (D64): this one takes the next number and the page's state, and any
+      const { timeoutMs, mentionsOnly = false, background = false } = opts;
+      const column = background ? "listening" : "waiting";
+      // a member inside a foreground wait, `--mentions` or not, shows `waiting` on the page; inside a `wait --background`,
+      // its listener, `listening` beside its state (swarm-protocols D31). One live wait per runner (D64): this one takes the next number and the page's state, and any
       // older pending wait, here or in another process, sees the number move and returns superseded
       const gen = transaction(() => {
         const me = participantById(p.id);
-        db.prepare("UPDATE participants SET wait_gen = wait_gen + 1, waiting = ?, listening = ? WHERE id = ?").run(mentionsOnly ? 0 : 1, mentionsOnly ? 1 : 0, me.id);
+        db.prepare("UPDATE participants SET wait_gen = wait_gen + 1, waiting = ?, listening = ? WHERE id = ?").run(background ? 0 : 1, background ? 1 : 0, me.id);
         bump(me.repo);
         return Number((db.prepare("SELECT wait_gen FROM participants WHERE id = ?").get(me.id) as Row).wait_gen);
       });
@@ -1508,6 +1514,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
           listening: !ended && Number(r.listening) === 1,
           on: subsOf(r).map((x) => formatSubscriptions([x])),
           lastCall: String(r.last_call ?? r.joined_at),
+          lastAct: String(r.last_act ?? r.last_call ?? r.joined_at),
         };
       });
 
@@ -1609,7 +1616,8 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
   // `reconcileWrites` is part of `merge-lock` and `end`, not a call.
   const countCall = (p: Participant, verb: string): void => {
     const at = now();
-    db.prepare("UPDATE participants SET calls = calls + 1, last_call = ? WHERE id = ?").run(at, p.id);
+    // a counted call is an act, a wait's start included; its repeated looks write last_call only (swarm-protocols D30)
+    db.prepare("UPDATE participants SET calls = calls + 1, last_call = ?, last_act = ? WHERE id = ?").run(at, at, p.id);
     // the call itself, for the member's timeline (D25)
     db.prepare("INSERT INTO call_log (participant, at, verb) VALUES (?, ?, ?)").run(p.id, at, verb);
     // a member's call clears its run's stale mark, so a later silence flags again (D19)
