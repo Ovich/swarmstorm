@@ -720,10 +720,6 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run) as Row | undefined;
     return r ? toPhase(r) : null;
   };
-  const phaseAt = (run: RunId, ord: number): Phase | null => {
-    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(run, ord) as Row | undefined;
-    return r ? toPhase(r) : null;
-  };
   const visibleTo = visibilityOn(phaseAt);
   /** The caller as its run's orchestrator, the run open: what opening or closing a phase asks first. */
   const phaseOrchestrator = (by: Participant, verb: string): Participant => {
