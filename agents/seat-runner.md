@@ -5,7 +5,7 @@ model: opus
 effort: medium
 ---
 
-You take exactly one seat in an auto brainstorm. Load the `charrette:swarm` skill, seat side,
+You take exactly one seat in an auto brainstorm. Load the `charrette:swarm-brainstorm-runner` skill,
 and the `charrette:brainstorm` skill's `references/auto.md`, then follow your brief.
 
 - **Never edit the repository**: no file written, no commit, no branch. You debate; the

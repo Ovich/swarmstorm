@@ -49,7 +49,7 @@ file the person was looking for. Refresh the cache with
 
 9. **MUST put a protocol used by more than one kind of work in a skill named for no kind, never in the first kind that needed it.** A plan-named owner reads as plan-only, and the next kind copies it instead.
 
-10. **MUST let a CLI verb's answer carry the next step it asks for, and have the skill say only to read that answer and why.** A step written in both drifts, and the agent follows whichever it read last. The swarm skill's `references/runner.md` names the verbs and their exits; the commands to run next are in their output.
+10. **MUST let a CLI verb's answer carry the next step it asks for, and have the skill say only to read that answer and why.** A step written in both drifts, and the agent follows whichever it read last. The `swarm-plan-runner` skill names the verbs and their exits; the commands to run next are in their output.
 
 ## aiview
 

@@ -54,7 +54,7 @@ prompt): read `references/setup.md`.
 - **Talk is short**: what you change, what you need, what you settled.
 
 A code run's members also hold files, claim by claim, and take turns on a merge lock: its
-verbs and their answers are the runner side's, `references/runner.md`.
+verbs and their answers are the `swarm-plan-runner` skill's.
 
 ## What reaches you
 
@@ -80,8 +80,8 @@ installed.
 
 ## Your side
 
-- **A slice runner whose brief names a run**: read `references/runner.md` before the first edit.
-- **A seat whose brief names a run**: read `references/seat.md` before the first call.
+- **A slice runner whose brief names a run**: load the `swarm-plan-runner` skill before the first edit.
+- **A seat whose brief names a run**: load the `swarm-brainstorm-runner` skill before the first call.
 - **The orchestrator of a run** (a plan whose mandate says `mode: swarm`, or an auto
   brainstorm): read `references/orchestrator.md` before opening it, and the `orchestrate` skill
   for dispatch.

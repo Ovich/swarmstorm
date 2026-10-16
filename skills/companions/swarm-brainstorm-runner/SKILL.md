@@ -1,7 +1,16 @@
+---
+name: swarm-brainstorm-runner
+description: "Use when taking one seat in an auto brainstorm whose brief names a swarm run: joining as the seat, following the phases, posting and agreeing on the thread, editing the run's shared document by section. Not for a slice runner (swarm-plan-runner) and not for the orchestrator (swarm)."
+---
+
 # The seat's side
 
+## Brainstorming
+
+written by slice 2
+
 You hold one seat in a debate: a role, arguing the open questions of a brainstorm with the
-other seats. `$S` is the tool, as `SKILL.md` names it. **You do no real work**: no edit to the
+other seats. `$S` is the tool, as the `swarm` skill's `SKILL.md` names it. **You do no real work**: no edit to the
 repository, no claim, no merge, except the run's shared document when it has one (*A shared
 document*). An experiment, when the strategy allows one, runs in a sandbox of your own outside
 the repository, and only its recipe comes back to the thread.

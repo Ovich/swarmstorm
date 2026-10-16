@@ -1,7 +1,12 @@
+---
+name: swarm-plan-runner
+description: "Use when carrying out one slice of a plan as a slice runner whose brief names a swarm run: joining the board, claiming files, listening, taking the merge lock and merging. Not for a seat in an auto brainstorm (swarm-brainstorm-runner), not for the orchestrator (swarm), and not for the slice's own work (execute-slice)."
+---
+
 # The runner's side
 
 You carry out one slice in your own worktree while other runners carry out theirs beside
-you. `$S` is the tool, as `SKILL.md` names it. Your brief names the run, the repository, and
+you. `$S` is the tool, as the `swarm` skill's `SKILL.md` names it. Your brief names the run, the repository, and
 the branch your slice merges into, `<target>` below.
 
 **You never end your turn while your slice is open.** A runner that ends its turn is not woken
@@ -18,7 +23,7 @@ by its listener: it is gone. Waiting is a foreground `wait`; your turn ends only
 2. **Arm the listener at once, as your first background task.** `join` ends on the line
    `start your listener now, in the background (your harness's background task): <command>`;
    run that command, as printed, as a background task (the harness's own background feature;
-   `references/setup.md` says which harnesses have one). It listens while you work; its
+   the `swarm` skill's `references/setup.md` says which harnesses have one). It listens while you work; its
    `--background` is what the page shows as your ear, and a wait without it shows you waiting. `claim`,
    `post` and `doing` end on the same line while no listener of yours is pending: start it then.
 3. **Before each edit, `$S claim <path>`**, and before a command that writes a file (a

@@ -2,7 +2,7 @@
 
 A swarm of role seats debates the questions on the swarm board under a **protocol**, phase by
 phase; you are the orchestrator and the board's only writer. The board's mechanics are the
-`swarm` skill's (orchestrator side for you, seat side for the seats); dispatch is the
+`swarm` skill's (orchestrator side) for you, the `swarm-brainstorm-runner` skill's for the seats; dispatch is the
 `orchestrate` skill's. In order:
 
 ## 1. The goal first
@@ -27,29 +27,34 @@ add topic personas to a slot. The same cast can run under any protocol. **A phas
 | who | the slot ids that speak in it |
 | wake | what wakes a seat in it, derived from visibility: `each post` in an open phase (seats in `who`), `at close` in a blind one; a mention always wakes |
 | visibility | `open`: seats see each other's posts as they land; `blind`: no seat sees another's post before the phase closes |
+| mode | the moves a seat may make: `diverge`, ideas built on each other by `#seq`, judgement deferred, variety sought; `converge`, positions narrowed toward agreement |
 | output | the shape of each post: one position per question, a full proposal, a bid, a verdict |
 | exit | what closes it, checkable on the thread; the phase's share of the budget closes it regardless |
 | workspace | `thread`, or `document` when the strategy opts into a shared document |
 
 **The six presets.** Each carries a label and a short description; the `skeptic` slot is in
-every one, as section 5 says. `N` is the strategy's exchanges.
+every one, as section 5 says. `N` is the strategy's exchanges. **Every protocol opens with a
+briefing phase**, open, every slot: the orchestrator posts the goal and the brief at its open,
+the seats diverge until new posts add no new idea; the protocol's own phases follow.
 
 **open floor**: free talk on every question at once, settled by agreement and the skeptic's
 endorsement. Fits a few seats (four or fewer) on questions that need back-and-forth; herds
 with many seats.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| debate | voices, skeptic | each post | open | positions with their source, agreements | every question agreed and endorsed, or escalated after N exchanges | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | voices, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| debate | voices, skeptic | each post | open | converge | positions with their source, agreements | every question agreed and endorsed, or escalated after N exchanges | thread |
 
 **rounds**: each seat states its position unseen, then all answer each other in the open;
 repeated for what is still open. Fits many seats, or when independent views matter more than
 speed; answers the herding of open talk.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| round k: positions | voices | at close | blind | one post per open question: position and source | every voice posted on every open question | thread |
-| round k: rebuttal | voices, skeptic | each post | open | replies naming the post they answer, agreements | every question agreed and endorsed, or N exchanges | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | voices, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| round k: positions | voices | at close | blind | diverge | one post per open question: position and source | every voice posted on every open question | thread |
+| round k: rebuttal | voices, skeptic | each post | open | converge | replies naming the post they answer, agreements | every question agreed and endorsed, or N exchanges | thread |
 
 Rounds repeat (k = 1, 2, 3 at most) for the questions still open; then the open ones escalate.
 
@@ -57,40 +62,44 @@ Rounds repeat (k = 1, 2, 3 at most) for the questions still open; then the open 
 the others review the merge. Fits a design or a document wanted whole rather than question by
 question.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| proposals | proposers | at close | blind | one full proposal each, sourced | every proposer posted | thread |
-| synthesis | synthesizer | each post | open | one merged proposal naming what it took from whom and what it dropped | the synthesis posted | thread, or document |
-| review | proposers, skeptic | each post | open | objections to the synthesis, then an agreement on it | the agreement endorsed, or N exchanges | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | proposers, synthesizer, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| proposals | proposers | at close | blind | diverge | one full proposal each, sourced | every proposer posted | thread |
+| synthesis | synthesizer | each post | open | converge | one merged proposal naming what it took from whom and what it dropped | the synthesis posted | thread, or document |
+| review | proposers, skeptic | each post | open | converge | objections to the synthesis, then an agreement on it | the agreement endorsed, or N exchanges | thread |
 
 **adversarial**: advocates make the case for each option unseen, critics attack in the open,
 a judge rules. Fits a choice between known options where one is favoured too easily.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| cases | advocates | at close | blind | the case for one option, sourced | every option has its case | thread |
-| cross-examination | advocates, critics | each post | open | an attack or a reply, each naming the claim it hits | N exchanges per option | thread |
-| verdict | judge, skeptic | each post | open | the verdict and its reasons as an agreement, a table when options are compared | the verdict endorsed by the skeptic | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | advocates, critics, judge, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| cases | advocates | at close | blind | diverge | the case for one option, sourced | every option has its case | thread |
+| cross-examination | advocates, critics | each post | open | converge | an attack or a reply, each naming the claim it hits | N exchanges per option | thread |
+| verdict | judge, skeptic | each post | open | converge | the verdict and its reasons as an agreement, a table when options are compared | the verdict endorsed by the skeptic | thread |
 
 **auction**: seats bid unseen for the questions they would answer best, the winners draft,
 all review. Fits many questions over seats of different expertise; keeps every seat off the
 same question.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| bids | bidders | at close | blind | per question: a bid (confidence 1-5, what the seat brings, its source) | every bidder bid | thread |
-| drafts | bidders | each post | open | an answer to each question won (the orchestrator posts the awards at the phase's open) | every awarded question answered | thread, or document |
-| review | bidders, skeptic | each post | open | objections, then agreements on the drafts | every question agreed and endorsed, or N exchanges | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | bidders, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| bids | bidders | at close | blind | diverge | per question: a bid (confidence 1-5, what the seat brings, its source) | every bidder bid | thread |
+| drafts | bidders | each post | open | converge | an answer to each question won (the orchestrator posts the awards at the phase's open) | every awarded question answered | thread, or document |
+| review | bidders, skeptic | each post | open | converge | objections, then agreements on the drafts | every question agreed and endorsed, or N exchanges | thread |
 
 **tournament**: candidate answers enter unseen, then meet in pairs until one stands. Fits a
 generative question with many possible answers (an approach, a name, a structure) and one
 wanted.
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| entries | entrants | at close | blind | one candidate each, sourced | every entrant entered | thread |
-| match k | judges, skeptic | each post | open | per pairing (the orchestrator posts the bracket at the open): the winner and why, a table | every pairing of the bracket decided | thread |
-| final | entrants, judges, skeptic | each post | open | an agreement on the winner, naming what it takes from the others | the agreement endorsed | thread |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| briefing | entrants, judges, skeptic | each post | open | diverge | ideas built on each other by `#seq`, judgement deferred | new posts add no new idea | thread |
+| entries | entrants | at close | blind | diverge | one candidate each, sourced | every entrant entered | thread |
+| match k | judges, skeptic | each post | open | converge | per pairing (the orchestrator posts the bracket at the open): the winner and why, a table | every pairing of the bracket decided | thread |
+| final | entrants, judges, skeptic | each post | open | converge | an agreement on the winner, naming what it takes from the others | the agreement endorsed | thread |
 
 Matches repeat (k = 1, 2, …) on the winners until one candidate stands.
 
@@ -108,9 +117,9 @@ six. Its format, one section per preset:
 
 slots: <slot id>, <slot id>, skeptic
 
-| name | who | wake | visibility | output | exit | workspace |
-|---|---|---|---|---|---|---|
-| <phase> | <slot ids> | each post · at close | open · blind | <shape> | <exit> | thread · document |
+| name | who | wake | visibility | mode | output | exit | workspace |
+|---|---|---|---|---|---|---|---|
+| <phase> | <slot ids> | each post · at close | open · blind | diverge · converge | <shape> | <exit> | thread · document |
 
 saved: <date>, from run <run id>
 ````
@@ -182,13 +191,13 @@ Every seat at once, as the `orchestrate` skill says, **each on the plugin's `sea
 it web or MCP tools only when the strategy's evidence lists them for that seat. Each brief:
 
 ```markdown
-Take seat `<seat id>` in run `<run id>` with the `swarm` skill, seat side.
+Take seat `<seat id>` in run `<run id>` with the `swarm-brainstorm-runner` skill.
 
 **Join**: `<the exact join command, --as included>`. **You**: `--as <group>/<seat id>` on every call.
 
 **Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill; your slot `<slot>`. **The protocol**: the phase table under the strategy; you speak in a phase whose `who` names your slot. **The questions**: its decisions rows with status open.
 
-**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **Document**: <none | `<path>`, edited section by section as the seat side says>.
+**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **Document**: <none | `<path>`, edited section by section as the `swarm-brainstorm-runner` skill says>.
 ```
 
 ## 8. While it runs
