@@ -157,12 +157,16 @@ function formatSubscriptions(subs) {
 function mentions(m, me) {
   return m.mentions.includes(me.name) || m.mentions.includes(`${me.plan}/*`);
 }
-function wakes(m, me, subs) {
+function wakes(m, me, subs, phase) {
   if (m.from === me.name) return false;
   if (mentions(m, me)) return true;
   const e = eventOf(m);
+  if (e && EVENTS[e].always) return true;
+  if (phase && me.kind === "brainstorm" && m.run === me.run) {
+    if (phase.blind && e === "phase-closed") return true;
+    if (!phase.blind && me.slot != null && phase.who.includes(me.slot)) return true;
+  }
   if (!e) return false;
-  if (EVENTS[e].always) return true;
   return subs.some((s) => s.event === e && (s.scope === "any" || m.run === me.run));
 }
 
@@ -1516,12 +1520,13 @@ async function openBoard(dbPath = SQLITE_PATH) {
     openedAt: String(r.opened_at),
     closedAt: r.closed_at == null ? null : String(r.closed_at)
   });
-  const openPhaseOf = (run2) => {
-    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run2);
-    return r ? toPhase(r) : null;
-  };
   const phaseAt = (run2, ord) => {
     const r = db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(run2, ord);
+    return r ? toPhase(r) : null;
+  };
+  const phasePostedIn = (m) => m.phase == null ? null : phaseAt(m.run, m.phase);
+  const openPhaseOf = (run2) => {
+    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run2);
     return r ? toPhase(r) : null;
   };
   const visibleTo = visibilityOn(phaseAt);
@@ -1592,7 +1597,10 @@ async function openBoard(dbPath = SQLITE_PATH) {
              AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.participant = ? AND d.seq = m.seq)
            ORDER BY m.seq`
       ).all(me.repo, Number(db.prepare("SELECT since_seq FROM participants WHERE id = ?").get(me.id).since_seq), me.id, me.id);
-      const woken = (r) => named(toMessage(r)) || wakes(toMessage(r), me, me.subscriptions);
+      const woken = (r) => {
+        const m = toMessage(r);
+        return named(m) || wakes(m, me, me.subscriptions, phasePostedIn(m));
+      };
       const heard = unseen.filter((r) => toMessage(r).run === me.run || woken(r)).filter((r) => visibleTo(toMessage(r), me));
       const rows = mentionsOnly ? heard.filter(woken) : heard;
       const mark = db.prepare("INSERT INTO deliveries (participant, seq) VALUES (?, ?)");
@@ -1615,7 +1623,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
         return rel ? { ...m, answer: `answer with an agreement on who changes what: swarm agree "<who changes what in ${rel}>" --about ${rel}` } : m;
       });
     });
-    const full = (m) => named(m) || mentionsOnly && wakes(m, me, me.subscriptions);
+    const full = (m) => named(m) || mentionsOnly && wakes(m, me, me.subscriptions, phasePostedIn(m));
     return {
       full: messages.filter(full),
       lines: messages.filter((m) => !full(m)).map(messageLine)
