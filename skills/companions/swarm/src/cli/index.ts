@@ -215,6 +215,17 @@ const phaseLine = (p: { ord: number; name: string; blind: boolean; who: string[]
   return `phase ${p.ord} ${p.name} is open, ${kind}; ${you}`;
 };
 
+/** When a delivery carries a phase opening, the member is told the open phase and whether it must act now (D38):
+ *  an event read as one line next to a phase close was taken for a reason to wait again. */
+const phaseAct = (board: Board, me: Participant, d: { full: Message[]; lines: string[] }): string | null => {
+  const opened = d.full.some((m) => m.event === "phase-opened") || d.lines.some((l) => / opened: /.test(l) && /phase \d+/.test(l));
+  if (!opened) return null;
+  const open = board.currentPhase(me.run);
+  if (!open) return null;
+  const yours = !!me.slot && open.who.includes(me.slot);
+  return phaseLine({ ord: open.ord, name: open.name, blind: open.blind, who: open.who, yours }, me.slot ?? null);
+};
+
 const listenNow = (runner: string): string =>
   `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 
@@ -534,7 +545,11 @@ async function main(board: Board): Promise<void> {
     case "deliver": {
       const me = caller(board);
       const d = withNext(me, board.deliver(me));
-      emit(d, () => printDelivery(d));
+      const act = phaseAct(board, me, d);
+      emit({ ...d, phase: act }, () => {
+        if (act) console.log(act);
+        printDelivery(d);
+      });
       break;
     }
     case "wait": {
@@ -566,7 +581,9 @@ async function main(board: Board): Promise<void> {
       const next = background
         ? `answer on the thread if needed, then start this listener again, in the background while you work: ${again.join(" ")}`
         : `answer on the thread if needed, then wait again in the foreground while you are waiting, or add --background to it as your listener while you work: ${again.join(" ")}`;
-      emit({ next, ...d }, () => {
+      const act = phaseAct(board, p, d);
+      emit({ next, ...d, phase: act }, () => {
+        if (act) console.log(act); // before the re-arm line: a phase that is yours is acted on first (D38)
         console.log(next);
         printDelivery(d);
       });

@@ -164,6 +164,7 @@ function wakes(m, me, subs, phase) {
   if (e && EVENTS[e].always) return true;
   if (phase && me.kind === "brainstorm" && m.run === me.run) {
     if (phase.blind && e === "phase-closed") return true;
+    if (e === "phase-opened" && me.slot != null && phase.who.includes(me.slot)) return true;
     if (!phase.blind && me.slot != null && phase.who.includes(me.slot)) return true;
   }
   if (!e) return false;
@@ -2646,6 +2647,14 @@ var phaseLine = (p, slot) => {
   const you = p.yours ? `your slot ${slot} is in it: act now` : `your slot ${slot ?? "(none)"} is not in it (${p.who.join(", ")}): wait for its close`;
   return `phase ${p.ord} ${p.name} is open, ${kind}; ${you}`;
 };
+var phaseAct = (board, me, d) => {
+  const opened = d.full.some((m) => m.event === "phase-opened") || d.lines.some((l) => / opened: /.test(l) && /phase \d+/.test(l));
+  if (!opened) return null;
+  const open = board.currentPhase(me.run);
+  if (!open) return null;
+  const yours = !!me.slot && open.who.includes(me.slot);
+  return phaseLine({ ord: open.ord, name: open.name, blind: open.blind, who: open.who, yours }, me.slot ?? null);
+};
 var listenNow = (runner) => `start your listener now, in the background (your harness's background task): ${[...self(), "wait", "--mentions", "--background", "--as", shellWord(runner)].join(" ")}`;
 var unmatchedLines = (board, p, body) => {
   const roster = board.roster(p.repo);
@@ -2925,7 +2934,11 @@ ${USAGE}`);
     case "deliver": {
       const me = caller(board);
       const d = withNext(me, board.deliver(me));
-      emit(d, () => printDelivery(d));
+      const act = phaseAct(board, me, d);
+      emit({ ...d, phase: act }, () => {
+        if (act) console.log(act);
+        printDelivery(d);
+      });
       break;
     }
     case "wait": {
@@ -2952,7 +2965,9 @@ ${USAGE}`);
       if (raw !== void 0) again.push("--timeout", raw);
       if (asJson) again.push("--json");
       const next = background ? `answer on the thread if needed, then start this listener again, in the background while you work: ${again.join(" ")}` : `answer on the thread if needed, then wait again in the foreground while you are waiting, or add --background to it as your listener while you work: ${again.join(" ")}`;
-      emit({ next, ...d }, () => {
+      const act = phaseAct(board, p, d);
+      emit({ next, ...d, phase: act }, () => {
+        if (act) console.log(act);
         console.log(next);
         printDelivery(d);
       });

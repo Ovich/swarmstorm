@@ -209,3 +209,13 @@ test("join-without-phase: no phase line and phase null when none is open", () =>
   assert.equal(JSON.parse(j.stdout).phase, null);
   assert.doesNotMatch(run("join", "--run", id, "--seat", "skeptic", "--doing", "early").stdout, /^phase /m);
 });
+
+test("wait-names-the-phase-to-act-on: a delivery carrying a phase opening says whether the seat acts now (D38)", () => {
+  const id = String(debate());
+  assert.equal(run("phase", "open", "pitches", "--blind", "--who", "proposer", ...ORCHESTRATOR).status, 0);
+  const advocate = run("deliver", ...ADVOCATE);
+  assert.match(advocate.stdout, /^phase 1 pitches is open, blind[^\n]*your slot proposer is in it: act now/m);
+  const skeptic = run("deliver", ...SKEPTIC, "--json");
+  assert.match(JSON.parse(skeptic.stdout).phase, /your slot critic is not in it/);
+  void id;
+});
