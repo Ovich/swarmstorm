@@ -108,7 +108,7 @@ function toStored(abs, root) {
   const rel = path3.relative(root, abs);
   return rel && !rel.startsWith("..") && !path3.isAbsolute(rel) ? rel.split(path3.sep).join("/") : abs;
 }
-var isHtml, isPdf, isSwarm, formatOf, projectRoot, readDoc, toAbs;
+var isHtml, isPdf, isSwarm, formatOf, swarmBoardTitle, projectRoot, readDoc, toAbs;
 var init_paths = __esm({
   "src/core/paths.ts"() {
     "use strict";
@@ -116,6 +116,7 @@ var init_paths = __esm({
     isPdf = (file) => /\.pdf$/i.test(file);
     isSwarm = (file) => /\.swarm\.json$/i.test(file);
     formatOf = (file) => isHtml(file) ? "html" : isPdf(file) ? "pdf" : isSwarm(file) ? "swarm" : "markdown";
+    swarmBoardTitle = (project) => `Swarm board \xB7 ${project}`;
     projectRoot = (file) => path3.basename(repoRootOf(path3.dirname(file)));
     readDoc = (p) => fs2.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
     toAbs = (stored, root) => path3.isAbsolute(stored) ? stored : path3.resolve(root, ...stored.split("/"));
@@ -177,8 +178,10 @@ function openIndex(dbPath = SQLITE_PATH, root = STORE_ROOT) {
     )
   `);
   db.exec("DROP TABLE IF EXISTS revisions");
+  const projectNameOf = (slug) => db.prepare("SELECT title FROM projects WHERE slug = ?").get(slug)?.title || slug;
   const parse2 = (row) => ({
     ...row,
+    title: isSwarm(row.file_path) ? swarmBoardTitle(projectNameOf(row.project)) : row.title,
     tags: JSON.parse(row.tags),
     abs_path: toAbs(row.file_path, root)
   });
