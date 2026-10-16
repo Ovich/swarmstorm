@@ -25,14 +25,14 @@ const cli = (cwd: string, ...argv: string[]): string => {
 };
 /** The claim's own answer: the listener line a runner with no listener gets last (D61), checked
  *  present and taken off; `answerJson` does the same with `next`, its --json form. */
-const LISTENER = /^start your listener now, in the background \(your harness's background task\): node \S+ wait --mentions --as \S+\n$/m;
+const LISTENER = /^start your listener now, in the background \(your harness's background task\): node \S+ wait --mentions --background --as \S+\n$/m;
 const answer = (stdout: string): string => {
   assert.match(stdout, LISTENER);
   return stdout.replace(LISTENER, "");
 };
 const answerJson = (stdout: string): Record<string, unknown> => {
   const { next, ...rest } = JSON.parse(stdout);
-  assert.match(next, /wait --mentions --as /);
+  assert.match(next, /wait --mentions --background --as /);
   return rest;
 };
 const git = (cwd: string, ...argv: string[]): void => {

@@ -118,8 +118,8 @@ test("open posts the opened event with the run, naming kind, group and title: a 
   assert.equal(opened[0].run, run.id);
   assert.equal(opened[0].body, `run ${run.id} opened: brainstorm beta, Beta topic`);
   const { wakes } = await import("../src/board/events.ts");
-  assert.ok(wakes(board.read(opened[0].seq), watcher, [{ event: "opened", scope: "any" }]));
-  assert.ok(!wakes(board.read(opened[0].seq), watcher, [{ event: "opened", scope: "run" }]));
+  assert.ok(wakes(board.read(opened[0].seq), watcher, [{ event: "opened", scope: "any" }], null));
+  assert.ok(!wakes(board.read(opened[0].seq), watcher, [{ event: "opened", scope: "run" }], null));
 });
 
 test("close posts the closed event with the run it closes: a member of another run subscribed to any:closed wakes (D67)", async () => {
@@ -133,7 +133,7 @@ test("close posts the closed event with the run it closes: a member of another r
   assert.equal(closed[0].run, run.id);
   const { wakes } = await import("../src/board/events.ts");
   const m = board.read(closed[0].seq);
-  assert.ok(wakes(m, watcher, [{ event: "closed", scope: "any" }]));
+  assert.ok(wakes(m, watcher, [{ event: "closed", scope: "any" }], null));
   assert.ok(board.deliver(watcher).lines.some((l) => l.includes(`run ${run.id} closed`)));
 });
 

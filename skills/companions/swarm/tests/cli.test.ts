@@ -335,7 +335,7 @@ test("wait prints, before the message, the line that re-arms it with the exact c
   const script = CLI.replace(/\\/g, "/");
   assert.equal(
     hint,
-    `answer on the thread if needed, then start this listener again, in the background while you work, in the foreground when you are waiting: node ${script} wait --mentions --as review-tool/S5 --timeout 5000`,
+    `answer on the thread if needed, then wait again in the foreground while you are waiting, or add --background to it as your listener while you work: node ${script} wait --mentions --as review-tool/S5 --timeout 5000`,
   );
   assert.match(message.join("\n"), /review-tool\/S3[^\n]*\n@S5 your turn/);
   // the command it names runs as written: nothing more for S5, so it times out, silent
@@ -345,7 +345,7 @@ test("wait prints, before the message, the line that re-arms it with the exact c
 });
 
 const LISTEN = (runner: string): string =>
-  `start your listener now, in the background (your harness's background task): node ${CLI.replace(/\\/g, "/")} wait --mentions --as ${runner}`;
+  `start your listener now, in the background (your harness's background task): node ${CLI.replace(/\\/g, "/")} wait --mentions --background --as ${runner}`;
 
 test("join ends on the line that starts the listener, the exact command with --as; --json carries it as next (D61)", () => {
   const id = String(openRun());
@@ -381,7 +381,7 @@ test("merged ends, for each merged path another runner holds or held, on the lin
   assert.equal(run("merged", ...s5, "fed789", "--files", "src/mine.ts", "src/nobody.ts").stdout, "merged fed789: lock released\n");
 });
 
-test("claim, post and doing end on the listener line while no listener is pending, and not while one is (D61)", async () => {
+test("claim, post and doing end on the listener line while no background listener is pending, and not while one is (D61, swarm-protocols D31)", async () => {
   const id = String(openRun());
   run("join", "--run", id, "--slice", "S5", "--doing", "y");
   const as = ["--as", "review-tool/S5"];
@@ -394,7 +394,7 @@ test("claim, post and doing end on the listener line while no listener is pendin
   }
   assert.equal(JSON.parse(run("post", ...as, "again", "--json").stdout).next, LISTEN("review-tool/S5"));
 
-  const child = spawn(process.execPath, [CLI, "wait", "--mentions", ...as, "--timeout", "15000"], { cwd: repo, env: env() });
+  const child = spawn(process.execPath, [CLI, "wait", "--mentions", "--background", ...as, "--timeout", "15000"], { cwd: repo, env: env() });
   const exited = new Promise<number | null>((resolve) => child.on("exit", resolve));
   try {
     await new Promise((r) => setTimeout(r, 1500)); // the child is up and listening
@@ -669,7 +669,7 @@ test("a seat joining from the shared checkout is told its --as and its next comm
     assert.ok(lines.some((l) => l.includes(` ${verb} `) && l.includes("--as idea/architect")), `${verb} line with --as`);
   }
   assert.doesNotMatch(r.stdout, /--slice/);
-  assert.match(lines.at(-1)!, /^start your listener now.* wait --mentions --as idea\/architect$/);
+  assert.match(lines.at(-1)!, /^start your listener now.* wait --mentions --background --as idea\/architect$/);
   const json = JSON.parse(run("join", "--run", String(id), "--seat", "skeptic", "--doing", "doubting", "--json").stdout);
   assert.equal(json.as, "idea/skeptic");
   assert.equal(json.commands.length, 4);
@@ -787,7 +787,7 @@ test("join --on with an unknown event exits 1 listing the known ones; --on store
   const id = openBrainstorm();
   const bad = joinSeat(id, "architect", "--on", "agreed");
   assert.equal(bad.status, 1);
-  assert.match(bad.stderr, /unknown event agreed: the events are agreement, endorsement, merged, joined, ended, stale, quiet, back, opened, closed, urgent, flag/);
+  assert.match(bad.stderr, /unknown event agreed: the events are agreement, endorsement, merged, joined, ended, stale, quiet, back, opened, closed, urgent, phase-opened, phase-closed, flag/);
   const ok = joinSeat(id, "architect", "--on", "agreement,any:merged");
   assert.equal(ok.status, 0, ok.stderr);
   const roster = run("roster");

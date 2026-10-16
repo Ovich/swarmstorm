@@ -20,7 +20,7 @@ test("parseSubscriptions reads scopes and refuses an unknown name, listing the k
   ]);
   assert.deepEqual(parseSubscriptions("main:merged"), [{ event: "merged", scope: "any" }]); // the old spelling reads as any:
   assert.deepEqual(parseSubscriptions(["agreement", "agreement"]), [{ event: "agreement", scope: "run" }]);
-  assert.throws(() => parseSubscriptions("agreed"), /unknown event agreed: the events are agreement, endorsement, merged, joined, ended, stale, quiet, back, opened, closed, urgent, flag$/);
+  assert.throws(() => parseSubscriptions("agreed"), /unknown event agreed: the events are agreement, endorsement, merged, joined, ended, stale, quiet, back, opened, closed, urgent, phase-opened, phase-closed, flag$/);
   assert.equal(formatSubscriptions(parseSubscriptions("agreement,any:merged")), "agreement, any:merged");
 });
 
@@ -35,16 +35,16 @@ test("eventOf: the stored name, else derived from kind; an old row and a plain p
 
 test("wakes: a mention, urgent, a subscribed event in its scope; not another run, not unsubscribed", () => {
   const run = parseSubscriptions("agreement");
-  assert.ok(wakes(msg({ mentions: ["idea/skeptic"] }), me, []));
-  assert.ok(wakes(msg({ mentions: ["idea/*"] }), me, []));
-  assert.ok(wakes(msg({ kind: "urgent" }), me, []));
+  assert.ok(wakes(msg({ mentions: ["idea/skeptic"] }), me, [], null));
+  assert.ok(wakes(msg({ mentions: ["idea/*"] }), me, [], null));
+  assert.ok(wakes(msg({ kind: "urgent" }), me, [], null));
   assert.ok(EVENTS.urgent.always);
-  assert.ok(wakes(msg({ kind: "agreement" }), me, run));
-  assert.ok(!wakes(msg({ kind: "agreement" }), me, []));
-  assert.ok(!wakes(msg({ kind: "agreement", run: 8 }), me, run));
-  assert.ok(wakes(msg({ kind: "agreement", run: 8 }), me, parseSubscriptions("any:agreement")));
-  assert.ok(!wakes(msg({ mentions: ["other/*"], run: 8 }), me, [])); // another run's @swarm
-  assert.ok(!wakes(msg({ kind: "agreement", from: "idea/skeptic" }), me, run)); // one's own
+  assert.ok(wakes(msg({ kind: "agreement" }), me, run, null));
+  assert.ok(!wakes(msg({ kind: "agreement" }), me, [], null));
+  assert.ok(!wakes(msg({ kind: "agreement", run: 8 }), me, run, null));
+  assert.ok(wakes(msg({ kind: "agreement", run: 8 }), me, parseSubscriptions("any:agreement"), null));
+  assert.ok(!wakes(msg({ mentions: ["other/*"], run: 8 }), me, [], null)); // another run's @swarm
+  assert.ok(!wakes(msg({ kind: "agreement", from: "idea/skeptic" }), me, run, null)); // one's own
 });
 
 test("the agreement row gives a seat its back-it line, and nothing to a plan runner", () => {

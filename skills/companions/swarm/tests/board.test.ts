@@ -206,18 +206,18 @@ test("a newer wait of a runner, from another process, supersedes the older: it r
   assert.deepEqual(board.deliver(s5), { full: [], lines: [] }, "the message was taken by the newer wait only");
 });
 
-test("a superseded wait leaves the newer one's state: listening while a mentions wait is pending, waiting for a plain one", async () => {
+test("a superseded wait leaves the newer one's state: listening while a background wait is pending, waiting for a foreground one (swarm-protocols D31)", async () => {
   const { s5 } = twoRunners();
   const watcher = await another();
   const s5Of = () => watcher.snapshot(REPO).roster.find((r) => r.runner === s5.name)!;
-  const listener = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
-  const foreground = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400 });
+  const listener = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true, background: true });
+  const foreground = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400, mentionsOnly: true });
   assert.equal((await listener).superseded, true);
   assert.deepEqual([s5Of().state, s5Of().listening], ["waiting", false]);
   await foreground;
   assert.deepEqual([s5Of().state, s5Of().listening], ["working", false]);
   const first = board.wait(s5, { timeoutMs: 10_000, mentionsOnly: true });
-  const second = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400, mentionsOnly: true });
+  const second = watcher.wait(watcher.participant(s5.name)!, { timeoutMs: 400, mentionsOnly: true, background: true });
   assert.equal((await first).superseded, true);
   assert.deepEqual([s5Of().state, s5Of().listening], ["working", true]);
   await second;
@@ -561,7 +561,7 @@ test("a plan merge of an interface file never mentions a brainstorm seat subscri
   assert.ok(!board.read(event.seq).mentions.includes("topic/*"), "the seat's run is not @all-ed");
   assert.notEqual(event.channel, "main");
   const { wakes } = await import("../src/board/events.ts");
-  assert.equal(wakes(board.read(event.seq), seat, []), false);
+  assert.equal(wakes(board.read(event.seq), seat, [], null), false);
   assert.equal(board.deliver(seat).full.length, 0);
 });
 
@@ -638,19 +638,21 @@ test("a runner's state: ended, done, waiting", async () => {
   assert.equal(by[s3.name], "done");
 });
 
-test("a pending mentions-only wait is listening, the state still working; a plain wait is waiting", async () => {
+test("a pending background wait is listening, the state still working; a foreground wait, --mentions or not, is waiting (swarm-protocols D31)", async () => {
   const { s5 } = twoRunners();
   const watcher = await another();
   const s5Of = () => watcher.snapshot(REPO).roster.find((r) => r.runner === s5.name)!;
   assert.equal(s5Of().listening, false);
-  const listening = board.wait(s5, { timeoutMs: 300, mentionsOnly: true });
+  const listening = board.wait(s5, { timeoutMs: 300, mentionsOnly: true, background: true });
   assert.deepEqual([s5Of().state, s5Of().listening], ["working", true]);
   await listening;
   assert.equal(s5Of().listening, false);
-  const waiting = board.wait(s5, { timeoutMs: 300 });
-  assert.deepEqual([s5Of().state, s5Of().listening], ["waiting", false]);
-  await waiting;
-  assert.equal(s5Of().state, "working");
+  for (const mentionsOnly of [true, false]) {
+    const waiting = board.wait(s5, { timeoutMs: 300, mentionsOnly });
+    assert.deepEqual([s5Of().state, s5Of().listening], ["waiting", false], `mentionsOnly ${mentionsOnly}`);
+    await waiting;
+    assert.equal(s5Of().state, "working");
+  }
 });
 
 test("a closed run stays in repos() within the retention, however many closed after it (D46)", () => {
