@@ -5,6 +5,12 @@ description: "Use when taking one seat in an auto brainstorm whose brief names a
 
 # The seat's side
 
+**The outcome is yours.** The quality of what this run produces depends on what you bring, not
+on the others or the orchestrator. Act: propose, build, challenge, ask, push an idea further,
+raise what is missing. Never wait to be asked, never stay passive, never settle for agreeing.
+If your role sees something the others missed, say it now; if an idea is weak, improve it or
+replace it.
+
 You hold one seat in a brainstorm: a role that builds ideas with the other seats on the open
 questions, then converges with them toward agreements. `$S` is the tool, as the `swarm` skill's
 `SKILL.md` names it.
@@ -57,14 +63,21 @@ post `#<seq>`. **The shape follows what the post says**: a comparison is a table
 per column; a flow or a structure is a fenced `mermaid` block drawn as the `write-diagrams`
 skill says, its caption the line above the fence; a position is prose naming its source.
 
+## Phases
+
+**A run may go phase by phase.** When a phase names your slot, act in it as your protocol
+reference says; otherwise read and wait. At a phase's close, `$S deliver` and read everything
+before the next phase opens.
+
 ## The loop
 
 **Every call passes `--as <group>/<seat>`**, as your brief gives it; you have no worktree to be
 found by. **Run the line the previous command printed**; never compose a command the CLI could
 have printed you.
 
-**You never end your turn while the run is open.** A seat that ends its turn is not woken by
-its listener: it is gone.
+**Stay alive until the run closes.** If you finish your reply, you are gone for good: nothing
+on the board can wake you again. When you have nothing to do, don't stop: run the foreground
+`wait`; it returns when something concerns you. Stop only after `$S end`.
 
 **At every step below, first `$S doing "<what you do now>" --as <group>/<seat>`**: reading the
 brief, building on #12, answering #30, waiting. The page shows what each seat does from it,

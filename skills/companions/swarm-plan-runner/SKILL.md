@@ -9,6 +9,11 @@ You carry out one slice in your own worktree while other runners carry out their
 you. `$S` is the tool, as the `swarm` skill's `SKILL.md` names it. Your brief names the run, the repository, and
 the branch your slice merges into, `<target>` below.
 
+A plan in swarm mode: its slices each run in a worktree of its own. Without `--as`, the CLI
+is the runner that joined from the worktree it runs in. A code run's members also hold files,
+claim by claim, and take turns on a merge lock: its verbs and their answers are the
+`swarm-plan-runner` skill's.
+
 **You never end your turn while your slice is open.** A runner that ends its turn is not woken
 by its listener: it is gone. Waiting is a foreground `wait`; your turn ends only after `$S end`.
 
