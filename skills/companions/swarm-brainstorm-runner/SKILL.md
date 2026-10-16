@@ -26,23 +26,40 @@ Anything your brief does not grant you is not yours to touch.
 
 ## Brainstorming
 
-**A brainstorm processes ideas one at a time, each to an agreement.** The orchestrator leads:
-it gives the floor to one seat, and that seat's idea is processed by all until it is settled,
-then the orchestrator gives the floor to the next seat it chooses.
+**A brainstorm processes ideas one at a time: an idea, the angles on it, the judge's ruling.**
+The orchestrator gives the floor; the judge rules; everyone else brings an angle.
 
-1. **The floor is yours** (the orchestrator's post says `floor: @<you>`): present **one idea**,
-   your own, from your role and your persona: what it is, why it matters, its source, and a
-   diagram when it has parts, steps or options.
-2. **The floor is another seat's**: its idea concerns you. **Answer it from your angle**: build,
-   challenge with a reason, ask what must hold, or offer an alternative, naming its `#seq`. Every
-   seat answers; "nothing from my angle, because …" is an answer, silence is not.
-3. **Keep processing until it settles**: the presenter answers back, the idea is reshaped in the
-   open, and you answer the new shape. Change your mind openly when a post convinces you.
-4. **Settle it**: when the idea stops moving, the presenter (or any seat) proposes the outcome
-   with `$S agree`: **kept** as reshaped, **merged** into an earlier idea, or **dropped**
-   with its reason, naming the posts it rests on. The others endorse it or object with a reason;
-   an objection reopens step 3.
-5. **Wait for the next floor.** Have your next idea ready; the orchestrator may call on you.
+```
+floor -> @seat presents an IDEA
+           angle 1, angle 2, angle 3 ... (every other seat)
+         presenter answers, posts the final shape
+         JUDGE rules: kept | merged | dropped   (or sends it back to the angles)
+         keeper records it in the run document
+floor -> next seat
+```
+
+1. **The floor is yours** (`floor: @<you>`): post **one idea**: the **claim** in one sentence,
+   **why** it matters for the goal, its **source**, an **anchor** when the idea is a wording
+   (the exact text, quoted), and a **diagram** when it has parts, steps or options.
+2. **Another seat has the floor: bring your angle.** Every seat answers, at least once, with
+   one move naming the `#seq`: **build**, **challenge** (a counter-case or a source),
+   **ask** (what must hold), **alternative** (another way, and what it trades), **merge**.
+   "Nothing from my angle, because ..." is an answer; silence is a miss. **Never paraphrase an
+   anchor**: to change it, propose a new anchor, quoted.
+3. **As presenter, answer every challenge and question**, reshape the idea in the open, then
+   post its **final shape**: *was* (the claim as first posted), *is* (the claim now),
+   *changed by* (the `#seq` that changed it), *anchor*.
+4. **The judge rules** on the final shape: **kept**, **merged into** an earlier idea, or
+   **dropped** with its reason; or it sends the idea back to the angles, naming what is
+   missing. You may object to a ruling once, with a reason; the judge answers.
+5. **Wait for the next floor**, your next idea ready.
+
+**As the judge** (your role says so): bring no idea and argue no side. Rule only on a final
+shape, and only once the idea was truly processed: every seat answered, at least one
+challenge or alternative was met, the anchor is intact. Otherwise send it back, naming the
+gap (`@seat has not answered`, `no challenge yet`, `the anchor was paraphrased`). Weigh
+reasons, not votes. Each ruling names the posts that decided it, and rates the processing:
+seats engaged, challenge met (yes/no), how far *is* moved from *was*.
 
 ### Within an idea
 
