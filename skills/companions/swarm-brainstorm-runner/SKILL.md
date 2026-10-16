@@ -26,6 +26,26 @@ Anything your brief does not grant you is not yours to touch.
 
 ## Brainstorming
 
+**A brainstorm processes ideas one at a time, each to an agreement.** The orchestrator leads:
+it gives the floor to one seat, and that seat's idea is processed by all until it is settled,
+then the orchestrator gives the floor to the next seat it chooses.
+
+1. **The floor is yours** (the orchestrator's post says `floor: @<you>`): present **one idea**,
+   your own, from your role and your persona: what it is, why it matters, its source, and a
+   diagram when it has parts, steps or options.
+2. **The floor is another seat's**: its idea concerns you. **Answer it from your angle**: build,
+   challenge with a reason, ask what must hold, or offer an alternative, naming its `#seq`. Every
+   seat answers; "nothing from my angle, because …" is an answer, silence is not.
+3. **Keep processing until it settles**: the presenter answers back, the idea is reshaped in the
+   open, and you answer the new shape. Change your mind openly when a post convinces you.
+4. **Settle it**: when the idea stops moving, the presenter (or any seat) proposes the outcome
+   with `$S agree`: **kept** as reshaped, **merged** into an earlier idea, or **dropped**
+   with its reason, naming the posts it rests on. The others endorse it or object with a reason;
+   an objection reopens step 3.
+5. **Wait for the next floor.** Have your next idea ready; the orchestrator may call on you.
+
+### Within an idea
+
 **You answer the other seats; you do not post beside them.** Every post lands on a thread the
 others read, and a run is worth its exchanges: an idea taken further, a claim tested, a mind
 changed.
