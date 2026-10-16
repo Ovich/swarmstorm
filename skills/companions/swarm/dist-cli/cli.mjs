@@ -118,6 +118,9 @@ var EVENTS = {
   opened: { name: "opened" },
   closed: { name: "closed" },
   urgent: { name: "urgent", always: true },
+  // the orchestrator opens and closes a phase of a protocol run (swarm-protocols D8); each carries the phase it announces
+  "phase-opened": { name: "phase-opened" },
+  "phase-closed": { name: "phase-closed" },
   // a write outside the writer's claim on a path another holds (D10); mentions: the holder, then the writer
   flag: {
     name: "flag",
@@ -1360,6 +1363,20 @@ async function openBoard(dbPath = SQLITE_PATH) {
   upkeep("messages", "event", "event TEXT");
   upkeep("participants", "subs", "subs TEXT NOT NULL DEFAULT '[]'");
   upkeep("slices", "on_events", "on_events TEXT");
+  db.exec(`CREATE TABLE IF NOT EXISTS phases (
+    run INTEGER NOT NULL,
+    ord INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    blind INTEGER NOT NULL DEFAULT 0,
+    who TEXT NOT NULL DEFAULT '[]',
+    opened_at TEXT NOT NULL,
+    closed_at TEXT,
+    PRIMARY KEY (run, ord)
+  )`);
+  upkeep("messages", "phase", "phase INTEGER");
+  upkeep("slices", "slot", "slot TEXT");
+  upkeep("participants", "slot", "slot TEXT");
+  upkeep("runs", "protocol", "protocol TEXT");
   db.exec("CREATE INDEX IF NOT EXISTS messages_channel ON messages (repo, run, seq)");
   const claimKey = db.prepare("PRAGMA table_info(claims)").all().find((c) => c.name === "participant");
   if (claimKey && claimKey.pk === 0) {
@@ -1427,10 +1444,12 @@ async function openBoard(dbPath = SQLITE_PATH) {
     link: r.link == null ? null : String(r.link),
     document: r.document == null ? null : String(r.document),
     state: r.state === "closed" ? "closed" : "open",
+    protocol: r.protocol == null ? null : String(r.protocol),
     slices: db.prepare("SELECT * FROM slices WHERE run = ? ORDER BY ord").all(Number(r.id)).map((s) => ({
       id: String(s.id),
       title: String(s.title),
       link: s.link == null ? null : String(s.link),
+      ...s.slot == null ? {} : { slot: String(s.slot) },
       blockers: JSON.parse(String(s.blockers)),
       state: String(s.state)
     }))
@@ -1454,7 +1473,8 @@ async function openBoard(dbPath = SQLITE_PATH) {
     ended: r.ended_at != null,
     worktree: r.worktree == null ? null : String(r.worktree),
     listening: Number(r.listening) === 1,
-    subscriptions: subsOf(r)
+    subscriptions: subsOf(r),
+    slot: r.slot == null ? null : String(r.slot)
   });
   const participantById = (id) => toParticipant(db.prepare(`${PARTICIPANT_SQL} WHERE p.id = ?`).get(id));
   const toMessage = (r) => {
@@ -1472,8 +1492,28 @@ async function openBoard(dbPath = SQLITE_PATH) {
       run: r.run == null ? author.run : Number(r.run),
       endorses: r.endorses == null ? null : Number(r.endorses),
       event: r.event == null || !Object.hasOwn(EVENTS, String(r.event)) ? null : String(r.event),
-      meta: r.meta == null ? null : JSON.parse(String(r.meta))
+      meta: r.meta == null ? null : JSON.parse(String(r.meta)),
+      phase: r.phase == null ? null : Number(r.phase)
     };
+  };
+  const toPhase = (r) => ({
+    run: Number(r.run),
+    ord: Number(r.ord),
+    name: String(r.name),
+    blind: Number(r.blind) === 1,
+    who: JSON.parse(String(r.who)),
+    openedAt: String(r.opened_at),
+    closedAt: r.closed_at == null ? null : String(r.closed_at)
+  });
+  const openPhaseOf = (run2) => {
+    const r = db.prepare("SELECT * FROM phases WHERE run = ? AND closed_at IS NULL ORDER BY ord DESC LIMIT 1").get(run2);
+    return r ? toPhase(r) : null;
+  };
+  const phaseOrchestrator = (by, verb) => {
+    const fresh = participantById(by.id);
+    if (fresh.slice !== ORCHESTRATOR2) throw new Error(`${verb}: only the run's orchestrator opens and closes phases, not ${fresh.name}`);
+    if (runRow(fresh.run).state === "closed") throw new Error(`run ${fresh.run} is closed`);
+    return fresh;
   };
   const lastSeq = () => Number(db.prepare("SELECT COALESCE(MAX(seq), 0) AS s FROM messages").get().s);
   const openPlans = (repo) => db.prepare("SELECT DISTINCT plan FROM runs WHERE repo = ? AND state = 'open'").all(repo).map((r) => String(r.plan));
@@ -1485,7 +1525,8 @@ async function openBoard(dbPath = SQLITE_PATH) {
     const mentions2 = named ?? (kind === "event" ? [] : parseMentions(body, p.plan, openPlans(p.repo), activeNames(p.repo)));
     const run2 = p.run;
     if (runRow(run2).state === "closed") throw new Error(`run ${run2} is closed`);
-    const r = db.prepare("INSERT INTO messages (repo, author, body, about, kind, mentions, at, by_board, run, endorses, event, meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(p.repo, p.id, body, about, kind, JSON.stringify(mentions2), now(), named ? 1 : 0, run2, extra.endorses ?? null, extra.event ?? null, extra.meta ? JSON.stringify(extra.meta) : null);
+    const phase = openPhaseOf(run2)?.ord ?? null;
+    const r = db.prepare("INSERT INTO messages (repo, author, body, about, kind, mentions, at, by_board, run, endorses, event, meta, phase) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(p.repo, p.id, body, about, kind, JSON.stringify(mentions2), now(), named ? 1 : 0, run2, extra.endorses ?? null, extra.event ?? null, extra.meta ? JSON.stringify(extra.meta) : null, phase);
     const seq = Number(r.lastInsertRowid);
     bump(p.repo);
     return board.read(seq);
@@ -1582,6 +1623,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
       code: planCode(String(r.plan)),
       title: String(r.title),
       link: r.link == null ? null : String(r.link),
+      protocol: r.protocol == null ? null : String(r.protocol),
       open,
       runners: open ? count(`SELECT COUNT(*) AS n FROM participants WHERE run = ? AND slice != '${ORCHESTRATOR2}' AND ended_at IS NULL`) : 0,
       done: count("SELECT COUNT(*) AS n FROM slices WHERE run = ? AND state = 'done'"),
@@ -1598,14 +1640,15 @@ async function openBoard(dbPath = SQLITE_PATH) {
   const readVersions = () => new Map(db.prepare("SELECT repo, version FROM changes").all().map((r) => [String(r.repo), Number(r.version)]));
   const insertSlice = (run2, s, ord) => {
     if (s.on) parseSubscriptions(s.on);
-    db.prepare("INSERT INTO slices (run, id, title, blockers, link, ord, on_events) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
+    db.prepare("INSERT INTO slices (run, id, title, blockers, link, ord, on_events, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
       run2,
       s.id,
       s.title,
       JSON.stringify(s.blockers ?? []),
       s.link ?? null,
       ord,
-      s.on ? JSON.stringify(s.on) : null
+      s.on ? JSON.stringify(s.on) : null,
+      s.slot ?? null
     );
   };
   const setSubs = (p, subs) => {
@@ -1620,7 +1663,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
     db.prepare("INSERT OR REPLACE INTO run_stats (run, repo, kind, closed_at, body) VALUES (?, ?, ?, ?, ?)").run(run2, String(r.repo), body.kind, String(r.closed_at), JSON.stringify(body));
   };
   const board = {
-    openRun({ repo, kind = "plan", group, title, link, document, seats }) {
+    openRun({ repo, kind = "plan", group, title, link, document, protocol, seats }) {
       const profile = profileOf(kind);
       let shared = null;
       if (document != null) {
@@ -1629,7 +1672,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
         if (!shared || shared.split("/").includes("..")) throw new Error(`open: --document ${document} is outside the repository`);
       }
       const id = transaction(() => {
-        const r = db.prepare("INSERT INTO runs (repo, kind, plan, title, link, document, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?)").run(repo, profile.kind, group, title, link ?? null, shared, now());
+        const r = db.prepare("INSERT INTO runs (repo, kind, plan, title, link, document, protocol, opened_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(repo, profile.kind, group, title, link ?? null, shared, protocol ?? null, now());
         const run2 = Number(r.lastInsertRowid);
         seats.forEach((s, i) => insertSlice(run2, s, i));
         const orchestrator = db.prepare("INSERT INTO participants (run, slice, since_seq, joined_at, subs, nick) VALUES (?, ?, ?, ?, ?, ?)").run(
@@ -1675,6 +1718,38 @@ async function openBoard(dbPath = SQLITE_PATH) {
         insertMessage(participantById(Number(orchestrator.id)), `added ${spec.id}: ${spec.title}`, null, "event");
         return toRun(runRow(run2)).slices.find((x) => x.id === spec.id);
       });
+    },
+    openPhase(by, { name, blind, who }) {
+      return transaction(() => {
+        const o = phaseOrchestrator(by, "phase open");
+        const open = openPhaseOf(o.run);
+        if (open) throw new Error(`phase open: phase ${open.ord} ${open.name} is open in run ${o.run}; close it first`);
+        if (!name.trim()) throw new Error("phase open: the phase needs a name");
+        if (!who.length) throw new Error("phase open: --who names the slots the phase is for");
+        const declared = new Set(db.prepare("SELECT slot FROM slices WHERE run = ? AND slot IS NOT NULL").all(o.run).map((r) => String(r.slot)));
+        const unknown = who.filter((w) => !declared.has(w));
+        if (unknown.length) {
+          const known = declared.size ? [...declared].join(", ") : "none";
+          throw new Error(`phase open: no seat of run ${o.run} fills slot ${unknown.join(", ")}; the run's slots are ${known}`);
+        }
+        const ord = Number(db.prepare("SELECT COALESCE(MAX(ord), 0) AS o FROM phases WHERE run = ?").get(o.run).o) + 1;
+        db.prepare("INSERT INTO phases (run, ord, name, blind, who, opened_at) VALUES (?, ?, ?, ?, ?, ?)").run(o.run, ord, name, blind ? 1 : 0, JSON.stringify(who), now());
+        insertMessage(o, `phase ${ord} opened: ${name}${blind ? ", blind" : ""}, for ${who.join(", ")}`, null, "event", void 0, { event: EVENTS["phase-opened"].name });
+        return openPhaseOf(o.run);
+      });
+    },
+    closePhase(by) {
+      return transaction(() => {
+        const o = phaseOrchestrator(by, "phase close");
+        const open = openPhaseOf(o.run);
+        if (!open) throw new Error(`phase close: no phase is open in run ${o.run}`);
+        insertMessage(o, `phase ${open.ord} closed: ${open.name}`, null, "event", void 0, { event: EVENTS["phase-closed"].name });
+        db.prepare("UPDATE phases SET closed_at = ? WHERE run = ? AND ord = ?").run(now(), o.run, open.ord);
+        return toPhase(db.prepare("SELECT * FROM phases WHERE run = ? AND ord = ?").get(o.run, open.ord));
+      });
+    },
+    currentPhase(run2) {
+      return openPhaseOf(run2);
     },
     closeRun(run2) {
       runRow(run2);
@@ -1730,6 +1805,7 @@ async function openBoard(dbPath = SQLITE_PATH) {
           }
           db.prepare("DELETE FROM slices WHERE run = ?").run(run2);
           db.prepare("DELETE FROM merges WHERE run = ?").run(run2);
+          db.prepare("DELETE FROM phases WHERE run = ?").run(run2);
           db.prepare("UPDATE runs SET pruned_at = ? WHERE id = ?").run(at.toISOString(), run2);
         }
         for (const repo of touched) bump(repo);
@@ -1800,22 +1876,24 @@ async function openBoard(dbPath = SQLITE_PATH) {
       return transaction(() => {
         const id = transaction(() => {
           const existing = db.prepare("SELECT id, nick FROM participants WHERE run = ? AND slice = ?").get(run2, slice);
-          const seatRow = db.prepare("SELECT on_events FROM slices WHERE run = ? AND id = ?").get(run2, slice);
+          const seatRow = db.prepare("SELECT on_events, slot FROM slices WHERE run = ? AND id = ?").get(run2, slice);
+          const slot = seatRow?.slot == null ? null : String(seatRow.slot);
           const seatOn = seatRow?.on_events != null ? parseSubscriptions(JSON.parse(String(seatRow.on_events))) : null;
           const subs = JSON.stringify(on ?? seatOn ?? profile.defaults.member);
           const fresh = () => unusedNick(String(r.repo));
           if (existing) {
-            db.prepare("UPDATE participants SET doing = ?, files = ?, worktree = ?, ended_at = NULL, merged = 0, subs = ?, nick = COALESCE(nick, ?) WHERE id = ?").run(
+            db.prepare("UPDATE participants SET doing = ?, files = ?, worktree = ?, ended_at = NULL, merged = 0, subs = ?, slot = ?, nick = COALESCE(nick, ?) WHERE id = ?").run(
               doing,
               JSON.stringify(files),
               where,
               subs,
+              slot,
               existing.nick == null ? fresh() : null,
               Number(existing.id)
             );
             return Number(existing.id);
           }
-          const ins = db.prepare("INSERT INTO participants (run, slice, worktree, doing, files, since_seq, joined_at, nick, subs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(run2, slice, where, doing, JSON.stringify(files), lastSeq(), now(), fresh(), subs);
+          const ins = db.prepare("INSERT INTO participants (run, slice, worktree, doing, files, since_seq, joined_at, nick, subs, slot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(run2, slice, where, doing, JSON.stringify(files), lastSeq(), now(), fresh(), subs, slot);
           return Number(ins.lastInsertRowid);
         });
         const runner = participantById(id);
@@ -2059,7 +2137,8 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
           channel: m.run,
           event: m.event,
           mentions: m.mentions,
-          meta: m.meta ?? null
+          meta: m.meta ?? null,
+          phase: m.phase ?? null
         };
       });
       const nameOf = new Map(people.map((r) => [`${r.run}/${r.slice}`, `${r.plan}/${r.slice}`]));
@@ -2084,7 +2163,8 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
         events,
         queues,
         files: [...files.values()],
-        flags
+        flags,
+        phases: db.prepare(`SELECT * FROM phases WHERE run IN (${marks}) ORDER BY run, ord`).all(...runIds).map(toPhase)
       };
     },
     onChange(listener) {
@@ -2149,6 +2229,8 @@ the merge lock is free: ${waiters.map((n) => `@${n}`).join(" ")}`, null, "event"
   board.release = counted("release", board.release);
   board.lockMerge = counted("lockMerge", board.lockMerge);
   board.merged = counted("merged", board.merged);
+  board.openPhase = counted("openPhase", board.openPhase);
+  board.closePhase = counted("closePhase", board.closePhase);
   const read = board.read;
   board.read = (seq, by) => {
     const m = read(seq);
@@ -2183,7 +2265,10 @@ var VALUE_FLAGS = /* @__PURE__ */ new Set([
   "--role",
   "--link",
   "--document",
-  "--since"
+  "--since",
+  "--who",
+  "--protocol",
+  "--slot"
 ]);
 var LIST_FLAGS = /* @__PURE__ */ new Set(["--files"]);
 function parseArgs(argv) {
@@ -2388,11 +2473,13 @@ var asJson = args.has("--json");
 var WAIT_UPKEEP_TICK_MS = 1e3;
 var USAGE = [
   "usage: swarm <verb> [--json]        (swarm --help code: the claim and merge verbs)",
-  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
+  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>] [--protocol <label>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
   "          # --plan <slug> --slices <file.json>: the same as --kind plan --group <slug> --seats <file.json>",
-  '          # the seats file: [{"id", "title", "role"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", \u2026]}]',
+  '          # the seats file: [{"id", "title", "role"?, "slot"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", \u2026]}]',
   "  slice   <id> --run <id> --state ready|running|done|blocked      # (orchestrator)",
-  "  slice   add <id> --run <id> --title <t> [--blockers a,b] [--link <url>] [--role <r>] [--on <events>]   # adds a slice or seat mid-run (orchestrator)",
+  "  slice   add <id> --run <id> --title <t> [--blockers a,b] [--link <url>] [--role <r>] [--slot <s>] [--on <events>]   # adds a slice or seat mid-run (orchestrator)",
+  "  phase   open <name> [--blind] --who <slot,slot> --as <group>/orchestrator   # opens the run's next phase; posts are tagged with it until close",
+  "  phase   close --as <group>/orchestrator                      # closes the run's open phase",
   "  close   --run <id>                                              # (orchestrator)",
   '  join    --run <id> --seat <id> --doing <t> [--files "<path>:interface,<path>:inside,\u2026"]   # --slice <id> the same; prints the roster, then the command that starts your listener',
   "          # --on <events>: what wakes your wait --mentions besides mentions and urgent posts, e.g. agreement,any:merged; else the seat row's on, else the kind's defaults",
@@ -2599,6 +2686,7 @@ function readSlices(file) {
       id: String(s.id),
       title: String(s.title ?? s.id),
       ...typeof s.role === "string" && s.role ? { role: s.role } : {},
+      ...typeof s.slot === "string" && s.slot ? { slot: s.slot } : {},
       blockers: Array.isArray(s.blockers) ? s.blockers.map(String) : [],
       link: typeof s.link === "string" && s.link ? s.link : null,
       ...Array.isArray(s.on) ? { on: s.on.map(String) } : {}
@@ -2674,7 +2762,7 @@ ${USAGE}`);
       const plan = group;
       const seatsFile = args.flag("--seats") ?? args.flag("--slices") ?? fail(`open: --seats <file.json> is required (or --slices)
 ${USAGE}`);
-      const run2 = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), seats: readSlices(seatsFile) });
+      const run2 = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), protocol: args.flag("--protocol") ?? null, seats: readSlices(seatsFile) });
       const doc = registerBoardDocument({ toolRoot: toolRoot(), cwd: process.cwd(), repo: run2.repo });
       if (!doc.registered) {
         console.error(`swarm: ${doc.reason}: the run is open; its board is read in aiview once aiview is installed and knows this project`);
@@ -2693,10 +2781,12 @@ ${USAGE}`);
         const on = args.flag("--on");
         if (on !== void 0) subscriptionsArg(on);
         const role = args.flag("--role");
+        const slot = args.flag("--slot");
         const added = board.addSlice(run3, {
           id: id2,
           title: need("--title"),
           ...role ? { role } : {},
+          ...slot ? { slot } : {},
           blockers: args.list("--blockers"),
           link: args.flag("--link") ?? null,
           ...on !== void 0 ? { on: on.split(",").map((x) => x.trim()).filter(Boolean) } : {}
@@ -2836,6 +2926,25 @@ ${USAGE}`);
       emit({ repo, roster }, () => {
         for (const r of roster) console.log(rosterLine(r));
       });
+      break;
+    }
+    case "phase": {
+      const p = caller(board);
+      const step = args.positional[0];
+      if (step === "open") {
+        const name = args.positional[1] ?? fail(`phase open: which phase?
+${USAGE}`);
+        const phase = board.openPhase(p, { name, blind: args.has("--blind"), who: need("--who").split(",").map((x) => x.trim()).filter(Boolean) });
+        emitHeard(p, { phase }, `phase ${phase.ord} ${phase.name} open${phase.blind ? ", blind" : ""}, for ${phase.who.join(", ")}`);
+        break;
+      }
+      if (step === "close") {
+        const phase = board.closePhase(p);
+        emitHeard(p, { phase }, `phase ${phase.ord} ${phase.name} closed`);
+        break;
+      }
+      fail(`phase: open or close?
+${USAGE}`);
       break;
     }
     case "claim": {

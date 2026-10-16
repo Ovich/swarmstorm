@@ -22,11 +22,13 @@ const WAIT_UPKEEP_TICK_MS = 1000;
 
 const USAGE = [
   "usage: swarm <verb> [--json]        (swarm --help code: the claim and merge verbs)",
-  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
+  "  open    --kind plan|brainstorm --group <slug> --title <t> --seats <file.json> [--link <url>] [--document <path>] [--protocol <label>]   # opens a run, registers the project's board in aiview, prints the run id then the board's URL (orchestrator); --document: a brainstorm run whose seats claim its sections",
   "          # --plan <slug> --slices <file.json>: the same as --kind plan --group <slug> --seats <file.json>",
-  '          # the seats file: [{"id", "title", "role"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", …]}]',
+  '          # the seats file: [{"id", "title", "role"?, "slot"?, "blockers": [...], "link"?: "<URL>", "on"?: ["agreement", …]}]',
   "  slice   <id> --run <id> --state ready|running|done|blocked      # (orchestrator)",
-  "  slice   add <id> --run <id> --title <t> [--blockers a,b] [--link <url>] [--role <r>] [--on <events>]   # adds a slice or seat mid-run (orchestrator)",
+  "  slice   add <id> --run <id> --title <t> [--blockers a,b] [--link <url>] [--role <r>] [--slot <s>] [--on <events>]   # adds a slice or seat mid-run (orchestrator)",
+  "  phase   open <name> [--blind] --who <slot,slot> --as <group>/orchestrator   # opens the run's next phase; posts are tagged with it until close",
+  "  phase   close --as <group>/orchestrator                      # closes the run's open phase",
   "  close   --run <id>                                              # (orchestrator)",
   '  join    --run <id> --seat <id> --doing <t> [--files "<path>:interface,<path>:inside,…"]   # --slice <id> the same; prints the roster, then the command that starts your listener',
   "          # --on <events>: what wakes your wait --mentions besides mentions and urgent posts, e.g. agreement,any:merged; else the seat row's on, else the kind's defaults",
@@ -293,12 +295,13 @@ function readSlices(file: string): SliceSpec[] {
   }
   const list = Array.isArray(raw) ? raw : (raw as { slices?: unknown }).slices;
   if (!Array.isArray(list)) return fail(`${file}: expected an array of {id, title, blockers}`);
-  return list.map((s: { id?: unknown; title?: unknown; role?: unknown; blockers?: unknown; link?: unknown; on?: unknown }) => {
+  return list.map((s: { id?: unknown; title?: unknown; role?: unknown; slot?: unknown; blockers?: unknown; link?: unknown; on?: unknown }) => {
     if (typeof s.id !== "string") fail(`${file}: a slice without an id`);
     return {
       id: String(s.id),
       title: String(s.title ?? s.id),
       ...(typeof s.role === "string" && s.role ? { role: s.role } : {}),
+      ...(typeof s.slot === "string" && s.slot ? { slot: s.slot } : {}),
       blockers: Array.isArray(s.blockers) ? s.blockers.map(String) : [],
       link: typeof s.link === "string" && s.link ? s.link : null,
       ...(Array.isArray(s.on) ? { on: s.on.map(String) } : {}),
@@ -387,7 +390,7 @@ async function main(board: Board): Promise<void> {
       const { kind, group } = openKindAndGroup();
       const plan = group;
       const seatsFile = args.flag("--seats") ?? args.flag("--slices") ?? fail(`open: --seats <file.json> is required (or --slices)\n${USAGE}`);
-      const run = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), seats: readSlices(seatsFile) });
+      const run = board.openRun({ repo: repoOf(process.cwd()), kind, group, title: need("--title"), link: args.flag("--link") ?? null, document: documentArg(), protocol: args.flag("--protocol") ?? null, seats: readSlices(seatsFile) });
       // the person watches the project's board in aiview, pinned first (plan D17, D30, D39)
       const doc = registerBoardDocument({ toolRoot: toolRoot(), cwd: process.cwd(), repo: run.repo });
       if (!doc.registered) {
@@ -406,10 +409,12 @@ async function main(board: Board): Promise<void> {
         const on = args.flag("--on");
         if (on !== undefined) subscriptionsArg(on);
         const role = args.flag("--role");
+        const slot = args.flag("--slot");
         const added = board.addSlice(run, {
           id,
           title: need("--title"),
           ...(role ? { role } : {}),
+          ...(slot ? { slot } : {}),
           blockers: args.list("--blockers"),
           link: args.flag("--link") ?? null,
           ...(on !== undefined ? { on: on.split(",").map((x) => x.trim()).filter(Boolean) } : {}),
@@ -555,6 +560,23 @@ async function main(board: Board): Promise<void> {
       emit({ repo, roster }, () => {
         for (const r of roster) console.log(rosterLine(r));
       });
+      break;
+    }
+    case "phase": {
+      const p = caller(board);
+      const step = args.positional[0];
+      if (step === "open") {
+        const name = args.positional[1] ?? fail(`phase open: which phase?\n${USAGE}`);
+        const phase = board.openPhase(p, { name, blind: args.has("--blind"), who: need("--who").split(",").map((x) => x.trim()).filter(Boolean) });
+        emitHeard(p, { phase }, `phase ${phase.ord} ${phase.name} open${phase.blind ? ", blind" : ""}, for ${phase.who.join(", ")}`);
+        break;
+      }
+      if (step === "close") {
+        const phase = board.closePhase(p);
+        emitHeard(p, { phase }, `phase ${phase.ord} ${phase.name} closed`);
+        break;
+      }
+      fail(`phase: open or close?\n${USAGE}`);
       break;
     }
     case "claim": {

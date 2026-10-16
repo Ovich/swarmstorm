@@ -4,7 +4,7 @@
 import type { Message, Participant } from "./board.ts";
 import { profileOf } from "./kinds.ts";
 
-export type EventName = "agreement" | "endorsement" | "merged" | "joined" | "ended" | "stale" | "opened" | "closed" | "urgent" | "flag" | "quiet" | "back";
+export type EventName = "agreement" | "endorsement" | "merged" | "joined" | "ended" | "stale" | "opened" | "closed" | "urgent" | "flag" | "quiet" | "back" | "phase-opened" | "phase-closed";
 /** `run`: the member's own run; `any`: every run of the project. */
 export type Scope = "run" | "any";
 export type Subscription = { event: EventName; scope: Scope };
@@ -39,6 +39,9 @@ export const EVENTS: Record<EventName, EventDef> = {
   opened: { name: "opened" },
   closed: { name: "closed" },
   urgent: { name: "urgent", always: true },
+  // the orchestrator opens and closes a phase of a protocol run (swarm-protocols D8); each carries the phase it announces
+  "phase-opened": { name: "phase-opened" },
+  "phase-closed": { name: "phase-closed" },
   // a write outside the writer's claim on a path another holds (D10); mentions: the holder, then the writer
   flag: {
     name: "flag",

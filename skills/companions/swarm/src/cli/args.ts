@@ -24,6 +24,9 @@ const VALUE_FLAGS = new Set([
   "--link",
   "--document",
   "--since",
+  "--who",
+  "--protocol",
+  "--slot",
 ]);
 /** Flags taking every value up to the next flag: `--files a b c`, or `--files "a,b,c"`. */
 const LIST_FLAGS = new Set(["--files"]);
