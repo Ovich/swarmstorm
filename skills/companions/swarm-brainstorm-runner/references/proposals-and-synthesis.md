@@ -1,6 +1,6 @@
 # Proposals and synthesis: the seat's part
 
-Each seat drafts a whole proposal unseen, one seat merges them, the others review the merge.
+Each seat drafts a whole proposal unseen, from the harvested ideas, one seat merges them, the others review the merge.
 Slots: `proposers` (writer), `synthesizer` (editor), `skeptic`. The orchestrator opens and
 closes each phase; a `phase-opened` event names it.
 
@@ -9,6 +9,23 @@ closes each phase; a `phase-opened` event names it.
 **Open, every slot, diverge.** The orchestrator posts the goal and the brief at its open. You
 see each post as it lands, and each wakes you. Diverge as the skill's *Brainstorming* says,
 building on the others by `#seq`, judgement deferred, until new posts add no new idea.
+
+## Harvest
+
+**Open, `synthesizer`, converge.** No idea from the briefing is lost. The synthesizer posts the
+**idea table**: one row per distinct idea of the briefing, the posts that carried it (`#seq`),
+and its status, `open` at first. When the brief grants a file for the ideas, the table is written
+there too, so the run's ideas outlive it. The others read it and post only to add an idea the
+table missed, by `#seq`.
+
+| idea | posts | status |
+|---|---|---|
+| <the idea in one line> | #12, #15 | open |
+
+**The table stays the run's ledger.** Writers say which rows their proposal uses. The synthesis
+gives every row its end: `kept`, `merged into <row>`, or `dropped: <reason> (#seq)`. At the
+run's end the synthesizer posts the table once more, every row settled; a dropped idea worth
+another use says so.
 
 ## Proposals
 
