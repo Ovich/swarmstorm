@@ -17,7 +17,7 @@ Every kind has a charter in its own document, approved in chat. Read `references
 - **The brief is the only thing sent.** Read `references/brief.md` before the first dispatch.
 - **Check blockers before every dispatch.**
 - **Every ready member's `Agent` call goes in one message**, each in the background, nothing between them.
-- **A member whose kind needs a worktree** gets `isolation: "worktree"`, its own install, and its base named in the brief. On Windows, set `git config core.longpaths true` before the first worktree removal.
+- **A member whose kind needs a worktree** gets `isolation: "worktree"`, its own install, and its base named in the brief. `isolation` makes the worktree in the session's repository: when the kind's repository is another one, make each worktree there yourself (`git worktree add <dir> -b <branch> <base>`), name it in the brief as the workspace, and dispatch without `isolation`. On Windows, set `git config core.longpaths true` before the first worktree removal.
 
 ## Roles
 

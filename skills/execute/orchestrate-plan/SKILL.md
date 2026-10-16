@@ -15,7 +15,7 @@ Read the plan's *Mandate* section. Ask what it leaves open before the first slic
 
 **The mandate says `mode: swarm`**: the `swarm` skill's orchestrator side replaces *Forks* below and the `orchestrate` skill's *Watching*, and `references/swarm.md` says what else changes here; read both before the first dispatch. Classic mode reads neither.
 
-- **One subagent per slice**, dispatched as the `orchestrate` skill says, with the brief of `references/brief.md`, read before the first dispatch: where the work is, the mandate in force, and the testing prompt the `tests` answer gives.
+- **One subagent per slice, each on the plugin's `slice-runner` agent (`subagent_type: "charrette:slice-runner"`), never on a general agent**, dispatched as the `orchestrate` skill says, with the brief of `references/brief.md`, read before the first dispatch: where the work is, the mandate in force, and the testing prompt the `tests` answer gives.
 - **Forks run at once**, one subagent each, each in its own worktree as the `orchestrate` skill says. A merge conflict at the join means the fork was wrong: report both sides and redraw it.
 
 ## A return
