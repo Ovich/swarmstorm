@@ -6,6 +6,17 @@ import { runHue, seatCount, type RunId, type RunTab } from "../../../lib/board/v
 import { AnalyticsButton } from "./AnalyticsButton.tsx";
 import { MergeLock } from "./MergeLock.tsx";
 
+/** The run's protocol label, then its open phase's name (swarm-protocols D14); none for a run with neither. */
+function ProtocolChip({ tab }: { tab: RunTab }) {
+  const text = [tab.protocol, tab.phase].filter(Boolean).join(" · ");
+  if (!text) return null;
+  return (
+    <span className="protocol" data-component="ProtocolChip">
+      {text}
+    </span>
+  );
+}
+
 /** A tab's count: a plan's slices merged of its slices, a brainstorm's seats (its slice rows are seats, never slices
  *  to merge), as the archive reads them; none for a run with none. */
 function TabCount({ tab }: { tab: RunTab }) {
@@ -21,6 +32,7 @@ function RunTabButton({ tab, picked, onPick }: { tab: RunTab; picked: boolean; o
         {tab.code}
       </span>
       <span className="t">{tab.title}</span>
+      <ProtocolChip tab={tab} />
       <TabCount tab={tab} />
     </button>
   );
@@ -75,6 +87,7 @@ export function RunTabs({
             {archived.code}
           </span>
           <span className="t">{archived.title}</span>
+          <ProtocolChip tab={archived} />
           <TabCount tab={archived} />
           <span className="of">archived</span>
           <button className="x" aria-label="Close the archived run" onClick={() => onPick(null)}>

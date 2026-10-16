@@ -130,6 +130,7 @@
 .board .run .dot.quiet { background: #d97706; }
 .board .run .code { font: 600 11px var(--mono, ui-monospace, monospace); }
 .board .run .of { font-size: 11px; color: var(--faint-foreground); }
+.board .run .protocol { font-size: 11px; color: var(--muted-foreground); border: 1px solid var(--border); border-radius: 999px; padding: 0 7px; white-space: nowrap; }
 .board .run .x { margin-left: 2px; color: var(--faint-foreground); padding: 0 2px; }
 .board .run .x:hover { color: var(--foreground); }
 .board .runs .lockwrap { position: sticky; right: 0; margin-left: auto; display: flex; align-items: center; padding: 0 12px 0 24px; background: linear-gradient(to right, transparent, var(--background) 20px); }
@@ -178,6 +179,13 @@
 .board .event .head { display: flex; align-items: center; min-height: 18px; }
 .board .event .time { padding-top: 0; line-height: 18px; }
 .board .event .text { grid-column: 2; line-height: 1.5; overflow-wrap: anywhere; }
+/* a phase's section opens (swarm-protocols): a rule with the phase's name, a blind phase marked */
+.board .phase-header { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 4px; padding: 4px 0 4px 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); }
+.board .phase-header .ord { font: 600 11px ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .04em; }
+.board .phase-header .name { font-weight: 600; color: var(--foreground); }
+.board .phase-header .blind { font-size: 11px; color: var(--amber); border: 1px solid currentColor; border-radius: 999px; padding: 0 6px; }
+.board .phase-header .state { margin-left: auto; font-size: 11px; color: var(--faint-foreground); }
+.board .phase-header.open .state { color: var(--ok); }
 .board .tip { cursor: help; text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
 .board #tipbox { position: fixed; z-index: 50; max-width: 300px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--foreground); color: var(--background); font-size: 12px; line-height: 1.45; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); pointer-events: none; }
 .board #tipbox[hidden] { display: none; }

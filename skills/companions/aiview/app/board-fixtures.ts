@@ -13,8 +13,9 @@ const AL = "audit-log";
 const NM = "naming";
 const LP = "login-page";
 const TT = "theme-tokens";
+const PR = "pricing";
 /** Each run's id: every item is stored with its author's run (plan D1, D13). */
-const RUN_OF: Record<string, number> = { [RT]: 1, [AL]: 2, [NM]: 3, [LP]: 4, [TT]: 5, landing: 7 };
+const RUN_OF: Record<string, number> = { [RT]: 1, [AL]: 2, [NM]: 3, [LP]: 4, [TT]: 5, landing: 7, [PR]: 8 };
 const runOf = (name: string): number => RUN_OF[name.slice(0, name.lastIndexOf("/"))] ?? 0;
 
 /** The members' funny names (D43), the orchestrators' included (plan D17), fixed here; the
@@ -33,6 +34,9 @@ export const NICKS: Record<string, string> = {
   [`${AL}/S2`]: "Quiet Llama",
   [`${NM}/critic`]: "Witty Heron",
   ["landing/S1"]: "Merry Finch",
+  [`${PR}/orchestrator`]: "Noble Crane",
+  [`${PR}/advocate`]: "Bold Gecko",
+  [`${PR}/skeptic`]: "Shy Marmot",
 };
 const nickOf = (name: string): string => {
   const nick = NICKS[name];
@@ -119,17 +123,17 @@ const queue = (plan: string, slices: [string, string, string, string[]][]) =>
   }));
 
 export const RUNS: RunSummary[] = [
-  { run: 1, kind: "plan", plan: RT, group: RT, code: "RT", title: "Sessions with refresh tokens", link: null, open: true, runners: 4, done: 2, of: 7 },
-  { run: 2, kind: "plan", plan: AL, group: AL, code: "AL", title: "Audit log", link: AL_LINK, open: true, runners: 2, done: 0, of: 3 },
+  { run: 1, kind: "plan", plan: RT, group: RT, code: "RT", title: "Sessions with refresh tokens", link: null, protocol: null, open: true, runners: 4, done: 2, of: 7 },
+  { run: 2, kind: "plan", plan: AL, group: AL, code: "AL", title: "Audit log", link: AL_LINK, protocol: null, open: true, runners: 2, done: 0, of: 3 },
 ];
 
 /** A brainstorm open beside the plans: its seats hold no file (D3). */
-export const BRAINSTORM: RunSummary = { run: 3, kind: "brainstorm", plan: NM, group: NM, code: "NM", title: "Naming the kinds", link: null, open: true, runners: 1, done: 0, of: 1 };
+export const BRAINSTORM: RunSummary = { run: 3, kind: "brainstorm", plan: NM, group: NM, code: "NM", title: "Naming the kinds", link: null, protocol: null, open: true, runners: 1, done: 0, of: 1 };
 
 /** Runs of charrette-app closed earlier: the Board lists them with the open ones (D34, D46). */
 export const CLOSED: RunSummary[] = [
-  { run: 4, kind: "plan", plan: LP, group: LP, code: "LP", title: "The login page", link: null, open: false, runners: 0, done: 4, of: 4 },
-  { run: 5, kind: "brainstorm", plan: TT, group: TT, code: "TT", title: "Theme tokens", link: null, open: false, runners: 0, done: 2, of: 2 },
+  { run: 4, kind: "plan", plan: LP, group: LP, code: "LP", title: "The login page", link: null, protocol: null, open: false, runners: 0, done: 4, of: 4 },
+  { run: 5, kind: "brainstorm", plan: TT, group: TT, code: "TT", title: "Theme tokens", link: null, protocol: null, open: false, runners: 0, done: 2, of: 2 },
 ];
 
 export const LIVE: BoardSnapshot = {
@@ -169,6 +173,7 @@ export const LIVE: BoardSnapshot = {
   queues: { [RT]: queue(RT, RT_SLICES), [AL]: queue(AL, AL_SLICES) },
   files: [],
   flags: [],
+  phases: [],
 };
 // the claims, as the Board derives them: one holder each here
 LIVE.files = LIVE.roster.flatMap((r) => r.files.map((f) => ({ path: f.path, holders: [r.runner], interface: f.interface })));
@@ -191,13 +196,47 @@ export const OTHER = "/repos/charrette-site/.git";
 export const SITE: BoardSnapshot = {
   repo: OTHER,
   name: "charrette-site",
-  runs: [{ run: 7, kind: "plan", plan: "landing", group: "landing", code: "LA", title: "The landing page", link: null, open: true, runners: 1, done: 0, of: 2 }],
+  runs: [{ run: 7, kind: "plan", plan: "landing", group: "landing", code: "LA", title: "The landing page", link: null, protocol: null, open: true, runners: 1, done: 0, of: 2 }],
   lock: null,
   roster: [runner("landing/S1", "The hero", "Writing the hero", "working", [["site/hero.tsx"]], "14:03", 4)],
   events: [named("14:03", "landing/orchestrator", "opened", "run 7 opened: plan landing, The landing page")],
   queues: {},
   files: [{ path: "site/hero.tsx", holders: ["landing/S1"], interface: false }],
   flags: [],
+  phases: [],
+};
+
+/** A brainstorm run under a protocol (swarm-protocols D14, D17): phase 1 blind and closed, phase 2 open, one post
+ *  before any phase. Its own snapshot, so the fixtures above keep no phase. */
+export const PROTOCOL_RUN: RunSummary = { run: 8, kind: "brainstorm", plan: PR, group: PR, code: "PR", title: "Pricing tiers", link: null, protocol: "rounds", open: true, runners: 2, done: 0, of: 2 };
+const inPhase = (phase: number | null, e: SnapshotEvent): SnapshotEvent => ({ ...e, phase });
+export const PHASED: BoardSnapshot = {
+  repo: APP,
+  name: "charrette-app",
+  runs: [PROTOCOL_RUN],
+  lock: null,
+  roster: [
+    runner(`${PR}/orchestrator`, "", "phase 2 open: critique", "watching", [], "15:00", 0),
+    runner(`${PR}/advocate`, "The advocate", "Answering the skeptic", "working", [], "15:01", 5),
+    runner(`${PR}/skeptic`, "The skeptic", "Reading the openings", "working", [], "15:01", 4),
+  ],
+  events: [
+    inPhase(null, named("15:00", `${PR}/orchestrator`, "opened", "run 8 opened: brainstorm pricing, Pricing tiers")),
+    inPhase(null, ev("15:01", "msg", `${PR}/advocate`, "Reading the goal before the first phase.")),
+    inPhase(1, named("15:02", `${PR}/orchestrator`, "phase-opened", "phase 1 opened: openings, blind, for advocate, skeptic")),
+    inPhase(1, ev("15:04", "msg", `${PR}/advocate`, "Three tiers: free, team, enterprise.")),
+    inPhase(1, ev("15:05", "msg", `${PR}/skeptic`, "Two tiers; a third splits the buyers.")),
+    inPhase(1, named("15:08", `${PR}/orchestrator`, "phase-closed", "phase 1 closed: openings")),
+    inPhase(2, named("15:09", `${PR}/orchestrator`, "phase-opened", "phase 2 opened: critique, for advocate, skeptic")),
+    inPhase(2, ev("15:11", "msg", `${PR}/skeptic`, "@advocate who buys the team tier?")),
+  ],
+  queues: {},
+  files: [],
+  flags: [],
+  phases: [
+    { run: 8, ord: 1, name: "openings", blind: true, who: ["advocate", "skeptic"], openedAt: at("15:02"), closedAt: at("15:08") },
+    { run: 8, ord: 2, name: "critique", blind: false, who: ["advocate", "skeptic"], openedAt: at("15:09"), closedAt: null },
+  ],
 };
 
 /** The repositories as useBoard lists them. */

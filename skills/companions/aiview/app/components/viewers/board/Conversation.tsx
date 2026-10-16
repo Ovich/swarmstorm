@@ -1,10 +1,11 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
-import { hhmm, type Item } from "../../../lib/board/view.ts";
+import { hhmm, TIPS, type Item } from "../../../lib/board/view.ts";
 import { RichText, RunnerName } from "./chips.tsx";
 import { PostBody } from "./PostBody.tsx";
 
-type Said = Exclude<Item, { kind: "event" }>;
+type Said = Exclude<Item, { kind: "event" | "phase" }>;
 type BoardEventItem = Extract<Item, { kind: "event" }>;
+type PhaseHeaderItem = Extract<Item, { kind: "phase" }>;
 
 /** A word that explains itself (D9): dotted-underlined, focusable, its tip read by `TipLayer`. */
 function TipWord({ word, tip, className }: { word: string; tip: string | null; className?: string }) {
@@ -67,6 +68,18 @@ function BoardEventLine({ item, fresh }: { item: BoardEventItem; fresh: boolean 
   );
 }
 
+/** A phase's section opens (swarm-protocols): its ord and name, a blind phase marked, open or closed. */
+function PhaseHeader({ item }: { item: PhaseHeaderItem }) {
+  return (
+    <li className={item.open ? "phase-header open" : "phase-header"} data-component="PhaseHeader" data-blind={item.blind} data-open={item.open}>
+      <span className="ord">phase {item.ord}</span>
+      <span className="name">{item.name}</span>
+      {item.blind && <TipWord word="blind" tip={TIPS.blind} className="blind" />}
+      <span className="state">{item.open ? "open" : "closed"}</span>
+    </li>
+  );
+}
+
 /** The one conversation (D8): every item on one grammar, the few kinds that ask something told
  *  apart by edge, weight and word; a closed run's archived line first. Reads from the bottom. */
 export function Conversation({
@@ -99,7 +112,13 @@ export function Conversation({
         )}
         {items.length ? (
           items.map((i) =>
-            i.kind === "event" ? <BoardEventLine key={i.seq} item={i} fresh={fresh.has(i.seq)} /> : <SaidItem key={i.seq} item={i} fresh={fresh.has(i.seq)} seqs={seqs} />,
+            i.kind === "phase" ? (
+              <PhaseHeader key={`phase-${i.run}-${i.ord}`} item={i} />
+            ) : i.kind === "event" ? (
+              <BoardEventLine key={i.seq} item={i} fresh={fresh.has(i.seq)} />
+            ) : (
+              <SaidItem key={i.seq} item={i} fresh={fresh.has(i.seq)} seqs={seqs} />
+            ),
           )
         ) : (
           <li className="none">No item yet.</li>

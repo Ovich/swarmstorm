@@ -1,6 +1,6 @@
 // What the page shows, as pure functions of the snapshot and the three selections App owns:
 // the run it is scoped to, the runner it follows, the filter. No child computes any of it.
-import type { BoardSnapshot, SnapshotEvent, SnapshotRunner, RunSummary, Kind } from "../../../../swarm/src/board/snapshot.ts";
+import type { BoardSnapshot, SnapshotEvent, SnapshotRunner, RunSummary, Kind, Phase } from "../../../../swarm/src/board/snapshot.ts";
 import { nameHandle, parseMentions, planCode } from "../../../../swarm/src/board/snapshot.ts";
 
 /** A run's id, as the BoardReader's summaries carry it. */
@@ -210,16 +210,22 @@ export function eventLine(body: string): { word: string | null; strong: boolean;
 export const seatCount = (of: number): string => `${of} ${of === 1 ? "seat" : "seats"}`;
 
 /** An open run as a tab: `quiet` while its orchestrator has a `quiet` event no `back` answered. */
-export type RunTab = { run: RunId; code: string; title: string; kind: Kind; state: "live" | "quiet" | "closed"; done: number; of: number };
+/** `protocol`: the label the run was opened under, null for none; `phase`: the name of its open phase, null for none (swarm-protocols D14). */
+export type RunTab = { run: RunId; code: string; title: string; kind: Kind; state: "live" | "quiet" | "closed"; done: number; of: number; protocol: string | null; phase: string | null };
 /** A closed run in the archive; `outcome` null while the snapshot holds none (D18). */
 export type ArchivedRun = RunTab & { closed: string; outcome: string | null; orchestrator: string };
 /** What the conversation shows: one run (null = All), or the member followed. */
 export type Pick = { run: RunId | null; follow: string | null };
 export type ItemKind = "message" | "flag" | "urgent" | "held" | "question" | "quiet" | "agreement" | "settled";
 export type Tier = "act" | "wait" | "decided" | "talk";
+/** `phase`: the ord of the run's phase the post was made in, null outside any (swarm-protocols D17). A `phase` item is
+ *  the header of a phase's section: it comes before the phase's first item, `seq` being that item's; `about` always null. */
 export type Item =
-  | { kind: ItemKind; tier: Tier; seq: number; at: string; run: RunId; from: string; word: string | null; tip: string | null; text: string; joined: boolean; state: string | null; about: string | null }
-  | { kind: "event"; seq: number; at: string; run: RunId; from: string; text: string; tip: string | null; about: string | null };
+  | { kind: ItemKind; tier: Tier; seq: number; at: string; run: RunId; from: string; word: string | null; tip: string | null; text: string; joined: boolean; state: string | null; about: string | null; phase: number | null }
+  | { kind: "event"; seq: number; at: string; run: RunId; from: string; text: string; tip: string | null; about: string | null; phase: number | null }
+  | { kind: "phase"; seq: number; run: RunId; ord: number; name: string; blind: boolean; open: boolean; about: null };
+/** An item a post or a board event makes: every item but a phase's header. */
+type PostedItem = Exclude<Item, { kind: "phase" }>;
 
 /** Every tip, verbatim from the mockup (D9). */
 export const TIPS = {
@@ -236,6 +242,7 @@ export const TIPS = {
   closed: "Closed: the run is over; its conversation is in the archive (☰).",
   joined: "Joined: a member arrived on the board and took its slice or seat.",
   ended: "Ended: the member left the board and its claims were released.",
+  blind: "Blind phase: while it is open, the seats do not see each other's posts. You see every post.",
 } as const;
 
 /** A board event's tip, by its word or its stored name. */
@@ -284,8 +291,12 @@ function tabOf(snap: BoardSnapshot, run: RunSummary): RunTab {
   const orch = orchestratorOf(run);
   const quiet = snap.events.some((e) => e.from === orch && isQuiet(e) && !quietAnswered(e, snap.events));
   const state = !run.open ? "closed" : quiet ? "quiet" : "live";
-  return { run: run.run, code: run.code, title: run.title, kind: run.kind, state, done: run.done, of: run.of };
+  const phase = phasesOf(snap).find((p) => p.run === run.run && p.closedAt == null)?.name ?? null;
+  return { run: run.run, code: run.code, title: run.title, kind: run.kind, state, done: run.done, of: run.of, protocol: run.protocol ?? null, phase };
 }
+
+/** The snapshot's phases; none on a snapshot from before swarm-protocols. */
+const phasesOf = (snap: BoardSnapshot): Phase[] => snap.phases ?? [];
 
 /** The open runs, in opening order. */
 export function runTabs(snap: BoardSnapshot): RunTab[] {
@@ -331,9 +342,9 @@ function heldFileOf(snap: BoardSnapshot, e: SnapshotEvent, ctx: MentionCtx): { p
 const QUESTION = /^@orchestrator new question:/;
 
 /** One event as an item: its tier, word, tip and state, read from the thread (D8, D9, D16). */
-function itemOf(snap: BoardSnapshot, e: SnapshotEvent, run: RunSummary, ctx: MentionCtx): Item {
-  const base = { seq: e.seq, at: e.at, run: run.run, from: e.from, about: e.about ?? null };
-  const said = (kind: ItemKind, tier: Tier, word: string | null, tip: string | null, state: string | null = null): Item => ({
+function itemOf(snap: BoardSnapshot, e: SnapshotEvent, run: RunSummary, ctx: MentionCtx): PostedItem {
+  const base = { seq: e.seq, at: e.at, run: run.run, from: e.from, about: e.about ?? null, phase: e.phase ?? null };
+  const said = (kind: ItemKind, tier: Tier, word: string | null, tip: string | null, state: string | null = null): PostedItem => ({
     ...base,
     kind,
     tier,
@@ -378,7 +389,8 @@ function itemOf(snap: BoardSnapshot, e: SnapshotEvent, run: RunSummary, ctx: Men
 
 /** The one conversation, filtered to the pick (D1, D14): every open run's items (All); a run's
  *  items and those naming its members; or the followed member's items and those naming it.
- *  Consecutive messages of one member join. */
+ *  A phase's header comes before its first item (swarm-protocols); consecutive messages of one
+ *  member join, never across a header or from one phase into another. */
 export function conversation(snap: BoardSnapshot, pick: Pick): Item[] {
   const ctx = mentionCtx(snap);
   const picked = pick.run == null ? null : (snap.runs.find((r) => r.run === pick.run) ?? null);
@@ -386,6 +398,7 @@ export function conversation(snap: BoardSnapshot, pick: Pick): Item[] {
   // the board's stored mentions (a flag's holder and writer) or the body's
   const namesPicked = (e: SnapshotEvent): boolean => !!picked && [...(e.mentions ?? []), ...targets(e, ctx)].some((t) => members.has(t) || t === `${picked.group}/*`);
   const items: Item[] = [];
+  const headed = new Set<string>();
   for (const e of [...snap.events].sort((a, b) => a.seq - b.seq)) {
     const run = runOf(snap, e);
     if (!run) continue;
@@ -395,11 +408,23 @@ export function conversation(snap: BoardSnapshot, pick: Pick): Item[] {
       if (run.run !== picked.run && !namesPicked(e)) continue;
     } else if (!run.open) continue;
     const item = itemOf(snap, e, run, ctx);
+    const header = item.phase == null ? null : phaseHeader(snap, item, headed);
+    if (header) items.push(header);
     const prev = items[items.length - 1];
-    const joins = item.kind === "message" && prev?.kind === "message" && prev.from === item.from;
+    const joins = item.kind === "message" && prev?.kind === "message" && prev.from === item.from && prev.phase === item.phase;
     items.push(joins ? { ...item, joined: true } : item);
   }
   return items;
+}
+
+/** The header of the item's phase, the first time one of its items comes; null after, or for a phase the snapshot lacks. */
+function phaseHeader(snap: BoardSnapshot, item: PostedItem, headed: Set<string>): Item | null {
+  const key = `${item.run}:${item.phase}`;
+  if (headed.has(key)) return null;
+  const phase = phasesOf(snap).find((p) => p.run === item.run && p.ord === item.phase);
+  if (!phase) return null;
+  headed.add(key);
+  return { kind: "phase", seq: item.seq, run: item.run, ord: phase.ord, name: phase.name, blind: phase.blind, open: phase.closedAt == null, about: null };
 }
 
 // ── the conversation's filters (SL11) ───────────────────────────────────────────────
@@ -418,15 +443,18 @@ function kindTest(items: Item[], kind: KindFilter): (i: Item) => boolean {
   if (kind === "agreements") return (i) => i.kind === "agreement";
   if (kind === "flags") {
     const flags = items.filter(isFlagItem);
-    return (i) => isFlagItem(i) || (i.kind !== "event" && i.about != null && flags.some((f) => f.about === i.about && f.seq < i.seq));
+    return (i) => isFlagItem(i) || (i.kind !== "event" && i.kind !== "phase" && i.about != null && flags.some((f) => f.about === i.about && f.seq < i.seq));
   }
   return () => true;
 }
 
-/** The items through the kind, then the file. */
+/** The items through the kind, then the file; a phase's header stays while one of its items does (swarm-protocols D27). */
 export function narrow(items: Item[], n: Narrow): Item[] {
   const byKind = kindTest(items, n.kind);
-  return items.filter((i) => byKind(i) && (n.file == null || i.about === n.file));
+  const kept = items.filter((i) => i.kind !== "phase" && byKind(i) && (n.file == null || i.about === n.file));
+  const keptPhases = new Set(kept.map((i) => (i.kind === "phase" ? null : `${i.run}:${i.phase}`)));
+  const keep = new Set<Item>(kept);
+  return items.filter((i) => keep.has(i) || (i.kind === "phase" && keptPhases.has(`${i.run}:${i.ord}`)));
 }
 
 /** What each kind chip counts: Flags its flags alone, not their answers. */
