@@ -181,7 +181,7 @@ test("a post's diagram box and code box are drawn by board.css's rules, inside t
 test("the agent strip wraps its cards onto rows of 77px, padded 12px above and below, two rows at most, then scrolled", () => {
   const strip = ruleOf(boardCss(), ".board .agent-strip");
   expect(strip).toContain("--row: 77px");
-  expect(strip).toContain("grid-template-columns: repeat(auto-fill, minmax(236px, 1fr))");
+  expect(strip).toContain("grid-template-columns: repeat(auto-fill, minmax(max(236px, calc((100% - 40px) / 5)), 1fr))"); // at most five a row
   expect(strip).toContain("grid-auto-rows: var(--row)");
   expect(strip).toContain("padding: 12px 2px");
   expect(strip).toContain("max-height: calc(2 * var(--row) + 10px + 24px)");
