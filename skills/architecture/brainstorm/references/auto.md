@@ -40,7 +40,7 @@ slots' methods, and the document's editing when a phase's workspace can be one.
 **The six presets.** Each carries a label and a short description; the `skeptic` slot is in
 every one, as section 5 says. `N` is the strategy's exchanges. **Every protocol opens with a
 briefing phase**, open, every slot: the orchestrator posts the goal and the brief at its open,
-the seats diverge until new posts add no new idea; the protocol's own phases follow.
+the seats diverge until new posts add no new idea. **A harvest follows every diverge phase**: one seat (the synthesizer, or the orchestrator when the protocol has none) posts the idea table, every distinct idea with its posts and a status the run must settle (kept, merged, or dropped with a reason); when the strategy grants an ideas file, the table is stored there, so the ideas outlive the run. The protocol's own phases follow, drawing on the table.
 
 **open floor**: free talk on every question at once, settled by agreement and the skeptic's
 endorsement. Fits a few seats (four or fewer) on questions that need back-and-forth; herds
