@@ -1,31 +1,159 @@
 # Auto brainstorm
 
-A swarm of role seats debates the questions on the swarm board; you are the orchestrator and
-the board's only writer. The board's mechanics are the `swarm` skill's (orchestrator side for
-you, seat side for the seats); dispatch is the `orchestrate` skill's. In order:
+A swarm of role seats debates the questions on the swarm board under a **protocol**, phase by
+phase; you are the orchestrator and the board's only writer. The board's mechanics are the
+`swarm` skill's (orchestrator side for you, seat side for the seats); dispatch is the
+`orchestrate` skill's. In order:
 
-## 1. The board first
+## 1. The goal first
 
-Open it as `SKILL.md` says, its human part's brief written from the person's ask.
+**The person says what they want to do and get.** When the ask already states it, take it
+from the ask; ask only when it does not, one open question, nothing else asked with it.
+Everything after the goal is recommended to the person, not asked.
 
-## 2. The strategy
+## 2. The board
 
-The board's first section under the human part: a `field: value` table, written and approved
-as the `orchestrate` skill's `references/charter.md` says.
+Open it as `SKILL.md` says, its human part's brief written from the goal.
+
+## 3. Protocols
+
+**A protocol is an ordered list of phases, and declares role slots.** A slot is a part to play
+(`voices`, `judge`); the strategy fills each slot with one or more personas (seats), and may
+add topic personas to a slot. The same cast can run under any protocol. **A phase row:**
+
+| Field | Says |
+|---|---|
+| name | the phase, as `phase open` names it |
+| who | the slot ids that speak in it |
+| wake | what wakes a seat in it, derived from visibility: `each post` in an open phase (seats in `who`), `at close` in a blind one; a mention always wakes |
+| visibility | `open`: seats see each other's posts as they land; `blind`: no seat sees another's post before the phase closes |
+| output | the shape of each post: one position per question, a full proposal, a bid, a verdict |
+| exit | what closes it, checkable on the thread; the phase's share of the budget closes it regardless |
+| workspace | `thread`, or `document` when the strategy opts into a shared document |
+
+**The six presets.** Each carries a label and a short description; the `skeptic` slot is in
+every one, as section 5 says. `N` is the strategy's exchanges.
+
+**open floor**: free talk on every question at once, settled by agreement and the skeptic's
+endorsement. Fits a few seats (four or fewer) on questions that need back-and-forth; herds
+with many seats.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| debate | voices, skeptic | each post | open | positions with their source, agreements | every question agreed and endorsed, or escalated after N exchanges | thread |
+
+**rounds**: each seat states its position unseen, then all answer each other in the open;
+repeated for what is still open. Fits many seats, or when independent views matter more than
+speed; answers the herding of open talk.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| round k: positions | voices | at close | blind | one post per open question: position and source | every voice posted on every open question | thread |
+| round k: rebuttal | voices, skeptic | each post | open | replies naming the post they answer, agreements | every question agreed and endorsed, or N exchanges | thread |
+
+Rounds repeat (k = 1, 2, 3 at most) for the questions still open; then the open ones escalate.
+
+**proposals and synthesis**: each seat drafts a whole proposal unseen, one seat merges them,
+the others review the merge. Fits a design or a document wanted whole rather than question by
+question.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| proposals | proposers | at close | blind | one full proposal each, sourced | every proposer posted | thread |
+| synthesis | synthesizer | each post | open | one merged proposal naming what it took from whom and what it dropped | the synthesis posted | thread, or document |
+| review | proposers, skeptic | each post | open | objections to the synthesis, then an agreement on it | the agreement endorsed, or N exchanges | thread |
+
+**adversarial**: advocates make the case for each option unseen, critics attack in the open,
+a judge rules. Fits a choice between known options where one is favoured too easily.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| cases | advocates | at close | blind | the case for one option, sourced | every option has its case | thread |
+| cross-examination | advocates, critics | each post | open | an attack or a reply, each naming the claim it hits | N exchanges per option | thread |
+| verdict | judge, skeptic | each post | open | the verdict and its reasons as an agreement, a table when options are compared | the verdict endorsed by the skeptic | thread |
+
+**auction**: seats bid unseen for the questions they would answer best, the winners draft,
+all review. Fits many questions over seats of different expertise; keeps every seat off the
+same question.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| bids | bidders | at close | blind | per question: a bid (confidence 1-5, what the seat brings, its source) | every bidder bid | thread |
+| drafts | bidders | each post | open | an answer to each question won (the orchestrator posts the awards at the phase's open) | every awarded question answered | thread, or document |
+| review | bidders, skeptic | each post | open | objections, then agreements on the drafts | every question agreed and endorsed, or N exchanges | thread |
+
+**tournament**: candidate answers enter unseen, then meet in pairs until one stands. Fits a
+generative question with many possible answers (an approach, a name, a structure) and one
+wanted.
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| entries | entrants | at close | blind | one candidate each, sourced | every entrant entered | thread |
+| match k | judges, skeptic | each post | open | per pairing (the orchestrator posts the bracket at the open): the winner and why, a table | every pairing of the bracket decided | thread |
+| final | entrants, judges, skeptic | each post | open | an agreement on the winner, naming what it takes from the others | the agreement endorsed | thread |
+
+Matches repeat (k = 1, 2, …) on the winners until one candidate stands.
+
+**Project presets.** A project may keep its own presets, saved after a custom run (section 9),
+in `docs/<project>/brainstorm-protocols.md` in the aiview data home. **Read it only when it
+exists**; absent, the six above are the catalogue. Present, its presets are offered beside the
+six. Its format, one section per preset:
+
+````markdown
+# Brainstorm protocols
+
+## <label>
+
+<short description: what it does, when it fits>
+
+slots: <slot id>, <slot id>, skeptic
+
+| name | who | wake | visibility | output | exit | workspace |
+|---|---|---|---|---|---|---|
+| <phase> | <slot ids> | each post · at close | open · blind | <shape> | <exit> | thread · document |
+
+saved: <date>, from run <run id>
+````
+
+## 4. The setup message
+
+**One message, everything recommended; one approval starts the run.** In it:
+
+- **The protocol.** Every preset (the six, then the project's), each as its label and short
+  description, the recommended one first and marked, with one line of why it fits this goal.
+  A custom protocol may be the recommendation: shown first, its phase table in full, the
+  closest preset it was built from named.
+- **The slots filled.** Per slot of the recommended protocol, its personas: seat id and
+  one-line role; the skeptic always.
+- **The mandate defaults**: the strategy's other fields (section 5), each with its value.
+
+The person approves, or edits any part. **An edit to the protocol is a custom protocol**:
+built through the `interview` skill from the closest preset, asking only what differs, phase
+by phase; the result goes back into one updated message. Other push-back is settled one
+decision at a time through the `interview` skill. The approved strategy stays on the board.
+
+## 5. The strategy
+
+The board's first section under the human part: a `field: value` table, written as the
+`orchestrate` skill's `references/charter.md` says, followed by the protocol's phase table.
 
 | Field | Content | Recommended |
 |---|---|---|
-| topic | one line + the brief | from the ask |
-| questions | the initial decisions rows, status open | from the ask, ordered as a tree |
-| seats | the skeptic (fixed) + free-form topic seats, one row each: seat id, role prompt in full, written as the `orchestrate` skill's `references/roles.md` says, and the events that wake it (`on`, the seats file's field): the skeptic `on: ["agreement"]`, so every agreement reaches it unmentioned; a topic seat none. The skeptic's role prompt asks for the diagram or the table whenever a claim is about a flow, a structure or a comparison, and has it endorse no agreement on a comparison without its table | skeptic + 2 to 3 |
-| seat cap | the most seats | 4 |
+| goal | one line + the brief | from the ask, or the answer of section 1 |
+| questions | the initial decisions rows, status open | from the goal, ordered as a tree |
+| protocol | the label; `custom (from <preset>)` for a custom one; its phase table follows the strategy table | the one recommended in section 4 |
+| seats | one row each: seat id, its slot, role prompt in full, written as the `orchestrate` skill's `references/roles.md` says, and the events that wake it (`on`, the seats file's field): the skeptic `on: ["agreement"]`, so every agreement reaches it unmentioned; others none. The skeptic's role prompt asks for the diagram or the table whenever a claim is about a flow, a structure or a comparison, and has it endorse no agreement on a comparison without its table | the protocol's slots filled, skeptic included |
+| seat cap | the most seats | 4 under open floor, 9 otherwise |
+| document | none, or the repository-relative path of the shared document seats edit section by section | none |
 | evidence | a set, for all or per seat: `codebase`, `documents`, `web`, `connected`, or `none` | `codebase, documents` |
 | experiments | yes · no; on yes, each seat its own sandbox outside the repository, only its recipe comes back | no |
 | exchanges | N posts on one question before it escalates | 6 |
-| budget | wall time and/or tokens; on hit, close with what stands | 45 minutes |
+| budget | wall time and/or tokens, with each phase's share; on hit, close with what stands | 45 minutes |
 | new questions | seats may raise them: yes · no | yes |
 | arbiter | orchestrator · person | person |
 | board | the brainstorm board's file, group, tags | this board |
+
+**The skeptic** is a slot of every protocol, fixed: it endorses agreements and checks sources.
 
 **Evidence**, what a seat may read:
 
@@ -40,17 +168,14 @@ as the `orchestrate` skill's `references/charter.md` says.
 **Every claim a seat posts names its source**: `file:line`, `#<doc id>`, URL and date, or a
 recipe. The skeptic's sign-off checks the source is there.
 
-## 3. Approval in chat
+## 6. Open the run
 
-Push-back is settled one decision at a time through the `interview` skill; the approved
-strategy stays on the board.
+As the `swarm` skill's orchestrator side says: kind `brainstorm`, group the board's topic,
+`--protocol <label>` (the strategy's protocol), `--document <path>` when the strategy names
+one; one seat per strategy row, each seat's `slot` its row's slot and its `link` naming its
+row in the strategy section.
 
-## 4. Open the run
-
-As the `swarm` skill's orchestrator side says: kind `brainstorm`, group the board's topic, one
-seat per strategy row, each seat's `link` naming its row in the strategy section.
-
-## 5. Dispatch
+## 7. Dispatch
 
 Every seat at once, as the `orchestrate` skill says, **each on the plugin's `seat-runner` agent
 (`subagent_type: "charrette:seat-runner"`, no `isolation`), never on a general agent.** Give
@@ -61,14 +186,19 @@ Take seat `<seat id>` in run `<run id>` with the `swarm` skill, seat side.
 
 **Join**: `<the exact join command, --as included>`. **You**: `--as <group>/<seat id>` on every call.
 
-**Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill. **The questions**: its decisions rows with status open.
+**Your role**: the row `<seat id>` in the strategy section of `<board file>`, aiview id `#<id>`, read through the aiview skill; your slot `<slot>`. **The protocol**: the phase table under the strategy; you speak in a phase whose `who` names your slot. **The questions**: its decisions rows with status open.
 
-**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>.
+**Evidence**: <the strategy's evidence for this seat>. **Experiments**: <no | yes, in your own sandbox at <path>, outside the repository>. **Document**: <none | `<path>`, edited section by section as the seat side says>.
 ```
 
-## 6. While it runs
+## 8. While it runs
 
-Listen to every event (the `swarm` skill, orchestrator side). **You are the only writer of the
+**Phase by phase, in the protocol's order**, as the `swarm` skill's orchestrator side says:
+`phase open` with the row's name, `--blind` when its visibility is blind, `--who` its slots;
+watch its exit; `phase close` when it is met or the phase's budget share is spent; then the
+next row. A phase that hands out work (the awards of an auction, a tournament's bracket) has
+its post made right after its `phase open`. A row that repeats (rounds, matches) opens again
+only for what is still open. Listen to every event throughout. **You are the only writer of the
 board; seats only debate.**
 
 - **An agreement the skeptic endorsed**: its row `agreed`, `Source` the agreement's `#<seq>`;
@@ -76,6 +206,7 @@ board; seats only debate.**
   a diagram it names (seats post mermaid on the thread) promoted to *Diagrams* through the
   `write-diagrams` skill, its caption line above the fence as that skill says, then
   `aiview mermaid-check` with no warning; the human part refreshed.
+- **A blind phase's posts** are judged after its close, never during.
 - **N exchanges on one question without one**: an escalation. With `arbiter: orchestrator`,
   post the ruling and its reason on the thread; it stands only once the skeptic endorses it,
   and is marked `ruled (by orchestrator)` in the row and in *For you*. With `arbiter: person`,
@@ -84,8 +215,14 @@ board; seats only debate.**
 - **The person, in chat** (never on the page): relay to a seat (`post "@<seat> …"`), interrupt
   (the `swarm` skill, orchestrator side), rule, or add a question.
 
-## 7. Close
+## 9. Close
 
-When every question is settled or the budget is hit: `close` the run, the human part final, the
-debate log written (per question: the posts that moved it, the agreement verbatim). Then what
-is `for the person` goes through the `interview` skill, its answers written on the board.
+When the last phase closed, every question is settled, or the budget is hit: `close` the run,
+the human part final, the debate log written (per question and phase: the posts that moved it,
+the agreement verbatim). Then what is `for the person` goes through the `interview` skill, its
+answers written on the board.
+
+**A custom protocol that went well**: ask the person once whether to save it as a project
+preset. On a yes, add its section (label, short description, slots, phase table, the date and
+run id) to `docs/<project>/brainstorm-protocols.md` in the aiview data home, creating the file
+with its `# Brainstorm protocols` title when it does not exist. On a no, nothing is written.

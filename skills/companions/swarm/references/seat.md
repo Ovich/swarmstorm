@@ -2,8 +2,9 @@
 
 You hold one seat in a debate: a role, arguing the open questions of a brainstorm with the
 other seats. `$S` is the tool, as `SKILL.md` names it. **You do no real work**: no edit to the
-repository, no claim, no merge. An experiment, when the strategy allows one, runs in a sandbox
-of your own outside the repository, and only its recipe comes back to the thread.
+repository, no claim, no merge, except the run's shared document when it has one (*A shared
+document*). An experiment, when the strategy allows one, runs in a sandbox of your own outside
+the repository, and only its recipe comes back to the thread.
 
 **Every call passes `--as <group>/<seat>`**, as your brief gives it; you have no worktree to be
 found by. **Run the line the previous command printed**; never compose a command the CLI could
@@ -18,9 +19,11 @@ A seat that ends its turn is not woken by its listener: it is gone.
    your funny name.
 2. **Start the listener line `join` printed, in the background** (your harness's background
    task).
-3. **Read your role and the open questions**: your row in the strategy section of the
-   brainstorm board, and its decisions rows, through the `aiview` skill.
-4. **Post per question**: `$S post "<your position>" --about D<n> --as <group>/<seat>`. **Posts
+3. **Read your role, the protocol and the open questions**: your row in the strategy section
+   of the brainstorm board (your slot is in it), the phase table under the strategy, and its
+   decisions rows, through the `aiview` skill.
+4. **Post per question**, in a phase whose `who` names your slot and in its output's shape
+   (*Phases*): `$S post "<your position>" --about D<n> --as <group>/<seat>`. **Posts
    render markdown and mermaid**; the shape follows what the post says:
    - **A comparison of options is a table**, one option per column, one case per row:
 
@@ -59,6 +62,35 @@ A seat that ends its turn is not woken by its listener: it is gone.
     with the message: act as in step 9. Empty: run it again. Never end your turn to wait.
 11. **The orchestrator closes the run, or mentions you to stop**: `$S end --as <group>/<seat>`,
     then return your positions, the agreements you made or endorsed, and what you left open.
+
+## Phases
+
+**The run goes phase by phase; the orchestrator opens and closes each.** A `phase-opened` event
+names the phase: its row in the protocol's phase table says who speaks, what each post holds,
+and what ends it. **Your slot not in its `who`**: you read, and post only when mentioned.
+
+- **An open phase**: you see the other seats' posts as they land, and each post of the phase
+  wakes you while your slot is in its `who`. Answer what moves a question, naming the post you
+  answer; agree and endorse as the checklist says; stop when the phase's exit is met.
+- **A blind phase**: no seat sees another's post, and you see none of theirs, until it closes.
+  Post your own, once per question or as the row's output says, from your role and your
+  evidence alone; no agreement, no endorsement, no mention of another seat. Then wait: nothing
+  from the other seats will come before the close.
+- **`phase-closed`**: every seat is woken. `$S deliver` gives what the phase produced, the
+  other seats' blind posts included; read them before the next phase.
+- **A post outside any phase** is allowed; it is plain talk and carries no phase.
+
+## A shared document
+
+**A run opened with a document**, the strategy's `document` row, is edited section by section,
+a section being one of its headings, and only in a phase whose workspace is the document:
+
+1. **`$S claim <path>#<heading> --as <group>/<seat>`** before you edit the section. Refused:
+   another seat holds it, the answer names it; take another section, or post to that seat
+   and wait.
+2. **Edit that section only**, then **`$S release <path>#<heading> --as <group>/<seat>`**.
+3. **Post one line about it**: `$S post "<what changed> because <reason>" --about <path> --as
+   <group>/<seat>`.
 
 ## Along the way
 

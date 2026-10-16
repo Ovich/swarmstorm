@@ -18,9 +18,12 @@ except `open`, `slice`, `close` and `status`.
      the seat's row on that board is named in its brief:
 
      ```json
-     [{ "id": "skeptic", "title": "<the seat's title>", "role": "<the role>", "link": "<brainstorm board URL>", "on": ["agreement"] },
-      { "id": "builder", "title": "<…>", "role": "<…>", "link": "<…>" }]
+     [{ "id": "skeptic", "title": "<the seat's title>", "role": "<the role>", "slot": "skeptic", "link": "<brainstorm board URL>", "on": ["agreement"] },
+      { "id": "builder", "title": "<…>", "role": "<…>", "slot": "voices", "link": "<…>" }]
      ```
+
+     `slot`: the protocol's role slot the seat fills, as its strategy row names it; a phase's
+     `--who` names slots, never seat ids.
 
    - **`on`**, on any row: the events that wake that member's `wait --mentions` besides
      mentions and urgent posts, as the strategy assigns them (the skeptic `agreement`).
@@ -31,6 +34,10 @@ except `open`, `slice`, `close` and `status`.
 
 2. **From the repository's checkout:**
    `$S open --kind <plan|brainstorm> --group <slug> --title "<title>" --seats <file> --link <plan or board URL>`.
+   A brainstorm adds `--protocol "<label>"`, the strategy's protocol (a preset's label, or
+   `custom`), which the page shows beside the run's title, and `--document <path>` when the
+   strategy opts into a shared document: the repository-relative file the seats edit, section
+   by section. Without `--document`, a brainstorm run has no claims.
    `--plan <slug>` stays an alias of `--kind plan --group <slug>`, `--slices` of `--seats`. It
    prints the run id, then the run's aiview URL: give the URL to the person, who watches the
    run there.
@@ -69,6 +76,22 @@ brief carries `--as <group>/<seat>` and the join line; a seat runs on the plugin
   handled as the `brainstorm` skill's `references/auto.md` says.
 - **`$S roster`** shows each runner, its doing and its files; `(stale)` after ten minutes
   without a call to the board.
+
+## Phases
+
+**A brainstorm runs phase by phase, in its protocol's order**, one phase open at a time:
+
+1. **`$S phase open <name> [--blind] --who <slot,slot> --as <group>/orchestrator`**: the row's
+   name, `--blind` when its visibility is blind, `--who` its slots (each declared by a seat of
+   the run). A second `phase open` while one is open is refused: close the first.
+2. **Watch its exit**, the row's exit condition, on the thread. A blind phase's posts are
+   hidden from the seats, not from you.
+3. **`$S phase close --as <group>/orchestrator`** once the exit is met, or the phase's share of
+   the budget is spent, whatever is still owed: a seat stale in a blind phase never holds the
+   run. **Closing wakes every seat of the run**, so each reads what the phase produced and
+   turns to the next. Then the next row's `phase open`.
+
+A post made outside any phase is allowed and carries none.
 
 ## Interrupt
 
