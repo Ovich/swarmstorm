@@ -1,5 +1,7 @@
 # Adversarial: the seat's part
 
+> The idea cycle (the skill's *Brainstorming*) comes first and is common to every protocol: the ideas are presented one at a time, processed by all, and settled. This reference is what this protocol does with the settled ideas.
+
 Advocates make the case for each option unseen, critics attack in the open, a judge rules.
 Slots: `advocates` (writer), `critics`, `judge` (gate), `skeptic`. The orchestrator opens and
 closes each phase; a `phase-opened` event names it. Everything is on the thread; there is no

@@ -1,5 +1,7 @@
 # Open floor: the seat's part
 
+> The idea cycle (the skill's *Brainstorming*) comes first and is common to every protocol: the ideas are presented one at a time, processed by all, and settled. This reference is what this protocol does with the settled ideas.
+
 Free talk on every question at once, settled by agreement and the skeptic's endorsement. Slots:
 `voices`, `skeptic`. The orchestrator opens and closes each phase; a `phase-opened` event names
 it. Everything is on the thread; there is no document.

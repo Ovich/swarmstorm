@@ -1,5 +1,7 @@
 # Auction: the seat's part
 
+> The idea cycle (the skill's *Brainstorming*) comes first and is common to every protocol: the ideas are presented one at a time, processed by all, and settled. This reference is what this protocol does with the settled ideas.
+
 Seats bid unseen for the questions they would answer best, the winners draft, all review.
 Slots: `bidders` (writer), `skeptic`. The orchestrator opens and closes each phase; a
 `phase-opened` event names it.

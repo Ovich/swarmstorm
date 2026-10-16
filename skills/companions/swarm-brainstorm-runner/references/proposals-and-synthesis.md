@@ -1,5 +1,7 @@
 # Proposals and synthesis: the seat's part
 
+> The idea cycle (the skill's *Brainstorming*) comes first and is common to every protocol: the ideas are presented one at a time, processed by all, and settled. This reference is what this protocol does with the settled ideas.
+
 Each seat drafts a whole proposal unseen, from the harvested ideas, one seat merges them, the others review the merge.
 Slots: `proposers` (writer), `synthesizer` (editor), `skeptic`. The orchestrator opens and
 closes each phase; a `phase-opened` event names it.

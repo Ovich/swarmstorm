@@ -1,5 +1,7 @@
 # Rounds: the seat's part
 
+> The idea cycle (the skill's *Brainstorming*) comes first and is common to every protocol: the ideas are presented one at a time, processed by all, and settled. This reference is what this protocol does with the settled ideas.
+
 Each seat states its position unseen, then all answer each other in the open; repeated for what
 is still open. Slots: `voices`, `skeptic`. The orchestrator opens and closes each phase; a
 `phase-opened` event names it. Everything is on the thread; there is no document.
