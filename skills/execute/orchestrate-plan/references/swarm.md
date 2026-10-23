@@ -30,9 +30,9 @@ phases, seats and roles are the plan's *Mandate*; the cut is the `write-plan` sk
    worktree (`isolation: "worktree"`), as the `orchestrate` skill says. The brief carries the
    board line, the slice id, the seat and its role (`references/brief.md`). A seat with no slice
    in this phase is not dispatched; a special seat's phase dispatches it alone.
-4. **Watch the board**: it replaces the periodic check. The digest (the `orchestrate` skill's
-   `scripts/watch-agents.mjs`) remains for a seat the board shows stale. A drift is answered on
-   the board, by the interrupt the `swarm` skill's orchestrator side describes.
+4. **Watch the board**: it replaces the periodic check and the digest. Each seat's state, and
+   the `stalled`, `gone`, `idle` and `liveness` events, are read and answered as the `swarm`
+   skill's orchestrator side says; a drift is answered on the board, by its interrupt.
 5. **A return**: the seat merged its own branch under the board's lock; no merge subagent.
    Re-run the slice's check on the branch it merged into, tick, mark the slice done on the
    board, remove its worktree from the main checkout once the tick stands.
