@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BOARD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "app", "components", "viewers", "board");
+const BOARD = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "app", "board");
 const css = fs.readFileSync(path.join(BOARD, "board.css"), "utf8");
 
 /** A member's states (liveness.ts); working and idle are the active ones. */
