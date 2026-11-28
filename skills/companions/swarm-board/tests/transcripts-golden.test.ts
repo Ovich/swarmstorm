@@ -50,9 +50,9 @@ function observedLines(sc: (typeof SCENARIOS)[number]): string[] {
       }
       const read = observe(file, cursor);
       cursor = read.cursor;
-      // the offset as if the lines read `<dir>` for the scenario's folder: they carry it, so the raw offset grows with the temp path
+      // the offset as if the lines read `<dir>` for the scenario's folder: they carry it, so the raw offset grows with the temp path; its separator after, `\\` or `/`, counts as `/`
       const bytes = fs.readFileSync(file).subarray(0, read.cursor.offset).toString("utf8");
-      const offset = Buffer.byteLength(bytes.split(JSON.stringify(dir).slice(1, -1)).join("<dir>"));
+      const offset = Buffer.byteLength(bytes.split(JSON.stringify(dir).slice(1, -1)).join("<dir>").replace(/<dir>(\\\\|\/)/g, "<dir>/"));
       const text = stable({ s, activity: read.activity, cursor: { ...read.cursor, offset } });
       // the scenario's folder, and the separator after it, read the same on every OS
       const placed = text.split(JSON.stringify(dir).slice(1, -1)).join("<dir>").split(dir).join("<dir>").replace(/<dir>(\\\\|\/)/g, "<dir>/");
