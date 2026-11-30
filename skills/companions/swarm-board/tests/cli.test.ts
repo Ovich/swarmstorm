@@ -97,7 +97,7 @@ test("open then join prints the roster", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /you are review-tool\/S3/);
   // spec §7: declared files are no claims; the member holds what its worktree changes, read by its link
-  assert.match(r.stdout, /review-tool\/S3 {2}run \d+ {2}working {2}doing: the page\n/);
+  assert.match(r.stdout, /review-tool\/S3 {2}run \d+ {2}working {2}context unknown {2}doing: the page\n/);
   assert.match(r.stdout, /review-tool\/orchestrator/);
 });
 
@@ -241,7 +241,7 @@ test("status --json lists each open run with its kind; the text names the kind (
   assert.equal(s.runs, 1);
   const nick = s.open[0]?.members[0]?.nick as string;
   assert.match(nick, /^[A-Z][a-z]+ [A-Z][a-z]+$/, "the orchestrator's funny name, given at open (D17)");
-  assert.deepEqual(s.open, [{ run: id, kind: "plan", protocol: null, authority: [], group: "review-tool", title: "A plan", phase: null, progress: null, members: [{ name: "review-tool/orchestrator", nick, worktree: null, state: "working", activity: null, progressAt: s.open[0].members[0].progressAt, aliveAt: null, files: [] }], lastActivity: s.open[0].lastActivity, forgotten: false }]);
+  assert.deepEqual(s.open, [{ run: id, kind: "plan", protocol: null, authority: [], group: "review-tool", title: "A plan", phase: null, progress: null, members: [{ name: "review-tool/orchestrator", nick, worktree: null, state: "working", activity: null, progressAt: s.open[0].members[0].progressAt, aliveAt: null, context: null, files: [] }], lastActivity: s.open[0].lastActivity, forgotten: false }]);
   assert.match(run("status").stdout, new RegExp(`run ${id}  plan  review-tool  A plan`));
 });
 
@@ -1063,11 +1063,11 @@ test("status and roster print each member's state, what it is doing, and its two
   const before = Date.now();
   assert.equal(run("join", "--run", String(id), "--seat", "S3", "--doing", "page").status, 0);
   // no activity yet from its link, freshly seated: working (its seating counts as moved), no badge, nothing open; never linked: link never
-  assert.match(run("roster").stdout, /review-tool\/S3  run \d+  working  progress \d+s ago, link never  doing: page/);
+  assert.match(run("roster").stdout, /review-tool\/S3  run \d+  working  progress \d+s ago, link never  context unknown  doing: page/);
   const roster = JSON.parse(run("roster", "--json").stdout).roster.find((r: { name: string }) => r.name === "review-tool/S3");
   assert.deepEqual([roster.state, roster.activity, roster.aliveAt], ["working", null, null]);
   assert.ok(roster.progressAt >= before - 1000 && roster.progressAt <= Date.now(), "progress counts from the join");
-  assert.match(run("status").stdout, /^  review-tool\/S3  working  progress \d+s ago, link never$/m);
+  assert.match(run("status").stdout, /^  review-tool\/S3  working  progress \d+s ago, link never  context unknown$/m);
   const status = JSON.parse(run("status", "--json").stdout).open.find((r: { run: number }) => r.run === id);
   const s3 = status.members.find((m: { name: string }) => m.name === "review-tool/S3");
   assert.deepEqual([s3.state, s3.progressAt, s3.aliveAt], ["working", roster.progressAt, null]);

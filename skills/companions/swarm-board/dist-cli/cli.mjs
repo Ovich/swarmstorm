@@ -429,7 +429,7 @@ var init_kinds = __esm({
   }
 });
 
-// src/board/mentions.ts
+// src/board/conversation/mentions.ts
 function planCode(plan) {
   const words = plan.split(/[-_\s.]+/).filter((w) => w && !/^\d+$/.test(w));
   if (words.length === 0) return plan.slice(0, 2).toUpperCase();
@@ -490,7 +490,7 @@ function unmatchedMentions(body, senderPlan, plans, names) {
 }
 var isCodeShaped, plansOfCode, MENTION, outsideCode, nameHandle, editDistance, BOARD_AUTHOR;
 var init_mentions = __esm({
-  "src/board/mentions.ts"() {
+  "src/board/conversation/mentions.ts"() {
     "use strict";
     isCodeShaped = (token) => /^[A-Za-z]{2}$/.test(token);
     plansOfCode = (code, plans) => plans.filter((plan) => planCode(plan) === code.toUpperCase());
@@ -510,31 +510,21 @@ var init_mentions = __esm({
   }
 });
 
-// src/board/liveness.ts
-function coreStateOf(m) {
-  if (!m.runOpen || m.ended) return "ended";
-  if (m.linkDown) return m.owedAtDrop ? "lost" : "away";
-  return m.moving ? "working" : "stopped";
-}
-var NO_TRANSCRIPT_MS, STALL_MS_DEFAULT, BADGE_CONFIRM_MS, badgeConfirmMs, stallMsFloor, READINGS_KEPT_MS, LOST_MS;
-var init_liveness = __esm({
-  "src/board/liveness.ts"() {
+// src/board/stall.ts
+var STALL_MS_DEFAULT, stallMsFloor;
+var init_stall = __esm({
+  "src/board/stall.ts"() {
     "use strict";
-    NO_TRANSCRIPT_MS = Number(process.env.SWARM_NO_TRANSCRIPT_MS) || 30 * 1e3;
     STALL_MS_DEFAULT = 10 * 60 * 1e3;
-    BADGE_CONFIRM_MS = 10 * 1e3;
-    badgeConfirmMs = () => Number(process.env.SWARM_BADGE_CONFIRM_MS) || BADGE_CONFIRM_MS;
     stallMsFloor = () => Number(process.env.SWARM_STALL_FLOOR_MS) || STALL_MS_DEFAULT;
-    READINGS_KEPT_MS = 10 * 60 * 1e3;
-    LOST_MS = 60 * 1e3;
   }
 });
 
-// src/board/home.ts
+// src/store/home.ts
 import path7 from "node:path";
 var HOME_OVERRIDE, SQLITE_PATH;
 var init_home2 = __esm({
-  "src/board/home.ts"() {
+  "src/store/home.ts"() {
     "use strict";
     init_home();
     HOME_OVERRIDE = HOME_FROM_ENV && path7.resolve(HOME_FROM_ENV) !== NEW_HOME && process.env.SWARMSTORM_PRINT_HOME !== "0" ? DATA_ROOT : null;
@@ -542,7 +532,7 @@ var init_home2 = __esm({
   }
 });
 
-// src/board/store/changes.ts
+// src/store/changes.ts
 function makeChanges(db, inTransaction) {
   const localWakers = /* @__PURE__ */ new Set();
   const touch = () => {
@@ -608,22 +598,22 @@ function makeChanges(db, inTransaction) {
 }
 var WAIT_POLL_MS;
 var init_changes = __esm({
-  "src/board/store/changes.ts"() {
+  "src/store/changes.ts"() {
     "use strict";
     WAIT_POLL_MS = 1e3;
   }
 });
 
-// src/board/store/migrations.ts
+// src/store/migrations.ts
 var MIGRATIONS;
 var init_migrations = __esm({
-  "src/board/store/migrations.ts"() {
+  "src/store/migrations.ts"() {
     "use strict";
-    MIGRATIONS = ["CREATE TABLE IF NOT EXISTS runs (\n  id INTEGER PRIMARY KEY,\n  repo TEXT NOT NULL,\n  plan TEXT NOT NULL,\n  title TEXT NOT NULL,\n  state TEXT NOT NULL DEFAULT 'open',\n  opened_at TEXT NOT NULL,\n  closed_at TEXT,\n  link TEXT,\n  -- what kind of work a run is (D25)\n  kind TEXT NOT NULL DEFAULT 'plan',\n  -- 1 once the run's stale event is in main; any member call resets it (D19)\n  stale_flagged INTEGER NOT NULL DEFAULT 0,\n  -- set when prune removed the run's contents; the row stays so its id is never reused (D61): never listed\n  pruned_at TEXT,\n  -- the run's current phase, set by 'phase': its name and its text; null until one is opened\n  phase TEXT,\n  phase_text TEXT,\n  -- set by pause, the orchestrator's reason; null when the run is not paused\n  paused TEXT,\n  -- when resume last lifted a pause: the stall check counts silence from it, never through the pause\n  resumed_at TEXT,\n  -- the run's stall threshold, and the stalled events posted since a counter last moved\n  stall_ms INTEGER NOT NULL DEFAULT 600000,\n  protocol TEXT,\n  -- board-split#D28: the roles the run's orchestrator holds, a JSON array\n  authority TEXT,\n  -- the branch a run's members start from, recorded at open (its pack reads it)\n  base TEXT,\n  stall_posts INTEGER NOT NULL DEFAULT 0,\n  -- idea 2: a pause waiting on the person; the current phase's watched members (JSON ids); the phase a member was last shown\n  paused_person INTEGER NOT NULL DEFAULT 0,\n  phase_watch TEXT,\n  -- the seats the current phase is for ('phase --for', JSON ids); null: every member\n  phase_for TEXT,\n  -- board-split D49: when the current phase opened; a member owes it, and can stall on it, only from then\n  phase_at TEXT\n);\nCREATE TABLE IF NOT EXISTS seats (\n  run INTEGER NOT NULL,\n  id TEXT NOT NULL,\n  role TEXT,\n  area TEXT,\n  blockers TEXT NOT NULL DEFAULT '[]',\n  state TEXT NOT NULL DEFAULT 'ready',\n  ord INTEGER NOT NULL,\n  link TEXT,\n  PRIMARY KEY (run, id)\n);\nCREATE TABLE IF NOT EXISTS participants (\n  id INTEGER PRIMARY KEY,\n  run INTEGER NOT NULL,\n  seat TEXT NOT NULL,\n  place TEXT,\n  doing TEXT NOT NULL DEFAULT '',\n  files TEXT NOT NULL DEFAULT '[]',\n  since_seq INTEGER NOT NULL DEFAULT 0,\n  joined_at TEXT NOT NULL,\n  ended_at TEXT,\n  last_call TEXT,\n  calls INTEGER NOT NULL DEFAULT 0,\n  waiting INTEGER NOT NULL DEFAULT 0,\n  -- 1 while a 'wait --mentions' is pending: a listener, not a wait (D49)\n  listening INTEGER NOT NULL DEFAULT 0,\n  nick TEXT,\n  -- the member's pack and verify setting, chosen at join (board-split#D11, D22); pack_chosen 0 on an\n  -- orchestrator's row, read as its kind's default\n  pack TEXT,\n  verify INTEGER NOT NULL DEFAULT 0,\n  pack_chosen INTEGER NOT NULL DEFAULT 0,\n  -- moved by every 'wait' start: a pending wait whose number is no longer this one is superseded (D64)\n  wait_gen INTEGER NOT NULL DEFAULT 0,\n  -- 1 once an orchestrator's quiet event is posted; its next call posts back and resets it (D15)\n  -- the member's last post, done or doing (swarm-relay D36)\n  progress_at TEXT,\n  -- board-split D49: the member's last board call that is not a self-report (a post, 'doing', an endorsement): what a\n  -- stall is measured from out of a wait\n  board_call_at TEXT,\n  quiet_flagged INTEGER NOT NULL DEFAULT 0,\n  -- simple-states: whether the member owed the open phase when its link dropped (1/0); null while its link is up\n  dropped_owing INTEGER,\n  -- board-fixes#D5: when the member's doing text was set, and the last seq then; null on an orchestrator's row\n  doing_at TEXT,\n  doing_seq INTEGER,\n  phase_shown TEXT,\n  -- the member's 'wait --mentions' that returned empty on their hold, in a row: two while it owes nothing make it idle\n  empty_waits INTEGER NOT NULL DEFAULT 0,\n  idle_ended INTEGER NOT NULL DEFAULT 0,\n  -- S22 (board-split D25): when the seat's current member joined, a re-join included; joined_at keeps the seat's first\n  -- join. Null on a first join: read as joined_at\n  seated_at TEXT,\n  UNIQUE (run, seat)\n);\nCREATE TABLE IF NOT EXISTS messages (\n  seq INTEGER PRIMARY KEY AUTOINCREMENT,\n  repo TEXT NOT NULL,\n  author INTEGER NOT NULL,\n  body TEXT NOT NULL,\n  about TEXT,\n  kind TEXT NOT NULL DEFAULT 'msg',\n  mentions TEXT NOT NULL DEFAULT '[]',\n  at TEXT NOT NULL,\n  -- 1: written by the board itself in a member's name (a pack's notice), never a member's own word\n  by_board INTEGER NOT NULL DEFAULT 0,\n  -- a board event's data beside its text (D11)\n  meta TEXT,\n  -- a message's run (D31, plan D13): its author's run\n  run INTEGER,\n  endorses INTEGER,\n  -- the board event a message is (D59); null on plain posts\n  event TEXT,\n  -- board-fixes#D13: 1 on an orchestrator's task to one seat; the seats it waits on ('--after', JSON), null for none\n  task INTEGER NOT NULL DEFAULT 0,\n  after TEXT\n);\nCREATE INDEX IF NOT EXISTS messages_repo ON messages (repo, seq);\nCREATE TABLE IF NOT EXISTS deliveries (\n  participant INTEGER NOT NULL,\n  seq INTEGER NOT NULL,\n  -- board-split D54: when a message was delivered to its member, so a task's owing clock starts at its delivery\n  at TEXT,\n  PRIMARY KEY (participant, seq)\n);\n-- a version per project, moved by every write: what onChange compares (D39)\nCREATE TABLE IF NOT EXISTS changes (\n  repo TEXT PRIMARY KEY,\n  version INTEGER NOT NULL\n);\n-- one row per counted call, written by countCall in the verb's transaction (D25); deleted with its run\nCREATE TABLE IF NOT EXISTS call_log (participant INTEGER NOT NULL, at TEXT NOT NULL, verb TEXT NOT NULL);\nCREATE INDEX IF NOT EXISTS call_log_by_participant ON call_log (participant, at);\n-- the board's own settings: last-upkeep (D16)\nCREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);\n-- a member done with a phase, once per run, member and phase; a phase opened again clears its rows\nCREATE TABLE IF NOT EXISTS phase_done (run INTEGER NOT NULL, participant INTEGER NOT NULL, phase TEXT NOT NULL, at TEXT NOT NULL,\n  PRIMARY KEY (run, participant, phase));\n-- a member's transcript (member: its seat id, or orchestrator) and where its token counter stands\nCREATE TABLE IF NOT EXISTS transcripts (run INTEGER NOT NULL, member TEXT NOT NULL, path TEXT NOT NULL, adapter TEXT,\n  offset INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0, readable INTEGER NOT NULL DEFAULT 0,\n  read_at TEXT, moved_at TEXT, PRIMARY KEY (run, member));\n-- the poller's readings, pruned past READINGS_KEPT_MS\nCREATE TABLE IF NOT EXISTS token_readings (run INTEGER NOT NULL, member TEXT NOT NULL, t TEXT NOT NULL, tokens INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS token_readings_by_run ON token_readings (run, t);\n-- a liveness warning posted, once per member and condition (none, unreadable); a good read clears unreadable\nCREATE TABLE IF NOT EXISTS liveness_warned (run INTEGER NOT NULL, member TEXT NOT NULL, cond TEXT NOT NULL, PRIMARY KEY (run, member, cond));\n-- board-split D55: a member's lost or stalled episode: pending at its predicate's first tick, opened at the second\n-- (its alarm), closed when the predicate is false (recovered), or at end\nCREATE TABLE IF NOT EXISTS badge_episodes (run INTEGER NOT NULL, member TEXT NOT NULL, badge TEXT NOT NULL, pending_at INTEGER NOT NULL, opened_at INTEGER, closed_at INTEGER,\n  -- board-split D55 (amended, U-F27): since when an open episode's predicate reads false, its close pending\n  clearing_at INTEGER);\nCREATE INDEX IF NOT EXISTS badge_episodes_open ON badge_episodes (run, member, badge, closed_at);\n-- a member's latest activity, from its link's frames (swarm-relay D9);\nCREATE TABLE IF NOT EXISTS member_activity (\n  run INTEGER NOT NULL, member TEXT NOT NULL,\n  grew_at INTEGER, tokens INTEGER NOT NULL DEFAULT 0, context INTEGER,\n  open_tool TEXT, open_target TEXT, open_since INTEGER, last_tool TEXT,\n  finished INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL,\n  open_wait INTEGER NOT NULL DEFAULT 0,\n  -- idea 1: the turn state, the last line, the awaited background task and the transcript's path, from the link\n  in_turn INTEGER,\n  last_line TEXT,\n  bg_target TEXT,\n  bg_since INTEGER,\n  bg_grew_at INTEGER,\n  transcript TEXT,\n  -- board-split D45: the open call's and the background task's own description and whole command, for the card's line\n  open_label TEXT,\n  open_command TEXT,\n  bg_label TEXT,\n  bg_command TEXT,\n  -- D4 (G16): the link's report of the member's background listener; null before the link reports it\n  listener_running INTEGER,\n  listener_ended_at INTEGER,\n  PRIMARY KEY (run, member));\n-- a member's link as the server last saw it: connected, else lost since lost_at (ms epoch); swarm-relay D37\nCREATE TABLE IF NOT EXISTS member_links (\n  run INTEGER NOT NULL, member TEXT NOT NULL, connected INTEGER NOT NULL, lost_at INTEGER,\n  -- board-split D55: a link's last heartbeat and its drop cause\n  seen_at INTEGER,\n  cause TEXT,\n  PRIMARY KEY (run, member));\n-- board-split D55: the board server's own facts (server_up_at, ms epoch)\nCREATE TABLE IF NOT EXISTS server_facts (name TEXT PRIMARY KEY, value INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS messages_channel ON messages (repo, run, seq);\n-- board-fixes#D14: a run's own messages read by run alone (a member's open task, its stale doing, the tasks awaiting it),\n-- which messages_channel cannot serve without the repo: on a store of 16k messages each read was a full scan\nCREATE INDEX IF NOT EXISTS messages_run ON messages (run, seq);\n"];
+    MIGRATIONS = ["CREATE TABLE IF NOT EXISTS runs (\n  id INTEGER PRIMARY KEY,\n  repo TEXT NOT NULL,\n  plan TEXT NOT NULL,\n  title TEXT NOT NULL,\n  state TEXT NOT NULL DEFAULT 'open',\n  opened_at TEXT NOT NULL,\n  closed_at TEXT,\n  link TEXT,\n  -- what kind of work a run is (D25)\n  kind TEXT NOT NULL DEFAULT 'plan',\n  -- 1 once the run's stale event is in main; any member call resets it (D19)\n  stale_flagged INTEGER NOT NULL DEFAULT 0,\n  -- set when prune removed the run's contents; the row stays so its id is never reused (D61): never listed\n  pruned_at TEXT,\n  -- the run's current phase, set by 'phase': its name and its text; null until one is opened\n  phase TEXT,\n  phase_text TEXT,\n  -- set by pause, the orchestrator's reason; null when the run is not paused\n  paused TEXT,\n  -- when resume last lifted a pause: the stall check counts silence from it, never through the pause\n  resumed_at TEXT,\n  -- the run's stall threshold, and the stalled events posted since a counter last moved\n  stall_ms INTEGER NOT NULL DEFAULT 600000,\n  protocol TEXT,\n  -- board-split#D28: the roles the run's orchestrator holds, a JSON array\n  authority TEXT,\n  -- the branch a run's members start from, recorded at open (its pack reads it)\n  base TEXT,\n  stall_posts INTEGER NOT NULL DEFAULT 0,\n  -- idea 2: a pause waiting on the person; the current phase's watched members (JSON ids); the phase a member was last shown\n  paused_person INTEGER NOT NULL DEFAULT 0,\n  phase_watch TEXT,\n  -- the seats the current phase is for ('phase --for', JSON ids); null: every member\n  phase_for TEXT,\n  -- board-split D49: when the current phase opened; a member owes it, and can stall on it, only from then\n  phase_at TEXT\n);\nCREATE TABLE IF NOT EXISTS seats (\n  run INTEGER NOT NULL,\n  id TEXT NOT NULL,\n  role TEXT,\n  area TEXT,\n  blockers TEXT NOT NULL DEFAULT '[]',\n  state TEXT NOT NULL DEFAULT 'ready',\n  ord INTEGER NOT NULL,\n  link TEXT,\n  PRIMARY KEY (run, id)\n);\nCREATE TABLE IF NOT EXISTS participants (\n  id INTEGER PRIMARY KEY,\n  run INTEGER NOT NULL,\n  seat TEXT NOT NULL,\n  place TEXT,\n  doing TEXT NOT NULL DEFAULT '',\n  files TEXT NOT NULL DEFAULT '[]',\n  since_seq INTEGER NOT NULL DEFAULT 0,\n  joined_at TEXT NOT NULL,\n  ended_at TEXT,\n  last_call TEXT,\n  calls INTEGER NOT NULL DEFAULT 0,\n  waiting INTEGER NOT NULL DEFAULT 0,\n  -- 1 while a 'wait --mentions' is pending: a listener, not a wait (D49)\n  listening INTEGER NOT NULL DEFAULT 0,\n  nick TEXT,\n  -- the member's pack and verify setting, chosen at join (board-split#D11, D22); pack_chosen 0 on an\n  -- orchestrator's row, read as its kind's default\n  pack TEXT,\n  verify INTEGER NOT NULL DEFAULT 0,\n  pack_chosen INTEGER NOT NULL DEFAULT 0,\n  -- moved by every 'wait' start: a pending wait whose number is no longer this one is superseded (D64)\n  wait_gen INTEGER NOT NULL DEFAULT 0,\n  -- 1 once an orchestrator's quiet event is posted; its next call posts back and resets it (D15)\n  -- the member's last post, done or doing (swarm-relay D36)\n  progress_at TEXT,\n  -- board-split D49: the member's last board call that is not a self-report (a post, 'doing', an endorsement): what a\n  -- stall is measured from out of a wait\n  board_call_at TEXT,\n  quiet_flagged INTEGER NOT NULL DEFAULT 0,\n  -- simple-states: whether the member owed the open phase when its link dropped (1/0); null while its link is up\n  dropped_owing INTEGER,\n  -- board-fixes#D5: when the member's doing text was set, and the last seq then; null on an orchestrator's row\n  doing_at TEXT,\n  doing_seq INTEGER,\n  phase_shown TEXT,\n  -- the member's 'wait --mentions' that returned empty on their hold, in a row: two while it owes nothing make it idle\n  empty_waits INTEGER NOT NULL DEFAULT 0,\n  idle_ended INTEGER NOT NULL DEFAULT 0,\n  -- S22 (board-split D25): when the seat's current member joined, a re-join included; joined_at keeps the seat's first\n  -- join. Null on a first join: read as joined_at\n  seated_at TEXT,\n  UNIQUE (run, seat)\n);\nCREATE TABLE IF NOT EXISTS messages (\n  seq INTEGER PRIMARY KEY AUTOINCREMENT,\n  repo TEXT NOT NULL,\n  author INTEGER NOT NULL,\n  body TEXT NOT NULL,\n  about TEXT,\n  kind TEXT NOT NULL DEFAULT 'msg',\n  mentions TEXT NOT NULL DEFAULT '[]',\n  at TEXT NOT NULL,\n  -- 1: written by the board itself in a member's name (a pack's notice), never a member's own word\n  by_board INTEGER NOT NULL DEFAULT 0,\n  -- a board event's data beside its text (D11)\n  meta TEXT,\n  -- a message's run (D31, plan D13): its author's run\n  run INTEGER,\n  endorses INTEGER,\n  -- the board event a message is (D59); null on plain posts\n  event TEXT,\n  -- board-fixes#D13: 1 on an orchestrator's task to one seat; the seats it waits on ('--after', JSON), null for none\n  task INTEGER NOT NULL DEFAULT 0,\n  after TEXT\n);\nCREATE INDEX IF NOT EXISTS messages_repo ON messages (repo, seq);\nCREATE TABLE IF NOT EXISTS deliveries (\n  participant INTEGER NOT NULL,\n  seq INTEGER NOT NULL,\n  -- board-split D54: when a message was delivered to its member, so a task's owing clock starts at its delivery\n  at TEXT,\n  PRIMARY KEY (participant, seq)\n);\n-- a version per project, moved by every write: what onChange compares (D39)\nCREATE TABLE IF NOT EXISTS changes (\n  repo TEXT PRIMARY KEY,\n  version INTEGER NOT NULL\n);\n-- one row per counted call, written by countCall in the verb's transaction (D25); deleted with its run\nCREATE TABLE IF NOT EXISTS call_log (participant INTEGER NOT NULL, at TEXT NOT NULL, verb TEXT NOT NULL);\nCREATE INDEX IF NOT EXISTS call_log_by_participant ON call_log (participant, at);\n-- the board's own settings: last-upkeep (D16)\nCREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);\n-- a member done with a phase, once per run, member and phase; a phase opened again clears its rows\nCREATE TABLE IF NOT EXISTS phase_done (run INTEGER NOT NULL, participant INTEGER NOT NULL, phase TEXT NOT NULL, at TEXT NOT NULL,\n  PRIMARY KEY (run, participant, phase));\n-- a member's transcript (member: its seat id, or orchestrator) and where its token counter stands\nCREATE TABLE IF NOT EXISTS transcripts (run INTEGER NOT NULL, member TEXT NOT NULL, path TEXT NOT NULL, adapter TEXT,\n  offset INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0, readable INTEGER NOT NULL DEFAULT 0,\n  read_at TEXT, moved_at TEXT, PRIMARY KEY (run, member));\n-- the poller's readings, pruned past READINGS_KEPT_MS\nCREATE TABLE IF NOT EXISTS token_readings (run INTEGER NOT NULL, member TEXT NOT NULL, t TEXT NOT NULL, tokens INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS token_readings_by_run ON token_readings (run, t);\n-- a liveness warning posted, once per member and condition (none, unreadable); a good read clears unreadable\nCREATE TABLE IF NOT EXISTS liveness_warned (run INTEGER NOT NULL, member TEXT NOT NULL, cond TEXT NOT NULL, PRIMARY KEY (run, member, cond));\n-- board-split D55: a member's lost or stalled episode: pending at its predicate's first tick, opened at the second\n-- (its alarm), closed when the predicate is false (recovered), or at end\nCREATE TABLE IF NOT EXISTS badge_episodes (run INTEGER NOT NULL, member TEXT NOT NULL, badge TEXT NOT NULL, pending_at INTEGER NOT NULL, opened_at INTEGER, closed_at INTEGER,\n  -- board-split D55 (amended, U-F27): since when an open episode's predicate reads false, its close pending\n  clearing_at INTEGER);\nCREATE INDEX IF NOT EXISTS badge_episodes_open ON badge_episodes (run, member, badge, closed_at);\n-- a member's latest activity, from its link's frames (swarm-relay D9);\nCREATE TABLE IF NOT EXISTS member_activity (\n  run INTEGER NOT NULL, member TEXT NOT NULL,\n  grew_at INTEGER, tokens INTEGER NOT NULL DEFAULT 0, context INTEGER,\n  open_tool TEXT, open_target TEXT, open_since INTEGER, last_tool TEXT,\n  finished INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL,\n  open_wait INTEGER NOT NULL DEFAULT 0,\n  -- idea 1: the turn state, the last line, the awaited background task and the transcript's path, from the link\n  in_turn INTEGER,\n  last_line TEXT,\n  bg_target TEXT,\n  bg_since INTEGER,\n  bg_grew_at INTEGER,\n  transcript TEXT,\n  -- board-split D45: the open call's and the background task's own description and whole command, for the card's line\n  open_label TEXT,\n  open_command TEXT,\n  bg_label TEXT,\n  bg_command TEXT,\n  -- D4 (G16): the link's report of the member's background listener; null before the link reports it\n  listener_running INTEGER,\n  listener_ended_at INTEGER,\n  PRIMARY KEY (run, member));\n-- a member's link as the server last saw it: connected, else lost since lost_at (ms epoch); swarm-relay D37\nCREATE TABLE IF NOT EXISTS member_links (\n  run INTEGER NOT NULL, member TEXT NOT NULL, connected INTEGER NOT NULL, lost_at INTEGER,\n  -- board-split D55: a link's last heartbeat and its drop cause\n  seen_at INTEGER,\n  cause TEXT,\n  PRIMARY KEY (run, member));\n-- board-split D55: the board server's own facts (server_up_at, ms epoch)\nCREATE TABLE IF NOT EXISTS server_facts (name TEXT PRIMARY KEY, value INTEGER NOT NULL);\nCREATE INDEX IF NOT EXISTS messages_channel ON messages (repo, run, seq);\n-- board-fixes#D14: a run's own messages read by run alone (a member's open task, its stale doing, the tasks awaiting it),\n-- which messages_channel cannot serve without the repo: on a store of 16k messages each read was a full scan\nCREATE INDEX IF NOT EXISTS messages_run ON messages (run, seq);\n", "-- product-shape#D3: when the member's context size was read, the line's own time (ms epoch); a row that already held a\n-- size takes its last report's time\nALTER TABLE member_activity ADD COLUMN context_at INTEGER;\nUPDATE member_activity SET context_at = at WHERE context IS NOT NULL;\n"];
   }
 });
 
-// src/board/store/store.ts
+// src/store/store.ts
 import fs8 from "node:fs";
 import path8 from "node:path";
 async function openStore(dbPath) {
@@ -692,14 +682,14 @@ function migrate(db) {
   }
 }
 var init_store = __esm({
-  "src/board/store/store.ts"() {
+  "src/store/store.ts"() {
     "use strict";
     init_changes();
     init_migrations();
   }
 });
 
-// src/board/names.ts
+// src/board/members/names.ts
 function funnyName(taken, random = Math.random) {
   const used = new Set([...taken].map((t) => t.toLowerCase()));
   const pick = (xs) => xs[Math.floor(random() * xs.length) % xs.length];
@@ -712,7 +702,7 @@ function funnyName(taken, random = Math.random) {
 }
 var ADJECTIVES, ANIMALS;
 var init_names = __esm({
-  "src/board/names.ts"() {
+  "src/board/members/names.ts"() {
     "use strict";
     ADJECTIVES = [
       "Sleepy",
@@ -1793,7 +1783,7 @@ var init_paths = __esm({
   }
 });
 
-// src/board/messages.ts
+// src/board/conversation/messages.ts
 function makeMessages(store, rows, hooks) {
   const { db, now } = store;
   const bump = store.changes.bump;
@@ -1836,7 +1826,7 @@ function makeMessages(store, rows, hooks) {
   return { insertMessage, openTaskOf, tellAwaiting };
 }
 var init_messages = __esm({
-  "src/board/messages.ts"() {
+  "src/board/conversation/messages.ts"() {
     "use strict";
     init_mentions();
     init_events();
@@ -1844,10 +1834,10 @@ var init_messages = __esm({
   }
 });
 
-// src/board/owing.ts
-var phaseIsForSeat, inCount, owesPhase, phaseCount, everyOwingDone, seatsOf, progressText;
+// src/board/phases/owing.ts
+var phaseIsForSeat, inCount, owesPhase, phaseCount, everyOwingDone;
 var init_owing = __esm({
-  "src/board/owing.ts"() {
+  "src/board/phases/owing.ts"() {
     "use strict";
     phaseIsForSeat = (scope, seat) => !scope.open || scope.forSeats == null || scope.forSeats.includes(seat);
     inCount = (m, scope) => {
@@ -1869,12 +1859,10 @@ var init_owing = __esm({
       };
     };
     everyOwingDone = (p) => p.of > 0 && p.done === p.of;
-    seatsOf = (members) => members.map((m) => m.slice(m.lastIndexOf("/") + 1)).join(", ");
-    progressText = (p) => `${p.done}/${p.of} done${p.gone.length ? `, ${p.gone.length} lost: ${seatsOf(p.gone)}` : ""}`;
   }
 });
 
-// src/board/phase-reads.ts
+// src/board/phases/phase-reads.ts
 function makePhaseReads(store, rows) {
   const { db } = store;
   const { runRow } = rows;
@@ -1921,7 +1909,7 @@ function makePhaseReads(store, rows) {
   return { phaseScopeOf, phaseOpenedSeqOf, phaseMembersOf, owedNameOf, progressOf };
 }
 var init_phase_reads = __esm({
-  "src/board/phase-reads.ts"() {
+  "src/board/phases/phase-reads.ts"() {
     "use strict";
     init_events();
     init_owing();
@@ -1929,7 +1917,25 @@ var init_phase_reads = __esm({
   }
 });
 
-// src/board/call-label.ts
+// src/board/members/liveness.ts
+function coreStateOf(m) {
+  if (!m.runOpen || m.ended) return "ended";
+  if (m.linkDown) return m.owedAtDrop ? "lost" : "away";
+  return m.moving ? "working" : "stopped";
+}
+var NO_TRANSCRIPT_MS, BADGE_CONFIRM_MS, badgeConfirmMs, READINGS_KEPT_MS, LOST_MS;
+var init_liveness = __esm({
+  "src/board/members/liveness.ts"() {
+    "use strict";
+    NO_TRANSCRIPT_MS = Number(process.env.SWARM_NO_TRANSCRIPT_MS) || 30 * 1e3;
+    BADGE_CONFIRM_MS = 10 * 1e3;
+    badgeConfirmMs = () => Number(process.env.SWARM_BADGE_CONFIRM_MS) || BADGE_CONFIRM_MS;
+    READINGS_KEPT_MS = 10 * 60 * 1e3;
+    LOST_MS = 60 * 1e3;
+  }
+});
+
+// src/board/members/call-label.ts
 function shortCommand(command) {
   const line = command.trim().replace(/^cd\s+\S+\s*(&&|;)\s*/, "");
   const words = line.split(/\s+/).filter(Boolean);
@@ -1949,13 +1955,13 @@ function callLabel(call) {
 }
 var fileName;
 var init_call_label = __esm({
-  "src/board/call-label.ts"() {
+  "src/board/members/call-label.ts"() {
     "use strict";
     fileName = (p) => p.split(/[\\/]/).filter(Boolean).pop() ?? p;
   }
 });
 
-// src/board/member-view.ts
+// src/board/members/member-view.ts
 function makeMemberView(store, rows, owing, messages, packs) {
   const { db } = store;
   const { runRowOrNone, runRow, nickOf, PARTICIPANT_SQL, participantById } = rows;
@@ -2007,6 +2013,10 @@ function makeMemberView(store, rows, owing, messages, packs) {
   const noPresence = () => ({ connected: false, lostAt: null });
   const heldWaits = /* @__PURE__ */ new Map();
   const activityOf2 = (run2, member) => db.prepare("SELECT * FROM member_activity WHERE run = ? AND member = ?").get(run2, member);
+  const contextOf = (run2, member) => {
+    const a = activityOf2(run2, member);
+    return a?.context == null || a.context_at == null ? null : { tokens: Number(a.context), at: Number(a.context_at) };
+  };
   const packLockWaitOf = (p) => {
     if (String(p.seat) === ORCHESTRATOR || p.ended_at != null) return null;
     const m = participantById(Number(p.id));
@@ -2115,19 +2125,20 @@ function makeMemberView(store, rows, owing, messages, packs) {
     };
   };
   const agesOf = (l) => ({ progressAt: l?.progressAt ?? null, aliveAt: l?.aliveAt ?? null });
-  return { seatStateOf, doingStaleOf, compositionOf, seatWho, postComposition, presenceOf, heldWaits, memberStateOf, tokensMovedAtOf, stallWindowOf, owesOf, seatedAtOf, activityShown, memberView, minutes, statesOf, livenessOf, agesOf };
+  return { contextOf, seatStateOf, doingStaleOf, compositionOf, seatWho, postComposition, presenceOf, heldWaits, memberStateOf, tokensMovedAtOf, stallWindowOf, owesOf, seatedAtOf, activityShown, memberView, minutes, statesOf, livenessOf, agesOf };
 }
 var init_member_view = __esm({
-  "src/board/member-view.ts"() {
+  "src/board/members/member-view.ts"() {
     "use strict";
     init_events();
     init_liveness();
+    init_stall();
     init_call_label();
     init_rows();
   }
 });
 
-// src/board/delivery.ts
+// src/board/conversation/delivery.ts
 function makeDelivery(store, rows, messages, packs, view) {
   const { db, now } = store;
   const transaction = store.tx;
@@ -2288,7 +2299,7 @@ function makeDelivery(store, rows, messages, packs, view) {
 }
 var WAIT_LOG_EVERY_MS;
 var init_delivery = __esm({
-  "src/board/delivery.ts"() {
+  "src/board/conversation/delivery.ts"() {
     "use strict";
     init_kinds();
     init_events();
@@ -2299,7 +2310,7 @@ var init_delivery = __esm({
   }
 });
 
-// src/board/runs.ts
+// src/board/run/runs.ts
 function makeRuns(store, rows, messages, packs, view) {
   const { db, now } = store;
   const transaction = store.tx;
@@ -2422,11 +2433,11 @@ function makeRuns(store, rows, messages, packs, view) {
 }
 var PROTOCOL_NAME, AUTHORITY_ROLE;
 var init_runs = __esm({
-  "src/board/runs.ts"() {
+  "src/board/run/runs.ts"() {
     "use strict";
     init_kinds();
     init_events();
-    init_liveness();
+    init_stall();
     init_wire();
     init_rows();
     init_pack_bridge();
@@ -2435,7 +2446,71 @@ var init_runs = __esm({
   }
 });
 
-// src/board/members.ts
+// src/board/run/pause.ts
+function messageLine(m) {
+  const first = m.body.split(/\r?\n/)[0];
+  const text = first.length > LINE_WIDTH ? `${first.slice(0, LINE_WIDTH - 1)}\u2026` : first;
+  const kind = m.kind === "msg" ? "" : ` (${m.kind})`;
+  const about = m.about ? ` about ${m.about}` : "";
+  return `#${m.seq} ${m.from}${kind}${about}: ${text}`;
+}
+function makePause(store, rows, messages, delivery) {
+  const { db, now } = store;
+  const transaction = store.tx;
+  const { runRow, memoizedParticipants, participantById, toMessage, live } = rows;
+  const { insertMessage } = messages;
+  const { unseenRows } = delivery;
+  const verbs = {
+    pause(p, text = "", opts = {}) {
+      const fresh = live(p);
+      if (fresh.seat !== ORCHESTRATOR) throw new Error(`pause: only the orchestrator pauses its run; ${fresh.name} is not ${fresh.plan}/${ORCHESTRATOR}`);
+      const r = runRow(fresh.run);
+      if (r.state !== "open") throw new Error(`run ${fresh.run} is closed`);
+      if (r.paused != null) throw new Error(`run ${fresh.run} is already paused`);
+      const said = text.trim();
+      return transaction(() => {
+        const person = opts.person === true;
+        db.prepare("UPDATE runs SET paused = ?, paused_person = ? WHERE id = ?").run(said, person ? 1 : 0, fresh.run);
+        const why = person ? `: waiting on the person${said ? `: ${said}` : ""}` : said ? `: ${said}` : "";
+        return insertMessage(fresh, `pause: stop where you are and wait for the resume${why}`, null, "event", [`${fresh.plan}/*`], { event: EVENTS.pause.name, meta: { person, text: said } });
+      });
+    },
+    resume(p, text = "") {
+      const fresh = live(p);
+      if (fresh.seat !== ORCHESTRATOR) throw new Error(`resume: only the orchestrator resumes its run; ${fresh.name} is not ${fresh.plan}/${ORCHESTRATOR}`);
+      const r = runRow(fresh.run);
+      if (r.state !== "open") throw new Error(`run ${fresh.run} is closed`);
+      if (r.paused == null) throw new Error(`run ${fresh.run} is not paused`);
+      const said = text.trim();
+      return transaction(() => {
+        const me = participantById(fresh.id);
+        const authorOf = memoizedParticipants();
+        const held = unseenRows(me).map((r2) => toMessage(r2, authorOf)).filter((m) => m.run === me.run && wakes(m, me));
+        const mark = db.prepare("INSERT OR IGNORE INTO deliveries (participant, seq, at) VALUES (?, ?, ?)");
+        for (const m of held) mark.run(me.id, m.seq, now());
+        db.prepare("UPDATE runs SET paused = NULL, paused_person = 0, resumed_at = ?, stall_posts = 0 WHERE id = ?").run(now(), fresh.run);
+        const message = insertMessage(fresh, `resume: continue${said ? `: ${said}` : ""}`, null, "event", [`${fresh.plan}/*`], { event: EVENTS.resume.name });
+        return { ...message, held: held.map(messageLine) };
+      });
+    },
+    pausedOf(run2) {
+      const r = runRow(run2);
+      return r.paused == null ? null : String(r.paused);
+    }
+  };
+  return verbs;
+}
+var LINE_WIDTH;
+var init_pause = __esm({
+  "src/board/run/pause.ts"() {
+    "use strict";
+    init_events();
+    init_rows();
+    LINE_WIDTH = 100;
+  }
+});
+
+// src/board/members/members.ts
 import path14 from "node:path";
 function makeMembers(store, rows, messages, packs, owing, view, delivery) {
   const { db, now } = store;
@@ -2444,7 +2519,7 @@ function makeMembers(store, rows, messages, packs, owing, view, delivery) {
   const { insertMessage, openTaskOf } = messages;
   const { packOf, packCtxOf, factEntry, registry: registry2 } = packs;
   const { owedNameOf } = owing;
-  const { doingStaleOf, compositionOf, seatWho, memberStateOf, owesOf, seatedAtOf, statesOf, livenessOf, agesOf } = view;
+  const { contextOf, doingStaleOf, compositionOf, seatWho, memberStateOf, owesOf, seatedAtOf, statesOf, livenessOf, agesOf } = view;
   const { unreadOf } = delivery;
   const verbs = {
     join({ run: run2, seat, doing, files, place }) {
@@ -2569,6 +2644,7 @@ ${freed.note}` : said, null, "event", freed?.mentions, ended);
         files: JSON.parse(String(r.files)),
         held: registry2.heldOf(db, Number(r.id)),
         badge: stateIn(Number(r.run), String(r.seat))?.badge ?? null,
+        context: contextOf(Number(r.run), String(r.seat)),
         worktree: r.place == null ? null : String(r.place),
         // AGENTS EXCEPTION (rule D24): the roster's JSON key, frozen
         // board-split D49: the one state; what it does (busy on a call or a background task) is its activity
@@ -2609,7 +2685,7 @@ ${freed.note}` : said, null, "event", freed?.mentions, ended);
   return verbs;
 }
 var init_members = __esm({
-  "src/board/members.ts"() {
+  "src/board/members/members.ts"() {
     "use strict";
     init_place();
     init_kinds();
@@ -2618,21 +2694,14 @@ var init_members = __esm({
   }
 });
 
-// src/board/phases.ts
-function messageLine(m) {
-  const first = m.body.split(/\r?\n/)[0];
-  const text = first.length > LINE_WIDTH ? `${first.slice(0, LINE_WIDTH - 1)}\u2026` : first;
-  const kind = m.kind === "msg" ? "" : ` (${m.kind})`;
-  const about = m.about ? ` about ${m.about}` : "";
-  return `#${m.seq} ${m.from}${kind}${about}: ${text}`;
-}
+// src/board/phases/phases.ts
 function makePhases(store, rows, messages, owing, delivery, allDoneOnce) {
   const { db, now } = store;
   const transaction = store.tx;
-  const { runRowOrNone, runRow, phaseOf, memoizedParticipants, participantById, toMessage, live } = rows;
+  const { runRowOrNone, runRow, phaseOf, participantById, live } = rows;
   const { insertMessage } = messages;
   const { phaseScopeOf, phaseOpenedSeqOf, phaseMembersOf, owedNameOf, progressOf } = owing;
-  const { unseenRows, markPhaseOpenDelivered } = delivery;
+  const { markPhaseOpenDelivered } = delivery;
   const doneWakeCase = (p, name, progress) => {
     const r = runRow(p.run);
     const watch = r.phase_watch == null ? [] : JSON.parse(String(r.phase_watch));
@@ -2693,42 +2762,6 @@ function makePhases(store, rows, messages, owing, delivery, allDoneOnce) {
       if (shown.phase_shown === key) return { phase, first: false };
       db.prepare("UPDATE participants SET phase_shown = ? WHERE id = ?").run(key, fresh.id);
       return { phase, first: true };
-    },
-    pause(p, text = "", opts = {}) {
-      const fresh = live(p);
-      if (fresh.seat !== ORCHESTRATOR) throw new Error(`pause: only the orchestrator pauses its run; ${fresh.name} is not ${fresh.plan}/${ORCHESTRATOR}`);
-      const r = runRow(fresh.run);
-      if (r.state !== "open") throw new Error(`run ${fresh.run} is closed`);
-      if (r.paused != null) throw new Error(`run ${fresh.run} is already paused`);
-      const said = text.trim();
-      return transaction(() => {
-        const person = opts.person === true;
-        db.prepare("UPDATE runs SET paused = ?, paused_person = ? WHERE id = ?").run(said, person ? 1 : 0, fresh.run);
-        const why = person ? `: waiting on the person${said ? `: ${said}` : ""}` : said ? `: ${said}` : "";
-        return insertMessage(fresh, `pause: stop where you are and wait for the resume${why}`, null, "event", [`${fresh.plan}/*`], { event: EVENTS.pause.name, meta: { person, text: said } });
-      });
-    },
-    resume(p, text = "") {
-      const fresh = live(p);
-      if (fresh.seat !== ORCHESTRATOR) throw new Error(`resume: only the orchestrator resumes its run; ${fresh.name} is not ${fresh.plan}/${ORCHESTRATOR}`);
-      const r = runRow(fresh.run);
-      if (r.state !== "open") throw new Error(`run ${fresh.run} is closed`);
-      if (r.paused == null) throw new Error(`run ${fresh.run} is not paused`);
-      const said = text.trim();
-      return transaction(() => {
-        const me = participantById(fresh.id);
-        const authorOf = memoizedParticipants();
-        const held = unseenRows(me).map((r2) => toMessage(r2, authorOf)).filter((m) => m.run === me.run && wakes(m, me));
-        const mark = db.prepare("INSERT OR IGNORE INTO deliveries (participant, seq, at) VALUES (?, ?, ?)");
-        for (const m of held) mark.run(me.id, m.seq, now());
-        db.prepare("UPDATE runs SET paused = NULL, paused_person = 0, resumed_at = ?, stall_posts = 0 WHERE id = ?").run(now(), fresh.run);
-        const message = insertMessage(fresh, `resume: continue${said ? `: ${said}` : ""}`, null, "event", [`${fresh.plan}/*`], { event: EVENTS.resume.name });
-        return { ...message, held: held.map(messageLine) };
-      });
-    },
-    pausedOf(run2) {
-      const r = runRow(run2);
-      return r.paused == null ? null : String(r.paused);
     },
     done(p, name, opts = {}) {
       const fresh = live(p);
@@ -2803,20 +2836,70 @@ function makeAllDone(store, messages) {
   };
   return allDoneOnce;
 }
-var goneSuffix, PHASE_NAME, LINE_WIDTH;
+var goneSuffix, PHASE_NAME;
 var init_phases = __esm({
-  "src/board/phases.ts"() {
+  "src/board/phases/phases.ts"() {
     "use strict";
     init_events();
     init_owing();
     init_rows();
     goneSuffix = (gone) => gone.length ? ` (${gone.length} lost: ${gone.join(", ")})` : "";
     PHASE_NAME = /^[\w.-]+$/;
-    LINE_WIDTH = 100;
   }
 });
 
-// src/board/talk.ts
+// src/board/openings.ts
+function makeRunThread(store, rows) {
+  const { db } = store;
+  const { runRowOrNone } = rows;
+  const threadOf = (repo, run2) => {
+    const row = runRowOrNone(run2);
+    if (!row || String(row.repo) !== repo) throw new Error(`no run ${run2} in this project`);
+    const openings = db.prepare("SELECT seq, at, meta FROM messages WHERE run = ? AND event = ? ORDER BY seq").all(run2, EVENTS.phase.name).map((r) => ({
+      name: String(JSON.parse(String(r.meta ?? "{}")).phase ?? ""),
+      seq: Number(r.seq),
+      at: String(r.at)
+    }));
+    return { row, openings };
+  };
+  const runMessages = (run2) => db.prepare("SELECT * FROM messages WHERE run = ? ORDER BY seq").all(run2);
+  return { threadOf, runMessages };
+}
+var init_openings = __esm({
+  "src/board/openings.ts"() {
+    "use strict";
+    init_events();
+  }
+});
+
+// src/board/phases/phase-history.ts
+function makePhaseHistory(store, rows) {
+  const { db } = store;
+  const { threadOf, runMessages } = makeRunThread(store, rows);
+  const verbs = {
+    phases(repo, run2) {
+      const { openings } = threadOf(repo, run2);
+      const rows2 = runMessages(run2);
+      const current2 = openings.at(-1)?.seq ?? null;
+      return openings.map((o, i) => {
+        const end = openings[i + 1]?.seq ?? Infinity;
+        const inside2 = rows2.filter((r) => Number(r.seq) > o.seq && Number(r.seq) < end);
+        const latest = !openings.some((x, j) => j > i && x.name === o.name);
+        const done = latest ? Number(db.prepare("SELECT COUNT(*) AS n FROM phase_done WHERE run = ? AND phase = ?").get(run2, o.name).n) : null;
+        return { name: o.name, seq: o.seq, at: o.at, current: o.seq === current2, posts: inside2.filter((r) => r.kind !== "event").length, urgent: inside2.filter((r) => r.kind === "urgent").length, done };
+      });
+    }
+  };
+  return verbs;
+}
+var init_phase_history = __esm({
+  "src/board/phases/phase-history.ts"() {
+    "use strict";
+    init_openings();
+  }
+});
+
+// src/board/conversation/talk.ts
 function makeTalk(store, rows, messages, packs) {
   const { db } = store;
   const transaction = store.tx;
@@ -2867,15 +2950,25 @@ function makeTalk(store, rows, messages, packs) {
   return verbs;
 }
 var init_talk = __esm({
-  "src/board/talk.ts"() {
+  "src/board/conversation/talk.ts"() {
     "use strict";
     init_mentions();
     init_rows();
   }
 });
 
-// src/board/tick.ts
-function makeTick(store, rows, messages, packs, owing, view, allDoneOnce) {
+// src/board/progress-line.ts
+var seatsOf, progressText;
+var init_progress_line = __esm({
+  "src/board/progress-line.ts"() {
+    "use strict";
+    seatsOf = (members) => members.map((m) => m.slice(m.lastIndexOf("/") + 1)).join(", ");
+    progressText = (p) => `${p.done}/${p.of} done${p.gone.length ? `, ${p.gone.length} lost: ${seatsOf(p.gone)}` : ""}`;
+  }
+});
+
+// src/board/members/states.ts
+function makeMemberStates(store, rows, messages, packs, owing, view, allDoneOnce) {
   const { db } = store;
   const transaction = store.tx;
   const bump = store.changes.bump;
@@ -2942,10 +3035,12 @@ function makeTick(store, rows, messages, packs, owing, view, allDoneOnce) {
       transaction(() => {
         const o = act.openTool;
         db.prepare(
-          `INSERT INTO member_activity (run, member, grew_at, tokens, context, open_tool, open_target, open_since, open_wait, last_tool, finished, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT (run, member) DO UPDATE SET grew_at = excluded.grew_at, tokens = excluded.tokens, context = excluded.context, open_tool = excluded.open_tool,
-             open_target = excluded.open_target, open_since = excluded.open_since, open_wait = excluded.open_wait, last_tool = excluded.last_tool, finished = excluded.finished, at = excluded.at`
-        ).run(run2, member, act.grewAt, act.tokens, act.context, o?.name ?? null, o?.target ?? null, o?.since ?? null, o?.boardWait ? 1 : 0, act.lastTool, act.finished ? 1 : 0, at.getTime());
+          `INSERT INTO member_activity (run, member, grew_at, tokens, context, context_at, open_tool, open_target, open_since, open_wait, last_tool, finished, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (run, member) DO UPDATE SET grew_at = excluded.grew_at, tokens = excluded.tokens,
+             context = COALESCE(excluded.context, member_activity.context), context_at = CASE WHEN excluded.context IS NULL THEN member_activity.context_at ELSE excluded.context_at END,
+             open_tool = excluded.open_tool, open_target = excluded.open_target, open_since = excluded.open_since, open_wait = excluded.open_wait, last_tool = excluded.last_tool, finished = excluded.finished, at = excluded.at`
+          // product-shape#D3: a null size keeps the last one and its time; an older link's size is dated by its arrival
+        ).run(run2, member, act.grewAt, act.tokens, act.context, act.context == null ? null : act.contextAt ?? at.getTime(), o?.name ?? null, o?.target ?? null, o?.since ?? null, o?.boardWait ? 1 : 0, act.lastTool, act.finished ? 1 : 0, at.getTime());
         const bg = act.background ?? null;
         db.prepare("UPDATE member_activity SET in_turn = ?, last_line = ?, bg_target = ?, bg_since = ?, bg_grew_at = ?, transcript = ? WHERE run = ? AND member = ?").run(
           act.inTurn == null ? null : act.inTurn ? 1 : 0,
@@ -3073,18 +3168,18 @@ function makeTick(store, rows, messages, packs, owing, view, allDoneOnce) {
   };
   return verbs;
 }
-var init_tick = __esm({
-  "src/board/tick.ts"() {
+var init_states = __esm({
+  "src/board/members/states.ts"() {
     "use strict";
     init_events();
     init_liveness();
-    init_owing();
+    init_progress_line();
     init_rows();
   }
 });
 
-// src/board/upkeep.ts
-function makeUpkeep(store, packs, delivery) {
+// src/board/run/retention.ts
+function makeRetention(store, packs, delivery) {
   const { db } = store;
   const transaction = store.tx;
   const bump = store.changes.bump;
@@ -3142,8 +3237,8 @@ function makeUpkeep(store, packs, delivery) {
   return verbs;
 }
 var UPKEEP_EVERY_MS, LAST_UPKEEP, RETENTION_DAYS, DAY_MS, retentionCutoff;
-var init_upkeep = __esm({
-  "src/board/upkeep.ts"() {
+var init_retention = __esm({
+  "src/board/run/retention.ts"() {
     "use strict";
     UPKEEP_EVERY_MS = 5 * 60 * 1e3;
     LAST_UPKEEP = "last-upkeep";
@@ -3153,19 +3248,19 @@ var init_upkeep = __esm({
   }
 });
 
-// src/board/page.ts
+// src/board/snapshot.ts
 import path15 from "node:path";
 function alarmSubjectOf(m) {
   const head = /^\S+ (\S+?\/\S+?):? /.exec(m.body)?.[1];
   return head ?? null;
 }
-function makePage(store, rows, paths, packs, owing, view, delivery) {
+function makeSnapshot(store, rows, paths, packs, owing, view, delivery) {
   const { db } = store;
   const { phaseOf, nickOf, PARTICIPANT_SQL, memoizedParticipants, toMessage, isLive } = rows;
   const { relPath } = paths;
   const { registry: registry2 } = packs;
   const { progressOf } = owing;
-  const { seatStateOf, memberStateOf, activityShown, statesOf, livenessOf } = view;
+  const { seatStateOf, memberStateOf, activityShown, statesOf, livenessOf, contextOf } = view;
   const { unreadOf } = delivery;
   const listedRuns = () => db.prepare("SELECT * FROM runs WHERE pruned_at IS NULL AND (state = 'open' OR (state = 'closed' AND closed_at >= ?)) ORDER BY id").all(retentionCutoff(/* @__PURE__ */ new Date()));
   const runSummary = (r) => {
@@ -3251,6 +3346,7 @@ function makePage(store, rows, paths, packs, owing, view, delivery) {
           listening: !ended && Number(r.listening) === 1,
           lastCall: String(r.last_call ?? r.joined_at),
           liveness,
+          context: contextOf(Number(r.run), seat),
           badge: liveness?.badge ?? null,
           unread: ended ? 0 : unreadOf(id, authorOf),
           // U-F13: an ended seat runs nothing the card should show; its last calls are stale
@@ -3302,14 +3398,14 @@ function makePage(store, rows, paths, packs, owing, view, delivery) {
   return verbs;
 }
 var projectFolderName, BOARD_ALARMS, EVENTS_SHOWN;
-var init_page = __esm({
-  "src/board/page.ts"() {
+var init_snapshot2 = __esm({
+  "src/board/snapshot.ts"() {
     "use strict";
     init_mentions();
     init_kinds();
-    init_liveness();
+    init_stall();
     init_rows();
-    init_upkeep();
+    init_retention();
     projectFolderName = (repo) => {
       const base = path15.basename(repo);
       return base.toLowerCase() === ".git" ? path15.basename(path15.dirname(repo)) : base.replace(/\.git$/i, "");
@@ -3319,34 +3415,12 @@ var init_page = __esm({
   }
 });
 
-// src/board/thread-read.ts
+// src/board/conversation/thread-read.ts
 function makeThreadRead(store, rows) {
   const { db } = store;
-  const { runRowOrNone, memoizedParticipants, toMessage } = rows;
-  const threadOf = (repo, run2) => {
-    const row = runRowOrNone(run2);
-    if (!row || String(row.repo) !== repo) throw new Error(`no run ${run2} in this project`);
-    const openings = db.prepare("SELECT seq, at, meta FROM messages WHERE run = ? AND event = ? ORDER BY seq").all(run2, EVENTS.phase.name).map((r) => ({
-      name: String(JSON.parse(String(r.meta ?? "{}")).phase ?? ""),
-      seq: Number(r.seq),
-      at: String(r.at)
-    }));
-    return { row, openings };
-  };
-  const runMessages = (run2) => db.prepare("SELECT * FROM messages WHERE run = ? ORDER BY seq").all(run2);
+  const { memoizedParticipants, toMessage } = rows;
+  const { threadOf, runMessages } = makeRunThread(store, rows);
   const verbs = {
-    phases(repo, run2) {
-      const { openings } = threadOf(repo, run2);
-      const rows2 = runMessages(run2);
-      const current2 = openings.at(-1)?.seq ?? null;
-      return openings.map((o, i) => {
-        const end = openings[i + 1]?.seq ?? Infinity;
-        const inside2 = rows2.filter((r) => Number(r.seq) > o.seq && Number(r.seq) < end);
-        const latest = !openings.some((x, j) => j > i && x.name === o.name);
-        const done = latest ? Number(db.prepare("SELECT COUNT(*) AS n FROM phase_done WHERE run = ? AND phase = ?").get(run2, o.name).n) : null;
-        return { name: o.name, seq: o.seq, at: o.at, current: o.seq === current2, posts: inside2.filter((r) => r.kind !== "event").length, urgent: inside2.filter((r) => r.kind === "urgent").length, done };
-      });
-    },
     thread(repo, run2, q) {
       const { row, openings } = threadOf(repo, run2);
       const asked = q.phase ?? "current";
@@ -3387,9 +3461,10 @@ function makeThreadRead(store, rows) {
 }
 var THREAD_EVENTS, shownInThread, THREAD_LIMIT, THREAD_LIMIT_MAX;
 var init_thread_read = __esm({
-  "src/board/thread-read.ts"() {
+  "src/board/conversation/thread-read.ts"() {
     "use strict";
     init_events();
+    init_openings();
     THREAD_EVENTS = /* @__PURE__ */ new Set(["phase", "done", "pause", "resume", "closed"]);
     shownInThread = (event) => event !== null && (THREAD_EVENTS.has(event) || isEvent(event) && !!eventDef(event).lands);
     THREAD_LIMIT = 20;
@@ -3397,7 +3472,7 @@ var init_thread_read = __esm({
   }
 });
 
-// src/board/calls.ts
+// src/board/members/calls.ts
 function makeCalls(store, rows, packs) {
   const { db, now } = store;
   const transaction = store.tx;
@@ -3447,7 +3522,7 @@ function makeCalls(store, rows, packs) {
   return { ...verbs, countCall };
 }
 var init_calls = __esm({
-  "src/board/calls.ts"() {
+  "src/board/members/calls.ts"() {
     "use strict";
     init_pack_bridge();
   }
@@ -3470,11 +3545,13 @@ async function openBoard(dbPath = SQLITE_PATH) {
     ...makeRuns(store, rows, messages, packs, view),
     ...makeMembers(store, rows, messages, packs, owing, view, delivery),
     ...makePhases(store, rows, messages, owing, delivery, allDoneOnce),
+    ...makePause(store, rows, messages, delivery),
     ...makeTalk(store, rows, messages, packs),
-    ...makeTick(store, rows, messages, packs, owing, view, allDoneOnce),
-    ...makeUpkeep(store, packs, delivery),
-    ...makePage(store, rows, paths, packs, owing, view, delivery),
+    ...makeMemberStates(store, rows, messages, packs, owing, view, allDoneOnce),
+    ...makeRetention(store, packs, delivery),
+    ...makeSnapshot(store, rows, paths, packs, owing, view, delivery),
     ...makeThreadRead(store, rows),
+    ...makePhaseHistory(store, rows),
     deliverMentions: delivery.deliverMentions,
     unreadMentions: delivery.unreadMentions,
     wait: delivery.wait,
@@ -3513,19 +3590,21 @@ var init_board = __esm({
     init_member_view();
     init_delivery();
     init_runs();
+    init_pause();
     init_members();
     init_phases();
+    init_phase_history();
     init_talk();
-    init_tick();
-    init_upkeep();
-    init_page();
+    init_states();
+    init_retention();
+    init_snapshot2();
     init_thread_read();
     init_calls();
-    init_owing();
+    init_progress_line();
     init_mentions();
-    init_page();
+    init_snapshot2();
     init_thread_read();
-    init_upkeep();
+    init_retention();
   }
 });
 
@@ -8049,7 +8128,7 @@ function classifyKill(command) {
 
 // src/link/activity.ts
 function emptyActivity() {
-  return { open: /* @__PURE__ */ new Map(), lastTool: null, context: null, lastLine: null, inTurn: false, endedTurns: 0, background: /* @__PURE__ */ new Map(), boardsOwn: /* @__PURE__ */ new Set(), breach: null, listeners: /* @__PURE__ */ new Set(), listenerEndedAt: null };
+  return { open: /* @__PURE__ */ new Map(), lastTool: null, context: null, contextAt: null, lastLine: null, inTurn: false, endedTurns: 0, background: /* @__PURE__ */ new Map(), boardsOwn: /* @__PURE__ */ new Set(), breach: null, listeners: /* @__PURE__ */ new Set(), listenerEndedAt: null };
 }
 var SHORT_CHARS = 50;
 var short = (text) => text.replace(/\s+/g, " ").trim().slice(0, SHORT_CHARS);
@@ -8067,6 +8146,7 @@ var FOLDS = {
   },
   context: (s, e) => {
     s.context = e.tokens;
+    s.contextAt = e.at;
   },
   said: (s, e) => {
     s.lastLine = short(e.text);
@@ -8126,6 +8206,7 @@ function activityOf(s, io) {
     grewAt: io.grewAt,
     tokens: io.tokens,
     context: s.context,
+    contextAt: s.contextAt,
     openTool: openTool && { ...openTool },
     lastTool: s.lastTool,
     finished: io.finished,
@@ -8221,7 +8302,8 @@ function assistantEvents(line, content, at) {
   const usage = line.message?.usage;
   if (usage) {
     const n = (k) => typeof usage[k] === "number" ? usage[k] : 0;
-    events.push({ kind: "context", tokens: n("input_tokens") + n("cache_creation_input_tokens") + n("cache_read_input_tokens") });
+    const tokens = n("input_tokens") + n("cache_creation_input_tokens") + n("cache_read_input_tokens");
+    if (tokens > 0) events.push({ kind: "context", tokens, at });
   }
   for (const part of content) {
     if (part?.type === "text" && typeof part.text === "string" && part.text.trim()) events.push({ kind: "said", text: part.text });
@@ -8945,17 +9027,315 @@ init_home();
 init_events();
 init_kinds();
 
-// src/cli/answer/code-rules.ts
+// src/cli/answer/code.ts
+init_events();
+init_mentions();
+
+// src/cli/answer/command.ts
+init_events();
+var FOREGROUND_NOTE = `it holds ${FOREGROUND_WAIT_MS / 1e3} s, as Claude Code detaches a foreground command that runs past 180 s; run it again when it returns empty`;
+var shellWord = (w) => /^[\w@%+=:,./-]+$/.test(w) ? w : `"${w.replace(/(["\\$`])/g, "\\$1")}"`;
+
+// src/cli/answer/conversation.ts
 init_events();
 
-// src/cli/answer/code-wording.ts
+// src/cli/answer/members.ts
+var MEMBERS_WORDING = {
+  // ── the link and the listener ──
+  linkStart: (link) => `start your link now, in the background (your harness's background task): ${link}`,
+  /** break-flow V-29: `end --seat`, to the orchestrator: the state its member was in, and the line it reads now */
+  seatEnded: (member, was, told) => `${member} ended; it was ${was}; its next call answers: ${told}`,
+  /** break-flow V-41: a lost member's state at its end, never its activity from before it was lost */
+  wasLost: (reason) => `lost (${reason})`,
+  /** break-flow V-38 (D73): `end --seat orchestrator` while the run is open */
+  endOrchestratorRefused: (run2, cli, as) => `end --seat orchestrator: refused, run ${run2} is open: the orchestrator's seat ends with its run: ${cli} close --run ${run2} --as ${as}`,
+  /** trust-adaptations#D23 (v1-F1): a join naming another member than the live one whose folder the command runs in */
+  joinAsAnotherMember: (joining, owner) => `join: refused: the folder you run in is ${owner}'s, a live member, and a folder joins only as its own member. Join ${joining} from its own folder, or from the project's checkout`,
+  // board-fixes#D5: the roster's doing, its age once a minute old, `stale` once its work landed or an event to it came after it
+  doingAge: (ms, stale) => {
+    const min = Math.floor(Math.max(0, ms) / 6e4);
+    const parts = [...min >= 1 ? [`${min} min`] : [], ...stale ? ["stale"] : []];
+    return parts.length ? ` (${parts.join(", ")})` : "";
+  },
+  // product-shape#D1: how full a member is, in thousands of tokens, and how old that reading is (`ago` worded by the caller)
+  contextShown: (context, ago2) => context ? `  context ${Math.round(context.tokens / 1e3)}k (${ago2(context.at)} ago)` : "  context unknown",
+  /** break-flow V-46: a second link of one member: the first runs on */
+  linkRunning: (member) => `${member}'s link already runs: nothing to start`,
+  unreadBeforeEnd: (unread, wait) => `you have ${unread} unread mention${unread === 1 ? "" : "s"}: run \`${wait}\` first`,
+  /** board-split D30, D38: a member's own end while its run is open */
+  endRefused: (run2, wait) => `end: refused, run ${run2} is open: a member never ends itself; your seat stays, wait in the foreground for your next task (${FOREGROUND_NOTE}): ${wait}`,
+  swarmStopped: (cli, as) => `no member is moving: read the board (its page, status), then post the next task, open the next phase (${cli} phase <name> "<text>" --as ${as}) or resume the members by message`,
+  allJoined: (cli, as) => `every declared seat has joined: post the tasks, or open the first phase (${cli} phase <name> "<text>" --as ${as})`,
+  allJoinedTasked: (cli, as) => `every declared seat has joined, its tasks already posted: open the first phase if the run has one (${cli} phase <name> "<text>" --as ${as})`,
+  /** break-flow V-17: the end verb as it runs, never "close its seat" */
+  lostMove: (cli, seat, as) => `its agent is not running: dispatch it again, or end its seat: ${cli} end --seat ${seat} --as ${as}`,
+  /** board-split D36: a member's badge beside its state in the roster, its reason after it */
+  badgeShown: (badge) => ` [${badge.name}: ${badge.reason}]`,
+  // ── the seat's commands at its join (D21, D36) ──
+  /** board-split D11, D12: a verifier's join: no worktree, the merged branch read from where it is served, findings posted */
+  verifierAs: (as) => `pass --as ${as} on every call: you have no checkout of your own and hold no files; you judge the branch the phase names, in your own instance, and report by post`,
+  verifierCommands: (cli, as) => [
+    `${cli} post "@orchestrator <your verdict and findings table>" --as ${as}    # your report: a finding at a stop, or the table at the walk's end`,
+    `${cli} post "@<seat> <question>" --about <path> --as ${as}    # a question to a builder about a file`,
+    `${cli} done <phase> --as ${as}`
+  ],
+  seatCommands: (cli, as, holdMs) => [
+    `${cli} post "\u2026" --about <D id> --as ${as}`,
+    `${cli} agree "\u2026" --about <D id> --as ${as}`,
+    `${cli} endorse <seq> --as ${as}`,
+    `${cli} wait --mentions --as ${as} --timeout ${holdMs}    # in the foreground, when waiting; ${FOREGROUND_NOTE}`
+  ],
+  /** a member joining a run already under way: what its seat said and was told before it, read when it needs it */
+  seatHistory: (cli, run2, seat) => `before you: what this seat said and was told: ${cli} thread --run ${run2} --with ${seat} --phase all; the run's phases: ${cli} phases --run ${run2}`,
+  /** V-42 (D58): a join whose --as names another group than the run's; the corrected line runs as printed */
+  joinAsOtherGroup: (given, run2, group, corrected) => `join: refused: --as ${given} is not this seat of run ${run2}, whose group is ${group}: ${corrected}`,
+  /** D21, D36: a member of a kind without worktree, at join: the checkout is shared, so every call names it */
+  sharedCheckoutAs: (member) => `pass --as ${member} on every call: this checkout is shared, the board cannot tell you apart`,
+  /** `end` once the run closed: the close ended the member; it returns its summary */
+  closedEndSummary: (run2, member) => `run ${run2} closed: ${member} ended; return your summary now (your link and listener background tasks end on their own, and their end notices are not news)`
+};
+
+// src/cli/answer/conversation.ts
+var CONVERSATION_WORDING = {
+  listenerStart: (wait) => `start your listener now, in the background (your harness's background task): ${wait}`,
+  waitNow: (afterPhase, wait) => `${afterPhase ? "only then wait" : "wait now"}, in the foreground (never a background listener: a seat that ends its turn is lost; ${FOREGROUND_NOTE}): ${wait}`,
+  rearmBackground: (wait) => `you received a new message: before reading it, start this listener again, in the background while you work, in the foreground when you are waiting (${FOREGROUND_NOTE}): ${wait}`,
+  rearmForeground: (wait) => `wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
+  rearmOrchestrator: (wait) => `act on it, then start this listener again, in the background: ${wait}`,
+  rearmAfterOwed: (owed, wait) => `${owed}
+only then wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
+  // S30: a member's first wait reads the same as a later one: no "again" for a wait it never made
+  nothingYetOrchestrator: (wait) => `nothing yet; wait: ${wait}`,
+  nothingYet: (wait) => `nothing yet; wait, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
+  superseded: "superseded by a newer wait",
+  // G14, S26 (board-split D30): the seat stays; an idle member only waits again, never ends itself (the orchestrator's word ends a seat)
+  idle: (wait) => `nothing for you now; the run is open and your seat stays in it: wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
+  ended: (run2) => `you have ended in run ${run2}: this listener stops; nothing to re-arm; return your summary now`,
+  // V-12: told only to a background listener (the orchestrator's), whose end its harness announces too
+  delivered: "these lines are delivered; the task-end notice is the same event",
+  // ── a post's @-names (D63) ──
+  // S23: an ended member's seat may be joined again, and its join delivers what waited for it (S1)
+  mentionEnded: (name) => `@${name} has ended: the post stays on the thread, read at the seat's next join`,
+  mentionNotJoined: (name) => `@${name} has not joined yet: the post waits for it, read at its join`,
+  // break-flow V-47: a post reaches a lost member's seat, recorded; the agent is not there to read it
+  mentionLost: (member, move) => `${member} is lost: the post is recorded, but nothing reads it now; ${move}`,
+  /** simple-states: the orchestrator's post to a member whose link is down, by its state */
+  postToAway: (member) => `${member} is away: resume it by message so it reads this post`,
+  postToLost: (member) => `${member} is lost: dispatch a fresh agent into its seat`,
+  mentionNobody: (name, guesses) => `@${name} matched nobody on the board${guesses.length ? `: did you mean ${guesses.join(", ")}?` : ""}`,
+  // ── agree ──
+  /** S5: every party, the author marked, sorted by name so the line reads the same whoever agrees */
+  agreeParties: (author, others) => `parties: ${[.../* @__PURE__ */ new Set([author, ...others])].sort().map((n) => n === author ? `${n} (you)` : n).join(", ")}; woken when its file merges`,
+  // ── the line under an event, for the member it woke (D36, D59); the board posts the fact, these word it ──
+  backIt: (cli, seq, as) => `back it: ${cli} endorse ${seq} --as ${as}`,
+  // board-fixes#D13: a post to one seat is no task unless posted as one
+  taskHint: (member) => `a post to ${member} alone: if it is ${member}'s task, post it with --task (or --after <seats> when it waits on others), so the board counts it owed until ${member}'s done`,
+  // ── reading the thread back (pull only, in pages) ──
+  readWhichRun: (verb) => `${verb}: which run? pass --run <id>, or --as <member>`,
+  threadNone: "no post matches",
+  /** `words`: the page's own query, re-listed, so the next page reads the same posts */
+  threadEarlier: (cli, words, before) => `earlier: ${cli} thread ${words} --before ${before}`,
+  threadLater: (cli, words, from) => `later: ${cli} thread ${words} --from ${from}`,
+  readPost: (cli) => `a post in full: ${cli} read <seq>`,
+  noPost: (seq) => `read: no post #${seq} in this project`,
+  /** D49: the exact command that re-arms a wait, and its foreground form, which always holds FOREGROUND_WAIT_MS (F22) */
+  waitAgain: (cli, w) => {
+    const words = (timeout) => [cli, "wait", ...w.mentions ? ["--mentions"] : [], ...w.as !== void 0 ? ["--as", w.as] : [], ...timeout !== void 0 ? ["--timeout", timeout] : [], ...w.json ? ["--json"] : []].join(" ");
+    return { again: words(w.timeout), foreground: `${words(void 0)} --timeout ${FOREGROUND_WAIT_MS}` };
+  }
+};
+var mentionReaches = (mentions2, name) => mentions2.includes(name) || mentions2.includes(`${name.slice(0, name.lastIndexOf("/"))}/*`);
+var unreachedMentionLines = (targets) => targets.flatMap((t) => t.state === "away" ? [CONVERSATION_WORDING.postToAway(t.name)] : t.state === "lost" ? [CONVERSATION_WORDING.postToLost(t.name)] : []);
+var taskHintLines = (p) => {
+  const oneSeat = p.mentions.length === 1 && p.mentions[0].startsWith(`${p.group}/`) && !p.mentions[0].endsWith("/*") && !p.mentions[0].endsWith("/orchestrator");
+  return p.orchestrator && p.plain && !p.task && oneSeat ? [CONVERSATION_WORDING.taskHint(p.mentions[0])] : [];
+};
+var lostMentionLines = (lost, cli, as) => lost.map((member) => CONVERSATION_WORDING.mentionLost(member, MEMBERS_WORDING.lostMove(cli, shellWord(member.slice(member.lastIndexOf("/") + 1)), as)));
+
+// src/cli/answer/phases.ts
+var FIRST_PHASE_POINTER = "(its protocol.md's phase table names them)";
+var PHASES_WORDING = {
+  phaseConfirm: (cli, name, text, flags, as) => `${cli} phase ${name} ${text}${flags} --confirm --as ${as}`,
+  /** The opt-in phases, fixed, each with why it would come now: the orchestrator weighs them before every phase opens. */
+  phaseOptIns: [
+    "prototype: the work adds or changes a screen or a user story; a working prototype first, then the person's go",
+    "architecture: a new module, an interface that changes, or a shape still unclear; the system defined first, then the person's go",
+    "verify: the result must be seen working; verifiers who built none of it walk the running product",
+    "reflect: the same kind of fault keeps coming back; the work paused, every member asked once",
+    "simplify: the run nears its close and replaced old code; cut it back, parity verified",
+    "the person: a decision outside your authority; pause --person, the decision as its reason"
+  ],
+  phaseConfirmStep: (name, optIns, confirm) => `phase ${name}: confirm the next phase. Does the run need one of these first?
+${optIns.map((o) => `- ${o}`).join("\n")}
+- or a phase in your own words.
+As planned, open it: ${confirm}`,
+  // ── the phase ──
+  phaseWhole: (name, text) => `phase ${name}: ${text}`,
+  phaseShort: (name, status) => `phase ${name} (unchanged; its text: ${status})`,
+  phasePaused: (head, why) => [head, `PAUSED${why}`].filter(Boolean).join("  "),
+  // board-split D65: a phase opened during a pause is open, but nothing wakes the members before the resume
+  phaseOpenedPaused: (name, run2) => `run ${run2} is paused: phase ${name} is open, and its members hear it at resume`,
+  owedOpen: (name, text, done) => `phase ${name} is open and asks: ${text}. Do your part now, then mark it done: ${done}`,
+  owedBrief: (name, done) => `you owe phase ${name}: do your part, then mark it done: ${done}`,
+  /** board-fixes V1-3 */
+  taskStillOpen: (seq, done) => `your task #${seq} is still open: finish it and report, then close it with your next done: ${done}; a later task to you replaces it`,
+  doneWaitNext: (wait) => `wait for the next phase, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
+  doneNone: "no phase is open: nothing to mark",
+  /** simple-states: a member owing nothing (its task merged and reported, its phase done) ends its turn; the board reads it away */
+  owesNothingEndTurn: "you owe nothing now: end your turn with your report, without end; the orchestrator resumes you by message with the next task",
+  // ── the orchestrator's verbs ──
+  phaseHeard: (watch) => watch.length ? `the done of ${watch.join(", ")} wakes you; the board tells you once every member is done` : "the board tells you once every member is done; to hear one done the moment it lands, open the phase with --watch <ids>",
+  phaseFor: (only) => only.length ? ` for ${only.join(", ")} alone (the others are not woken and owe no done)` : "",
+  circling: (kind, passes) => `${kind} pass ${passes} since the run began or last reflected: closer to the goal, or circling? When the same kinds of fault keep coming back, a reflect phase may serve better than another pass (the orchestrate skill's references/reflect-phase.md).`,
+  phaseOpened: (name, forWhom, heard, cli, as, run2) => `phase ${name} is open${forWhom}; ${heard}. Listen in the background: ${cli} wait --mentions --as ${as}. When the board says every member is done, open the next phase: ${cli} phase <name> "<text>" --as ${as}; after the last, ${cli} close --run ${run2} --as ${as}`,
+  briefThePerson: "brief the person: the list of what is done since the session began, one short phrase each, then what comes next",
+  seatIdleEnded: (seat) => `${seat} ended idle and still owes this phase: dispatch a member into it (join the same seat) or resume it with SendMessage`,
+  phaseDoneWhen: (name, done) => `when your part of ${name} is posted: ${done}`,
+  openNextPhase: (cli, as, run2) => `open the next phase: ${cli} phase <name> "<text>" --as ${as}; after the last, ${cli} close --run ${run2} --as ${as}`,
+  // ── w4 (board-split D62, D47): the done count, the phase that replaces an owed one, the project word ──
+  /** a done of the open phase: the one count (owing.ts), the lost named in it */
+  /** V-43: with a lost member owing the phase, "every member" is not said: the orchestrator's own line says "but the lost" */
+  doneCounted: (phase, progress, all2, lost) => `done ${phase}: ${progress}${all2 ? lost ? "; the orchestrator is told every member present is done, the lost not" : "; the orchestrator is told every member is done" : ""}`,
+  /** V-44: `phase --for` with no seat in it */
+  phaseNoKind: (name) => `phase ${name}: a phase's name opens on its kind, a word (build, verify, simplify, reflect, or any other), then anything after it: verify-3, build-desk`,
+  phaseForEmpty: (name) => `phase ${name}: --for names no seat; name the seats it is for (--for w1,w2), or leave --for out for every member`,
+  /** V-35: a member owing the phase just opened whose agent is lost */
+  phaseLostMember: (member, move) => `${member} owes this phase and is lost: ${move}`,
+  /** V-28: a done from a seat the open phase's count leaves out: recorded, and why it is not counted */
+  doneNotOwed: (phase, why) => `done ${phase} recorded; you do not owe ${phase} (it is for ${why.forSeats.join(", ")})`,
+  /** a done run again for the same phase: nothing new recorded; for a phase no longer open, what the member owes now */
+  doneAlready: (phase, progress, late) => `already done ${phase}${progress ? `: ${progress}` : ""}; nothing new recorded${late && !late.owesNow ? "; you owe nothing now" : ""}`,
+  /** V-5: a done for a phase no longer open: recorded; the owed line after it names the phase owed now, else this says none is */
+  doneLate: (phase, current2, owesNow) => `done ${phase} recorded late (the open phase is ${current2}; the orchestrator is told)${owesNow ? "" : "; you owe nothing now"}`,
+  /** V-6: a phase opened while members still owed the one it replaces */
+  phaseStillOwed: (previous, members) => `${members.join(", ")} had not run done for ${previous}; ask each whether its part landed before you count on it`,
+  // ── codebase-rework#D13: lines the CLI's verbs wrote themselves before ──
+  /** idea 3: the orchestrator's step after `open` of a task or plan run; the reading pointer before the colon, the command last (F6) */
+  phaseCommand: (cli, as) => `${cli} phase <name> "<its message>" --as ${as}`,
+  firstPhasePhaseless: "next: phaseless: the workers take tasks on call",
+  firstPhaseOfProtocol: (protocol, phase) => `next: open ${protocol}'s first phase before any task ${FIRST_PHASE_POINTER}: ${phase}`,
+  firstPhaseNoProtocol: (phase) => `next: no protocol, so the workers take tasks on call with no phases; if the approved proposal names a protocol, open its first phase before any task ${FIRST_PHASE_POINTER}: ${phase}`
+};
+var phaseStep = (name, confirm) => PHASES_WORDING.phaseConfirmStep(name, PHASES_WORDING.phaseOptIns, confirm);
+var phaseKind = (name) => /^[a-z]+/i.exec(name)?.[0].toLowerCase() ?? null;
+var circlingLine = (earlier, name) => {
+  const kind = phaseKind(name);
+  if (!kind || kind === "reflect") return null;
+  const kinds = earlier.map(phaseKind);
+  const passes = kinds.slice(kinds.lastIndexOf("reflect") + 1).filter((k) => k === kind).length + 1;
+  return passes % 3 === 0 ? PHASES_WORDING.circling(kind, passes) : null;
+};
+var PHASELESS = "none";
+var firstPhaseLine = (kind, protocol, cli, as) => {
+  if (kind !== "task" && kind !== "plan") return null;
+  if (protocol === PHASELESS) return PHASES_WORDING.firstPhasePhaseless;
+  const phase = PHASES_WORDING.phaseCommand(cli, as);
+  return protocol ? PHASES_WORDING.firstPhaseOfProtocol(protocol, phase) : PHASES_WORDING.firstPhaseNoProtocol(phase);
+};
+
+// src/cli/answer/run.ts
+var RUN_WORDING = {
+  /** board-split D55 (amended): `open --stall-ms` under the floor, raised to it */
+  stallClamped: (askedMs, floorMs) => `--stall-ms ${askedMs} is under the ${floorMs} ms floor of the stall window: the run uses ${floorMs}`,
+  // ── the run's page ──
+  /** board-split D41: the run's tab on aiview's board, the board's scoped URL (`#board&project=<name>`, D47), as aiview gives it, with the run in it */
+  runBoardUrl: (boardUrl, run2) => `${boardUrl}${boardUrl.includes("#") ? "&" : "#"}run=${run2}`,
+  /** trust-adaptations#D5: `close` and `seat add` resolve their caller, and only the run's orchestrator may run them */
+  orchestratorOnly: (verb, run2, caller, rerun) => `${verb}: refused: only the orchestrator of run ${run2} may ${verb === "close" ? "close it" : "add a seat to it"}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
+  closeRun: (cli, run2, as) => `${cli} close --run ${run2} --as ${as}`,
+  /** board-fixes#D6: the second step of a close, the one that closes */
+  closeConfirm: (cli, run2, as) => `${cli} close --run ${run2} --confirm --as ${as}`,
+  closeWaitRunning: (run2, owing, finish = "reported, done") => `close: not yet, run ${run2} has members still owing work: ${owing.join(", ")}. Post no new task; let them finish (${finish}), then run close again`,
+  closeSteps: (run2, confirm, columns = "| task | seat | state | result |") => `close: one step first. Post the closing table to the run, written from status: one row per task, ${columns}, then the next steps (what is left, what follows). Then close run ${run2}: ${confirm}`,
+  seatAdd: (cli, seat, run2, as) => `${cli} seat add ${seat} --run ${run2} --as ${as}`,
+  /** break-flow V-29: a seat's state as status prints it, in the roster's word: a seat whose member ended reads ended */
+  seatState: (state) => state === "done" ? "ended" : state,
+  // board-split D65: a paused run's header in status and roster; on the person, it says whose move it is
+  runPausedShown: (paused, onPerson) => paused == null ? "" : onPerson ? `  paused \xB7 on you: ${paused || "your decision"}` : `  paused${paused ? `: ${paused}` : ""}`,
+  pauseWhy: (person, text) => person ? `: waiting on the person: ${text || "their decision"}` : text ? `: ${text}` : "",
+  pausedAll: (run2, person, cli, as) => `every member of run ${run2} is told to stop and wait${person !== null ? `, waiting on the person: ${person}` : ""}; nothing wakes you but an urgent post until the resume, which gives you every line held meanwhile. Resume, with a message if they need one: ${cli} resume "<message>" --as ${as}`,
+  resumed: (run2, held, cli, as) => `run ${run2} resumed${held ? `; ${held} held while paused, above` : ""}; listen again in the background: ${cli} wait --mentions --as ${as}`,
+  // ── the run ──
+  // the orchestrator's own run is paused: said first at each of its verbs until the resume, so a pause is never forgotten
+  stillPaused: (run2, why, cli, as) => `run ${run2} is PAUSED${why}: no member acts on this until you resume (${cli} resume "<message>" --as ${as})`,
+  paused: (run2, why, wait) => `run ${run2} is paused${why}. Stop where you are: start nothing new and land nothing; wait in the foreground for the resume (${FOREGROUND_NOTE}): ${wait}`,
+  closed: (run2, end) => `run ${run2} closed: run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
+  pauseStop: (person, wait) => `${person !== null ? `waiting on the person: ${person || "their decision"}; ` : ""}stop where you are: start nothing new and land nothing; wait in the foreground for the resume (${FOREGROUND_NOTE}): ${wait}`,
+  resumeGoOn: "the run resumed: continue where you stopped, as the resume's message says",
+  noRunIn: (repo) => `no open run in ${repo}`,
+  /** board-split#D28: a run's authority after its title, nothing when it names none */
+  authorityShown: (roles) => roles.length ? `  authority ${roles.join(",")}` : "",
+  // ── board-split D36: a seat's state is derived, never set ──
+  forgottenRun: (days, cli, run2, orchestrator) => `  no activity for ${days} d: likely left open; ask the person, then archive it: ${cli} close --run ${run2} --as ${orchestrator}`,
+  // ── the orchestrators board: every orchestrator registers there, whatever its roles; never closed ──
+  orchestratorsOpen: (cli, title, seatsFile) => `${cli} open --kind brainstorm --group orchestrators --title ${title} --seats ${seatsFile}`,
+  orchestratorsSeatAdd: (cli, run2, seat, roles) => `${cli} seat add ${seat} --run ${run2}${roles ? ` --role ${roles}` : ""}`,
+  orchestratorsNeeded: (open) => `register on the project's orchestrators board, which every orchestrator joins and nobody closes; it is not open yet: open it (the board wrote its seats file, a seat per open run), then join your seat: ${open}`,
+  orchestratorsRegister: (board, commands) => `register on the project's orchestrators board, run ${board}, which every orchestrator joins and nobody closes: ${commands.join(" ; ")}`,
+  orchestratorsNeverClosed: (cli, run2) => `close: refused: run ${run2} is the project's orchestrators board, which stays open; each orchestrator leaves it with end. Closing it on purpose: ${cli} close --run ${run2} --force`,
+  orchestratorsRejoin: (board, joins) => `your seat is on the project's orchestrators board, run ${board}; take it back: ${joins.join(" ; ")}`,
+  /** V-18: aiview's project add, with the same env prefix as every other command line */
+  aiviewProjectAdd: (envPrefix, launcher, cwd) => `${envPrefix}node ${launcher} project add <slug> --path ${cwd}`,
+  // ── T51 (board-split#D58): open and the run's identity ──
+  /** a second open of a group already open on the project: refused, as `--as <group>/<seat>` would name two members */
+  /** An open that failed after the board began the run: the run closed again, so none is left half-opened. */
+  openFailedUndone: (why, run2) => `open: failed (${why}); run ${run2} it began is closed again, no run is left: open again`,
+  /** An open that failed and whose run could not be closed again: how to close it by hand. */
+  openFailedLeft: (why, group, cli) => `open: failed (${why}), and the run it began for group ${group} could not be closed again: find it (${cli} roster) and close it (${cli} close --run <run> --as ${group}/orchestrator), then open again`,
+  groupAlreadyOpen: (group, run2, cli) => `open: refused: group ${group} already has run ${run2} open on this project, and --as ${group}/<seat> names one member. Close it first (${cli} close --run ${run2} --as ${group}/orchestrator), or open under another --group`,
+  /** V-16 (AGENTS rule 10): how each declared seat joins, its member running it as printed */
+  seatsJoin: (seats, join) => `each seat joins with this, run first by its member, <seat> one of ${seats.join(", ")}: ${join}`,
+  seatJoin: (cli, run2, group, doing, seat = "<seat>") => `${cli} join --run ${run2} --seat ${seat} --doing ${doing} --as ${group}/${seat}`
+};
+
+// src/cli/answer/wording.ts
+var WORDING = {
+  // ── commands ──
+  /** `wait --mentions`, foreground carrying its hold */
+  wait: (cli, as, holdMs) => `${cli} wait --mentions --as ${as}${holdMs ? ` --timeout ${holdMs}` : ""}`,
+  done: (cli, phase, as) => `${cli} done ${phase} --as ${as}`,
+  status: (cli) => `${cli} status`,
+  end: (cli, as) => `${cli} end --as ${as}`,
+  // ── a call the server's connection dropped (board-fixes §2) ──
+  retryReading: (verb) => `the call did not complete: run the same ${verb} again, as is`,
+  retryWriting: (verb, status) => `the ${verb} may or may not have landed: check with ${status} first, and run it again only if it is not there`,
+  /** break-flow V-4, V-17 (D61): every verb of a member that has ended, its run still open, answers this first */
+  endedMember: (run2) => `you have ended in run ${run2}: nothing more to do here; return your summary now (your link and listener background tasks end on their own, and their end notices are not news)`,
+  /** trust-adaptations#D23: `--as` naming another participant than the live member whose folder the command runs in */
+  /** `words`: the verb and its arguments as given, each already a shell word; its --as value becomes the owner */
+  asAnotherMember: (cli, words, as, owner) => {
+    const rerun = words.map((w, i) => words[i - 1] === "--as" ? shellWord(owner) : w);
+    return `--as ${as}: refused: the folder you run in is ${owner}'s, and a member acts only as itself. Run it as ${owner}: ${[cli, ...rerun].join(" ")}`;
+  },
+  /** D65: a verb the member may not run now (paused), refused with the line saying why */
+  verbRefused: (verb, why) => `${verb} refused: ${why}`,
+  /** board-split D12: a code-pack verb from a member whose seat carries no code pack */
+  packVerbRefused: (verb, seatKind) => `${verb}: refused: ${verb} is a worker's verb, and a ${seatKind} holds no files; your verbs are in --help`,
+  /** a member's end with messages to it not yet read: it reads them first, its wait returning them at once */
+  /** told at every other verb of a worker holding undelivered messages: its listener may have lapsed */
+  unreadNow: (unread, wait) => `you have ${unread} unread message${unread === 1 ? "" : "s"} for you: read ${unread === 1 ? "it" : "them"} now, then start your listener again, in the background: ${wait}`,
+  breachKill: "you ran a kill by pattern: stop only PIDs you started, and say what you stopped in your report",
+  /** board-split D47: `--repo` is read as `--project`, the one word for what a run sits in */
+  /** board-split D47 (verify 3 F15): --project names a project as aiview does, or a path in it */
+  noProject: (name) => `no project ${name}: --project takes an aiview project's name or a path inside a repository`,
+  /** verify 3 F17: roster on a project with no open run says so, never nothing */
+  /** verify-decisions F20: a verb run outside any repository names the flag that picks a project */
+  notInRepository: (dir) => `${dir} is in no repository: name the project with --project <name> (an aiview project) or --project <path>`,
+  /** V-48: a word that is no verb of this CLI, for every caller */
+  unknownVerb: (word, cli) => `${word}: no such verb; the verbs are in ${cli} --help, the code verbs in ${cli} --help code`,
+  ...RUN_WORDING,
+  ...MEMBERS_WORDING,
+  ...CONVERSATION_WORDING,
+  ...PHASES_WORDING
+};
+
+// src/cli/answer/code.ts
 var CODE_IN_CORE_HELP = {
   codeVerbs: "the merge verbs",
   ontoLine: "          # --onto: the branch a code run's worktrees branch from and merge into, default the checkout's branch",
   pauseRefuses: "merge-lock refused",
   closeRemoves: "removes the run's worktrees that are clean and merged, names those it kept and why",
   joinMakes: "on a code run (plan, task) it names your worktree, <git dir>/swarm/worktrees/<run>/<seat> on branch swarm/<run>-<group>/<seat>, made at join, or reuses it",
-  pruneLine: "  worktree prune                                                  # removes the board's worktrees of closed runs that are clean and merged; names the others and why",
   withoutAs: "the member joined from this worktree"
 };
 var CODE_VERB_USAGE = {
@@ -8971,10 +9351,9 @@ var CODE_VERB_USAGE = {
       `  merged  [--as <member>] <sha> --report <text>|- | --report-file <path> [--unlocked <why>]   # records a merge made by hand; refused without the merge lock on a code run (--unlocked: the orchestrator's alone, the why posted in the run); releases the lock, tells who holds a file it changed and who was refused the lock, names whom to tell of a resolved conflict; posts "@orchestrator merged <sha>: <text>", your report and its one wake; --report-file <path>: a long report from a file; --report - merges silently`
     ],
     example: (as) => `merged 1a2b3c4 --report "what I did" --as ${as}`
-  }
-};
-var CODE_IN_CORE_VERB_USAGE = {
-  worktree: { lines: () => [CODE_IN_CORE_HELP.pruneLine], example: () => "worktree prune" }
+  },
+  // product-shape#D28 (P-4): worktree prune is the code pack's, so its line is in --help code, no longer the core help
+  worktree: { lines: () => ["  worktree prune                                                  # removes the board's worktrees of closed runs that are clean and merged; names the others and why"], example: () => "worktree prune" }
 };
 var CODE_WORDING = {
   // board-fixes#D6: a code run's close: its members finish by merging, the closing table names each merge
@@ -9056,257 +9435,6 @@ var CODE_WORDING = {
   endMergeIt: "Merge it",
   mergeLockReport: (cli, onto, as) => `${cli} merge-lock --onto ${onto} --report "<what you did>" --as ${as}`
 };
-
-// src/cli/answer/wording.ts
-init_events();
-var FOREGROUND_NOTE = `it holds ${FOREGROUND_WAIT_MS / 1e3} s, as Claude Code detaches a foreground command that runs past 180 s; run it again when it returns empty`;
-var FIRST_PHASE_POINTER = "(its protocol.md's phase table names them)";
-var WORDING = {
-  // ── commands ──
-  /** `wait --mentions`, foreground carrying its hold */
-  wait: (cli, as, holdMs) => `${cli} wait --mentions --as ${as}${holdMs ? ` --timeout ${holdMs}` : ""}`,
-  done: (cli, phase, as) => `${cli} done ${phase} --as ${as}`,
-  status: (cli) => `${cli} status`,
-  end: (cli, as) => `${cli} end --as ${as}`,
-  /** board-split D55 (amended): `open --stall-ms` under the floor, raised to it */
-  stallClamped: (askedMs, floorMs) => `--stall-ms ${askedMs} is under the ${floorMs} ms floor of the stall window: the run uses ${floorMs}`,
-  // ── a call the server's connection dropped (board-fixes §2) ──
-  retryReading: (verb) => `the call did not complete: run the same ${verb} again, as is`,
-  retryWriting: (verb, status) => `the ${verb} may or may not have landed: check with ${status} first, and run it again only if it is not there`,
-  // ── the run's page ──
-  /** board-split D41: the run's tab on aiview's board, the board's scoped URL (`#board&project=<name>`, D47), as aiview gives it, with the run in it */
-  runBoardUrl: (boardUrl, run2) => `${boardUrl}${boardUrl.includes("#") ? "&" : "#"}run=${run2}`,
-  // ── the link and the listener ──
-  linkStart: (link) => `start your link now, in the background (your harness's background task): ${link}`,
-  listenerStart: (wait) => `start your listener now, in the background (your harness's background task): ${wait}`,
-  waitNow: (afterPhase, wait) => `${afterPhase ? "only then wait" : "wait now"}, in the foreground (never a background listener: a seat that ends its turn is lost; ${FOREGROUND_NOTE}): ${wait}`,
-  rearmBackground: (wait) => `you received a new message: before reading it, start this listener again, in the background while you work, in the foreground when you are waiting (${FOREGROUND_NOTE}): ${wait}`,
-  rearmForeground: (wait) => `wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
-  rearmOrchestrator: (wait) => `act on it, then start this listener again, in the background: ${wait}`,
-  rearmAfterOwed: (owed, wait) => `${owed}
-only then wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
-  // S30: a member's first wait reads the same as a later one: no "again" for a wait it never made
-  nothingYetOrchestrator: (wait) => `nothing yet; wait: ${wait}`,
-  nothingYet: (wait) => `nothing yet; wait, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
-  superseded: "superseded by a newer wait",
-  // G14, S26 (board-split D30): the seat stays; an idle member only waits again, never ends itself (the orchestrator's word ends a seat)
-  idle: (wait) => `nothing for you now; the run is open and your seat stays in it: wait again, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
-  ended: (run2) => `you have ended in run ${run2}: this listener stops; nothing to re-arm; return your summary now`,
-  /** break-flow V-4, V-17 (D61): every verb of a member that has ended, its run still open, answers this first */
-  endedMember: (run2) => `you have ended in run ${run2}: nothing more to do here; return your summary now (your link and listener background tasks end on their own, and their end notices are not news)`,
-  /** break-flow V-29: `end --seat`, to the orchestrator: the state its member was in, and the line it reads now */
-  seatEnded: (member, was, told) => `${member} ended; it was ${was}; its next call answers: ${told}`,
-  /** break-flow V-41: a lost member's state at its end, never its activity from before it was lost */
-  wasLost: (reason) => `lost (${reason})`,
-  /** break-flow V-38 (D73): `end --seat orchestrator` while the run is open */
-  endOrchestratorRefused: (run2, cli, as) => `end --seat orchestrator: refused, run ${run2} is open: the orchestrator's seat ends with its run: ${cli} close --run ${run2} --as ${as}`,
-  /** trust-adaptations#D23: `--as` naming another participant than the live member whose folder the command runs in */
-  /** `words`: the verb and its arguments as given, each already a shell word; its --as value becomes the owner */
-  asAnotherMember: (cli, words, as, owner) => {
-    const rerun = words.map((w, i) => words[i - 1] === "--as" ? shellWord(owner) : w);
-    return `--as ${as}: refused: the folder you run in is ${owner}'s, and a member acts only as itself. Run it as ${owner}: ${[cli, ...rerun].join(" ")}`;
-  },
-  /** trust-adaptations#D23 (v1-F1): a join naming another member than the live one whose folder the command runs in */
-  joinAsAnotherMember: (joining, owner) => `join: refused: the folder you run in is ${owner}'s, a live member, and a folder joins only as its own member. Join ${joining} from its own folder, or from the project's checkout`,
-  /** trust-adaptations#D5: `close` and `seat add` resolve their caller, and only the run's orchestrator may run them */
-  orchestratorOnly: (verb, run2, caller, rerun) => `${verb}: refused: only the orchestrator of run ${run2} may ${verb === "close" ? "close it" : "add a seat to it"}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
-  closeRun: (cli, run2, as) => `${cli} close --run ${run2} --as ${as}`,
-  /** board-fixes#D6: the second step of a close, the one that closes */
-  closeConfirm: (cli, run2, as) => `${cli} close --run ${run2} --confirm --as ${as}`,
-  phaseConfirm: (cli, name, text, flags, as) => `${cli} phase ${name} ${text}${flags} --confirm --as ${as}`,
-  /** The opt-in phases, fixed, each with why it would come now: the orchestrator weighs them before every phase opens. */
-  phaseOptIns: [
-    "prototype: the work adds or changes a screen or a user story; a working prototype first, then the person's go",
-    "architecture: a new module, an interface that changes, or a shape still unclear; the system defined first, then the person's go",
-    "verify: the result must be seen working; verifiers who built none of it walk the running product",
-    "reflect: the same kind of fault keeps coming back; the work paused, every member asked once",
-    "simplify: the run nears its close and replaced old code; cut it back, parity verified",
-    "the person: a decision outside your authority; pause --person, the decision as its reason"
-  ],
-  phaseConfirmStep: (name, optIns, confirm) => `phase ${name}: confirm the next phase. Does the run need one of these first?
-${optIns.map((o) => `- ${o}`).join("\n")}
-- or a phase in your own words.
-As planned, open it: ${confirm}`,
-  closeWaitRunning: (run2, owing, finish = "reported, done") => `close: not yet, run ${run2} has members still owing work: ${owing.join(", ")}. Post no new task; let them finish (${finish}), then run close again`,
-  closeSteps: (run2, confirm, columns = "| task | seat | state | result |") => `close: one step first. Post the closing table to the run, written from status: one row per task, ${columns}, then the next steps (what is left, what follows). Then close run ${run2}: ${confirm}`,
-  // board-fixes#D5: the roster's doing, its age once a minute old, `stale` once its work landed or an event to it came after it
-  doingAge: (ms, stale) => {
-    const min = Math.floor(Math.max(0, ms) / 6e4);
-    const parts = [...min >= 1 ? [`${min} min`] : [], ...stale ? ["stale"] : []];
-    return parts.length ? ` (${parts.join(", ")})` : "";
-  },
-  seatAdd: (cli, seat, run2, as) => `${cli} seat add ${seat} --run ${run2} --as ${as}`,
-  /** break-flow V-46: a second link of one member: the first runs on */
-  linkRunning: (member) => `${member}'s link already runs: nothing to start`,
-  /** break-flow V-29: a seat's state as status prints it, in the roster's word: a seat whose member ended reads ended */
-  seatState: (state) => state === "done" ? "ended" : state,
-  /** D65: a verb the member may not run now (paused), refused with the line saying why */
-  verbRefused: (verb, why) => `${verb} refused: ${why}`,
-  // V-12: told only to a background listener (the orchestrator's), whose end its harness announces too
-  delivered: "these lines are delivered; the task-end notice is the same event",
-  // ── the phase ──
-  phaseWhole: (name, text) => `phase ${name}: ${text}`,
-  phaseShort: (name, status) => `phase ${name} (unchanged; its text: ${status})`,
-  phasePaused: (head, why) => [head, `PAUSED${why}`].filter(Boolean).join("  "),
-  // board-split D65: a paused run's header in status and roster; on the person, it says whose move it is
-  runPausedShown: (paused, onPerson) => paused == null ? "" : onPerson ? `  paused \xB7 on you: ${paused || "your decision"}` : `  paused${paused ? `: ${paused}` : ""}`,
-  // board-split D65: a phase opened during a pause is open, but nothing wakes the members before the resume
-  phaseOpenedPaused: (name, run2) => `run ${run2} is paused: phase ${name} is open, and its members hear it at resume`,
-  pauseWhy: (person, text) => person ? `: waiting on the person: ${text || "their decision"}` : text ? `: ${text}` : "",
-  owedOpen: (name, text, done) => `phase ${name} is open and asks: ${text}. Do your part now, then mark it done: ${done}`,
-  owedBrief: (name, done) => `you owe phase ${name}: do your part, then mark it done: ${done}`,
-  /** board-fixes V1-3 */
-  taskStillOpen: (seq, done) => `your task #${seq} is still open: finish it and report, then close it with your next done: ${done}; a later task to you replaces it`,
-  doneWaitNext: (wait) => `wait for the next phase, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
-  doneNone: "no phase is open: nothing to mark",
-  /** simple-states: a member owing nothing (its task merged and reported, its phase done) ends its turn; the board reads it away */
-  owesNothingEndTurn: "you owe nothing now: end your turn with your report, without end; the orchestrator resumes you by message with the next task",
-  // ── a post's @-names (D63) ──
-  // S23: an ended member's seat may be joined again, and its join delivers what waited for it (S1)
-  mentionEnded: (name) => `@${name} has ended: the post stays on the thread, read at the seat's next join`,
-  mentionNotJoined: (name) => `@${name} has not joined yet: the post waits for it, read at its join`,
-  // break-flow V-47: a post reaches a lost member's seat, recorded; the agent is not there to read it
-  mentionLost: (member, move) => `${member} is lost: the post is recorded, but nothing reads it now; ${move}`,
-  /** simple-states: the orchestrator's post to a member whose link is down, by its state */
-  postToAway: (member) => `${member} is away: resume it by message so it reads this post`,
-  postToLost: (member) => `${member} is lost: dispatch a fresh agent into its seat`,
-  mentionNobody: (name, guesses) => `@${name} matched nobody on the board${guesses.length ? `: did you mean ${guesses.join(", ")}?` : ""}`,
-  // ── agree ──
-  /** S5: every party, the author marked, sorted by name so the line reads the same whoever agrees */
-  agreeParties: (author, others) => `parties: ${[.../* @__PURE__ */ new Set([author, ...others])].sort().map((n) => n === author ? `${n} (you)` : n).join(", ")}; woken when its file merges`,
-  // ── the orchestrator's verbs ──
-  phaseHeard: (watch) => watch.length ? `the done of ${watch.join(", ")} wakes you; the board tells you once every member is done` : "the board tells you once every member is done; to hear one done the moment it lands, open the phase with --watch <ids>",
-  phaseFor: (only) => only.length ? ` for ${only.join(", ")} alone (the others are not woken and owe no done)` : "",
-  circling: (kind, passes) => `${kind} pass ${passes} since the run began or last reflected: closer to the goal, or circling? When the same kinds of fault keep coming back, a reflect phase may serve better than another pass (the orchestrate skill's references/reflect-phase.md).`,
-  phaseOpened: (name, forWhom, heard, cli, as, run2) => `phase ${name} is open${forWhom}; ${heard}. Listen in the background: ${cli} wait --mentions --as ${as}. When the board says every member is done, open the next phase: ${cli} phase <name> "<text>" --as ${as}; after the last, ${cli} close --run ${run2} --as ${as}`,
-  briefThePerson: "brief the person: the list of what is done since the session began, one short phrase each, then what comes next",
-  seatIdleEnded: (seat) => `${seat} ended idle and still owes this phase: dispatch a member into it (join the same seat) or resume it with SendMessage`,
-  pausedAll: (run2, person, cli, as) => `every member of run ${run2} is told to stop and wait${person !== null ? `, waiting on the person: ${person}` : ""}; nothing wakes you but an urgent post until the resume, which gives you every line held meanwhile. Resume, with a message if they need one: ${cli} resume "<message>" --as ${as}`,
-  resumed: (run2, held, cli, as) => `run ${run2} resumed${held ? `; ${held} held while paused, above` : ""}; listen again in the background: ${cli} wait --mentions --as ${as}`,
-  // ── the run ──
-  // the orchestrator's own run is paused: said first at each of its verbs until the resume, so a pause is never forgotten
-  stillPaused: (run2, why, cli, as) => `run ${run2} is PAUSED${why}: no member acts on this until you resume (${cli} resume "<message>" --as ${as})`,
-  paused: (run2, why, wait) => `run ${run2} is paused${why}. Stop where you are: start nothing new and land nothing; wait in the foreground for the resume (${FOREGROUND_NOTE}): ${wait}`,
-  closed: (run2, end) => `run ${run2} closed: run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
-  // ── the line under an event, for the member it woke (D36, D59); the board posts the fact, these word it ──
-  backIt: (cli, seq, as) => `back it: ${cli} endorse ${seq} --as ${as}`,
-  phaseDoneWhen: (name, done) => `when your part of ${name} is posted: ${done}`,
-  pauseStop: (person, wait) => `${person !== null ? `waiting on the person: ${person || "their decision"}; ` : ""}stop where you are: start nothing new and land nothing; wait in the foreground for the resume (${FOREGROUND_NOTE}): ${wait}`,
-  resumeGoOn: "the run resumed: continue where you stopped, as the resume's message says",
-  /** board-split D12: a code-pack verb from a member whose seat carries no code pack */
-  packVerbRefused: (verb, seatKind) => `${verb}: refused: ${verb} is a worker's verb, and a ${seatKind} holds no files; your verbs are in --help`,
-  /** a member's end with messages to it not yet read: it reads them first, its wait returning them at once */
-  /** told at every other verb of a worker holding undelivered messages: its listener may have lapsed */
-  unreadNow: (unread, wait) => `you have ${unread} unread message${unread === 1 ? "" : "s"} for you: read ${unread === 1 ? "it" : "them"} now, then start your listener again, in the background: ${wait}`,
-  unreadBeforeEnd: (unread, wait) => `you have ${unread} unread mention${unread === 1 ? "" : "s"}: run \`${wait}\` first`,
-  /** board-split D30, D38: a member's own end while its run is open */
-  endRefused: (run2, wait) => `end: refused, run ${run2} is open: a member never ends itself; your seat stays, wait in the foreground for your next task (${FOREGROUND_NOTE}): ${wait}`,
-  openNextPhase: (cli, as, run2) => `open the next phase: ${cli} phase <name> "<text>" --as ${as}; after the last, ${cli} close --run ${run2} --as ${as}`,
-  swarmStopped: (cli, as) => `no member is moving: read the board (its page, status), then post the next task, open the next phase (${cli} phase <name> "<text>" --as ${as}) or resume the members by message`,
-  // board-fixes#D13: a post to one seat is no task unless posted as one
-  taskHint: (member) => `a post to ${member} alone: if it is ${member}'s task, post it with --task (or --after <seats> when it waits on others), so the board counts it owed until ${member}'s done`,
-  allJoined: (cli, as) => `every declared seat has joined: post the tasks, or open the first phase (${cli} phase <name> "<text>" --as ${as})`,
-  allJoinedTasked: (cli, as) => `every declared seat has joined, its tasks already posted: open the first phase if the run has one (${cli} phase <name> "<text>" --as ${as})`,
-  breachKill: "you ran a kill by pattern: stop only PIDs you started, and say what you stopped in your report",
-  /** break-flow V-17: the end verb as it runs, never "close its seat" */
-  lostMove: (cli, seat, as) => `its agent is not running: dispatch it again, or end its seat: ${cli} end --seat ${seat} --as ${as}`,
-  /** board-split D47: `--repo` is read as `--project`, the one word for what a run sits in */
-  /** board-split D47 (verify 3 F15): --project names a project as aiview does, or a path in it */
-  noProject: (name) => `no project ${name}: --project takes an aiview project's name or a path inside a repository`,
-  /** verify 3 F17: roster on a project with no open run says so, never nothing */
-  /** verify-decisions F20: a verb run outside any repository names the flag that picks a project */
-  notInRepository: (dir) => `${dir} is in no repository: name the project with --project <name> (an aiview project) or --project <path>`,
-  noRunIn: (repo) => `no open run in ${repo}`,
-  /** board-split#D28: a run's authority after its title, nothing when it names none */
-  authorityShown: (roles) => roles.length ? `  authority ${roles.join(",")}` : "",
-  /** board-split D36: a member's badge beside its state in the roster, its reason after it */
-  badgeShown: (badge) => ` [${badge.name}: ${badge.reason}]`,
-  // ── the seat's commands at its join (D21, D36) ──
-  /** board-split D11, D12: a verifier's join: no worktree, the merged branch read from where it is served, findings posted */
-  verifierAs: (as) => `pass --as ${as} on every call: you have no checkout of your own and hold no files; you judge the branch the phase names, in your own instance, and report by post`,
-  verifierCommands: (cli, as) => [
-    `${cli} post "@orchestrator <your verdict and findings table>" --as ${as}    # your report: a finding at a stop, or the table at the walk's end`,
-    `${cli} post "@<seat> <question>" --about <path> --as ${as}    # a question to a builder about a file`,
-    `${cli} done <phase> --as ${as}`
-  ],
-  seatCommands: (cli, as, holdMs) => [
-    `${cli} post "\u2026" --about <D id> --as ${as}`,
-    `${cli} agree "\u2026" --about <D id> --as ${as}`,
-    `${cli} endorse <seq> --as ${as}`,
-    `${cli} wait --mentions --as ${as} --timeout ${holdMs}    # in the foreground, when waiting; ${FOREGROUND_NOTE}`
-  ],
-  // ── board-split D36: a seat's state is derived, never set ──
-  forgottenRun: (days, cli, run2, orchestrator) => `  no activity for ${days} d: likely left open; ask the person, then archive it: ${cli} close --run ${run2} --as ${orchestrator}`,
-  // ── the orchestrators board: every orchestrator registers there, whatever its roles; never closed ──
-  orchestratorsOpen: (cli, title, seatsFile) => `${cli} open --kind brainstorm --group orchestrators --title ${title} --seats ${seatsFile}`,
-  orchestratorsSeatAdd: (cli, run2, seat, roles) => `${cli} seat add ${seat} --run ${run2}${roles ? ` --role ${roles}` : ""}`,
-  orchestratorsNeeded: (open) => `register on the project's orchestrators board, which every orchestrator joins and nobody closes; it is not open yet: open it (the board wrote its seats file, a seat per open run), then join your seat: ${open}`,
-  orchestratorsRegister: (board, commands) => `register on the project's orchestrators board, run ${board}, which every orchestrator joins and nobody closes: ${commands.join(" ; ")}`,
-  orchestratorsNeverClosed: (cli, run2) => `close: refused: run ${run2} is the project's orchestrators board, which stays open; each orchestrator leaves it with end. Closing it on purpose: ${cli} close --run ${run2} --force`,
-  orchestratorsRejoin: (board, joins) => `your seat is on the project's orchestrators board, run ${board}; take it back: ${joins.join(" ; ")}`,
-  // ── w4 (board-split D62, D47): the done count, the phase that replaces an owed one, the project word ──
-  /** a done of the open phase: the one count (owing.ts), the lost named in it */
-  /** V-43: with a lost member owing the phase, "every member" is not said: the orchestrator's own line says "but the lost" */
-  doneCounted: (phase, progress, all2, lost) => `done ${phase}: ${progress}${all2 ? lost ? "; the orchestrator is told every member present is done, the lost not" : "; the orchestrator is told every member is done" : ""}`,
-  /** V-44: `phase --for` with no seat in it */
-  phaseNoKind: (name) => `phase ${name}: a phase's name opens on its kind, a word (build, verify, simplify, reflect, or any other), then anything after it: verify-3, build-desk`,
-  phaseForEmpty: (name) => `phase ${name}: --for names no seat; name the seats it is for (--for w1,w2), or leave --for out for every member`,
-  /** V-35: a member owing the phase just opened whose agent is lost */
-  phaseLostMember: (member, move) => `${member} owes this phase and is lost: ${move}`,
-  /** V-28: a done from a seat the open phase's count leaves out: recorded, and why it is not counted */
-  doneNotOwed: (phase, why) => `done ${phase} recorded; you do not owe ${phase} (it is for ${why.forSeats.join(", ")})`,
-  /** a done run again for the same phase: nothing new recorded; for a phase no longer open, what the member owes now */
-  doneAlready: (phase, progress, late) => `already done ${phase}${progress ? `: ${progress}` : ""}; nothing new recorded${late && !late.owesNow ? "; you owe nothing now" : ""}`,
-  /** V-5: a done for a phase no longer open: recorded; the owed line after it names the phase owed now, else this says none is */
-  doneLate: (phase, current2, owesNow) => `done ${phase} recorded late (the open phase is ${current2}; the orchestrator is told)${owesNow ? "" : "; you owe nothing now"}`,
-  /** V-6: a phase opened while members still owed the one it replaces */
-  phaseStillOwed: (previous, members) => `${members.join(", ")} had not run done for ${previous}; ask each whether its part landed before you count on it`,
-  /** V-18: aiview's project add, with the same env prefix as every other command line */
-  aiviewProjectAdd: (envPrefix, launcher, cwd) => `${envPrefix}node ${launcher} project add <slug> --path ${cwd}`,
-  // ── T51 (board-split#D58): open and the run's identity ──
-  /** a second open of a group already open on the project: refused, as `--as <group>/<seat>` would name two members */
-  /** An open that failed after the board began the run: the run closed again, so none is left half-opened. */
-  openFailedUndone: (why, run2) => `open: failed (${why}); run ${run2} it began is closed again, no run is left: open again`,
-  /** An open that failed and whose run could not be closed again: how to close it by hand. */
-  openFailedLeft: (why, group, cli) => `open: failed (${why}), and the run it began for group ${group} could not be closed again: find it (${cli} roster) and close it (${cli} close --run <run> --as ${group}/orchestrator), then open again`,
-  groupAlreadyOpen: (group, run2, cli) => `open: refused: group ${group} already has run ${run2} open on this project, and --as ${group}/<seat> names one member. Close it first (${cli} close --run ${run2} --as ${group}/orchestrator), or open under another --group`,
-  /** V-16 (AGENTS rule 10): how each declared seat joins, its member running it as printed */
-  seatsJoin: (seats, join) => `each seat joins with this, run first by its member, <seat> one of ${seats.join(", ")}: ${join}`,
-  seatJoin: (cli, run2, group, doing, seat = "<seat>") => `${cli} join --run ${run2} --seat ${seat} --doing ${doing} --as ${group}/${seat}`,
-  // ── reading the thread back (pull only, in pages) ──
-  readWhichRun: (verb) => `${verb}: which run? pass --run <id>, or --as <member>`,
-  threadNone: "no post matches",
-  /** `words`: the page's own query, re-listed, so the next page reads the same posts */
-  threadEarlier: (cli, words, before) => `earlier: ${cli} thread ${words} --before ${before}`,
-  threadLater: (cli, words, from) => `later: ${cli} thread ${words} --from ${from}`,
-  readPost: (cli) => `a post in full: ${cli} read <seq>`,
-  noPost: (seq) => `read: no post #${seq} in this project`,
-  /** a member joining a run already under way: what its seat said and was told before it, read when it needs it */
-  seatHistory: (cli, run2, seat) => `before you: what this seat said and was told: ${cli} thread --run ${run2} --with ${seat} --phase all; the run's phases: ${cli} phases --run ${run2}`,
-  /** V-48: a word that is no verb of this CLI, for every caller */
-  unknownVerb: (word, cli) => `${word}: no such verb; the verbs are in ${cli} --help, the code verbs in ${cli} --help code`,
-  /** V-42 (D58): a join whose --as names another group than the run's; the corrected line runs as printed */
-  joinAsOtherGroup: (given, run2, group, corrected) => `join: refused: --as ${given} is not this seat of run ${run2}, whose group is ${group}: ${corrected}`,
-  // ── codebase-rework#D13: lines the CLI's verbs wrote themselves before ──
-  /** idea 3: the orchestrator's step after `open` of a task or plan run; the reading pointer before the colon, the command last (F6) */
-  phaseCommand: (cli, as) => `${cli} phase <name> "<its message>" --as ${as}`,
-  firstPhasePhaseless: "next: phaseless: the workers take tasks on call",
-  firstPhaseOfProtocol: (protocol, phase) => `next: open ${protocol}'s first phase before any task ${FIRST_PHASE_POINTER}: ${phase}`,
-  firstPhaseNoProtocol: (phase) => `next: no protocol, so the workers take tasks on call with no phases; if the approved proposal names a protocol, open its first phase before any task ${FIRST_PHASE_POINTER}: ${phase}`,
-  /** D21, D36: a member of a kind without worktree, at join: the checkout is shared, so every call names it */
-  sharedCheckoutAs: (member) => `pass --as ${member} on every call: this checkout is shared, the board cannot tell you apart`,
-  /** D49: the exact command that re-arms a wait, and its foreground form, which always holds FOREGROUND_WAIT_MS (F22) */
-  waitAgain: (cli, w) => {
-    const words = (timeout) => [cli, "wait", ...w.mentions ? ["--mentions"] : [], ...w.as !== void 0 ? ["--as", w.as] : [], ...timeout !== void 0 ? ["--timeout", timeout] : [], ...w.json ? ["--json"] : []].join(" ");
-    return { again: words(w.timeout), foreground: `${words(void 0)} --timeout ${FOREGROUND_WAIT_MS}` };
-  },
-  /** `end` once the run closed: the close ended the member; it returns its summary */
-  closedEndSummary: (run2, member) => `run ${run2} closed: ${member} ended; return your summary now (your link and listener background tasks end on their own, and their end notices are not news)`
-};
-var shellWord = (w) => /^[\w@%+=:,./-]+$/.test(w) ? w : `"${w.replace(/(["\\$`])/g, "\\$1")}"`;
-
-// src/cli/answer/code-rules.ts
-init_mentions();
 var codeCloseStep = (owing, run2, confirm) => owing.length ? WORDING.closeWaitRunning(run2, owing, CODE_WORDING.closeFinish) : WORDING.closeSteps(run2, confirm, CODE_WORDING.closeColumns);
 var mentionFrom = (me, member) => {
   const [plan, seat] = [member.slice(0, member.lastIndexOf("/")), member.slice(member.lastIndexOf("/") + 1)];
@@ -9350,8 +9478,6 @@ var owedLine = (s, opts = {}) => {
 var openTaskLine = (s) => pausedLine(s) ?? (s.openTask != null && s.seat !== "orchestrator" ? WORDING.taskStillOpen(s.openTask, WORDING.done(s.cli, s.phase ? shellWord(s.phase.name) : "<phase>", s.as)) : null);
 var unreadLine = (s, verb) => s.listens === "background" && verb !== "wait" && verb !== "join" && (s.unread ?? 0) > 0 ? WORDING.unreadNow(s.unread, WORDING.wait(s.cli, s.as)) : null;
 var owesNothingLine = (s) => pausedLine(s) ?? (s.owesNothing && s.seat !== "orchestrator" ? (s.unread ?? 0) > 0 ? WORDING.unreadNow(s.unread, WORDING.wait(s.cli, s.as)) : WORDING.owesNothingEndTurn : null);
-var mentionReaches = (mentions2, name) => mentions2.includes(name) || mentions2.includes(`${name.slice(0, name.lastIndexOf("/"))}/*`);
-var unreachedMentionLines = (targets) => targets.flatMap((t) => t.state === "away" ? [WORDING.postToAway(t.name)] : t.state === "lost" ? [WORDING.postToLost(t.name)] : []);
 var listenNow = (s, afterPhase = false) => s.listens === "foreground" ? WORDING.waitNow(afterPhase, waitCommand(s, true)) : WORDING.listenerStart(waitCommand(s));
 var nextStep = (s, brief = false) => {
   const paused = pausedLine(s);
@@ -9370,10 +9496,6 @@ var heardStep = (s) => {
   if (s.listens !== "foreground") return pausedLine(s) ?? listenNow(s);
   return pausedLine(s) ?? owedLine(s, { brief: true });
 };
-var taskHintLines = (p) => {
-  const oneSeat = p.mentions.length === 1 && p.mentions[0].startsWith(`${p.group}/`) && !p.mentions[0].endsWith("/*") && !p.mentions[0].endsWith("/orchestrator");
-  return p.orchestrator && p.plain && !p.task && oneSeat ? [WORDING.taskHint(p.mentions[0])] : [];
-};
 var phaseHeaders = (s, showPause = true) => {
   const whole = s.phase ? WORDING.phaseWhole(s.phase.name, s.phase.text) : null;
   const short2 = s.phase && s.phaseFirst === false ? WORDING.phaseShort(s.phase.name, WORDING.status(s.cli)) : whole;
@@ -9382,8 +9504,6 @@ var phaseHeaders = (s, showPause = true) => {
   const why = WORDING.pauseWhy(s.pause.person, s.pause.text);
   return { printed: WORDING.phasePaused(short2, why), full: WORDING.phasePaused(whole, why), first };
 };
-var lostMentionLines = (lost, cli, as) => lost.map((member) => WORDING.mentionLost(member, WORDING.lostMove(cli, shellWord(member.slice(member.lastIndexOf("/") + 1)), as)));
-var phaseStep = (name, confirm) => WORDING.phaseConfirmStep(name, WORDING.phaseOptIns, confirm);
 var closeStep = (owing, run2, confirm, code) => code ? codeCloseStep(owing, run2, confirm) : owing.length ? WORDING.closeWaitRunning(run2, owing) : WORDING.closeSteps(run2, confirm);
 var closedLine = (s) => WORDING.closed(s.run, WORDING.end(s.cli, s.as));
 var gateLine = (s, listener = false) => {
@@ -9432,21 +9552,6 @@ function eventStep(m, me, cli, event = eventOf(m)) {
 }
 var READING_VERBS = /* @__PURE__ */ new Set(["status", "roster", "read", "wait", "doing"]);
 var closedConnectionHint = (verb, cli) => READING_VERBS.has(verb) ? WORDING.retryReading(verb) : WORDING.retryWriting(verb, WORDING.status(cli));
-var phaseKind = (name) => /^[a-z]+/i.exec(name)?.[0].toLowerCase() ?? null;
-var circlingLine = (earlier, name) => {
-  const kind = phaseKind(name);
-  if (!kind || kind === "reflect") return null;
-  const kinds = earlier.map(phaseKind);
-  const passes = kinds.slice(kinds.lastIndexOf("reflect") + 1).filter((k) => k === kind).length + 1;
-  return passes % 3 === 0 ? WORDING.circling(kind, passes) : null;
-};
-var PHASELESS = "none";
-var firstPhaseLine = (kind, protocol, cli, as) => {
-  if (kind !== "task" && kind !== "plan") return null;
-  if (protocol === PHASELESS) return WORDING.firstPhasePhaseless;
-  const phase = WORDING.phaseCommand(cli, as);
-  return protocol ? WORDING.firstPhaseOfProtocol(protocol, phase) : WORDING.firstPhaseNoProtocol(phase);
-};
 
 // src/cli/answer/situation.ts
 init_kinds();
@@ -9515,7 +9620,7 @@ function orchestratorsLines(runs, cli, writeSeats, only) {
 }
 
 // src/cli/answer/usage.ts
-init_liveness();
+init_stall();
 init_board();
 var CORE_VERB_USAGE = {
   open: {
@@ -9581,8 +9686,7 @@ var CORE_VERB_USAGE = {
     ]
   },
   "log-level": { lines: () => ["  log-level [off|info|debug|debug-extended]                       # info (default): the swarm's health as logfmt lines in <data home>/swarm-server.log; debug: every event too, in <data home>/logs/<day>/events.jsonl; debug-extended: each post's text too; 30 days kept"] },
-  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is flagged with its close command; each run not on the orchestrators board, with the command registering it"] },
-  ...CODE_IN_CORE_VERB_USAGE
+  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is flagged with its close command; each run not on the orchestrators board, with the command registering it"] }
 };
 var HIDDEN_VERB_USAGE = {
   serve: { lines: (cli) => [`usage: ${cli} serve [stop]   # the board server of the data home, started on demand by any verb; \`serve stop\` ends it`] },
@@ -9670,7 +9774,7 @@ import path18 from "node:path";
 init_home();
 init_place();
 
-// src/cli/aiview-board.ts
+// src/cli/verbs/run/aiview.ts
 init_proc();
 import fs13 from "node:fs";
 import path16 from "node:path";
@@ -10134,7 +10238,7 @@ function reportGiven(ctx) {
   return fromFile || given || void 0;
 }
 
-// src/cli/verbs/close.ts
+// src/cli/verbs/run/close.ts
 async function closeVerb(ctx) {
   const run2 = ctx.runArg();
   const closing = (await ctx.board.runs()).find((r) => r.id === run2);
@@ -10158,14 +10262,14 @@ async function closeVerb(ctx) {
   });
 }
 
-// src/cli/verbs/doing.ts
+// src/cli/verbs/members/doing.ts
 async function doingVerb(ctx, p) {
   const text = ctx.args.positional.join(" ") || fail("doing: what?");
   await ctx.board.setDoing(p, text);
   await ctx.emitHeard(p, { member: p.name, doing: text }, `${p.name} doing: ${text}`);
 }
 
-// src/cli/verbs/done.ts
+// src/cli/verbs/phases/done.ts
 init_board();
 async function doneVerb(ctx, p) {
   const name = ctx.args.positional[0] ?? ctx.usageError("done: which phase?", "done <phase> --as <member>", `done ${(await ctx.board.currentPhase(p.run))?.name ?? "<phase>"} --as ${ctx.asWord()}`);
@@ -10185,7 +10289,7 @@ async function doneVerb(ctx, p) {
   ctx.emitAnswer({ member: p.name, phase: name, done: r.progress.done, of: r.progress.of, gone: r.progress.gone, all: r.all, already: r.already, late: r.late, owes: r.owesNow }, a, false);
 }
 
-// src/cli/verbs/end.ts
+// src/cli/verbs/members/end.ts
 init_events();
 
 // src/cli/lines.ts
@@ -10209,6 +10313,7 @@ var ago = (at) => {
   return s < 120 ? `${s}s` : s < 7200 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`;
 };
 var stateLine = (r, ages = false) => `${r.state}${r.activity ? ` (${r.activity})` : ""}` + (ages ? `  progress ${ago(r.progressAt)}${r.progressAt == null ? "" : " ago"}, link ${ago(r.aliveAt)}${r.aliveAt == null ? "" : " ago"}` : "");
+var stateAndContextLine = (r, ages = false) => `${stateLine(r, ages)}${WORDING.contextShown(r.context, ago)}`;
 var HELD_SHOWN = 3;
 var heldLine = (files) => {
   const shown = files.slice(0, HELD_SHOWN).map((f) => f.path).join(", ");
@@ -10222,13 +10327,13 @@ var rosterLine = (r, roster, ages = false) => {
   const declared = unclaimed.length ? CODE_WORDING.declaredNotClaimed(unclaimed) : "";
   const who = r.seat === "orchestrator" ? r.name : `${r.nick} \xB7 ${r.name}`;
   const fact = r.fact ? `  ${CODE_WORDING.memberFact[r.fact]}` : "";
-  return `${who}  run ${r.run}  ${stateLine(r, ages)}${fact}${r.badge ? WORDING.badgeShown(r.badge) : ""}${r.unread ? `  ${r.unread} unread` : ""}  doing: ${r.doing || "-"}${WORDING.doingAge(Date.now() - r.doingAt, r.doingStale)}${files ? `  files: ${files}` : ""}${declared}`;
+  return `${who}  run ${r.run}  ${stateAndContextLine(r, ages)}${fact}${r.badge ? WORDING.badgeShown(r.badge) : ""}${r.unread ? `  ${r.unread} unread` : ""}  doing: ${r.doing || "-"}${WORDING.doingAge(Date.now() - r.doingAt, r.doingStale)}${files ? `  files: ${files}` : ""}${declared}`;
 };
 var phaseSuffix = (phase, progress) => phase ? `  phase ${phase.name}: ${phase.text}${progress ? `  ${progressText(progress)}` : ""}` : "";
 var shortAt = (at) => at.slice(5, 16).replace("T", " ");
 var shownOf = (d) => d.full.map((m) => ({ text: fullText(m), next: m.endorse ?? null, event: eventOf(m) }));
 
-// src/cli/verbs/end.ts
+// src/cli/verbs/members/end.ts
 async function endVerb(ctx, asker) {
   if ((await ctx.board.runs()).every((r) => r.id !== asker.run)) {
     const line = WORDING.closedEndSummary(asker.run, asker.name);
@@ -10269,7 +10374,7 @@ async function endVerb(ctx, asker) {
   });
 }
 
-// src/cli/verbs/endorse.ts
+// src/cli/verbs/conversation/endorse.ts
 async function endorseVerb(ctx, p) {
   const raw = (ctx.args.positional[0] ?? fail("endorse: which seq?")).replace(/^#/, "");
   const seq = Number(raw);
@@ -10278,11 +10383,11 @@ async function endorseVerb(ctx, p) {
   await ctx.emitHeard(p, { seq: m.seq, endorses: m.endorses, run: m.run }, seqLine(m));
 }
 
-// src/cli/verbs/join.ts
+// src/cli/verbs/members/join.ts
 init_events();
 import path21 from "node:path";
 
-// src/cli/guides.ts
+// src/cli/verbs/members/guides.ts
 import fs17 from "node:fs";
 import path20 from "node:path";
 function flowItems(list) {
@@ -10346,7 +10451,7 @@ function guidesIn(dir, keep, fallback = () => null) {
   return out;
 }
 var SHIPPED_GUIDE_PATHS = ["**/*.{ts,tsx,js,jsx,mjs,cjs,py,go,rs,java,kt,cs,rb,php,swift,c,cpp,h}"];
-var SHIPPED_GUIDES = /* @__PURE__ */ new Set(["guide-complexity", "guide-deepen-module"]);
+var SHIPPED_GUIDES = /* @__PURE__ */ new Set(["guide-complexity", "guide-deepen-module", "guide-screaming-architecture"]);
 function discoverGuides(toolRoot2, repoRoot) {
   const shipped = guidesIn(path20.resolve(toolRoot2, "..", "..", "..", "skills", "guides"), () => true, (f) => SHIPPED_GUIDES.has(f) ? SHIPPED_GUIDE_PATHS : null);
   const project = repoRoot ? guidesIn(path20.join(repoRoot, ".claude", "skills"), (f) => f.startsWith("guide-")) : [];
@@ -10355,7 +10460,7 @@ function discoverGuides(toolRoot2, repoRoot) {
 }
 var guidesLine = (guides) => guides.length ? `guides for this work: ${guides.map((g) => `${g.name} (${g.skill})`).join(", ")}; load each before editing` : null;
 
-// src/cli/verbs/join.ts
+// src/cli/verbs/members/join.ts
 init_place();
 async function joinVerb(ctx) {
   const joinAs = ctx.args.flag("--as");
@@ -10410,7 +10515,7 @@ var declaredPath = (file, root = worktreeOf(process.cwd())) => {
   return missing.length && root ? path21.resolve(root, file) : abs;
 };
 
-// src/cli/verbs/link.ts
+// src/cli/verbs/members/link.ts
 init_home();
 init_proc();
 var relaunchLink = async () => {
@@ -10445,14 +10550,14 @@ async function logLevelVerb(ctx) {
   ctx.emit({ level, logs: traceRoot(DATA_ROOT) }, `log level ${level}: ${traceRoot(DATA_ROOT)}`);
 }
 
-// src/cli/verbs/merge-lock.ts
+// src/cli/verbs/code/merge-lock.ts
 init_events();
 init_git();
 init_proc();
 import fs18 from "node:fs";
 import path22 from "node:path";
 
-// src/cli/conflicts.ts
+// src/cli/verbs/code/conflicts.ts
 init_git();
 var MERGE_TREE_SINCE = [2, 38];
 var REBASE_START = /^(?:pull --)?rebase(?: -[a-z]+)? \(start\):/;
@@ -10498,7 +10603,7 @@ function conflictsOf(worktree, onto, reflogMark) {
 }
 var MERGE_CONFLICTS_ENV = "SWARM_MERGE_CONFLICTS";
 
-// src/cli/verbs/merge-lock.ts
+// src/cli/verbs/code/merge-lock.ts
 async function mergeLockVerb(ctx, p) {
   const onto = ctx.args.flag("--onto") ?? (await ctx.runOf(p.run))?.base ?? ctx.need("--onto");
   await madeWorktree(ctx, p, "merge-lock");
@@ -10630,7 +10735,7 @@ async function mergeLockVerb(ctx, p) {
   });
 }
 
-// src/cli/verbs/merged.ts
+// src/cli/verbs/code/merged.ts
 init_git();
 async function mergedVerb(ctx, p) {
   refuseWithoutPack(p, "merged");
@@ -10666,9 +10771,9 @@ async function mergedVerb(ctx, p) {
   });
 }
 
-// src/cli/verbs/open.ts
+// src/cli/verbs/run/open.ts
 init_kinds();
-init_liveness();
+init_stall();
 init_home2();
 init_home();
 import fs19 from "node:fs";
@@ -10794,7 +10899,7 @@ async function undoOpen(ctx, repo, group, why) {
   }
 }
 
-// src/cli/verbs/pause.ts
+// src/cli/verbs/run/pause.ts
 async function pauseVerb(ctx, p) {
   const person = ctx.verb === "pause" && ctx.args.has("--person") ? ctx.args.flag("--person") ?? ctx.args.positional.join(" ") : void 0;
   const text = person ?? ctx.args.positional.join(" ");
@@ -10820,7 +10925,7 @@ async function pauseVerb(ctx, p) {
   });
 }
 
-// src/cli/verbs/phase.ts
+// src/cli/verbs/phases/phase.ts
 async function phaseVerb(ctx, p) {
   const [name, ...said] = ctx.args.positional;
   if (!name) fail(`phase: which phase?
@@ -10859,7 +10964,7 @@ ${ctx.verbHelp()}`);
   });
 }
 
-// src/cli/verbs/phases.ts
+// src/cli/verbs/phases/phases.ts
 async function phasesVerb(ctx) {
   const run2 = await ctx.readRun("phases");
   const list = await ctx.board.phases(ctx.projectRepo(), run2);
@@ -10870,7 +10975,7 @@ async function phasesVerb(ctx) {
   });
 }
 
-// src/cli/verbs/post.ts
+// src/cli/verbs/conversation/post.ts
 import fs20 from "node:fs";
 init_mentions();
 init_place();
@@ -10931,7 +11036,7 @@ function aboutArg(ctx) {
   return repoRelative(ctx.pathsRoot(), abs);
 }
 
-// src/cli/verbs/read.ts
+// src/cli/verbs/conversation/read.ts
 async function readVerb(ctx) {
   const seq = Number(String(ctx.args.positional[0] ?? "").replace(/^#/, ""));
   if (!Number.isInteger(seq) || seq <= 0) fail(`read: which post? read <seq>, the number thread prints
@@ -10943,7 +11048,7 @@ ${ctx.verbHelp()}`);
   });
 }
 
-// src/cli/verbs/roster.ts
+// src/cli/verbs/members/roster.ts
 async function rosterVerb(ctx, _asker) {
   const repo = ctx.projectRepo();
   const roster = await ctx.board.roster(repo);
@@ -10967,7 +11072,7 @@ async function rosterVerb(ctx, _asker) {
   });
 }
 
-// src/cli/verbs/seat.ts
+// src/cli/verbs/run/seat.ts
 async function seatVerb(ctx) {
   if (ctx.args.positional[0] === "add") {
     const id = ctx.args.positional[1] ?? fail(`seat add: which id?
@@ -11000,13 +11105,13 @@ async function serveVerb(ctx) {
   console.log(server.url);
 }
 
-// src/cli/verbs/status.ts
+// src/cli/verbs/run/status.ts
 init_home2();
 init_home();
 var FORGOTTEN_MS = 24 * 60 * 60 * 1e3;
 async function statusVerb(ctx) {
   const runs = await ctx.board.runs();
-  const membersOf = async (r) => (await ctx.board.roster(r.repo)).filter((m) => m.run === r.id).map((m) => ({ name: m.name, nick: m.nick, worktree: m.worktree, state: m.state, activity: m.activity, progressAt: m.progressAt, aliveAt: m.aliveAt, files: m.held }));
+  const membersOf = async (r) => (await ctx.board.roster(r.repo)).filter((m) => m.run === r.id).map((m) => ({ name: m.name, nick: m.nick, worktree: m.worktree, state: m.state, activity: m.activity, context: m.context, progressAt: m.progressAt, aliveAt: m.aliveAt, files: m.held }));
   const cli = ctx.cli;
   const open = await Promise.all(
     runs.map(async (r) => {
@@ -11028,7 +11133,7 @@ async function statusVerb(ctx) {
       for (const s of r.seats) console.log(`  ${s.id} ${WORDING.seatState(s.state)}${s.role ? `  ${s.role}` : ""}${s.blockers.length ? `  blocked by ${s.blockers.join(", ")}` : ""}`);
       for (const m of open[i].members) {
         const files = heldLine(m.files);
-        console.log(`  ${m.name}  ${stateLine(m, true)}${files ? `  files: ${files}` : ""}`);
+        console.log(`  ${m.name}  ${stateAndContextLine(m, true)}${files ? `  files: ${files}` : ""}`);
       }
       const idle = open[i].idleMs;
       if (idle >= FORGOTTEN_MS)
@@ -11038,7 +11143,7 @@ async function statusVerb(ctx) {
   });
 }
 
-// src/cli/verbs/thread.ts
+// src/cli/verbs/conversation/thread.ts
 var THREAD_EXCERPT = 100;
 async function threadVerb(ctx) {
   const run2 = await ctx.readRun("thread");
@@ -11078,7 +11183,7 @@ async function threadVerb(ctx) {
   });
 }
 
-// src/cli/verbs/wait.ts
+// src/cli/verbs/conversation/wait.ts
 init_events();
 async function waitVerb(ctx, p) {
   const raw = ctx.args.flag("--timeout");
@@ -11123,7 +11228,7 @@ var withNext = (ctx, me, d, pausedMerging) => ({
   })
 });
 
-// src/cli/verbs/worktree.ts
+// src/cli/verbs/code/worktree.ts
 async function worktreeVerb(ctx) {
   if (ctx.args.positional[0] !== "prune") fail(`worktree: the one subcommand is prune
 ${ctx.verbHelp()}`);
@@ -11157,9 +11262,9 @@ var VERBS = [
   { names: ["end"], server: "board", help: "core", who: "caller", run: endVerb },
   { names: ["log-level"], server: "none", help: "core", who: "anyone", run: logLevelVerb },
   { names: ["status"], server: "board", help: "core", who: "anyone", run: statusVerb },
-  { names: ["worktree"], server: "board", help: "core", who: "anyone", run: worktreeVerb },
   { names: ["merge-lock"], server: "board", help: "code", who: "member", refusedPaused: true, run: mergeLockVerb },
   { names: ["merged"], server: "board", help: "code", who: "member", run: mergedVerb },
+  { names: ["worktree"], server: "board", help: "code", who: "anyone", run: worktreeVerb },
   { names: ["serve"], server: "self", help: "hidden", who: "anyone", run: serveVerb },
   { names: ["link"], server: "self", help: "hidden", who: "anyone", run: linkVerb }
 ];

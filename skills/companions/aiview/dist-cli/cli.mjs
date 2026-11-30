@@ -96,7 +96,7 @@ var init_home = __esm({
   }
 });
 
-// src/core/home.ts
+// src/host/home.ts
 import fs3 from "node:fs";
 import path3 from "node:path";
 function defaultPort(root = DATA_ROOT) {
@@ -125,7 +125,7 @@ function ensureHome() {
 }
 var isPersonHome, HOME_PORT, DOCS_ROOT, docsDirFor;
 var init_home2 = __esm({
-  "src/core/home.ts"() {
+  "src/host/home.ts"() {
     "use strict";
     init_home();
     init_proc();
@@ -139,7 +139,7 @@ var init_home2 = __esm({
   }
 });
 
-// src/core/projects.ts
+// src/store/projects.ts
 import path4 from "node:path";
 function isInside(child, parent) {
   if (!parent) return false;
@@ -173,7 +173,7 @@ function resolveProject({ explicit, absFile, docsRoot, existing, fallback }) {
 }
 var norm;
 var init_projects = __esm({
-  "src/core/projects.ts"() {
+  "src/store/projects.ts"() {
     "use strict";
     norm = (p) => {
       const unified = p.replace(/[\\/]+$/, "").split(/[\\/]/).join(path4.sep);
@@ -182,7 +182,7 @@ var init_projects = __esm({
   }
 });
 
-// src/core/paths.ts
+// src/store/paths.ts
 import fs4 from "node:fs";
 import path5 from "node:path";
 function repoRootOf(start) {
@@ -212,7 +212,7 @@ function toStored(abs, root) {
 }
 var isHtml, isPdf, isSwarm, formatOf, currentKind, projectRoot, readDoc, toAbs;
 var init_paths = __esm({
-  "src/core/paths.ts"() {
+  "src/store/paths.ts"() {
     "use strict";
     isHtml = (file) => /\.html?$/i.test(file);
     isPdf = (file) => /\.pdf$/i.test(file);
@@ -225,7 +225,7 @@ var init_paths = __esm({
   }
 });
 
-// src/core/db.ts
+// src/store/index-db.ts
 import fs5 from "node:fs";
 import path6 from "node:path";
 import { fileURLToPath } from "node:url";
@@ -495,8 +495,8 @@ function openIndex(dbPath = SQLITE_PATH, root = STORE_ROOT) {
   };
 }
 var DatabaseSync, TOOL_ROOT, SQLITE_PATH, STORE_ROOT, now;
-var init_db = __esm({
-  async "src/core/db.ts"() {
+var init_index_db = __esm({
+  async "src/store/index-db.ts"() {
     "use strict";
     init_place();
     init_home2();
@@ -514,7 +514,7 @@ var init_db = __esm({
   }
 });
 
-// src/core/serverstate.ts
+// src/host/serverstate.ts
 import fs6 from "node:fs";
 import path8 from "node:path";
 function writeServerFiles(port, version, token) {
@@ -547,7 +547,7 @@ function readServerStatus() {
 }
 var PID_FILE, PORT_FILE, VERSION_FILE, TOKEN_FILE, readInt, readText, readServerToken;
 var init_serverstate = __esm({
-  "src/core/serverstate.ts"() {
+  "src/host/serverstate.ts"() {
     "use strict";
     init_proc();
     init_home2();
@@ -628,7 +628,7 @@ var init_guard = __esm({
   }
 });
 
-// src/core/collectionversion.ts
+// src/host/collectionversion.ts
 import fs7 from "node:fs";
 import path9 from "node:path";
 function collectionVersion(toolRoot) {
@@ -646,12 +646,12 @@ function collectionVersion(toolRoot) {
   }
 }
 var init_collectionversion = __esm({
-  "src/core/collectionversion.ts"() {
+  "src/host/collectionversion.ts"() {
     "use strict";
   }
 });
 
-// src/core/browser.ts
+// src/host/browser.ts
 import { spawn as spawn2 } from "node:child_process";
 function browserRefusal(noBrowser = process.env.AIVIEW_NO_BROWSER, dataRoot = DATA_ROOT) {
   if (noBrowser === "1") return "AIVIEW_NO_BROWSER=1";
@@ -681,7 +681,7 @@ function openBrowser(url) {
   return null;
 }
 var init_browser = __esm({
-  "src/core/browser.ts"() {
+  "src/host/browser.ts"() {
     "use strict";
     init_home2();
   }
@@ -8838,7 +8838,7 @@ var init_dist = __esm({
   }
 });
 
-// src/core/bind.ts
+// src/prototype/bind.ts
 function setAttr(el, name, value) {
   const a = el.attrs.find((x) => x.name === name);
   if (a) a.value = value;
@@ -9024,7 +9024,7 @@ function listComponents(html) {
 }
 var BIND, COMPONENT, BOUND, BOUND_ERROR, BOUND_STYLE, attr;
 var init_bind = __esm({
-  "src/core/bind.ts"() {
+  "src/prototype/bind.ts"() {
     "use strict";
     init_dist();
     BIND = "data-bind";
@@ -9036,7 +9036,7 @@ var init_bind = __esm({
   }
 });
 
-// src/core/pointer.ts
+// src/prototype/pointer.ts
 function pointerHash(p) {
   const parts = [`doc=${p.id}`];
   if (p.components.length) parts.push(`show=${p.components.join(",")}`);
@@ -9051,20 +9051,20 @@ function unknownNames(asked, known, what) {
 }
 var NAME, isName;
 var init_pointer = __esm({
-  "src/core/pointer.ts"() {
+  "src/prototype/pointer.ts"() {
     "use strict";
     NAME = /^[\w.-]+$/;
     isName = (s) => NAME.test(s);
   }
 });
 
-// src/core/watcher.ts
+// src/documents/watcher.ts
 import { EventEmitter } from "node:events";
 import fs14 from "node:fs";
 import path16 from "node:path";
 var SIDECAR_MANIFEST, DocWatcher;
 var init_watcher = __esm({
-  "src/core/watcher.ts"() {
+  "src/documents/watcher.ts"() {
     "use strict";
     init_paths();
     SIDECAR_MANIFEST = "manifest.json";
@@ -9176,9 +9176,9 @@ var init_watcher = __esm({
   }
 });
 
-// ../swarm-board/src/board/mentions.ts
+// ../swarm-board/src/board/conversation/mentions.ts
 var init_mentions = __esm({
-  "../swarm-board/src/board/mentions.ts"() {
+  "../swarm-board/src/board/conversation/mentions.ts"() {
     "use strict";
   }
 });
@@ -9769,7 +9769,7 @@ var init_reader = __esm({
   }
 });
 
-// src/server/board.ts
+// src/board/routes.ts
 import fs17 from "node:fs";
 import path20 from "node:path";
 function mountBoard(sse, opts = {}) {
@@ -9865,11 +9865,11 @@ function mountBoard(sse, opts = {}) {
   };
 }
 var DEFAULT_SWARM_ENTRY;
-var init_board = __esm({
-  async "src/server/board.ts"() {
+var init_routes = __esm({
+  async "src/board/routes.ts"() {
     "use strict";
     init_reader();
-    await init_db();
+    await init_index_db();
     init_home2();
     init_place();
     init_home();
@@ -10259,7 +10259,7 @@ var init_server = __esm({
   async "src/server/index.ts"() {
     "use strict";
     init_browser();
-    await init_db();
+    await init_index_db();
     init_projects();
     init_bind();
     init_paths();
@@ -10267,7 +10267,7 @@ var init_server = __esm({
     init_serverstate();
     init_collectionversion();
     init_watcher();
-    await init_board();
+    await init_routes();
     init_guard();
     init_sse();
     RAW_HTML_CSP = "sandbox allow-scripts allow-forms allow-modals allow-popups";
@@ -10293,7 +10293,7 @@ var init_server = __esm({
 });
 
 // src/cli/dispatch.ts
-await init_db();
+await init_index_db();
 
 // src/cli/args.ts
 var VALUE_FLAGS = /* @__PURE__ */ new Set([
@@ -10326,7 +10326,7 @@ function parseArgs(argv) {
 }
 
 // src/cli/context.ts
-await init_db();
+await init_index_db();
 init_projects();
 import path7 from "node:path";
 var Refusal = class extends Error {
@@ -10379,7 +10379,7 @@ known: ${known.join(", ")}` : ""}`;
 
 // src/cli/server.ts
 init_proc();
-await init_db();
+await init_index_db();
 init_home2();
 init_serverstate();
 init_guard();
@@ -10569,7 +10569,7 @@ async function dispatch(argv, verbs) {
   return code;
 }
 
-// src/cli/verbs/documents.ts
+// src/documents/verbs.ts
 init_paths();
 init_projects();
 init_home2();
@@ -10723,8 +10723,8 @@ var DOCUMENT_VERBS = [
   { name: "move", help: "listed", needs: { index: true }, mutatesIndex: true, run: runMove }
 ];
 
-// src/cli/verbs/home.ts
-await init_db();
+// src/home/verbs.ts
+await init_index_db();
 init_projects();
 init_home2();
 init_serverstate();
@@ -10779,7 +10779,7 @@ var HOME_VERBS = [
   { name: "init", help: "listed", run: runInit }
 ];
 
-// src/cli/verbs/pending.ts
+// src/pending/verbs.ts
 function documentOf(ref) {
   const named = ref || fail(verbUsage("pending"));
   return resolveRef(named) ?? fail(`no such document: ${named}`);
@@ -10828,11 +10828,11 @@ function runPending(ctx) {
 }
 var PENDING_VERBS = [{ name: "pending", help: "listed", needs: { index: true }, run: runPending }];
 
-// src/cli/verbs/plan.ts
+// src/plan/verbs.ts
 import fs11 from "node:fs";
 import path13 from "node:path";
 
-// src/core/tracker.ts
+// src/plan/tracker.ts
 var GLYPH_CLASS = /* @__PURE__ */ new Map([
   ["\u2705", "done"],
   ["\u25B6", "next"],
@@ -11072,7 +11072,7 @@ function sync(text, t) {
   return { text: next, changed: next !== text };
 }
 
-// src/core/plan.ts
+// src/plan/approval.ts
 var STATUS = /^\s*>?\s*(\*\*)?status(\*\*)?\s*:\s*(.*)$/i;
 var APPROVED = /^approved\b/i;
 var CONFIRMED = /defaults confirmed\s*:\s*([^;]*)/i;
@@ -11172,7 +11172,7 @@ function check2(plan) {
   return out;
 }
 
-// src/cli/verbs/plan.ts
+// src/plan/verbs.ts
 var LF = String.fromCharCode(10);
 var CRLF = String.fromCharCode(13, 10);
 function planFile(ref) {
@@ -11251,7 +11251,7 @@ var PLAN_VERBS = [
   { name: "plan", help: "listed", run: runPlan }
 ];
 
-// src/cli/verbs/project.ts
+// src/projects/verbs.ts
 init_projects();
 init_home2();
 import fs12 from "node:fs";
@@ -11307,7 +11307,7 @@ var PROJECT_VERBS = [
   { name: "use", help: "hidden", run: runUse }
 ];
 
-// src/cli/verbs/prototype.ts
+// src/prototype/verbs.ts
 init_bind();
 init_paths();
 init_pointer();
@@ -11401,20 +11401,11 @@ var PROTOTYPE_VERBS = [
   { name: "show", help: "listed", run: runShow }
 ];
 
-// src/cli/verbs/viewer.ts
-await init_db();
-init_projects();
-import path22 from "node:path";
-
-// src/core/boardhash.ts
-function boardHash(project, run) {
-  return `#board&project=${encodeURIComponent(project)}${run ? `&run=${run}` : ""}`;
-}
-
-// src/cli/verbs/viewer.ts
+// src/cli/verbs/serve.ts
+await init_index_db();
 init_home2();
 init_serverstate();
-init_browser();
+import path22 from "node:path";
 async function runServe({ args, emit, registerOpts }) {
   const startFile = args.positional[0];
   if (args.has("--detach")) {
@@ -11436,6 +11427,21 @@ async function runServe({ args, emit, registerOpts }) {
     startDoc
   });
 }
+var SERVE_VERBS = [
+  { name: "serve", help: "listed", needs: { dist: true }, run: runServe }
+];
+
+// src/board/verbs.ts
+init_projects();
+
+// src/board/hash.ts
+function boardHash(project, run) {
+  return `#board&project=${encodeURIComponent(project)}${run ? `&run=${run}` : ""}`;
+}
+
+// src/board/verbs.ts
+init_serverstate();
+init_browser();
 function runBoard(ctx) {
   const { args, emit } = ctx;
   const index = ctx.index();
@@ -11449,8 +11455,7 @@ function runBoard(ctx) {
   if (args.has("--open")) openBrowser(url);
   emit({ project: slug, repos, url, server: readServerStatus() }, [url, ...repos.map((x) => `  ${x}`)].join("\n"));
 }
-var VIEWER_VERBS = [
-  { name: "serve", help: "listed", needs: { dist: true }, run: runServe },
+var BOARD_VERBS = [
   { name: "board", help: "listed", needs: { index: true }, mutatesIndex: true, run: runBoard }
 ];
 
@@ -11458,7 +11463,8 @@ var VIEWER_VERBS = [
 var VERBS = [
   ...DOCUMENT_VERBS,
   ...PROJECT_VERBS,
-  ...VIEWER_VERBS,
+  ...SERVE_VERBS,
+  ...BOARD_VERBS,
   ...PENDING_VERBS,
   ...HOME_VERBS,
   ...PROTOTYPE_VERBS,
