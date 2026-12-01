@@ -35,13 +35,18 @@ You judge what was delivered, from one of two sources, the one your brief names:
   start your link as the answer prints.
 - **You own your instance of the product**: on the ports your brief or message gives you, with
   your own data copy and browser profile (the swarm-board skill's `references/machine.md`), start it on the
-  phase's sha, and stop it by its PID before you post. When the charter says `one instance only`,
+  phase's sha, and stop it by its PID before you post. **The shakedown's seat is the exception**:
+  it keeps its instance and browser up from its first step to the run's close, started so they
+  outlive your turn, their PIDs posted to `@orchestrator`, and waits in place at each finding (the
+  `orchestrate` skill's `references/shakedown-phase.md`, which also says when `one instance only`
+  ends it sooner). When the charter says `one instance only`,
   you walk the one instance only in the turn your phase message gives you.
 - **Dormant until your phase.** A phase whose text gives you no part: mark it done (`done
   <phase>`) and end your turn, without `end`: you read away, and the orchestrator resumes you by
   message at your phase.
 - **Everything you run, you run in the foreground**: a build, a test suite, a CLI walk. A server
-  you start is the one background task you may have, and you stop it (by its pid) before you post.
+  you start is the one background task you may have, and you stop it (by its pid) before you post,
+  unless you hold the shakedown's seat (above).
   Before you start, stop or sign in to anything, read the swarm-board skill's
   `references/machine.md`: its rules bind you.
   **Never end your turn while you owe the phase**, not even on a background task of your own: the

@@ -2,7 +2,16 @@
 
 **A building block any run with a verify can add, when the person asks for it** (charter
 `shakedown:`): a walk that stops at each blocker or major, waits while it is fixed, checks again
-the step it stopped on, and goes on. A blocker costs one fix, not a whole new walk. **It never
+the step it stopped on, and goes on. A blocker costs one fix, not a whole new walk.
+
+**It is a fast lane, always available.** The shakedown's verifier brings its instance up once
+(the processes serving the code, its data copy and its browser session) and keeps it up for the
+whole run: through each wait, past `done shakedown`, and on call for every later fix, until the run
+closes. It starts them so they outlive its turn, not as a background task of the turn, and posts
+their PIDs to you: a dormant seat's background tasks may end with its turn. It never stops its
+instance or closes its browser to post a finding or its table: a wait is the app left as it stands,
+on the step it stopped on, ready to go on the moment a fix lands. A finding gets one fix and one
+check in place, never a new setup. **It never
 replaces the verify**: a fresh verify walks the whole scope after it, on the final code, because a
 fix made mid-walk can break a step the shakedown had already passed.
 
@@ -40,13 +49,20 @@ mid-run too**: a charter amendment (`references/charter.md`), run before the nex
    task to the builder of that area (`references/tasks.md`), the row in it, never forwarded raw.
 4. **The builder fixes, merges, reports**, as its task says; it owes nothing of the phase.
 5. **You tell the verifier it is delivered**, with the new sha. The verifier moves its detached
-   worktree to that sha and restarts its own instance if code changed, checks again **only the step it stopped on**, and goes on from there. Never
-   back: what the fix may have broken behind is the verify's.
+   worktree to that sha and, if code changed, restarts only the processes serving the code;
+   its data and its browser session stay, so it resumes **on the step it stopped on**, in
+   the state it stopped in, checks that step again, and goes on from there. Never back: what the
+   fix may have broken behind is the verify's.
    **After each row you judge, post the tally** on the thread, so the person sees it converge or
    circle: `shakedown <k>: <n> fixed · <n> not a fault · <n> minors kept · <n> open`, a row
    reopened named in it (`SH-3 reopened once`).
 6. **At the walk's end** the verifier posts its table (every row, each with what became of it:
-   fixed at `<sha>`, not a fault, standing), then `done shakedown`.
+   fixed at `<sha>`, not a fault, standing), then `done shakedown`, its instance still up. It
+   stays the run's watcher: a fix in a later build or after the verify is checked by it in place,
+   on your word, before the next verify. **At the run's close you tell it to stop**, and it stops its
+   processes by their PIDs before `end`. **With `one instance only`**, the instance is the verify's
+   once the shakedown is done: the verifier stops it at `done shakedown`, and a later fix is checked
+   by the verify.
 7. **Then the verify**, as the protocol runs it, by a **fresh verifier**: a verifier that watched
    its own findings get fixed would judge them with that bias. So a run with `shakedown:` on
    declares one verifier seat more than its verify needs, the shakedown's; it has no part in the
@@ -62,4 +78,4 @@ failure is a pause to the person, as a circling loop is (`references/reflect-pha
 
 | phase | text |
 |---|---|
-| shakedown | `shakedown <k> on <branch> @ <sha>, @<verifier> walking; the steps are posted to you. Verifier: at a blocker or major, post that row to @orchestrator and wait; on "delivered", restart if code changed, check that step again, go on; minors in the final table, then done shakedown.` |
+| shakedown | `shakedown <k> on <branch> @ <sha>, @<verifier> walking; the steps are posted to you. Verifier: bring your instance up once and keep it up, browser open, until the run closes; at a blocker or major, post that row to @orchestrator and wait where you stand; on "delivered", restart only the processes serving the code, if it changed, check that step again, go on; minors in the final table, then done shakedown, and stay on call.` |
