@@ -20,6 +20,13 @@ into or leave running reaches all of them.
 4. **Stop what you started before you report.** A report is done when nothing you started is
    still running, unless the task tells you to keep it up.
 
+## A watched browser
+
+The run's shared browser window, driven through a browser MCP, as the project's verify skill sets it up: **one hand
+on a window at a time** (your own window and ports when your brief gives them), **every script you run in a page
+carries its own time limit** (a promise that never settles holds you past any tool timeout), and you leave it running
+unless you started it.
+
 ## What the orchestrator sees
 
 The link reads each command you run. A kill by name, pattern or port reaches your orchestrator at

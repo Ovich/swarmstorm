@@ -1,6 +1,6 @@
 # Harness: a web front end
 
-**The tool**: a browser MCP the agent already has (the project's watched browser, Playwright MCP) before anything written: navigate, snapshot, click, type, resize, emulate the theme, screenshot, read the console and the network. With none, Playwright from the repository, headless, one fresh context per run, never the person's own browser. **An MCP that attaches to a running browser** (a CDP endpoint) **needs its launcher**: the browser started on that port with its own profile and the consumer signed in, one script in the skill that runs the app, as `tooling.md` says.
+**The tool**: the project's watched browser, a browser MCP attached to a running Chromium, by default: set up as `watched-browser.md` says when the project has none, proposed to the person in one line. Navigate, snapshot, click, type, resize, emulate the theme, screenshot, read the console and the network. Declined: a browser tool the agent already has; with none, Playwright from the repository, headless, one fresh context per run. Never the person's own browser.
 
 **The starting state** the way the consumer gets it, or the way the project's e2e support restores it (a seed onto a fresh person). Sign-in as the project's tests do it locally.
 
