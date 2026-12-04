@@ -54,7 +54,7 @@ conversation):
 
 - **Think it through**: the `interview` skill, the `brainstorm` skill (a board that keeps the
   decisions).
-- **Decide with several voices**: the `brainswarm` skill (debate, brainstorm, editorial seats).
+- **Decide with several voices**: the `brainswarm` skill (debate, brainstorm, council, editorial seats).
 - **Plan and build**: the `write-plan` and `execute-plan` skills; a `swarm` of workers, with
   build-verify when the result must be walked, a prototype phase first when it changes a screen, an architecture phase when its system must be defined.
 - **See an idea**: the `sketch` skill, a page the agent makes on its own to align on one question.
