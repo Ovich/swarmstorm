@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: "Use when an agent orchestrates other agents on a piece of work, of any kind (a plan, a task swarm, a brainswarm): proposing a run tuned to the work, built on the closest protocol (build-verify, idea-to-outcome, brainstorm, debate, council, editorial, a project's own), settling it with the person, dispatching each member with its brief and role, watching them, judging their findings and steering a drift. Not for the duties one kind adds (orchestrate-plan for a plan, swarm for a task swarm, brainswarm for a seat swarm), and not for the board they talk on (swarm-board)."
+description: "Use when an agent orchestrates other agents on a piece of work, of any kind (a plan, a task swarm, a brainswarm): proposing a run tuned to the work, built on the closest protocol (build-verify, idea-to-outcome, brainstorm, debate, council, red-team, editorial, a project's own), settling it with the person, dispatching each member with its brief and role, watching them, judging their findings and steering a drift. Not for the duties one kind adds (orchestrate-plan for a plan, swarm for a task swarm, brainswarm for a seat swarm), and not for the board they talk on (swarm-board)."
 ---
 
 # Orchestrate
@@ -22,6 +22,7 @@ one run tuned to it, built on the closest example**.
 | brainstorm | options, many and varied, before choosing | brainswarm | `references/protocols/brainstorm/protocol.md` |
 | debate | known questions to decide, with sources | brainswarm | `references/protocols/debate/protocol.md` |
 | council | a question with an answer to judge, answered blind by several viewpoints, reviewed masked, synthesized by a chairman who wrote none of them, the dissent kept | brainswarm | `references/protocols/council/protocol.md` |
+| red-team | a target to break before reality does (a plan, an architecture, a spec, an API, a migration, an LLM feature, code, a decision): red seats attack, blue defends, a white cell rules, the risks that remain registered | brainswarm | `references/protocols/red-team/protocol.md` |
 | editorial | a text for a given reader: a letter, a proposal, a README | brainswarm | `references/protocols/editorial/protocol.md` |
 
 **Any of them can open with a prototype phase** (charter `prototype:`) when the work adds or changes
