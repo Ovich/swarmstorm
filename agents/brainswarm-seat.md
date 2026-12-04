@@ -1,6 +1,6 @@
 ---
 name: brainswarm-seat
-description: "Takes one seat on the swarm board, under a brainswarm protocol (brainstorm, debate, editorial). Use for every seat a brainswarm dispatches, its brief naming the run, the seat and the board."
+description: "Takes one seat on the swarm board, under a brainswarm protocol (brainstorm, debate, council, editorial). Use for every seat a brainswarm dispatches, its brief naming the run, the seat and the board."
 model: opus
 effort: medium
 ---

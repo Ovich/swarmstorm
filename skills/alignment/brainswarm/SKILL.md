@@ -1,6 +1,6 @@
 ---
 name: brainswarm
-description: "Use when a person wants a swarm of role seats to work a topic on the swarm board under a chosen protocol: a brainstorm (ideas before any judgment), a debate (questions argued to decisions, a skeptic endorsing) or an editorial (one text drafted, read by seats standing for its readers, revised), a protocol or template the project keeps as a `protocol-<name>` skill (or an older `brainswarm-<name>` one), or a custom protocol recommended for the person's intent, or a seat's brief names a brainswarm protocol. Produces the run's record in aiview, written by the orchestrator alone. Not for one person thinking aloud with the agent (brainstorm, interview) and not for a plan's slices (execute-plan)."
+description: "Use when a person wants a swarm of role seats to work a topic on the swarm board under a chosen protocol: a brainstorm (ideas before any judgment), a debate (questions argued to decisions, a skeptic endorsing), a council (each seat answering blind, the answers reviewed masked, a chairman synthesizing them with the dissent kept: an LLM council) or an editorial (one text drafted, read by seats standing for its readers, revised), a protocol or template the project keeps as a `protocol-<name>` skill (or an older `brainswarm-<name>` one), or a custom protocol recommended for the person's intent, or a seat's brief names a brainswarm protocol. Produces the run's record in aiview, written by the orchestrator alone. Not for one person thinking aloud with the agent (brainstorm, interview) and not for a plan's slices (execute-plan)."
 ---
 
 # Brainswarm
@@ -20,7 +20,7 @@ skill's.
 ## Choose the protocol
 
 **The run is proposed as the `orchestrate` skill's *Propose the run* says**, built on the closest
-example that runs on a brainswarm (brainstorm, debate, editorial, the project's own), its file read
+example that runs on a brainswarm (brainstorm, debate, council, editorial, the project's own), its file read
 before the strategy, its changes named. **Protocols, templates and seats are defaults**: the person adjusts the phases,
 the seats and each role in the strategy. **A change for one run lives in the dossier.**
 
