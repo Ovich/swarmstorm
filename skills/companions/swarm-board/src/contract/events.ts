@@ -4,7 +4,7 @@
 import { CODE_EVENTS, type CodeEventName } from "./code.ts";
 import type { Message, Participant } from "./board.ts";
 
-export type CoreEventName = "agreement" | "endorsement" | "joined" | "ended" | "opened" | "closed" | "urgent" | "phase" | "pause" | "resume" | "done" | "all-done" | "stopped" | "lost" | "unlocked" | "breach" | "composition" | "all-joined" | "awaited";
+export type CoreEventName = "agreement" | "endorsement" | "joined" | "ended" | "opened" | "closed" | "reopened" | "urgent" | "phase" | "pause" | "resume" | "done" | "all-done" | "stopped" | "lost" | "unlocked" | "breach" | "composition" | "all-joined" | "awaited";
 export type EventName = CoreEventName | CodeEventName;
 
 export interface EventDef<N extends string = EventName> {
@@ -28,7 +28,10 @@ export const EVENTS: Record<CoreEventName, EventDef<CoreEventName>> = {
   ended: { name: "ended" },
   // when a run opens: its kind, group and title (D69)
   opened: { name: "opened" },
+  // a close by the orchestrator, or the board's own archive of a run idle a day (its body says which)
   closed: { name: "closed" },
+  // a closed run taken back up by its orchestrator (`reopen`): its members rejoin their seats
+  reopened: { name: "reopened" },
   urgent: { name: "urgent", always: true },
   // the orchestrator opens a phase (`phase <name> <text>`), the current one ending with it: a separator on the thread;
   // it mentions `<group>/*`, so its own run's members wake and no other's, whatever the run's kind; a member

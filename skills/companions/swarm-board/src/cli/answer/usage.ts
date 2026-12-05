@@ -39,6 +39,10 @@ const CORE_VERB_USAGE = {
     lines: () => [`  close   --run <id> [--force] [--as <member>]                    # (orchestrator; --force for the orchestrators board, else refused); ${CODE_IN_CORE_HELP.closeRemoves}`],
     example: () => "close --run 3 --as my-team/orchestrator",
   },
+  reopen: {
+    lines: () => ["  reopen  --run <id> [--as <member>]                              # takes a closed run back up, the latest of its group: a run idle a day is archived by the board on its own; prints how each seat rejoins (orchestrator)"],
+    example: () => "reopen --run 3 --as my-team/orchestrator",
+  },
   join: {
     lines: () => [`  join    --run <id> --seat <id> --doing <t> [--files "<path>,<path>,…"]   # a file not there yet is one you create, declared from the project's root; prints the roster, how you listen (a seat waits in the foreground, a worker listens in the background), then the command that starts your link; ${CODE_IN_CORE_HELP.joinMakes}`],
     example: () => `join --run 3 --seat w1 --doing "joining" --as my-team/w1`,
@@ -72,7 +76,7 @@ const CORE_VERB_USAGE = {
     ],
   },
   "log-level": { lines: () => ["  log-level [off|info|debug|debug-extended]                       # info (default): the swarm's health as logfmt lines in <data home>/swarm-server.log; debug: every event too, in <data home>/logs/<day>/events.jsonl; debug-extended: each post's text too; 30 days kept"] },
-  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is flagged with its close command; each run not on the orchestrators board, with the command registering it"] },
+  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is archived on its own (reopen takes it back up); each run not on the orchestrators board, with the command registering it"] },
 } satisfies Record<string, VerbUsage>;
 
 /** The hidden verbs: no line in either help; their own help never starts them. */

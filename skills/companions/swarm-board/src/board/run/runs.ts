@@ -1,4 +1,4 @@
-// Runs (codebase-rework#D8): opened, given seats, closed, listed.
+// Runs (codebase-rework#D8): opened, given seats, closed, archived when idle, reopened, listed.
 import { profileOf } from "../../contract/kinds.ts";
 import type { RunId } from "../../contract/board.ts";
 import { EVENTS } from "../../contract/events.ts";
@@ -16,6 +16,10 @@ const PROTOCOL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 /** A role of a run's authority (board-split#D28): plain strings, the core knows no list of them (D18, D24). */
 const AUTHORITY_ROLE = /^[a-z0-9][a-z0-9-]*$/;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** An open run with no activity this long is archived by the board on its own; `reopen` takes it back up. */
+export const IDLE_ARCHIVE_MS = DAY_MS;
 
 export function makeRuns(store: Store, rows: Rows, messages: Messages, packs: PackBridge, view: MemberView) {
   const { db, now } = store;
@@ -72,7 +76,22 @@ export function makeRuns(store: Store, rows: Rows, messages: Messages, packs: Pa
       ord,
     );
   };
-  const verbs: Pick<Board, "openRun" | "addSeat" | "closeRun" | "runs" | "composition"> = {
+  /** A close, by the orchestrator or the board's archive: `body` the closed event's, stored with the run before it closes (D67). */
+  const closeWith = (run: RunId, body: string): void => {
+    runRow(run);
+    transaction(() => {
+      const author = (db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run, ORCHESTRATOR) ??
+        db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run)) as Row | undefined;
+      if (author) insertMessage(participantById(Number(author.id)), body, null, "event", undefined, { event: EVENTS.closed.name });
+      db.prepare("UPDATE runs SET state = 'closed', closed_at = ? WHERE id = ?").run(now(), run);
+      bump(String(runRow(run).repo));
+      db.prepare("UPDATE participants SET ended_at = COALESCE(ended_at, ?) WHERE run = ?").run(now(), run);
+      for (const p of db.prepare("SELECT id FROM participants WHERE run = ?").all(run) as Row[]) packTables.releaseAll(Number(p.id));
+      // board-fixes#D12: the run's orchestrator leaves the orchestrators board with it
+      endClosedOrchestratorSeats();
+    });
+  };
+  const verbs: Pick<Board, "openRun" | "addSeat" | "closeRun" | "reopenRun" | "archiveIdle" | "lastActivity" | "runs" | "composition"> = {
     openRun({ repo, kind = "plan", group, title, link, seats, stallMs, protocol, authority = [], base }) {
       const profile = profileOf(kind);
       if (protocol != null && !PROTOCOL_NAME.test(protocol)) throw new Error(`a protocol is named in lower case, digits and dashes (build-verify), got ${protocol}`);
@@ -126,19 +145,46 @@ export function makeRuns(store: Store, rows: Rows, messages: Messages, packs: Pa
     },
 
     closeRun(run) {
-      runRow(run);
+      closeWith(run, `run ${run} closed`);
+    },
+
+    reopenRun(run) {
+      const r = runRow(run);
+      if (r.state === "open") throw new Error(`run ${run} is open`);
+      if (r.pruned_at != null) throw new Error(`run ${run} is past the retention: its posts are gone`);
       transaction(() => {
-        // stored with the run it closes, before it closes (D67)
-        const author = (db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run, ORCHESTRATOR) ??
-          db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run)) as Row | undefined;
-        if (author) insertMessage(participantById(Number(author.id)), `run ${run} closed`, null, "event", undefined, { event: EVENTS.closed.name });
-        db.prepare("UPDATE runs SET state = 'closed', closed_at = ? WHERE id = ?").run(now(), run);
-        bump(String(runRow(run).repo));
-        db.prepare("UPDATE participants SET ended_at = COALESCE(ended_at, ?) WHERE run = ?").run(now(), run);
-        for (const p of db.prepare("SELECT id FROM participants WHERE run = ?").all(run) as Row[]) packTables.releaseAll(Number(p.id));
-        // board-fixes#D12: the run's orchestrator leaves the orchestrators board with it
-        endClosedOrchestratorSeats();
+        // board-split#D58: one open run per group on a project, and `--as <group>/<seat>` names the latest run's member
+        const later = db.prepare("SELECT id, state FROM runs WHERE repo = ? AND plan = ? AND id != ? AND (state = 'open' OR id > ?) ORDER BY (state = 'open') DESC, id DESC LIMIT 1").get(String(r.repo), String(r.plan), run, run) as Row | undefined;
+        if (later) throw new Error(later.state === "open" ? `group ${String(r.plan)} already has run ${later.id} open on this project` : `run ${later.id} of group ${String(r.plan)} came after it`);
+        db.prepare("UPDATE runs SET state = 'open', closed_at = NULL WHERE id = ?").run(run);
+        const orchestrator = db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run, ORCHESTRATOR) as Row;
+        // the orchestrator takes the run back up; its liveness starts afresh, as a re-join's does (members.ts join)
+        db.prepare("UPDATE participants SET ended_at = NULL, doing = 'reopened the run', last_call = ? WHERE id = ?").run(now(), Number(orchestrator.id));
+        for (const table of ["member_activity", "liveness_warned", "member_links"]) db.prepare(`DELETE FROM ${table} WHERE run = ? AND member = ?`).run(run, ORCHESTRATOR);
+        insertMessage(participantById(Number(orchestrator.id)), `run ${run} reopened`, null, "event", undefined, { event: EVENTS.reopened.name });
+        bump(String(r.repo));
       });
+      return toRun(runRow(run));
+    },
+
+    archiveIdle(at = new Date()) {
+      const idle = verbs
+        .runs()
+        .filter((r) => r.group !== ORCHESTRATORS_GROUP && r.paused == null)
+        .map((r) => ({ id: r.id, idleMs: at.getTime() - Date.parse(verbs.lastActivity(r.id)) }))
+        .filter((r) => r.idleMs >= IDLE_ARCHIVE_MS);
+      for (const r of idle) closeWith(r.id, `run ${r.id} archived: no activity for ${Math.floor(r.idleMs / DAY_MS)} d`);
+      return idle.map((r) => r.id);
+    },
+
+    lastActivity(run) {
+      // what the board posts on its own clock (stopped, lost) is no member's activity: counted, a forgotten run's
+      // idle time would never reach the archive (S31)
+      const r = runRow(run);
+      const row = db
+        .prepare("SELECT MAX(COALESCE(p.last_call, p.joined_at)) AS calls, (SELECT MAX(m.at) FROM messages m JOIN participants q ON q.id = m.author WHERE q.run = ? AND m.by_board = 0) AS posts FROM participants p WHERE p.run = ?")
+        .get(run, run) as Row | undefined;
+      return [String(r.opened_at), row?.calls, row?.posts].filter((v): v is string => typeof v === "string").sort().at(-1)!;
     },
 
     runs() {

@@ -383,6 +383,8 @@ describe("the view table: an event's word and tone", () => {
     ["a doing line", [post(1, "event", "alpha/S1", "doing: the schema")], 1, "event", "doing", "work"],
     ["a refusal", [post(1, "event", "alpha/S1", "refused: not yours")], 1, "event", "refused", "act"],
     ["a run closed", [post(1, "event", "alpha/orchestrator", "run 1 closed")], 1, "event", "closed", "end"],
+    ["a run archived idle", [post(1, "event", "alpha/orchestrator", "run 1 archived: no activity for 2 d")], 1, "event", "archived", "end"],
+    ["a run reopened", [post(1, "event", "alpha/orchestrator", "run 1 reopened")], 1, "event", "reopened", "ok"],
     ["a line of no word", [post(1, "event", "alpha/S1", "something else")], 1, "event", null, "end"],
     ["an urgent post", [post(1, "urgent", "alpha/orchestrator", "do this first")], 1, "urgent", "! urgent", "act"],
     ["an agreement", [post(1, "agreement", "beta/S2", "@AL·S1 S1 the top")], 1, "agreement", "✔ agreed with AL·S1 Sleepy Otter", "decided"],

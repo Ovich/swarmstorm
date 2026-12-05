@@ -2,6 +2,7 @@
 // which is VERB_USAGE's under the same names (D12).
 import type { Verb } from "../dispatch.ts";
 import { closeVerb } from "./run/close.ts";
+import { reopenVerb } from "./run/reopen.ts";
 import { doingVerb } from "./members/doing.ts";
 import { doneVerb } from "./phases/done.ts";
 import { endVerb } from "./members/end.ts";
@@ -33,6 +34,7 @@ export const VERBS: readonly Verb[] = [
   { names: ["done"], server: "board", help: "core", who: "member", run: doneVerb },
   // its refusal of the orchestrators board comes before the orchestrator check, so it is the handler's
   { names: ["close"], server: "board", help: "core", who: "anyone", run: closeVerb },
+  { names: ["reopen"], server: "board", help: "core", who: "anyone", run: reopenVerb },
   { names: ["join"], server: "board", help: "core", who: "anyone", run: joinVerb },
   { names: ["doing"], server: "board", help: "core", who: "member", refusedPaused: true, run: doingVerb },
   { names: ["post", "agree"], server: "board", help: "core", who: "member", run: postVerb },

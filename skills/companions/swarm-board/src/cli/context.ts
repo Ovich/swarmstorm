@@ -52,7 +52,7 @@ export interface VerbContext {
   usageError(what: string, usage: string, example: string): never;
   caller(): Promise<Participant>;
   placedCaller(): Promise<Participant | null>;
-  orchestratorOf(verb: "close" | "seat add", run: number, rerun: (as: string) => string): Promise<void>;
+  orchestratorOf(verb: "close" | "reopen" | "seat add", run: number, rerun: (as: string) => string): Promise<void>;
   situation(p: Participant, show?: boolean): Promise<Situation>;
   answeredGate(p: Participant, listener?: boolean): Promise<boolean>;
   refusedPaused(p: Participant): Promise<boolean>;
@@ -156,10 +156,10 @@ export function contextFor(argv: string[]): VerbContext {
       if (owner && owner.name !== p.name) fail(WORDING.asAnotherMember(cli, process.argv.slice(2).map(shellWord), as, owner.name));
       return p;
     },
-    /** `close` and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct connection
-     *  (a closing run's link is told to stop); the orchestrators board stays open to every team orchestrator. */
+    /** `close`, `reopen` and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct
+     *  connection (a closing run's link is told to stop); the orchestrators board stays open to every team orchestrator. */
     async orchestratorOf(verb, run, rerun) {
-      const group = (await ctx.board.runs()).find((r) => r.id === run)?.group ?? null;
+      const group = (await ctx.board.runs()).find((r) => r.id === run)?.group ?? (await ctx.board.repos()).flatMap((s) => s.runs).find((r) => r.run === run)?.group ?? null;
       if (group === ORCHESTRATORS_GROUP) return;
       const orchestrator = group ? `${group}/orchestrator` : "<group>/orchestrator";
       const p = await ctx.placedCaller();

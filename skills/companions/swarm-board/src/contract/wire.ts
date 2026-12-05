@@ -7,11 +7,12 @@ import { serverLogFile, serverStartLock, serverStateFile } from "../host/home.ts
 import { isAlive } from "../host/proc.ts";
 
 /** The Board methods a verb calls over the wire: all but onChange, close, livenessTick, recordActivity,
- *  memberStates, upkeepIfDue and prune, which only the server's own process runs; board.ts checks them against Board. */
+ *  memberStates, upkeepIfDue, prune and archiveIdle, which only the server's own process runs; board.ts checks them against Board. */
 export const RPC_METHODS = [
   "openRun",
   "addSeat",
   "closeRun",
+  "reopenRun",
   "phase",
   "currentPhase",
   "showPhase",
