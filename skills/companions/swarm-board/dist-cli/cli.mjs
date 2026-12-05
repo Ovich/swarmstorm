@@ -161,6 +161,7 @@ var init_wire = __esm({
       "openRun",
       "addSeat",
       "closeRun",
+      "reopenRun",
       "phase",
       "currentPhase",
       "showPhase",
@@ -366,7 +367,10 @@ var init_events = __esm({
       ended: { name: "ended" },
       // when a run opens: its kind, group and title (D69)
       opened: { name: "opened" },
+      // a close by the orchestrator, or the board's own archive of a run idle a day (its body says which)
       closed: { name: "closed" },
+      // a closed run taken back up by its orchestrator (`reopen`): its members rejoin their seats
+      reopened: { name: "reopened" },
       urgent: { name: "urgent", always: true },
       // the orchestrator opens a phase (`phase <name> <text>`), the current one ending with it: a separator on the thread;
       // it mentions `<group>/*`, so its own run's members wake and no other's, whatever the run's kind; a member
@@ -2364,6 +2368,18 @@ function makeRuns(store, rows, messages, packs, view) {
       ord
     );
   };
+  const closeWith = (run2, body) => {
+    runRow(run2);
+    transaction(() => {
+      const author = db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run2, ORCHESTRATOR) ?? db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run2);
+      if (author) insertMessage(participantById(Number(author.id)), body, null, "event", void 0, { event: EVENTS.closed.name });
+      db.prepare("UPDATE runs SET state = 'closed', closed_at = ? WHERE id = ?").run(now(), run2);
+      bump(String(runRow(run2).repo));
+      db.prepare("UPDATE participants SET ended_at = COALESCE(ended_at, ?) WHERE run = ?").run(now(), run2);
+      for (const p of db.prepare("SELECT id FROM participants WHERE run = ?").all(run2)) packTables.releaseAll(Number(p.id));
+      endClosedOrchestratorSeats();
+    });
+  };
   const verbs = {
     openRun({ repo, kind = "plan", group, title, link, seats, stallMs, protocol, authority = [], base }) {
       const profile = profileOf(kind);
@@ -2410,16 +2426,33 @@ function makeRuns(store, rows, messages, packs, view) {
       });
     },
     closeRun(run2) {
-      runRow(run2);
+      closeWith(run2, `run ${run2} closed`);
+    },
+    reopenRun(run2) {
+      const r = runRow(run2);
+      if (r.state === "open") throw new Error(`run ${run2} is open`);
+      if (r.pruned_at != null) throw new Error(`run ${run2} is past the retention: its posts are gone`);
       transaction(() => {
-        const author = db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run2, ORCHESTRATOR) ?? db.prepare("SELECT id FROM participants WHERE run = ? ORDER BY id LIMIT 1").get(run2);
-        if (author) insertMessage(participantById(Number(author.id)), `run ${run2} closed`, null, "event", void 0, { event: EVENTS.closed.name });
-        db.prepare("UPDATE runs SET state = 'closed', closed_at = ? WHERE id = ?").run(now(), run2);
-        bump(String(runRow(run2).repo));
-        db.prepare("UPDATE participants SET ended_at = COALESCE(ended_at, ?) WHERE run = ?").run(now(), run2);
-        for (const p of db.prepare("SELECT id FROM participants WHERE run = ?").all(run2)) packTables.releaseAll(Number(p.id));
-        endClosedOrchestratorSeats();
+        const later = db.prepare("SELECT id, state FROM runs WHERE repo = ? AND plan = ? AND id != ? AND (state = 'open' OR id > ?) ORDER BY (state = 'open') DESC, id DESC LIMIT 1").get(String(r.repo), String(r.plan), run2, run2);
+        if (later) throw new Error(later.state === "open" ? `group ${String(r.plan)} already has run ${later.id} open on this project` : `run ${later.id} of group ${String(r.plan)} came after it`);
+        db.prepare("UPDATE runs SET state = 'open', closed_at = NULL WHERE id = ?").run(run2);
+        const orchestrator = db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ?").get(run2, ORCHESTRATOR);
+        db.prepare("UPDATE participants SET ended_at = NULL, doing = 'reopened the run', last_call = ? WHERE id = ?").run(now(), Number(orchestrator.id));
+        for (const table of ["member_activity", "liveness_warned", "member_links"]) db.prepare(`DELETE FROM ${table} WHERE run = ? AND member = ?`).run(run2, ORCHESTRATOR);
+        insertMessage(participantById(Number(orchestrator.id)), `run ${run2} reopened`, null, "event", void 0, { event: EVENTS.reopened.name });
+        bump(String(r.repo));
       });
+      return toRun(runRow(run2));
+    },
+    archiveIdle(at = /* @__PURE__ */ new Date()) {
+      const idle = verbs.runs().filter((r) => r.group !== ORCHESTRATORS_GROUP && r.paused == null).map((r) => ({ id: r.id, idleMs: at.getTime() - Date.parse(verbs.lastActivity(r.id)) })).filter((r) => r.idleMs >= IDLE_ARCHIVE_MS);
+      for (const r of idle) closeWith(r.id, `run ${r.id} archived: no activity for ${Math.floor(r.idleMs / DAY_MS)} d`);
+      return idle.map((r) => r.id);
+    },
+    lastActivity(run2) {
+      const r = runRow(run2);
+      const row = db.prepare("SELECT MAX(COALESCE(p.last_call, p.joined_at)) AS calls, (SELECT MAX(m.at) FROM messages m JOIN participants q ON q.id = m.author WHERE q.run = ? AND m.by_board = 0) AS posts FROM participants p WHERE p.run = ?").get(run2, run2);
+      return [String(r.opened_at), row?.calls, row?.posts].filter((v) => typeof v === "string").sort().at(-1);
     },
     runs() {
       return db.prepare("SELECT * FROM runs WHERE state = 'open' ORDER BY id").all().map(toRun);
@@ -2431,7 +2464,7 @@ function makeRuns(store, rows, messages, packs, view) {
   };
   return verbs;
 }
-var PROTOCOL_NAME, AUTHORITY_ROLE;
+var PROTOCOL_NAME, AUTHORITY_ROLE, DAY_MS, IDLE_ARCHIVE_MS;
 var init_runs = __esm({
   "src/board/run/runs.ts"() {
     "use strict";
@@ -2443,6 +2476,8 @@ var init_runs = __esm({
     init_pack_bridge();
     PROTOCOL_NAME = /^[a-z0-9][a-z0-9-]*$/;
     AUTHORITY_ROLE = /^[a-z0-9][a-z0-9-]*$/;
+    DAY_MS = 24 * 60 * 60 * 1e3;
+    IDLE_ARCHIVE_MS = DAY_MS;
   }
 });
 
@@ -2802,11 +2837,6 @@ function makePhases(store, rows, messages, owing, delivery, allDoneOnce) {
         allDoneOnce(fresh, progress);
         return { progress, all: all2, already: false, late: false, owesNow: null, notOwed: notOwedOf(), message };
       });
-    },
-    lastActivity(run2) {
-      const r = runRow(run2);
-      const row = db.prepare("SELECT MAX(COALESCE(p.last_call, p.joined_at)) AS calls, (SELECT MAX(m.at) FROM messages m JOIN participants q ON q.id = m.author WHERE q.run = ? AND m.by_board = 0) AS posts FROM participants p WHERE p.run = ?").get(run2, run2);
-      return [String(r.opened_at), row?.calls, row?.posts].filter((v) => typeof v === "string").sort().at(-1);
     },
     phaseProgress(run2) {
       const r = runRow(run2);
@@ -3236,15 +3266,15 @@ function makeRetention(store, packs, delivery) {
   };
   return verbs;
 }
-var UPKEEP_EVERY_MS, LAST_UPKEEP, RETENTION_DAYS, DAY_MS, retentionCutoff;
+var UPKEEP_EVERY_MS, LAST_UPKEEP, RETENTION_DAYS, DAY_MS2, retentionCutoff;
 var init_retention = __esm({
   "src/board/run/retention.ts"() {
     "use strict";
     UPKEEP_EVERY_MS = 5 * 60 * 1e3;
     LAST_UPKEEP = "last-upkeep";
     RETENTION_DAYS = 30;
-    DAY_MS = 24 * 60 * 60 * 1e3;
-    retentionCutoff = (at) => new Date(at.getTime() - RETENTION_DAYS * DAY_MS).toISOString();
+    DAY_MS2 = 24 * 60 * 60 * 1e3;
+    retentionCutoff = (at) => new Date(at.getTime() - RETENTION_DAYS * DAY_MS2).toISOString();
   }
 });
 
@@ -7297,6 +7327,7 @@ function makeAuthority(board) {
     pause: self,
     resume: self,
     closeRun: runsOrchestrator((args) => args[0]),
+    reopenRun: runsOrchestrator((args) => args[0]),
     addSeat: runsOrchestrator((args) => args[0]),
     // open: no actor, or read-only
     openRun: open,
@@ -7867,9 +7898,21 @@ async function runBoardServer(opts, instance) {
   const stateFile = serverStateFile(opts.dataRoot);
   instance.publish({ pid: process.pid, port, ticket, version });
   const stopTellingReaders = board.onChange((repo) => connections.tellChanged(repo));
+  let archiveLookedAt = 0;
   const upkeep = setInterval(() => {
     const at = now();
     guarded("upkeep", () => board.upkeepIfDue(at));
+    if (at.getTime() - archiveLookedAt >= UPKEEP_EVERY_MS) {
+      archiveLookedAt = at.getTime();
+      guarded("archive", () => {
+        for (const run2 of board.archiveIdle(at))
+          guarded(`archive of run ${run2}`, () => {
+            trace().event("archived", { run: run2 });
+            connections.closeRun(run2);
+            board.packCall(null, "close", { run: run2 });
+          });
+      });
+    }
     guarded("liveness", () => {
       for (const r of board.runs()) guarded(`liveness of run ${r.id}`, () => board.livenessTick(r.id, at, presence.presenceIn(r.id)));
     });
@@ -9240,9 +9283,18 @@ var RUN_WORDING = {
   // ── the run's page ──
   /** board-split D41: the run's tab on aiview's board, the board's scoped URL (`#board&project=<name>`, D47), as aiview gives it, with the run in it */
   runBoardUrl: (boardUrl, run2) => `${boardUrl}${boardUrl.includes("#") ? "&" : "#"}run=${run2}`,
-  /** trust-adaptations#D5: `close` and `seat add` resolve their caller, and only the run's orchestrator may run them */
-  orchestratorOnly: (verb, run2, caller, rerun) => `${verb}: refused: only the orchestrator of run ${run2} may ${verb === "close" ? "close it" : "add a seat to it"}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
+  /** trust-adaptations#D5: `close`, `reopen` and `seat add` resolve their caller, and only the run's orchestrator may run them */
+  orchestratorOnly: (verb, run2, caller, rerun) => `${verb}: refused: only the orchestrator of run ${run2} may ${verb === "seat add" ? "add a seat to it" : `${verb} it`}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
   closeRun: (cli, run2, as) => `${cli} close --run ${run2} --as ${as}`,
+  reopenRun: (cli, run2, as) => `${cli} reopen --run ${run2} --as ${as}`,
+  // ── a run idle a day is archived by the board; reopen takes it back up ──
+  reopened: (run2) => `run ${run2} reopened: its members ended when it closed, and its posts are as they were`,
+  reopenOpen: (run2) => `reopen: run ${run2} is open: there is nothing to reopen`,
+  reopenGone: (run2, cli) => `reopen: refused: run ${run2} is unknown, or past the retention and its posts gone; open a new run instead (${cli} open --help)`,
+  reopenGroupOpen: (group, open, cli) => `reopen: refused: group ${group} has run ${open} open on this project; carry the work on there, or close it first (${cli} close --run ${open} --as ${group}/orchestrator)`,
+  reopenNotLatest: (run2, group, later, reopen) => `reopen: refused: run ${later} of group ${group} came after run ${run2}, and only a group's latest run is reopened: ${reopen}`,
+  /** the orchestrator of a closed run, at any of its verbs: the run may have been archived for idleness */
+  closedOrchestrator: (run2, reopen, end) => `run ${run2} closed: if its work goes on, reopen it (${reopen}); else run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
   /** board-fixes#D6: the second step of a close, the one that closes */
   closeConfirm: (cli, run2, as) => `${cli} close --run ${run2} --confirm --as ${as}`,
   closeWaitRunning: (run2, owing, finish = "reported, done") => `close: not yet, run ${run2} has members still owing work: ${owing.join(", ")}. Post no new task; let them finish (${finish}), then run close again`,
@@ -9265,8 +9317,6 @@ var RUN_WORDING = {
   noRunIn: (repo) => `no open run in ${repo}`,
   /** board-split#D28: a run's authority after its title, nothing when it names none */
   authorityShown: (roles) => roles.length ? `  authority ${roles.join(",")}` : "",
-  // ── board-split D36: a seat's state is derived, never set ──
-  forgottenRun: (days, cli, run2, orchestrator) => `  no activity for ${days} d: likely left open; ask the person, then archive it: ${cli} close --run ${run2} --as ${orchestrator}`,
   // ── the orchestrators board: every orchestrator registers there, whatever its roles; never closed ──
   orchestratorsOpen: (cli, title, seatsFile) => `${cli} open --kind brainstorm --group orchestrators --title ${title} --seats ${seatsFile}`,
   orchestratorsSeatAdd: (cli, run2, seat, roles) => `${cli} seat add ${seat} --run ${run2}${roles ? ` --role ${roles}` : ""}`,
@@ -9505,7 +9555,7 @@ var phaseHeaders = (s, showPause = true) => {
   return { printed: WORDING.phasePaused(short2, why), full: WORDING.phasePaused(whole, why), first };
 };
 var closeStep = (owing, run2, confirm, code) => code ? codeCloseStep(owing, run2, confirm) : owing.length ? WORDING.closeWaitRunning(run2, owing) : WORDING.closeSteps(run2, confirm);
-var closedLine = (s) => WORDING.closed(s.run, WORDING.end(s.cli, s.as));
+var closedLine = (s) => s.seat === "orchestrator" ? WORDING.closedOrchestrator(s.run, WORDING.reopenRun(s.cli, s.run, s.as), WORDING.end(s.cli, s.as)) : WORDING.closed(s.run, WORDING.end(s.cli, s.as));
 var gateLine = (s, listener = false) => {
   if (s.closed) return closedLine(s);
   if (!s.ended || s.seat === "orchestrator") return null;
@@ -9653,6 +9703,10 @@ var CORE_VERB_USAGE = {
     lines: () => [`  close   --run <id> [--force] [--as <member>]                    # (orchestrator; --force for the orchestrators board, else refused); ${CODE_IN_CORE_HELP.closeRemoves}`],
     example: () => "close --run 3 --as my-team/orchestrator"
   },
+  reopen: {
+    lines: () => ["  reopen  --run <id> [--as <member>]                              # takes a closed run back up, the latest of its group: a run idle a day is archived by the board on its own; prints how each seat rejoins (orchestrator)"],
+    example: () => "reopen --run 3 --as my-team/orchestrator"
+  },
   join: {
     lines: () => [`  join    --run <id> --seat <id> --doing <t> [--files "<path>,<path>,\u2026"]   # a file not there yet is one you create, declared from the project's root; prints the roster, how you listen (a seat waits in the foreground, a worker listens in the background), then the command that starts your link; ${CODE_IN_CORE_HELP.joinMakes}`],
     example: () => `join --run 3 --seat w1 --doing "joining" --as my-team/w1`
@@ -9686,7 +9740,7 @@ var CORE_VERB_USAGE = {
     ]
   },
   "log-level": { lines: () => ["  log-level [off|info|debug|debug-extended]                       # info (default): the swarm's health as logfmt lines in <data home>/swarm-server.log; debug: every event too, in <data home>/logs/<day>/events.jsonl; debug-extended: each post's text too; 30 days kept"] },
-  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is flagged with its close command; each run not on the orchestrators board, with the command registering it"] }
+  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is archived on its own (reopen takes it back up); each run not on the orchestrators board, with the command registering it"] }
 };
 var HIDDEN_VERB_USAGE = {
   serve: { lines: (cli) => [`usage: ${cli} serve [stop]   # the board server of the data home, started on demand by any verb; \`serve stop\` ends it`] },
@@ -10061,10 +10115,10 @@ e.g. ${cli} ${example}`),
       if (owner && owner.name !== p.name) fail(WORDING.asAnotherMember(cli, process.argv.slice(2).map(shellWord), as, owner.name));
       return p;
     },
-    /** `close` and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct connection
-     *  (a closing run's link is told to stop); the orchestrators board stays open to every team orchestrator. */
+    /** `close`, `reopen` and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct
+     *  connection (a closing run's link is told to stop); the orchestrators board stays open to every team orchestrator. */
     async orchestratorOf(verb, run2, rerun) {
-      const group = (await ctx.board.runs()).find((r) => r.id === run2)?.group ?? null;
+      const group = (await ctx.board.runs()).find((r) => r.id === run2)?.group ?? (await ctx.board.repos()).flatMap((s) => s.runs).find((r) => r.run === run2)?.group ?? null;
       if (group === ORCHESTRATORS_GROUP) return;
       const orchestrator = group ? `${group}/orchestrator` : "<group>/orchestrator";
       const p = await ctx.placedCaller();
@@ -10260,6 +10314,28 @@ async function closeVerb(ctx) {
     if (n) console.log(`${n} worktree${n === 1 ? "" : "s"} removed (branches kept)`);
     for (const w of kept) console.log(CODE_WORDING.keptWorktree(w.worktree, w.member, w.why, ctx.cli));
   });
+}
+
+// src/cli/verbs/run/reopen.ts
+async function reopenVerb(ctx) {
+  const run2 = ctx.runArg();
+  const project = (await ctx.board.repos()).find((s) => s.runs.some((r) => r.run === run2));
+  const closed = project?.runs.find((r) => r.run === run2) ?? fail(WORDING.reopenGone(run2, ctx.cli));
+  if (closed.open) fail(WORDING.reopenOpen(run2));
+  const group = closed.group;
+  const orchestrator = shellWord(`${group}/orchestrator`);
+  const open = project.runs.find((r) => r.group === group && r.open);
+  if (open) fail(WORDING.reopenGroupOpen(group, open.run, ctx.cli));
+  const later = project.runs.filter((r) => r.group === group && r.run > run2).at(-1);
+  if (later) fail(WORDING.reopenNotLatest(run2, group, later.run, WORDING.reopenRun(ctx.cli, later.run, orchestrator)));
+  await ctx.orchestratorOf("reopen", run2, (as) => WORDING.reopenRun(ctx.cli, run2, as));
+  const reopened = await ctx.board.reopenRun(run2);
+  const link = ctx.startLinkLine({ name: `${group}/orchestrator`, run: run2 });
+  const seatIds = reopened.seats.map((s) => s.id);
+  const seatsJoin = seatIds.length ? WORDING.seatsJoin(seatIds, WORDING.seatJoin(ctx.cli, run2, shellWord(group), shellWord("back after the reopen"))) : null;
+  const orchestrators = orchestratorsLines(await ctx.board.runs(), ctx.cli, writeOrchestratorSeats, run2);
+  const lines = [WORDING.reopened(run2), link, seatsJoin, ...orchestrators].filter((l) => l !== null);
+  ctx.emit({ run: run2, state: "open", group, link, seats: seatIds, orchestrators }, lines.join("\n"));
 }
 
 // src/cli/verbs/members/doing.ts
@@ -11108,7 +11184,6 @@ async function serveVerb(ctx) {
 // src/cli/verbs/run/status.ts
 init_home2();
 init_home();
-var FORGOTTEN_MS = 24 * 60 * 60 * 1e3;
 async function statusVerb(ctx) {
   const runs = await ctx.board.runs();
   const membersOf = async (r) => (await ctx.board.roster(r.repo)).filter((m) => m.run === r.id).map((m) => ({ name: m.name, nick: m.nick, worktree: m.worktree, state: m.state, activity: m.activity, context: m.context, progressAt: m.progressAt, aliveAt: m.aliveAt, files: m.held }));
@@ -11116,13 +11191,12 @@ async function statusVerb(ctx) {
   const open = await Promise.all(
     runs.map(async (r) => {
       const lastActivity = await ctx.board.lastActivity(r.id);
-      const idleMs = r.group === ORCHESTRATORS_GROUP ? 0 : Date.now() - Date.parse(lastActivity);
-      return { run: r.id, kind: r.kind, protocol: r.protocol ?? null, authority: r.authority, group: r.plan, title: r.title, phase: r.phase, progress: await ctx.board.phaseProgress(r.id), members: await membersOf(r), lastActivity, forgotten: idleMs >= FORGOTTEN_MS, idleMs };
+      return { run: r.id, kind: r.kind, protocol: r.protocol ?? null, authority: r.authority, group: r.plan, title: r.title, phase: r.phase, progress: await ctx.board.phaseProgress(r.id), members: await membersOf(r), lastActivity };
     })
   );
   const merge = await mergeLocksHeld(ctx);
   const orchestrators = orchestratorsLines(runs, cli, writeOrchestratorSeats);
-  ctx.emit({ home: DATA_ROOT, sqlite: SQLITE_PATH, runs: runs.length, open: open.map(({ idleMs: _, ...o }) => o), mergeLocks: merge, orchestrators }, () => {
+  ctx.emit({ home: DATA_ROOT, sqlite: SQLITE_PATH, runs: runs.length, open, mergeLocks: merge, orchestrators }, () => {
     console.log(`home    ${DATA_ROOT}`);
     console.log(`sqlite  ${SQLITE_PATH}`);
     const projectName = projectNameOf();
@@ -11135,9 +11209,6 @@ async function statusVerb(ctx) {
         const files = heldLine(m.files);
         console.log(`  ${m.name}  ${stateAndContextLine(m, true)}${files ? `  files: ${files}` : ""}`);
       }
-      const idle = open[i].idleMs;
-      if (idle >= FORGOTTEN_MS)
-        console.log(WORDING.forgottenRun(Math.floor(idle / 864e5), cli, r.id, shellWord(`${r.plan}/orchestrator`)));
     }
     for (const line of orchestrators) console.log(line);
   });
@@ -11250,6 +11321,7 @@ var VERBS = [
   { names: ["done"], server: "board", help: "core", who: "member", run: doneVerb },
   // its refusal of the orchestrators board comes before the orchestrator check, so it is the handler's
   { names: ["close"], server: "board", help: "core", who: "anyone", run: closeVerb },
+  { names: ["reopen"], server: "board", help: "core", who: "anyone", run: reopenVerb },
   { names: ["join"], server: "board", help: "core", who: "anyone", run: joinVerb },
   { names: ["doing"], server: "board", help: "core", who: "member", refusedPaused: true, run: doingVerb },
   { names: ["post", "agree"], server: "board", help: "core", who: "member", run: postVerb },
