@@ -216,6 +216,13 @@ export interface Board {
   addSeat(run: RunId, spec: SeatSpec): Seat;
   /** Also archives the run: read-only from then on, `run <n> is closed` (D19). Posts the `closed` event with the run, before it closes (D67). */
   closeRun(run: RunId): void;
+  /** A closed run taken back up, the latest run of its group on its project: open again, its orchestrator live, a
+   *  `reopened` event; its members stay ended until each joins its seat again. Refused on an open run, a run past the
+   *  retention, a run of a group open again or opened again since. */
+  reopenRun(run: RunId): Run;
+  /** The server's sweep: every open run idle IDLE_ARCHIVE_MS (no `lastActivity` since), closed as a close does, its
+   *  `closed` event saying it was archived. The orchestrators board and a paused run never. The runs archived. */
+  archiveIdle(now?: Date): RunId[];
   /** The orchestrator opens phase `name` with `text`, the current one ending with it: a `phase` event in its run,
    *  body `phase <name>: <text>`, mentioning `<group>/*` so every member of the run wakes; sets the run's
    *  current phase and clears its done marks. Refused to anyone else and on a closed run, whatever the kind.
@@ -354,7 +361,7 @@ export interface Board {
 // put on one side or the other, and this fails to compile until it is.
 RPC_METHODS satisfies readonly (keyof Board)[];
 /** The Board methods kept off the wire, which only the server's own process runs. */
-type ServerOnly = "onChange" | "close" | "livenessTick" | "recordActivity" | "memberStates" | "upkeepIfDue" | "prune" | "recordLink" | "savedLinks" | "recordServerUp";
+type ServerOnly = "onChange" | "close" | "livenessTick" | "recordActivity" | "memberStates" | "upkeepIfDue" | "prune" | "archiveIdle" | "recordLink" | "savedLinks" | "recordServerUp";
 type Unlisted = Exclude<keyof Board, RpcMethod | ServerOnly>;
 const everyMethodPlaced: [Unlisted] extends [never] ? true : Unlisted = true;
 void everyMethodPlaced;

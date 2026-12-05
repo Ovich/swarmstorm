@@ -39,7 +39,8 @@ export function archive(snap: BoardSnapshot, query: string): ArchivedRun[] {
   return snap.runs
     .filter((r) => !r.open)
     .map((r): ArchivedRun => {
-      const closedAt = snap.events.find((e) => { const read = readEvent(e); return read.kind === "event" && read.closesRun === r.run; })?.at ?? "";
+      // the latest close: a run reopened and closed again reads its last
+      const closedAt = snap.events.filter((e) => { const read = readEvent(e); return read.kind === "event" && read.closesRun === r.run; }).at(-1)?.at ?? "";
       const orch = orchestratorOf(r);
       const orchestrator = snap.roster.find((m) => m.member === orch)?.nick || orch;
       return { ...tabOf(r), closed: closedAt, outcome: null, orchestrator };

@@ -76,10 +76,10 @@ const BOARD_ALARMS = new Map<string, (e: SnapshotEvent) => Reading>([
 
 const EVENT_WORDS = ["opened", "dispatched", "joined", "claimed", "refused", "waiting", "woken", "merge lock", "merged", "ended", "stopped", "resumed", "closed"];
 const TONES: Record<string, EventTone> = {
-  opened: "ok", joined: "ok", merged: "ok", resumed: "ok",
+  opened: "ok", reopened: "ok", joined: "ok", merged: "ok", resumed: "ok",
   doing: "work", dispatched: "work", claimed: "work", waiting: "work", woken: "work",
   refused: "act", "merge lock": "act", stopped: "act",
-  ended: "end", closed: "end",
+  ended: "end", closed: "end", archived: "end",
 };
 
 const flatten = (body: string): string => body.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).join(" · ");
@@ -88,7 +88,8 @@ function eventLine(body: string): EventLine {
   const flat = flatten(body);
   const tagged = tagOf(flat);
   const filesLine = tagged.tag === "merged" ? body.split(/\r?\n/).find((l) => l.startsWith("files: ")) : undefined;
-  const closed = /^run (\d+) closed$/.exec(body);
+  // a close by the orchestrator, or the board's archive of a run idle a day (`run 7 archived: no activity for 2 d`)
+  const closed = /^run (\d+) (?:closed$|archived\b)/.exec(body);
   return {
     ...wordOf(flat, tagged),
     tag: tagged.tag,
@@ -106,7 +107,7 @@ function tagOf(flat: string): { tag: string | null; rest: string } {
 
 /** An event as its line reads: the one word, its tone, and the rest. "run 76 opened: …" and "doing: …" have their word too. */
 function wordOf(flat: string, tagged: { tag: string | null; rest: string }): { word: string | null; tone: EventTone; rest: string } {
-  const run = /^run \d+(?: \([^)]*\))? (opened|closed|resumed|stopped)\b:?\s*/.exec(flat);
+  const run = /^run \d+(?: \([^)]*\))? (opened|reopened|closed|archived|resumed|stopped)\b:?\s*/.exec(flat);
   if (run) return { word: run[1], tone: TONES[run[1]], rest: flat.slice(run[0].length) };
   if (/^doing\b:?/.test(flat)) return { word: "doing", tone: "work", rest: flat.replace(/^doing\b:?\s*/, "") };
   return { word: tagged.tag, tone: (tagged.tag && TONES[tagged.tag]) || "end", rest: tagged.rest };

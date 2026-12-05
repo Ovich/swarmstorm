@@ -6,7 +6,7 @@ import http from "node:http";
 import path from "node:path";
 import { WebSocketServer } from "ws";
 import { makeTracer, setTracer, trace } from "../host/trace.ts";
-import { openBoard, type Board } from "../board/board.ts";
+import { openBoard, UPKEEP_EVERY_MS, type Board } from "../board/board.ts";
 import { makeAuthority } from "./authority.ts";
 import { bundleVersion, type ServerState } from "../contract/wire.ts";
 import { serverStateFile } from "../host/home.ts";
@@ -75,9 +75,22 @@ async function runBoardServer(opts: ServerOptions, instance: Instance): Promise<
   // D23: every commit, as the board sees it in this process, told to the readers that subscribed
   const stopTellingReaders = board.onChange((repo) => connections.tellChanged(repo));
 
+  let archiveLookedAt = 0;
   const upkeep = setInterval(() => {
     const at = now();
     guarded("upkeep", () => board.upkeepIfDue(at));
+    // a run idle a day is archived: closed as a close does, its links told, its clean merged worktrees swept, branches kept
+    if (at.getTime() - archiveLookedAt >= UPKEEP_EVERY_MS) {
+      archiveLookedAt = at.getTime();
+      guarded("archive", () => {
+        for (const run of board.archiveIdle(at))
+          guarded(`archive of run ${run}`, () => {
+            trace().event("archived", { run });
+            connections.closeRun(run);
+            board.packCall(null, "close", { run });
+          });
+      });
+    }
     // D13: the per-run poller's tick, in the server
     guarded("liveness", () => {
       // one run's failing tick never stops another's

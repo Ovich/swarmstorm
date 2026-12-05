@@ -257,3 +257,30 @@ test("golden V-50 (D63): a run opened on no branch names its base as a commit, a
   const closed = ok("close", "--run", run, "--confirm", "--as", "g/orchestrator");
   assert.ok(closed.includes(`has 1 commit not merged into commit ${base.slice(0, 8)} (the run's base; it was opened on no branch)`), closed);
 });
+
+test("the server's archive of a code run idle a day loses no work: the clean merged worktree goes, a dirty or unmerged one stays, every branch kept; reopen and join make it again", async () => {
+  const run = open("task", "g", ["w1", "w2", "w3"]);
+  for (const seat of ["w1", "w2", "w3"]) join(run, "g", seat);
+  fs.writeFileSync(path.join(wt(run, "w2"), "dirty.txt"), "d\n");
+  fs.writeFileSync(path.join(wt(run, "w3"), "work.txt"), "w\n");
+  git(wt(run, "w3"), "add", ".");
+  git(wt(run, "w3"), "commit", "-q", "-m", "not merged");
+  // every sign of the run's activity two days back; a server starting sweeps at its first tick
+  const db = openRawStore(path.join(home, "swarm.sqlite"));
+  const old = new Date(Date.now() - 2 * 86400000).toISOString();
+  db.prepare("UPDATE runs SET opened_at = ? WHERE id = ?").run(old, Number(run));
+  db.prepare("UPDATE participants SET joined_at = ?, last_call = NULL WHERE run = ?").run(old, Number(run));
+  db.prepare("UPDATE messages SET at = ? WHERE author IN (SELECT id FROM participants WHERE run = ?)").run(old, Number(run));
+  db.close();
+  stopServerOf(home);
+  ok("status");
+  await new Promise((res) => setTimeout(res, 3000));
+  assert.match(ok("status"), /no open run/);
+  assert.equal(fs.existsSync(wt(run, "w1")), false);
+  assert.ok(fs.existsSync(path.join(wt(run, "w2"), "dirty.txt")));
+  assert.ok(fs.existsSync(path.join(wt(run, "w3"), "work.txt")));
+  for (const seat of ["w1", "w2", "w3"]) assert.ok(hasBranch(`swarm/${run}-g/${seat}`), seat);
+  ok("reopen", "--run", run, "--as", "g/orchestrator");
+  join(run, "g", "w1");
+  assert.ok(fs.existsSync(wt(run, "w1")));
+});

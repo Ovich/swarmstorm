@@ -110,6 +110,7 @@ export function makeAuthority(board: Board): Authority {
     pause: self,
     resume: self,
     closeRun: runsOrchestrator((args) => args[0]),
+    reopenRun: runsOrchestrator((args) => args[0]),
     addSeat: runsOrchestrator((args) => args[0]),
     // open: no actor, or read-only
     openRun: open,

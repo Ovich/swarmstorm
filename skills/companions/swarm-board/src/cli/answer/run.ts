@@ -10,10 +10,22 @@ export const RUN_WORDING = {
   // ── the run's page ──
   /** board-split D41: the run's tab on aiview's board, the board's scoped URL (`#board&project=<name>`, D47), as aiview gives it, with the run in it */
   runBoardUrl: (boardUrl: string, run: number): string => `${boardUrl}${boardUrl.includes("#") ? "&" : "#"}run=${run}`,
-  /** trust-adaptations#D5: `close` and `seat add` resolve their caller, and only the run's orchestrator may run them */
-  orchestratorOnly: (verb: "close" | "seat add", run: number, caller: string | null, rerun: Command) =>
-    `${verb}: refused: only the orchestrator of run ${run} may ${verb === "close" ? "close it" : "add a seat to it"}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
+  /** trust-adaptations#D5: `close`, `reopen` and `seat add` resolve their caller, and only the run's orchestrator may run them */
+  orchestratorOnly: (verb: "close" | "reopen" | "seat add", run: number, caller: string | null, rerun: Command) =>
+    `${verb}: refused: only the orchestrator of run ${run} may ${verb === "seat add" ? "add a seat to it" : `${verb} it`}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
   closeRun: (cli: Command, run: number, as: string): Command => `${cli} close --run ${run} --as ${as}`,
+  reopenRun: (cli: Command, run: number, as: string): Command => `${cli} reopen --run ${run} --as ${as}`,
+  // ── a run idle a day is archived by the board; reopen takes it back up ──
+  reopened: (run: number) => `run ${run} reopened: its members ended when it closed, and its posts are as they were`,
+  reopenOpen: (run: number) => `reopen: run ${run} is open: there is nothing to reopen`,
+  reopenGone: (run: number, cli: Command) => `reopen: refused: run ${run} is unknown, or past the retention and its posts gone; open a new run instead (${cli} open --help)`,
+  reopenGroupOpen: (group: string, open: number, cli: Command) =>
+    `reopen: refused: group ${group} has run ${open} open on this project; carry the work on there, or close it first (${cli} close --run ${open} --as ${group}/orchestrator)`,
+  reopenNotLatest: (run: number, group: string, later: number, reopen: Command) =>
+    `reopen: refused: run ${later} of group ${group} came after run ${run}, and only a group's latest run is reopened: ${reopen}`,
+  /** the orchestrator of a closed run, at any of its verbs: the run may have been archived for idleness */
+  closedOrchestrator: (run: number, reopen: Command, end: Command) =>
+    `run ${run} closed: if its work goes on, reopen it (${reopen}); else run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
   /** board-fixes#D6: the second step of a close, the one that closes */
   closeConfirm: (cli: Command, run: number, as: string): Command => `${cli} close --run ${run} --confirm --as ${as}`,
   closeWaitRunning: (run: number, owing: string[], finish = "reported, done") =>
@@ -46,8 +58,6 @@ export const RUN_WORDING = {
   noRunIn: (repo: string) => `no open run in ${repo}`,
   /** board-split#D28: a run's authority after its title, nothing when it names none */
   authorityShown: (roles: string[]) => (roles.length ? `  authority ${roles.join(",")}` : ""),
-  // ── board-split D36: a seat's state is derived, never set ──
-  forgottenRun: (days: number, cli: Command, run: number, orchestrator: string) => `  no activity for ${days} d: likely left open; ask the person, then archive it: ${cli} close --run ${run} --as ${orchestrator}`,
 
   // ── the orchestrators board: every orchestrator registers there, whatever its roles; never closed ──
   orchestratorsOpen: (cli: Command, title: string, seatsFile: string): Command => `${cli} open --kind brainstorm --group orchestrators --title ${title} --seats ${seatsFile}`,

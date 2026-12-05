@@ -46,7 +46,7 @@ export function makePhases(store: Store, rows: Rows, messages: Messages, owing: 
     }
     return null;
   };
-  const verbs: Pick<Board, "phase" | "currentPhase" | "showPhase" | "done" | "lastActivity" | "phaseProgress" | "owedPhase"> = {
+  const verbs: Pick<Board, "phase" | "currentPhase" | "showPhase" | "done" | "phaseProgress" | "owedPhase"> = {
     phase(p, name, text, opts = {}) {
       const fresh = live(p);
       if (fresh.seat !== ORCHESTRATOR) throw new Error(`phase: only the orchestrator opens a phase; ${fresh.name} is not ${fresh.plan}/${ORCHESTRATOR}`);
@@ -143,16 +143,6 @@ export function makePhases(store: Store, rows: Rows, messages: Messages, owing: 
         allDoneOnce(fresh, progress);
         return { progress, all, already: false, late: false, owesNow: null, notOwed: notOwedOf(), message };
       });
-    },
-
-    lastActivity(run) {
-      // what the board posts on its own clock (stopped, lost) is no member's activity: counted, a forgotten run's
-      // stale flag would unforget it (S31)
-      const r = runRow(run);
-      const row = db
-        .prepare("SELECT MAX(COALESCE(p.last_call, p.joined_at)) AS calls, (SELECT MAX(m.at) FROM messages m JOIN participants q ON q.id = m.author WHERE q.run = ? AND m.by_board = 0) AS posts FROM participants p WHERE p.run = ?")
-        .get(run, run) as Row | undefined;
-      return [String(r.opened_at), row?.calls, row?.posts].filter((v): v is string => typeof v === "string").sort().at(-1)!;
     },
 
     phaseProgress(run) {

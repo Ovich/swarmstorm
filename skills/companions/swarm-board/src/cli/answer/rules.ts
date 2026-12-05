@@ -103,7 +103,8 @@ export const phaseHeaders = (s: Situation, showPause = true): { printed: string 
 export const closeStep = (owing: string[], run: number, confirm: string, code: boolean): string =>
   code ? codeCloseStep(owing, run, confirm) : owing.length ? W.closeWaitRunning(run, owing) : W.closeSteps(run, confirm);
 
-export const closedLine = (s: Situation): string => W.closed(s.run, W.end(s.cli, s.as));
+export const closedLine = (s: Situation): string =>
+  s.seat === "orchestrator" ? W.closedOrchestrator(s.run, W.reopenRun(s.cli, s.run, s.as), W.end(s.cli, s.as)) : W.closed(s.run, W.end(s.cli, s.as));
 
 /** break-flow D61: the line every member verb answers before anything of its own, core and code pack alike: the run
  *  closed, or the member ended (`listener`: a wait, told it stops); null when neither, and the verb runs. */

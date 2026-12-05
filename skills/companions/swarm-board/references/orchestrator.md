@@ -169,7 +169,9 @@ open), or the brainstorm concluded. It takes two calls: the first closes nothing
 says what comes before the close (who still owes, or the closing post to write) and the
 `--confirm` call that closes and archives the run's posts; read it and do that. **Before ending
 your session, close** the run you opened unless it is still being worked: one left open stays an
-active tab. `$S status` flags a run idle a day with its close command; ask the person, then close. A member's pending `wait`, and any call it makes after, answers with the
+active tab. A run with no activity for a day is archived by the board on its own, closed as a
+close does (its clean merged worktrees go, branches kept); `$S reopen --run <run>` takes it back up,
+its answer giving each seat the join that brings it back. A member's pending `wait`, and any call it makes after, answers with the
 `end` command to run and the summary to return.
 
 **`close` cleans up the worktrees the board made for the run**: each one clean and merged goes,
