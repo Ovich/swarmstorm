@@ -25,7 +25,7 @@ const option = (name, fallback) => {
 const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const realStore = option("--store", null);
 const recordedRun = Number(option("--run", "95"));
-const serverDir = path.resolve(option("--server", path.join(repoRoot, "skills/companions/swarm-board")));
+const serverDir = path.resolve(option("--server", path.join(repoRoot, "packages/swarm-board")));
 const speed = Number(option("--speed", "1"));
 const windowMs = Number(option("--window-min", "8")) * 60_000;
 if (!realStore) {
@@ -70,7 +70,7 @@ const startAt = replayed[0].at;
 
 // ── the server, on the copy ──
 // the wire client the load bench drives, from this checkout (an older --server has none); --server only serves
-const { serveBoard, connectMember } = await import(pathToFileURL(path.join(repoRoot, "skills/companions/swarm-board/tests/fixtures/wire-client.ts")).href);
+const { serveBoard, connectMember } = await import(pathToFileURL(path.join(repoRoot, "packages/swarm-board/tests/fixtures/wire-client.ts")).href);
 const boardCli = path.join(serverDir, "src/cli/index.ts");
 const serverEnv = { ...process.env, SWARMSTORM_HOME: scratchHome };
 const served = await serveBoard(scratchHome, boardCli);

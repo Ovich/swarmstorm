@@ -22,9 +22,9 @@ const onlyBundles = process.argv.includes("--dist");
 
 // swarm-board first: aiview's CLI bundles swarm-board's client/reader.ts.
 const companions = [
-  { dir: "skills/companions/swarm-board", bundlePaths: ["skills/companions/swarm-board/dist-cli"] },
+  { dir: "packages/swarm-board", bundlePaths: ["skills/companions/swarm-board/dist-cli"] },
   {
-    dir: "skills/companions/aiview",
+    dir: "packages/aiview",
     bundlePaths: ["skills/companions/aiview/dist", "skills/companions/aiview/dist-cli"],
     extraTestScripts: ["test:app"],
   },
@@ -56,12 +56,13 @@ function runSucceeds(command, args, { cwd = ".", env = process.env } = {}) {
 }
 
 function buildFailures() {
+  // one lock for both companions, the npm workspaces at the root
+  console.log("\n== npm ci");
+  if (!runSucceeds("npm", ["ci"])) return ["npm ci failed at the repository root; fix it, then: npm ci"];
   for (const { dir } of companions) {
-    for (const step of [["ci"], ["run", "build"]]) {
-      console.log(`\n== ${dir}: npm ${step.join(" ")}`);
-      if (!runSucceeds("npm", step, { cwd: dir })) {
-        return [`${dir}: npm ${step.join(" ")} failed; fix it, then: cd ${dir} && npm ci && npm run build`];
-      }
+    console.log(`\n== ${dir}: npm run build`);
+    if (!runSucceeds("npm", ["run", "build"], { cwd: dir })) {
+      return [`${dir}: npm run build failed; fix it, then: npm ci && cd ${dir} && npm run build`];
     }
   }
   return [];
@@ -80,7 +81,7 @@ function staleBundleFailures() {
     .map((entry) => {
       const file = entry.slice(3);
       const companion = companions.find((c) => c.bundlePaths.some((p) => file.startsWith(`${p}/`)));
-      return `${file}: differs from what the source builds; rebuild and commit it: cd ${companion.dir} && npm ci && npm run build`;
+      return `${file}: differs from what the source builds; rebuild and commit it: npm ci && cd ${companion.dir} && npm run build`;
     });
 }
 

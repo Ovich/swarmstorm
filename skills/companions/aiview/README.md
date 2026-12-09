@@ -12,15 +12,15 @@ One npm package: a React + TypeScript + Tailwind + shadcn-style UI (`app/`, buil
 `/api/board` and static, `src/server/`), and a CLI (`src/cli/`), around one folder per
 feature (`src/documents/`, `src/plan/`, `src/prototype/`, `src/board/`, ...) over `src/store/`
 (typed sqlite index, path rules) and `src/host/`. The board is read only through swarm's
-BoardReader (`swarm/src/client/reader.ts`), a client of the swarm board server, bundled
+BoardReader (`packages/swarm-board/src/client/reader.ts`), a client of the swarm board server, bundled
 into `dist-cli/` at build; aiview never opens swarm's store and never writes the board.
 
 ## Requirements
 
-Node ≥ 22.5 (`node:sqlite`). One-time per machine, in this directory:
+Node ≥ 22.5 (`node:sqlite`). One-time per machine, from the repository root (the source is `packages/aiview`):
 
 ```sh
-npm install && npm run build && node aiview.mjs init
+npm install && npm run build -w packages/aiview && node skills/companions/aiview/aiview.mjs init
 ```
 
 `aiview.mjs` is the only entry point and its path never changes. If the build is
