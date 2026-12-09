@@ -10,7 +10,7 @@ import { serverLogFile } from "../host/home.ts";
 import { changedSet } from "../host/git.ts";
 import { linkPidFile } from "../host/links.ts";
 import { isAlive } from "../host/proc.ts";
-import { HEARTBEAT_MS, bundleVersion, decode, encode, readServerState, type Activity, type Bye, type Call, type Refused, type Frame, type ServerState } from "../contract/wire.ts";
+import { HEARTBEAT_MS, boardVersion, decode, encode, readServerState, serves, type Activity, type Bye, type Call, type Refused, type Frame, type ServerState } from "../contract/wire.ts";
 import { locate, observe, type TranscriptCursor } from "./transcripts.ts";
 import type { Binding } from "./shell.ts";
 
@@ -235,13 +235,14 @@ export async function runLink(opts: {
       // U-F14: refused for its version, the link re-reads the state file and tries once more: a server replaced between
       // its read and its hello is met again; a second refusal, or a state of another version, ends it
       // plan D56 (amended): a server of a newer bundle refused it: the loop sees the state's version and relaunches
-      if (f.reason === "version" && readServerState(opts.dataRoot)?.version !== bundleVersion()) {
+      const now = readServerState(opts.dataRoot);
+      if (f.reason === "version" && now && !serves(now.version, boardVersion())) {
         socket?.close();
         return;
       }
       if (f.reason === "version" && !versionRetried) {
         versionRetried = true;
-        console.error(`swarm link ${opts.member} (pid ${process.pid}, version ${bundleVersion()}): refused version by the server on port ${socket?.url ?? "?"}; re-reading the state, one retry`);
+        console.error(`swarm link ${opts.member} (pid ${process.pid}, version ${boardVersion()}): refused version by the server on port ${socket?.url ?? "?"}; re-reading the state, one retry`);
         socket?.close();
         return;
       }
@@ -276,7 +277,7 @@ export async function runLink(opts: {
       }
       socket = ws;
       ws.onopen = () =>
-        ws.send(encode({ type: "hello", version: bundleVersion(), ticket: s.ticket, member: { name: opts.member, run: opts.run }, supersede: true }));
+        ws.send(encode({ type: "hello", version: boardVersion(), ticket: s.ticket, member: { name: opts.member, run: opts.run }, supersede: true }));
       ws.onmessage = (ev) => {
         try {
           onDown(decode(String(ev.data)));
@@ -316,7 +317,8 @@ export async function runLink(opts: {
       s = readServerState(opts.dataRoot);
       // plan D56 (amended): a server of another version (a rebuild) is met once, so it records the drop as `version`,
       // then the link stops to be started again by its launcher on the new bundle, the same member and session
-      if (s && s.version !== bundleVersion()) {
+      // T15: a newer release of this contract serves this link; an older one is replaced by this link's own client
+      if (s && !serves(s.version, boardVersion())) {
         await connectOnce(s);
         return exit({ why: "new version" });
       }
@@ -385,7 +387,7 @@ export async function runLink(opts: {
   const changes = setInterval(watchChanges, timing.changesEveryMs);
   // board-split D55: a sign of life every HEARTBEAT_MS, whatever the agent does
   const heartbeat = setInterval(() => sendUp({ type: "beat" }), HEARTBEAT_MS);
-  if (state.version !== bundleVersion()) exit({ why: "server of another version" }); // D28: a server of another version would refuse it
+  if (!serves(state.version, boardVersion())) exit({ why: "server of another version" }); // D28, T15: a server it does not serve would refuse it
   if (!exiting) {
     void connectionLoop();
     watchTranscript();

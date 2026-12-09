@@ -2,6 +2,7 @@
 // hands git, the board when it talks to one, who is calling and the gates before a member verb, the verb itself, and
 // the line and exit a failure maps to. An entry holds no text: its names key VERB_USAGE (D12).
 import type { Participant } from "../contract/board.ts";
+import { BoardContractMismatch } from "../contract/wire.ts";
 import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
 import { DATA_ROOT } from "../host/home.ts";
@@ -80,6 +81,10 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     ctx.tellLinkToStart(ctx.asJson ? console.error : console.log);
     return ctx.exitCode;
   } catch (e) {
+    if (e instanceof BoardContractMismatch) {
+      console.error(WORDING.otherBoardContract(e.serverVersion, e.clientVersion, ctx.cli));
+      return EXIT.error;
+    }
     const said = (e as Error).message;
     console.error(e instanceof CliError || said.startsWith("swarm: ") ? said : `swarm: ${said}`);
     if (said === SERVER_CLOSED_CONNECTION) console.error(closedConnectionHint(ctx.verb, ctx.cli));

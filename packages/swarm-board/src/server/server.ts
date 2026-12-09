@@ -8,7 +8,7 @@ import { WebSocketServer } from "ws";
 import { makeTracer, setTracer, trace } from "../host/trace.ts";
 import { openBoard, UPKEEP_EVERY_MS, type Board } from "../board/board.ts";
 import { makeAuthority } from "./authority.ts";
-import { bundleVersion, type ServerState } from "../contract/wire.ts";
+import { boardVersion, type ServerState } from "../contract/wire.ts";
 import { serverStateFile } from "../host/home.ts";
 import { takeInstance, listen, stopInstance, type Instance } from "./instance.ts";
 import { openPresence } from "./presence.ts";
@@ -50,7 +50,7 @@ async function runBoardServer(opts: ServerOptions, instance: Instance): Promise<
   tracer.event("server", { action: "start", pid: process.pid });
   const authority = makeAuthority(board);
   const ticket = crypto.randomBytes(24).toString("hex");
-  const version = bundleVersion();
+  const version = boardVersion();
   // D37, board-split D55: presence outlives a restart
   const presence = openPresence(board, now);
   // bound late: the connections are made from the calls whose effects reach them

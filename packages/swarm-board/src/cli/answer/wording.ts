@@ -48,6 +48,9 @@ export const WORDING = {
   /** verify-decisions F20: a verb run outside any repository names the flag that picks a project */
   notInRepository: (dir: string) => `${dir} is in no repository: name the project with --project <name> (an aiview project) or --project <path>`,
   /** V-48: a word that is no verb of this CLI, for every caller */
+  /** T15: a board server of another wire contract: both versions, and the two ways out. */
+  otherBoardContract: (serverVersion: string, clientVersion: string, cli: Command) =>
+    `swarm: the board server runs ${serverVersion} and this swarm ${clientVersion} (<wire contract>/<release>): another contract, so neither serves the other. Run the same release as the server, or once no run needs it stop it with ${cli} serve stop; the next call starts one of this version`,
   unknownVerb: (word: string, cli: Command) => `${word}: no such verb; the verbs are in ${cli} --help, the code verbs in ${cli} --help code`,
   ...RUN_WORDING,
   ...MEMBERS_WORDING,

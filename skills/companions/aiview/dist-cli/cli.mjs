@@ -9186,7 +9186,6 @@ var init_mentions = __esm({
 });
 
 // ../swarm-board/src/contract/wire.ts
-import crypto2 from "node:crypto";
 import fs15 from "node:fs";
 import path17 from "node:path";
 function encode(f) {
@@ -9198,22 +9197,49 @@ function decode(text) {
   if (typeof type !== "string" || !FRAME_TYPES.has(type)) throw new Error(`unknown frame type: ${String(type)}`);
   return f;
 }
-function builtCliOf(entry2) {
-  const file = path17.resolve(entry2);
-  const bundle = path17.join(path17.dirname(file), "dist-cli", "cli.mjs");
-  return fs15.existsSync(bundle) ? bundle : file;
+function sourceRelease(entry2) {
+  for (let dir = path17.dirname(entry2); ; dir = path17.dirname(dir)) {
+    try {
+      const declared = JSON.parse(fs15.readFileSync(path17.join(dir, ".claude-plugin", "plugin.json"), "utf8")).version;
+      if (typeof declared === "string") return declared;
+    } catch {
+    }
+    if (path17.dirname(dir) === dir) return "0.0.0";
+  }
 }
-function bundleVersion(entry2) {
-  if (entry2 === void 0) return ownVersion ??= bundleVersion(process.argv[1] ?? "");
-  const file = builtCliOf(entry2);
-  const st = fs15.statSync(file);
-  const key = `${file}|${st.mtimeMs}|${st.size}`;
-  let v = versionsByBuild.get(key);
+function boardVersion(entry2) {
+  if (entry2 === void 0) return ownVersion ??= boardVersion(process.argv[1] ?? "");
+  const file = path17.resolve(entry2);
+  let v = versionsByEntry.get(file);
   if (v === void 0) {
-    v = crypto2.createHash("sha256").update(fs15.readFileSync(file)).digest("hex").slice(0, 16);
-    versionsByBuild.set(key, v);
+    const built = path17.join(path17.dirname(file), "dist-cli", BUILT_VERSION_FILE);
+    if (fs15.existsSync(built)) {
+      const { wire, release } = JSON.parse(fs15.readFileSync(built, "utf8"));
+      v = `${wire}/${release}`;
+    } else v = `${WIRE_MAJOR}/${sourceRelease(file)}`;
+    versionsByEntry.set(file, v);
   }
   return v;
+}
+function compareReleases(a, b) {
+  const [coreA, preA = ""] = a.split("-", 2);
+  const [coreB, preB = ""] = b.split("-", 2);
+  const partsA = coreA.split(".").map(Number);
+  const partsB = coreB.split(".").map(Number);
+  for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+    const d = (partsA[i] || 0) - (partsB[i] || 0);
+    if (d) return Math.sign(d);
+  }
+  if (preA === preB) return 0;
+  if (!preA || !preB) return preA ? -1 : 1;
+  return preA < preB ? -1 : 1;
+}
+function meet(server, client) {
+  const [serverMajor, serverRelease] = server.split("/", 2);
+  const [clientMajor, clientRelease] = client.split("/", 2);
+  if (!serverRelease || !clientRelease || serverMajor !== clientMajor) return "other contract";
+  const order = compareReleases(serverRelease, clientRelease);
+  return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }
 function readServerState(dataRoot) {
   try {
@@ -9244,7 +9270,7 @@ function liveStartLockHolder(dataRoot) {
     return null;
   }
 }
-var RPC_METHODS, FRAME_TYPES, versionsByBuild, ownVersion, HEARTBEAT_MS, SERVER_STARTER_ENV, START_LOCK_GRACE_MS;
+var RPC_METHODS, FRAME_TYPES, WIRE_MAJOR, BUILT_VERSION_FILE, versionsByEntry, ownVersion, serves, BoardContractMismatch, HEARTBEAT_MS, SERVER_STARTER_ENV, START_LOCK_GRACE_MS;
 var init_wire = __esm({
   "../swarm-board/src/contract/wire.ts"() {
     "use strict";
@@ -9290,7 +9316,22 @@ var init_wire = __esm({
       "message"
     ];
     FRAME_TYPES = /* @__PURE__ */ new Set(["hello", "call", "cancel", "activity", "changes", "beat", "bye", "subscribe", "welcome", "result", "refused", "changed"]);
-    versionsByBuild = /* @__PURE__ */ new Map();
+    WIRE_MAJOR = 1;
+    BUILT_VERSION_FILE = "version.json";
+    versionsByEntry = /* @__PURE__ */ new Map();
+    serves = (server, client) => {
+      const meeting = meet(server, client);
+      return meeting === "same" || meeting === "server newer";
+    };
+    BoardContractMismatch = class extends Error {
+      serverVersion;
+      clientVersion;
+      constructor(serverVersion, clientVersion) {
+        super(`swarm: the board server runs ${serverVersion}, this swarm ${clientVersion}: another wire contract`);
+        this.serverVersion = serverVersion;
+        this.clientVersion = clientVersion;
+      }
+    };
     HEARTBEAT_MS = 5 * 1e3;
     SERVER_STARTER_ENV = "SWARM_SERVER_STARTER";
     START_LOCK_GRACE_MS = 15e3;
@@ -9351,11 +9392,11 @@ var init_transcripts = __esm({
 });
 
 // ../swarm-board/src/link/link.ts
-import crypto3 from "node:crypto";
+import crypto2 from "node:crypto";
 import os2 from "node:os";
 import path18 from "node:path";
 function linkPipe(dataRoot, run, member) {
-  const home = crypto3.createHash("sha256").update(path18.resolve(dataRoot)).digest("hex").slice(0, 12);
+  const home = crypto2.createHash("sha256").update(path18.resolve(dataRoot)).digest("hex").slice(0, 12);
   const name = `swarm-${home}-${run}-${member.replace(/[^A-Za-z0-9_-]/g, "_")}`;
   return process.platform === "win32" ? `\\\\.\\pipe\\${name}` : path18.join(os2.tmpdir(), `${name}.sock`);
 }
@@ -9390,7 +9431,7 @@ __export(remote_exports, {
   linkVerbArgs: () => linkVerbArgs,
   openLinkPipe: () => openLinkPipe
 });
-import crypto4 from "node:crypto";
+import crypto3 from "node:crypto";
 import fs16 from "node:fs";
 import net from "node:net";
 import os3 from "node:os";
@@ -9410,6 +9451,9 @@ function withEnv(vars, start) {
 async function ensureServer(dataRoot, swarmEntry = entry()[0]) {
   const found = readServerState(dataRoot);
   if (found && isCurrent(found, swarmEntry)) return found;
+  if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "other contract") {
+    throw new BoardContractMismatch(found.version, boardVersion(swarmEntry));
+  }
   if (found && found.pid !== process.pid && isAlive(found.pid)) {
     try {
       process.kill(found.pid);
@@ -9425,7 +9469,7 @@ async function ensureServer(dataRoot, swarmEntry = entry()[0]) {
     try {
       fs16.mkdirSync(dataRoot, { recursive: true });
       log = fs16.openSync(serverLogFile(dataRoot), "a");
-      fs16.writeSync(log, `--- ${(/* @__PURE__ */ new Date()).toISOString()} pid ${process.pid} starts a server of ${bundleVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})
+      fs16.writeSync(log, `--- ${(/* @__PURE__ */ new Date()).toISOString()} pid ${process.pid} starts a server of ${boardVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})
 `);
     } catch {
     }
@@ -9536,7 +9580,7 @@ function callsOver(firstSend) {
   let send = firstSend;
   const pending = /* @__PURE__ */ new Map();
   let next = 0;
-  const callPrefix = crypto4.randomUUID();
+  const callPrefix = crypto3.randomUUID();
   let closed = null;
   return {
     call(method, args) {
@@ -9677,7 +9721,7 @@ var init_remote = __esm({
     entry = () => [process.argv[1]];
     pause2 = (ms) => new Promise((r) => setTimeout(r, ms));
     DETACHED_CWD = os3.tmpdir();
-    isCurrent = (s, swarmEntry) => !!s && s.version === bundleVersion(swarmEntry) && isAlive(s.pid);
+    isCurrent = (s, swarmEntry) => !!s && serves(s.version, boardVersion(swarmEntry)) && isAlive(s.pid);
     linkVerbArgs = (member) => ["link", "--run", String(member.run), "--as", member.name];
     HARNESS_LINK_WAIT_MS = 1e4;
     LINK_DOWN_WAIT_MS = 1e3;

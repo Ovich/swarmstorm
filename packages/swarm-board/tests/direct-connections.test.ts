@@ -11,7 +11,7 @@ import { WebSocketServer } from "ws";
 import { openBoard } from "../src/board/board.ts";
 import { connectBoard, connectDirectBoard } from "../src/client/remote.ts";
 import { startBoardServer } from "../src/server/server.ts";
-import { bundleVersion, decode, encode, type Frame, type Hello, type ServerState } from "../src/contract/wire.ts";
+import { boardVersion, decode, encode, type Frame, type Hello, type ServerState } from "../src/contract/wire.ts";
 import { serverStateFile } from "../src/host/home.ts";
 
 const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "cli", "index.ts");
@@ -34,7 +34,7 @@ async function recordingServer(home: string): Promise<Hello[]> {
   const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   await new Promise<void>((r) => wss.once("listening", () => r()));
   const port = (wss.address() as { port: number }).port;
-  const version = bundleVersion(CLI);
+  const version = boardVersion(CLI);
   const state: ServerState = { pid: process.pid, port, ticket: "s", version };
   fs.writeFileSync(serverStateFile(home), JSON.stringify(state));
   wss.on("connection", (socket) =>

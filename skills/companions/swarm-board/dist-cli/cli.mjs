@@ -47,27 +47,6 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// src/host/proc.ts
-import { spawn, spawnSync } from "node:child_process";
-function hiddenSpawnSync(command, args, options = {}) {
-  return spawnSync(command, args, { ...options, windowsHide: true });
-}
-function isAlive(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code === "EPERM";
-  }
-}
-var hiddenSpawn;
-var init_proc = __esm({
-  "src/host/proc.ts"() {
-    "use strict";
-    hiddenSpawn = (command, args, options = {}) => spawn(command, args, { ...options, windowsHide: true });
-  }
-});
-
 // src/host/home.ts
 import fs from "node:fs";
 import os from "node:os";
@@ -92,8 +71,28 @@ var init_home = __esm({
   }
 });
 
+// src/host/proc.ts
+import { spawn, spawnSync } from "node:child_process";
+function hiddenSpawnSync(command, args, options = {}) {
+  return spawnSync(command, args, { ...options, windowsHide: true });
+}
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+}
+var hiddenSpawn;
+var init_proc = __esm({
+  "src/host/proc.ts"() {
+    "use strict";
+    hiddenSpawn = (command, args, options = {}) => spawn(command, args, { ...options, windowsHide: true });
+  }
+});
+
 // src/contract/wire.ts
-import crypto from "node:crypto";
 import fs2 from "node:fs";
 import path2 from "node:path";
 function encode(f) {
@@ -105,22 +104,49 @@ function decode(text) {
   if (typeof type !== "string" || !FRAME_TYPES.has(type)) throw new Error(`unknown frame type: ${String(type)}`);
   return f;
 }
-function builtCliOf(entry2) {
-  const file = path2.resolve(entry2);
-  const bundle = path2.join(path2.dirname(file), "dist-cli", "cli.mjs");
-  return fs2.existsSync(bundle) ? bundle : file;
+function sourceRelease(entry2) {
+  for (let dir = path2.dirname(entry2); ; dir = path2.dirname(dir)) {
+    try {
+      const declared = JSON.parse(fs2.readFileSync(path2.join(dir, ".claude-plugin", "plugin.json"), "utf8")).version;
+      if (typeof declared === "string") return declared;
+    } catch {
+    }
+    if (path2.dirname(dir) === dir) return "0.0.0";
+  }
 }
-function bundleVersion(entry2) {
-  if (entry2 === void 0) return ownVersion ??= bundleVersion(process.argv[1] ?? "");
-  const file = builtCliOf(entry2);
-  const st = fs2.statSync(file);
-  const key = `${file}|${st.mtimeMs}|${st.size}`;
-  let v = versionsByBuild.get(key);
+function boardVersion(entry2) {
+  if (entry2 === void 0) return ownVersion ??= boardVersion(process.argv[1] ?? "");
+  const file = path2.resolve(entry2);
+  let v = versionsByEntry.get(file);
   if (v === void 0) {
-    v = crypto.createHash("sha256").update(fs2.readFileSync(file)).digest("hex").slice(0, 16);
-    versionsByBuild.set(key, v);
+    const built = path2.join(path2.dirname(file), "dist-cli", BUILT_VERSION_FILE);
+    if (fs2.existsSync(built)) {
+      const { wire, release } = JSON.parse(fs2.readFileSync(built, "utf8"));
+      v = `${wire}/${release}`;
+    } else v = `${WIRE_MAJOR}/${sourceRelease(file)}`;
+    versionsByEntry.set(file, v);
   }
   return v;
+}
+function compareReleases(a, b) {
+  const [coreA, preA = ""] = a.split("-", 2);
+  const [coreB, preB = ""] = b.split("-", 2);
+  const partsA = coreA.split(".").map(Number);
+  const partsB = coreB.split(".").map(Number);
+  for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+    const d = (partsA[i] || 0) - (partsB[i] || 0);
+    if (d) return Math.sign(d);
+  }
+  if (preA === preB) return 0;
+  if (!preA || !preB) return preA ? -1 : 1;
+  return preA < preB ? -1 : 1;
+}
+function meet(server, client) {
+  const [serverMajor, serverRelease] = server.split("/", 2);
+  const [clientMajor, clientRelease] = client.split("/", 2);
+  if (!serverRelease || !clientRelease || serverMajor !== clientMajor) return "other contract";
+  const order = compareReleases(serverRelease, clientRelease);
+  return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }
 function readServerState(dataRoot) {
   try {
@@ -151,7 +177,7 @@ function liveStartLockHolder(dataRoot) {
     return null;
   }
 }
-var RPC_METHODS, ORCHESTRATORS_GROUP, FRAME_TYPES, versionsByBuild, ownVersion, HEARTBEAT_MS, SERVER_STARTER_ENV, START_LOCK_GRACE_MS;
+var RPC_METHODS, ORCHESTRATORS_GROUP, FRAME_TYPES, WIRE_MAJOR, BUILT_VERSION_FILE, versionsByEntry, ownVersion, serves, BoardContractMismatch, HEARTBEAT_MS, SERVER_STARTER_ENV, START_LOCK_GRACE_MS;
 var init_wire = __esm({
   "src/contract/wire.ts"() {
     "use strict";
@@ -198,7 +224,22 @@ var init_wire = __esm({
     ];
     ORCHESTRATORS_GROUP = "orchestrators";
     FRAME_TYPES = /* @__PURE__ */ new Set(["hello", "call", "cancel", "activity", "changes", "beat", "bye", "subscribe", "welcome", "result", "refused", "changed"]);
-    versionsByBuild = /* @__PURE__ */ new Map();
+    WIRE_MAJOR = 1;
+    BUILT_VERSION_FILE = "version.json";
+    versionsByEntry = /* @__PURE__ */ new Map();
+    serves = (server, client) => {
+      const meeting = meet(server, client);
+      return meeting === "same" || meeting === "server newer";
+    };
+    BoardContractMismatch = class extends Error {
+      serverVersion;
+      clientVersion;
+      constructor(serverVersion, clientVersion) {
+        super(`swarm: the board server runs ${serverVersion}, this swarm ${clientVersion}: another wire contract`);
+        this.serverVersion = serverVersion;
+        this.clientVersion = clientVersion;
+      }
+    };
     HEARTBEAT_MS = 5 * 1e3;
     SERVER_STARTER_ENV = "SWARM_SERVER_STARTER";
     START_LOCK_GRACE_MS = 15e3;
@@ -7399,7 +7440,7 @@ async function takeInstance(dataRoot) {
     },
     logVersionRefused(theirs, from) {
       try {
-        fs21.appendFileSync(serverLogFile(dataRoot), `swarm server ${process.pid} (version ${bundleVersion()}, since ${since}): refused version ${theirs} from ${from}
+        fs21.appendFileSync(serverLogFile(dataRoot), `swarm server ${process.pid} (version ${boardVersion()}, since ${since}): refused version ${theirs} from ${from}
 `);
       } catch {
       }
@@ -7712,7 +7753,7 @@ function makeConnections(d) {
       return false;
     }
     if (f.ticket !== d.ticket) return refused(s, "ticket");
-    if (f.version !== d.version) {
+    if (!serves(d.version, f.version)) {
       d.logVersionRefused(f.version, f.member?.name ?? "a reader");
       if (f.member && !otherLinkOf(f.member)) presence.linked(f.member, false, "version");
       return refused(s, "version");
@@ -7858,7 +7899,7 @@ __export(server_exports, {
   startBoardServer: () => startBoardServer,
   stopBoardServer: () => stopBoardServer
 });
-import crypto4 from "node:crypto";
+import crypto3 from "node:crypto";
 import http from "node:http";
 import path25 from "node:path";
 async function startBoardServer(opts) {
@@ -7879,8 +7920,8 @@ async function runBoardServer(opts, instance) {
   tracer.prune();
   tracer.event("server", { action: "start", pid: process.pid });
   const authority = makeAuthority(board);
-  const ticket = crypto4.randomBytes(24).toString("hex");
-  const version = bundleVersion();
+  const ticket = crypto3.randomBytes(24).toString("hex");
+  const version = boardVersion();
   const presence = openPresence(board, now);
   let connections;
   const after = {
@@ -7987,11 +8028,14 @@ var init_server = __esm({
   }
 });
 
+// src/cli/dispatch.ts
+init_wire();
+
 // src/client/remote.ts
 init_proc();
 init_wire();
 init_home();
-import crypto3 from "node:crypto";
+import crypto2 from "node:crypto";
 import fs7 from "node:fs";
 import net2 from "node:net";
 import os4 from "node:os";
@@ -8003,7 +8047,7 @@ init_git();
 init_links();
 init_proc();
 init_wire();
-import crypto2 from "node:crypto";
+import crypto from "node:crypto";
 import fs6 from "node:fs";
 import net from "node:net";
 import os3 from "node:os";
@@ -8512,7 +8556,7 @@ function observe(transcript, from, binding) {
 var CHANGES_EVERY_MS = 2e3;
 var DEFAULT_TIMING = { reconnectGiveUpMs: 6e4, reconnectEveryMs: 500, idleMs: 2 * 60 * 6e4, stateFileWaitMs: 5e3, watchEveryMs: 1e3, activityGapMs: 3e3, changesEveryMs: CHANGES_EVERY_MS };
 function linkPipe(dataRoot, run2, member) {
-  const home = crypto2.createHash("sha256").update(path5.resolve(dataRoot)).digest("hex").slice(0, 12);
+  const home = crypto.createHash("sha256").update(path5.resolve(dataRoot)).digest("hex").slice(0, 12);
   const name = `swarm-${home}-${run2}-${member.replace(/[^A-Za-z0-9_-]/g, "_")}`;
   return process.platform === "win32" ? `\\\\.\\pipe\\${name}` : path5.join(os3.tmpdir(), `${name}.sock`);
 }
@@ -8642,13 +8686,14 @@ async function runLink(opts) {
       for (const { call } of unanswered.values()) sendUp(call);
       flushActivity();
     } else if (f.type === "refused") {
-      if (f.reason === "version" && readServerState(opts.dataRoot)?.version !== bundleVersion()) {
+      const now = readServerState(opts.dataRoot);
+      if (f.reason === "version" && now && !serves(now.version, boardVersion())) {
         socket?.close();
         return;
       }
       if (f.reason === "version" && !versionRetried) {
         versionRetried = true;
-        console.error(`swarm link ${opts.member} (pid ${process.pid}, version ${bundleVersion()}): refused version by the server on port ${socket?.url ?? "?"}; re-reading the state, one retry`);
+        console.error(`swarm link ${opts.member} (pid ${process.pid}, version ${boardVersion()}): refused version by the server on port ${socket?.url ?? "?"}; re-reading the state, one retry`);
         socket?.close();
         return;
       }
@@ -8676,7 +8721,7 @@ async function runLink(opts) {
       return resolve(false);
     }
     socket = ws;
-    ws.onopen = () => ws.send(encode({ type: "hello", version: bundleVersion(), ticket: s.ticket, member: { name: opts.member, run: opts.run }, supersede: true }));
+    ws.onopen = () => ws.send(encode({ type: "hello", version: boardVersion(), ticket: s.ticket, member: { name: opts.member, run: opts.run }, supersede: true }));
     ws.onmessage = (ev) => {
       try {
         onDown(decode(String(ev.data)));
@@ -8707,7 +8752,7 @@ async function runLink(opts) {
       if (Date.now() - lastAnsweredAt >= timing.reconnectGiveUpMs) return exit({ why: "no server", forMs: Date.now() - lastAnsweredAt });
       await pause(timing.reconnectEveryMs);
       s = readServerState(opts.dataRoot);
-      if (s && s.version !== bundleVersion()) {
+      if (s && !serves(s.version, boardVersion())) {
         await connectOnce(s);
         return exit({ why: "new version" });
       }
@@ -8772,7 +8817,7 @@ async function runLink(opts) {
   const watch = setInterval(watchTranscript, timing.watchEveryMs);
   const changes = setInterval(watchChanges, timing.changesEveryMs);
   const heartbeat = setInterval(() => sendUp({ type: "beat" }), HEARTBEAT_MS);
-  if (state.version !== bundleVersion()) exit({ why: "server of another version" });
+  if (!serves(state.version, boardVersion())) exit({ why: "server of another version" });
   if (!exiting) {
     void connectionLoop();
     watchTranscript();
@@ -8799,10 +8844,13 @@ function withEnv(vars, start) {
 }
 var pause2 = (ms) => new Promise((r) => setTimeout(r, ms));
 var DETACHED_CWD = os4.tmpdir();
-var isCurrent = (s, swarmEntry) => !!s && s.version === bundleVersion(swarmEntry) && isAlive(s.pid);
+var isCurrent = (s, swarmEntry) => !!s && serves(s.version, boardVersion(swarmEntry)) && isAlive(s.pid);
 async function ensureServer(dataRoot, swarmEntry = entry()[0]) {
   const found = readServerState(dataRoot);
   if (found && isCurrent(found, swarmEntry)) return found;
+  if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "other contract") {
+    throw new BoardContractMismatch(found.version, boardVersion(swarmEntry));
+  }
   if (found && found.pid !== process.pid && isAlive(found.pid)) {
     try {
       process.kill(found.pid);
@@ -8818,7 +8866,7 @@ async function ensureServer(dataRoot, swarmEntry = entry()[0]) {
     try {
       fs7.mkdirSync(dataRoot, { recursive: true });
       log = fs7.openSync(serverLogFile(dataRoot), "a");
-      fs7.writeSync(log, `--- ${(/* @__PURE__ */ new Date()).toISOString()} pid ${process.pid} starts a server of ${bundleVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})
+      fs7.writeSync(log, `--- ${(/* @__PURE__ */ new Date()).toISOString()} pid ${process.pid} starts a server of ${boardVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})
 `);
     } catch {
     }
@@ -8934,7 +8982,7 @@ function callsOver(firstSend) {
   let send = firstSend;
   const pending = /* @__PURE__ */ new Map();
   let next = 0;
-  const callPrefix = crypto3.randomUUID();
+  const callPrefix = crypto2.randomUUID();
   let closed = null;
   return {
     call(method, args) {
@@ -9372,6 +9420,8 @@ var WORDING = {
   /** verify-decisions F20: a verb run outside any repository names the flag that picks a project */
   notInRepository: (dir) => `${dir} is in no repository: name the project with --project <name> (an aiview project) or --project <path>`,
   /** V-48: a word that is no verb of this CLI, for every caller */
+  /** T15: a board server of another wire contract: both versions, and the two ways out. */
+  otherBoardContract: (serverVersion, clientVersion, cli) => `swarm: the board server runs ${serverVersion} and this swarm ${clientVersion} (<wire contract>/<release>): another contract, so neither serves the other. Run the same release as the server, or once no run needs it stop it with ${cli} serve stop; the next call starts one of this version`,
   unknownVerb: (word, cli) => `${word}: no such verb; the verbs are in ${cli} --help, the code verbs in ${cli} --help code`,
   ...RUN_WORDING,
   ...MEMBERS_WORDING,
@@ -10213,6 +10263,10 @@ async function dispatch(argv, verbs) {
     ctx.tellLinkToStart(ctx.asJson ? console.error : console.log);
     return ctx.exitCode;
   } catch (e) {
+    if (e instanceof BoardContractMismatch) {
+      console.error(WORDING.otherBoardContract(e.serverVersion, e.clientVersion, ctx.cli));
+      return EXIT.error;
+    }
     const said = e.message;
     console.error(e instanceof CliError || said.startsWith("swarm: ") ? said : `swarm: ${said}`);
     if (said === SERVER_CLOSED_CONNECTION) console.error(closedConnectionHint(ctx.verb, ctx.cli));

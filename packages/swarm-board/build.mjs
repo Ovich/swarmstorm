@@ -18,6 +18,12 @@ const inlineMigrations = {
 // The skill folder the plugin ships: the bundle is written there, beside swarm.mjs.
 const SKILL_HOME = "../../skills/companions/swarm-board";
 
+// T15: the version the bundle declares, beside it: the wire contract's major (WIRE_MAJOR in src/contract/wire.ts)
+// and the collection's release (.claude-plugin/plugin.json). A server serves its release and older ones of its major.
+const declaredWireMajor = Number(/^export const WIRE_MAJOR = (\d+);$/m.exec(fs.readFileSync("src/contract/wire.ts", "utf8"))?.[1]);
+if (!Number.isInteger(declaredWireMajor)) throw new Error("build: no WIRE_MAJOR in src/contract/wire.ts");
+const { version: release } = JSON.parse(fs.readFileSync("../../.claude-plugin/plugin.json", "utf8"));
+
 // CLI bundle. No runtime TS loader and no node_modules at runtime: swarm.mjs execs this output.
 // `--outfile <path>` writes it elsewhere (the test that runs the bundle alone).
 const at = process.argv.indexOf("--outfile");
@@ -34,3 +40,6 @@ await build({
   sourcemap: false,
   logLevel: "info",
 });
+// beside the bundle written, whichever --outfile named
+const bundleDir = path.dirname(at > 0 ? process.argv[at + 1] : `${SKILL_HOME}/dist-cli/cli.mjs`);
+fs.writeFileSync(path.join(bundleDir, "version.json"), `${JSON.stringify({ wire: declaredWireMajor, release }, null, 2)}\n`);

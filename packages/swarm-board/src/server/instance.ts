@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import type http from "node:http";
 import path from "node:path";
-import { bundleVersion, liveStartLockHolder, serverLockHolder, SERVER_STARTER_ENV, type ServerState } from "../contract/wire.ts";
+import { boardVersion, liveStartLockHolder, serverLockHolder, SERVER_STARTER_ENV, type ServerState } from "../contract/wire.ts";
 import { serverLogFile, serverStartLock, serverStateFile } from "../host/home.ts";
 
 /** `serve stop` asks the running server here, over HTTP, the ticket in a header (D27). */
@@ -44,7 +44,7 @@ export async function takeInstance(dataRoot: string): Promise<Instance> {
     },
     logVersionRefused(theirs, from) {
       try {
-        fs.appendFileSync(serverLogFile(dataRoot), `swarm server ${process.pid} (version ${bundleVersion()}, since ${since}): refused version ${theirs} from ${from}\n`);
+        fs.appendFileSync(serverLogFile(dataRoot), `swarm server ${process.pid} (version ${boardVersion()}, since ${since}): refused version ${theirs} from ${from}\n`);
       } catch {}
     },
     publish(state) {

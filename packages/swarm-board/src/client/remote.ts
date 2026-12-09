@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import type { Board } from "../board/board.ts";
 import type { RunId } from "../contract/board.ts";
-import { RPC_METHODS, bundleVersion, decode, encode, liveStartLockHolder, readServerState, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
+import { RPC_METHODS, BoardContractMismatch, boardVersion, decode, encode, liveStartLockHolder, meet, readServerState, serves, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
 import { serverLogFile } from "../host/home.ts";
 import { linkPipe } from "../link/link.ts";
 import type { Binding } from "../link/shell.ts";
@@ -49,17 +49,22 @@ const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
  *  link spawned from a worktree kept that worktree (and a test's temporary home) from removal while it lived (S31). */
 const DETACHED_CWD = os.tmpdir();
 
-/** A state naming a live process of `swarmEntry`'s version. */
-const isCurrent = (s: ServerState | null, swarmEntry: string): boolean => !!s && s.version === bundleVersion(swarmEntry) && isAlive(s.pid);
+/** T15: a state naming a live server that serves `swarmEntry`'s version: the same release of its contract, or newer. */
+const isCurrent = (s: ServerState | null, swarmEntry: string): boolean => !!s && serves(s.version, boardVersion(swarmEntry)) && isAlive(s.pid);
 
 
-/** The running server's state, started first when the state file names no live process or another
- *  version (D6, D28); a server that does not come up within 5 s fails with the D19 message. `swarmEntry`:
+/** The running server's state, started first when the state file names no live process or an older release of
+ *  this contract (D6, D28, T15); a server of another contract is refused (BoardContractMismatch), never replaced; a
+ *  server that does not come up in time fails with the D19 message. `swarmEntry`:
  *  the swarm launcher a server is spawned and versioned from, this CLI's own by default (aiview names it). */
 export async function ensureServer(dataRoot: string, swarmEntry: string = entry()[0]): Promise<ServerState> {
   const found = readServerState(dataRoot);
   if (found && isCurrent(found, swarmEntry)) return found;
-  // another version still running: stopped, then replaced (D28)
+  // T15: a server of another contract serves its own clients still; replacing it would cut them off
+  if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "other contract") {
+    throw new BoardContractMismatch(found.version, boardVersion(swarmEntry));
+  }
+  // an older release still running: stopped, then replaced by this newer one (D28, T15)
   if (found && found.pid !== process.pid && isAlive(found.pid)) {
     try {
       process.kill(found.pid);
@@ -76,7 +81,7 @@ export async function ensureServer(dataRoot: string, swarmEntry: string = entry(
       fs.mkdirSync(dataRoot, { recursive: true });
       // U-F14: appended, never truncated, so a replaced server's refusals stay readable after its successor starts
       log = fs.openSync(serverLogFile(dataRoot), "a");
-      fs.writeSync(log, `--- ${new Date().toISOString()} pid ${process.pid} starts a server of ${bundleVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})\n`);
+      fs.writeSync(log, `--- ${new Date().toISOString()} pid ${process.pid} starts a server of ${boardVersion(swarmEntry)} (found ${found ? `${found.version}, pid ${found.pid}` : "none"})\n`);
     } catch {}
     const child = withEnv({ SWARMSTORM_HOME: dataRoot, [SERVER_STARTER_ENV]: process.argv.join(" ") }, () =>
       hiddenSpawn(process.execPath, [swarmEntry, "serve"], { detached: true, cwd: DETACHED_CWD, stdio: ["ignore", log, log], windowsHide: true }),

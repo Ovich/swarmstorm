@@ -1,6 +1,5 @@
 // The frames between the board server, a member's link and a CLI (swarm-relay D4): one JSON
 // text message per frame. A frame type added later is added here only.
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { serverLogFile, serverStartLock, serverStateFile } from "../host/home.ts";
@@ -130,30 +129,91 @@ export function decode(text: string): Frame {
   return f as Frame;
 }
 
-const versionsByBuild = new Map<string, string>();
-let ownVersion: string | undefined;
+/** The wire contract's major (T15, council condition 5): bumped only when a frame or an RPC changes so that a client
+ *  of the previous major cannot be served. build.mjs reads it from this line into dist-cli/version.json. */
+export const WIRE_MAJOR = 1;
 
-/** The file a version is read from: the built CLI beside a launcher (`<entry dir>/dist-cli/cli.mjs`), else the entry itself. */
-function builtCliOf(entry: string): string {
-  const file = path.resolve(entry);
-  const bundle = path.join(path.dirname(file), "dist-cli", "cli.mjs");
-  return fs.existsSync(bundle) ? bundle : file;
+/** A board version, `<wire major>/<release>`, the release the collection's semver: `1/2.4.74`. A server and a client
+ *  compare theirs with `meet`; a path or a rebuild of one release is the same version (npm cache, plugin, checkout). */
+export type BoardVersion = string;
+
+/** How a server's version meets a client's. */
+export type VersionMeeting = "same" | "server newer" | "server older" | "other contract";
+
+/** What build.mjs writes beside the built CLI: the version a launcher's bundle declares. */
+export const BUILT_VERSION_FILE = "version.json";
+
+const versionsByEntry = new Map<string, BoardVersion>();
+let ownVersion: BoardVersion | undefined;
+
+/** The release a source entry belongs to: the version of the nearest `.claude-plugin/plugin.json` above it. */
+function sourceRelease(entry: string): string {
+  for (let dir = path.dirname(entry); ; dir = path.dirname(dir)) {
+    try {
+      const declared = (JSON.parse(fs.readFileSync(path.join(dir, ".claude-plugin", "plugin.json"), "utf8")) as { version?: unknown }).version;
+      if (typeof declared === "string") return declared;
+    } catch {}
+    if (path.dirname(dir) === dir) return "0.0.0";
+  }
 }
 
-/** D28, D40 (board-split): the hash of the built CLI an entry runs, never of the launcher `swarm.mjs`, so a rebuilt
- *  bundle is another version and its next call replaces a server of the old build, whichever checkout or reader
- *  started it. With no entry, this process's own build, read once: what it runs never changes under it. */
-export function bundleVersion(entry?: string): string {
-  if (entry === undefined) return (ownVersion ??= bundleVersion(process.argv[1] ?? ""));
-  const file = builtCliOf(entry);
-  const st = fs.statSync(file);
-  const key = `${file}|${st.mtimeMs}|${st.size}`;
-  let v = versionsByBuild.get(key);
+/** T15: the version an entry declares: its built CLI's `dist-cli/version.json` beside a launcher, else (the source)
+ *  this contract's major and the collection's release. With no entry, this process's own, read once. */
+export function boardVersion(entry?: string): BoardVersion {
+  if (entry === undefined) return (ownVersion ??= boardVersion(process.argv[1] ?? ""));
+  const file = path.resolve(entry);
+  let v = versionsByEntry.get(file);
   if (v === undefined) {
-    v = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 16);
-    versionsByBuild.set(key, v);
+    const built = path.join(path.dirname(file), "dist-cli", BUILT_VERSION_FILE);
+    if (fs.existsSync(built)) {
+      const { wire, release } = JSON.parse(fs.readFileSync(built, "utf8")) as { wire: number; release: string };
+      v = `${wire}/${release}`;
+    } else v = `${WIRE_MAJOR}/${sourceRelease(file)}`;
+    versionsByEntry.set(file, v);
   }
   return v;
+}
+
+/** -1, 0 or 1 as release `a` is older, the same or newer than `b`: numeric parts, a prerelease before its release. */
+function compareReleases(a: string, b: string): number {
+  const [coreA, preA = ""] = a.split("-", 2);
+  const [coreB, preB = ""] = b.split("-", 2);
+  const partsA = coreA.split(".").map(Number);
+  const partsB = coreB.split(".").map(Number);
+  for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
+    const d = (partsA[i] || 0) - (partsB[i] || 0);
+    if (d) return Math.sign(d);
+  }
+  if (preA === preB) return 0;
+  if (!preA || !preB) return preA ? -1 : 1;
+  return preA < preB ? -1 : 1;
+}
+
+/** T15: how a server of `server` meets a client of `client`. A version that is no `<major>/<release>` (a build of
+ *  before T15, a hash) is another contract. */
+export function meet(server: BoardVersion, client: BoardVersion): VersionMeeting {
+  const [serverMajor, serverRelease] = server.split("/", 2);
+  const [clientMajor, clientRelease] = client.split("/", 2);
+  if (!serverRelease || !clientRelease || serverMajor !== clientMajor) return "other contract";
+  const order = compareReleases(serverRelease, clientRelease);
+  return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
+}
+
+/** T15: a server serves a client of its own contract and release or an older release of it; a newer client replaces it. */
+export const serves = (server: BoardVersion, client: BoardVersion): boolean => {
+  const meeting = meet(server, client);
+  return meeting === "same" || meeting === "server newer";
+};
+
+/** A server of another wire contract: neither side can serve the other; the CLI words what to do. */
+export class BoardContractMismatch extends Error {
+  readonly serverVersion: BoardVersion;
+  readonly clientVersion: BoardVersion;
+  constructor(serverVersion: BoardVersion, clientVersion: BoardVersion) {
+    super(`swarm: the board server runs ${serverVersion}, this swarm ${clientVersion}: another wire contract`);
+    this.serverVersion = serverVersion;
+    this.clientVersion = clientVersion;
+  }
 }
 
 /** What the running server writes for its clients: `<dataRoot>/swarm-server.json` (D7, D17). */

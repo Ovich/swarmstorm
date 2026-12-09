@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { runLink } from "../src/link/link.ts";
-import { bundleVersion } from "../src/contract/wire.ts";
+import { boardVersion } from "../src/contract/wire.ts";
 import { serverStateFile } from "../src/host/home.ts";
 
 /** A WebSocket that refuses as Node 22's does: `error`, then nothing. */
@@ -33,7 +33,7 @@ test("a refused connection that fires only error, never close, ends; the link gi
     globalThis.WebSocket = realWebSocket;
     fs.rmSync(home, { recursive: true, force: true });
   });
-  fs.writeFileSync(serverStateFile(home), JSON.stringify({ pid: process.pid, port: 1, ticket: "s3cret", version: bundleVersion() }));
+  fs.writeFileSync(serverStateFile(home), JSON.stringify({ pid: process.pid, port: 1, ticket: "s3cret", version: boardVersion() }));
 
   const stop = await runLink({
     dataRoot: home,

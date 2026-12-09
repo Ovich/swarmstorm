@@ -13,7 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { linkPipe, runLink, type LinkStop, type LinkTiming } from "../src/link/link.ts";
 import { linkPidFile } from "../src/host/links.ts";
-import { bundleVersion, decode, encode, type Call, type Frame } from "../src/contract/wire.ts";
+import { boardVersion, decode, encode, type Call, type Frame } from "../src/contract/wire.ts";
 import { serverLogFile, serverStateFile } from "../src/host/home.ts";
 import { bashCall, textLine, writeSubagent } from "./fixtures/transcripts.ts";
 
@@ -98,7 +98,7 @@ function dataHome(port?: number): string {
   return home;
 }
 function writeState(home: string, port: number) {
-  fs.writeFileSync(serverStateFile(home), JSON.stringify({ pid: process.pid, port, ticket: "s3cret", version: bundleVersion() }));
+  fs.writeFileSync(serverStateFile(home), JSON.stringify({ pid: process.pid, port, ticket: "s3cret", version: boardVersion() }));
 }
 
 /** A link with no session to search: it sends no activity. */
