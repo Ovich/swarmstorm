@@ -1,4 +1,4 @@
-// node --test skills/architecture/dependency-graph/scripts   (from the repository root)
+// npm test in packages/tools
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { npmInstallArgs, npmInvocation, projectTypescriptVersion } from "./cruiser-install.mjs";
 
-const GRAPH = join(dirname(fileURLToPath(import.meta.url)), "graph.mjs");
+const GRAPH = join(dirname(fileURLToPath(import.meta.url)), "dependency-graph.mjs");
 
 /** A project folder whose node_modules/typescript declares `version`. */
 function projectWithTypescript(version) {

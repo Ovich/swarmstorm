@@ -1,0 +1,16 @@
+{
+  "name": "tools",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "exports": "./index.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

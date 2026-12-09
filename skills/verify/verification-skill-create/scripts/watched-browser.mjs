@@ -1,92 +1,61 @@
-// The watched browser: a headed Chromium on this machine, kept running across sessions, that the person and every agent
-// see at once. A browser MCP attaches to it over DevTools (--cdp-endpoint) and drives it by snapshots; e2e specs connect
-// to its Playwright endpoint. Copied into the project's verify skill, `SIGN_IN` filled; then, once the app runs:
-//   node <this file> [--port <devtools port>] [--specs-port <port>] [--app <url>]
-// It opens the app signed in as a fresh user and serves:
-//   actions  DevTools on localhost:<port> (default 9222): the MCP's --cdp-endpoint
-//   specs    ws://localhost:<specs-port>/playwright (default 3100): PW_WS_ENDPOINT for specs
-// Run again while the window is open: it signs a fresh user into that window and exits. Ctrl+C, or a stop by its PID,
-// ends it. One window per verifier seat: a seat passes its own --port and --specs-port.
+// watched-browser/watched-browser.mjs
 import { execSync } from "node:child_process";
 import { createServer } from "node:net";
-
-// ── the project's part, filled when copied ──────────────────────────────────────────────────────────
-/** The app's address, as a person opens it. */
-const APP = "http://localhost:3000";
-/** A command printing a fresh user's session cookies as JSON, `[{ "name": "…", "value": "…" }]`: the project's test
- *  sign-in, a seed user's login, a test helper. Empty: the window opens signed out. */
-const SIGN_IN = "";
-
-const flag = (name, fallback) => {
+var APP = "http://localhost:3000";
+var SIGN_IN = "";
+var flag = (name, fallback) => {
   const i = process.argv.indexOf(name);
   return i === -1 ? fallback : process.argv[i + 1];
 };
-const app = flag("--app", APP);
-const devtoolsPort = Number(flag("--port", 9222));
-const specsPort = Number(flag("--specs-port", 3100));
-
-const fail = (message) => {
+var app = flag("--app", APP);
+var devtoolsPort = Number(flag("--port", 9222));
+var specsPort = Number(flag("--specs-port", 3100));
+var fail = (message) => {
   console.error(`watched browser: ${message}`);
   process.exit(1);
 };
-
-/** Playwright from the project, whichever package it installs. */
-const chromium = await import("playwright")
-  .catch(() => import("@playwright/test"))
-  .then((m) => m.chromium)
-  .catch(() => fail("Playwright is not installed in this project: install playwright (or @playwright/test) and its Chromium"));
-
-const answers = async (url) => {
+var chromium = await import("playwright").catch(() => import("@playwright/test")).then((m) => m.chromium).catch(() => fail("Playwright is not installed in this project: install playwright (or @playwright/test) and its Chromium"));
+var answers = async (url) => {
   try {
-    await fetch(url, { signal: AbortSignal.timeout(3_000) });
+    await fetch(url, { signal: AbortSignal.timeout(3e3) });
     return true;
   } catch {
     return false;
   }
 };
-
-const cookiesOfSignIn = () => {
+var cookiesOfSignIn = () => {
   if (!SIGN_IN) return [];
   try {
-    return JSON.parse(execSync(SIGN_IN, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 30_000 }));
+    return JSON.parse(execSync(SIGN_IN, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 3e4 }));
   } catch (error) {
-    fail(`the sign-in command failed (${SIGN_IN}):\n${error.stderr || error.message}`);
+    fail(`the sign-in command failed (${SIGN_IN}):
+${error.stderr || error.message}`);
   }
 };
-
-/** The browser answering on the DevTools port: ours from an earlier run, someone else's, or none. */
-const devtoolsBrowser = async () => {
+var devtoolsBrowser = async () => {
   try {
-    const response = await fetch(`http://localhost:${devtoolsPort}/json/version`, { signal: AbortSignal.timeout(2_000) });
+    const response = await fetch(`http://localhost:${devtoolsPort}/json/version`, { signal: AbortSignal.timeout(2e3) });
     return (await response.json()).Browser;
   } catch {
-    return undefined;
+    return void 0;
   }
 };
-
-const portFree = (port) =>
-  new Promise((resolve) => {
-    const probe = createServer()
-      .once("error", () => resolve(false))
-      .once("listening", () => probe.close(() => resolve(true)))
-      .listen(port, "127.0.0.1");
-  });
-
-const signIn = async (cookies) => {
+var portFree = (port) => new Promise((resolve) => {
+  const probe = createServer().once("error", () => resolve(false)).once("listening", () => probe.close(() => resolve(true))).listen(port, "127.0.0.1");
+});
+var signIn = async (cookies2) => {
   const browser = await chromium.connectOverCDP(`http://localhost:${devtoolsPort}`);
   const [context] = browser.contexts();
-  if (cookies.length) {
+  if (cookies2.length) {
     await context.clearCookies();
-    await context.addCookies(cookies.map(({ name, value }) => ({ name, value, url: app, httpOnly: true })));
+    await context.addCookies(cookies2.map(({ name, value }) => ({ name, value, url: app, httpOnly: true })));
   }
-  const page = context.pages().find((open) => open.url().startsWith(app)) ?? (await context.newPage());
+  const page = context.pages().find((open) => open.url().startsWith(app)) ?? await context.newPage();
   await page.goto(app);
-  await browser.close(); // this connection only; the window stays
+  await browser.close();
 };
-
-if (!(await answers(app))) fail(`the app does not answer at ${app}: start it first`);
-
-const running = await devtoolsBrowser();
+if (!await answers(app)) fail(`the app does not answer at ${app}: start it first`);
+var running = await devtoolsBrowser();
 if (running) {
   if (!running.startsWith("Chrome/") && !running.startsWith("HeadlessChrome/"))
     fail(`port ${devtoolsPort} answers as ${running}, not a watched browser: pass another --port`);
@@ -94,22 +63,19 @@ if (running) {
   console.log(`watched browser: already open on :${devtoolsPort}; ${SIGN_IN ? "a fresh user is signed in to it" : "the app reopened"}`);
   process.exit(0);
 }
-
 for (const port of [specsPort, devtoolsPort])
-  if (!(await portFree(port))) fail(`port ${port} is taken by another program: pass another (--port, --specs-port)`);
-
-const cookies = cookiesOfSignIn();
-const server = await chromium.launchServer({
+  if (!await portFree(port)) fail(`port ${port} is taken by another program: pass another (--port, --specs-port)`);
+var cookies = cookiesOfSignIn();
+var server = await chromium.launchServer({
   headless: false,
   host: "127.0.0.1",
   port: specsPort,
   wsPath: "playwright",
-  args: ["--start-maximized", `--remote-debugging-port=${devtoolsPort}`],
+  args: ["--start-maximized", `--remote-debugging-port=${devtoolsPort}`]
 });
 await signIn(cookies);
 console.log(`watched browser: pid ${process.pid}, ${app} open${SIGN_IN ? ", signed in" : ""}; actions on :${devtoolsPort}, specs on ws://localhost:${specsPort}/playwright`);
-
-const stop = async () => {
+var stop = async () => {
   await server.close();
   process.exit(0);
 };

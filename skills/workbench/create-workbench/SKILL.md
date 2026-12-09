@@ -65,7 +65,7 @@ Each answer is written into the bench skill's head as it lands.
 
 ## Build, live
 
-1. **The page**: `node scripts/page.mjs <path> --label "<label>"`, at the path the `aiview`
+1. **The page**: `swarmstorm workbench-page <path> --label "<label>"` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/page.mjs`), at the path the `aiview`
    skill gives for `YYYY-MM-DD-<bench>.workbench.html`. Register it through the `aiview`
    skill: kind `workbench`, tags the bench and `trace` for a walk, group the
    piece of work it serves. Open it in the watched browser. The page carries Basecoat,

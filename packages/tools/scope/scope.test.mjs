@@ -1,4 +1,4 @@
-// node --test skills/review/pr-review/scripts   (from the repository root; needs git on PATH)
+// npm test in packages/tools (needs git on PATH)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";

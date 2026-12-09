@@ -51,7 +51,7 @@ N. **MUST <imperative>.** <the cost of not doing it, or where it lives.> <option
 ## Placement and numbering
 
 - **Numbering is append-only**: `AGENTS EXCEPTION (rule 11)` markers in the code point at numbers.
-- **Run `node scripts/rules.mjs` before writing a rule and before saying a marker holds**: it prints the rules, the next free number and every marker with the rule it cites, exit 1 on a marker citing no rule or on a duplicate number.
+- **Run `swarmstorm rules` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/rules.mjs`) before writing a rule and before saying a marker holds**: it prints the rules, the next free number and every marker with the rule it cites, exit 1 on a marker citing no rule or on a duplicate number.
 - **Group under the headings the document already uses**; a new heading waits for its third rule.
 - **Two clauses near the top of every document, once.** The escape hatch: a rule may be deviated from at a specific site with a comment beginning `AGENTS EXCEPTION (rule N):` and the reason; without one, deviation is a review finding, and so is a marker whose reason does not hold. The capture clause: a decision made during a session that would pass the five filters is said in chat before the session ends, and written only on the person's yes.
 

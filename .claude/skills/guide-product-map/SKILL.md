@@ -37,8 +37,18 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 | pending | pending, Pending | packages/aiview/src/pending, packages/aiview/app/pending | |
 | prototype | components, check, show, Prototype | packages/aiview/src/prototype, packages/aiview/app/prototype | |
 | plan, tracker, slice | plan, tracker | packages/aiview/src/plan | |
-| workbench, bench | Workbench | packages/aiview/app/workbench | |
+| workbench, bench | Workbench, workbench-page, workbench-data-folder | packages/aiview/app/workbench, packages/tools/workbench | |
 | home | status, init | packages/aiview/src/home | |
+| dependency-graph | dependency-graph | packages/tools/dependency-graph | |
+| net-lines | net-lines | packages/tools/net-lines | |
+| long-horizon-check | long-horizon-check | packages/tools/long-horizon-check | |
+| screaming-architecture-check | screaming-architecture-check | packages/tools/screaming-architecture-check | |
+| watch-agents | watch-agents | packages/tools/watch-agents | |
+| decisions | decisions | packages/tools/decisions | |
+| rules | rules | packages/tools/rules | |
+| scope | scope | packages/tools/scope | |
+| comments | comments | packages/tools/comments | |
+| watched-browser | watched-browser | packages/tools/watched-browser | |
 
 `upkeep` (run) is not retired while `Board.upkeepIfDue` and `UPKEEP_EVERY_MS` hold the name (product-shape#D15); a new name says retention.
 
@@ -67,3 +77,4 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 - status
 - path
 - read
+- check

@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const CHECKER = join(dirname(fileURLToPath(import.meta.url)), "check.mjs");
+const CHECKER = join(dirname(fileURLToPath(import.meta.url)), "screaming-architecture-check.mjs");
 const fixtures = [];
 after(() => fixtures.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
 

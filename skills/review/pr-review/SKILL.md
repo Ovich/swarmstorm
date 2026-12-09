@@ -9,15 +9,15 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 
 ## Scope
 
-- `/pr-review <PR#>`: `node scripts/scope.mjs pr <PR#> --layers --json`
-- `/pr-review <branch|ref>`: `node scripts/scope.mjs branch <ref> --layers --json`
+- `/pr-review <PR#>`: `swarmstorm scope pr <PR#> --layers --json`
+- `/pr-review <branch|ref>`: `swarmstorm scope branch <ref> --layers --json`
 - **Neither: ask for the fixed point.**
 
-**Run the script first** (path relative to this skill). It resolves the merge-base, lists the files with vendored, generated, build and lockfile paths skipped, carries the stated intent, and says which of L3 and L5 have material. Exit 1 is an empty scope, exit 2 a ref that does not resolve: either stops the review. A dirty working tree is invisible to it: say so.
+**Run the script first** (`swarmstorm` run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/scope.mjs`). It resolves the merge-base, lists the files with vendored, generated, build and lockfile paths skipped, carries the stated intent, and says which of L3 and L5 have material. Exit 1 is an empty scope, exit 2 a ref that does not resolve: either stops the review. A dirty working tree is invisible to it: say so.
 
 - **The diff and the search base are the same revision.** Check out the PR's head, or say that the blast radius was not repo-verified: a search against a tree without the PR cites `file:line` confidently wrong.
 - **Read the repo's conventions before dispatch**: `AGENTS.md`, `CLAUDE.md`, architecture docs, `write-conventions` where it applies. A broken house rule is a finding; unusual but unruled is a decision point.
-- **The diff adds or changes a decision citation** (`<topic>#D<n>`, or a bare `D<n>` in code): run the `write-plan` skill's `scripts/decisions.mjs` on the PR's head, with the project's plan folder and `--code` the repository. A finding it prints is a finding of the review.
+- **The diff adds or changes a decision citation** (`<topic>#D<n>`, or a bare `D<n>` in code): run `swarmstorm decisions` (without it, the `write-plan` skill's `scripts/decisions.mjs`) on the PR's head, with the project's plan folder and `--code` the repository. A finding it prints is a finding of the review.
 
 ## The five layers
 

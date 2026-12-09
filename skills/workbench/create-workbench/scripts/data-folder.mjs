@@ -1,44 +1,37 @@
-// The one writer of a workbench page's data folder, the sidecar `<stem>/` beside `<stem>.html`.
-// Copied into the bench's own skill, `scripts/data-folder.mjs`, and imported by its feed.
-//
-//   derived feed  writeDerived(page, feed) -> { written, kept, pruned }
-//   log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)
-//   any reader    readManifest(page) -> the committed manifest, or null
-//
-// `manifest.json` is the one commit point: data files are written first, content-hashed and
-// never overwritten, the manifest renamed in last, and only then is anything pruned. A feed
-// killed midway leaves the previous manifest and every file it names readable.
+// workbench/scripts/data-folder.mjs
 import { createHash, randomBytes } from "node:crypto";
 import {
-  closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync,
-  rmdirSync, statSync, unlinkSync, utimesSync, writeFileSync,
+  closeSync,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmdirSync,
+  statSync,
+  unlinkSync,
+  utimesSync,
+  writeFileSync
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
-
-const SCHEMA = 1;
-const DEFAULT_KEEP_RUNS = 5;
-const LOCK_HEARTBEAT_MS = 5_000;
-const LOCK_STALE_MS = 60_000;
-const LOCK_POLL_MS = 100;
-const RENAME_RETRIES = 5;
-const RENAME_RETRY_MS = 50;
-
-const NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
-const DEVICE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
-
-const fail = (path, message) => {
+var SCHEMA = 1;
+var DEFAULT_KEEP_RUNS = 5;
+var LOCK_HEARTBEAT_MS = 5e3;
+var LOCK_STALE_MS = 6e4;
+var LOCK_POLL_MS = 100;
+var RENAME_RETRIES = 5;
+var RENAME_RETRY_MS = 50;
+var NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$/;
+var DEVICE = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+var fail = (path, message) => {
   throw new Error(`data folder, ${path}: ${message}`);
 };
-
-const sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-
-/** The sidecar folder of a page: `<stem>/` beside `<stem>.html`. */
-export function sidecarOf(page) {
+var sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function sidecarOf(page) {
   return join(dirname(page), basename(page).replace(/\.html?$/i, ""));
 }
-
-/** Throws unless `name` fits the D2 grammar: safe as a path on every OS. */
-export function checkName(name, where) {
+function checkName(name, where) {
   const bad = (why) => fail(where, `bad name ${JSON.stringify(name)}: ${why}`);
   if (typeof name !== "string" || !NAME.test(name)) bad("outside [A-Za-z0-9._-] segments joined by /");
   for (const segment of name.split("/")) {
@@ -46,9 +39,7 @@ export function checkName(name, where) {
     if (DEVICE.test(segment.split(".")[0])) bad("a Windows device name");
   }
 }
-
-/** Renames over `to`, retrying EPERM/EBUSY (a reader holding the file open on Windows). */
-export function renameWithRetry(from, to) {
+function renameWithRetry(from, to) {
   for (let attempt = 0; ; attempt++) {
     try {
       return renameSync(from, to);
@@ -60,27 +51,20 @@ export function renameWithRetry(from, to) {
     }
   }
 }
-
-const writeAtomically = (path, bytes) => {
+var writeAtomically = (path, bytes) => {
   mkdirSync(dirname(path), { recursive: true });
   const tmp = `${path}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(tmp, bytes);
   renameWithRetry(tmp, path);
 };
-
-/**
- * Runs `work` holding `<stem>/.lock`, created exclusively with pid and time. Waits on a live
- * lock; takes over one untouched for 60 s whatever its pid. `work` receives `touch`, to call
- * between steps: it refreshes the lock's mtime at most every 5 s, so a long commit stays live.
- */
-export function withSidecarLock(page, work) {
+function withSidecarLock(page, work) {
   const folder = sidecarOf(page);
   mkdirSync(folder, { recursive: true });
   const lock = join(folder, ".lock");
-  for (;;) {
+  for (; ; ) {
     try {
       const fd = openSync(lock, "wx");
-      writeFileSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
+      writeFileSync(fd, JSON.stringify({ pid: process.pid, at: (/* @__PURE__ */ new Date()).toISOString() }));
       closeSync(fd);
       break;
     } catch (e) {
@@ -89,12 +73,13 @@ export function withSidecarLock(page, work) {
       try {
         age = Date.now() - statSync(lock).mtimeMs;
       } catch {
-        continue; // released between open and stat
+        continue;
       }
       if (age > LOCK_STALE_MS) {
         try {
           unlinkSync(lock);
-        } catch {}
+        } catch {
+        }
         continue;
       }
       sleepMs(LOCK_POLL_MS);
@@ -104,7 +89,7 @@ export function withSidecarLock(page, work) {
   const touch = () => {
     if (Date.now() - touchedAt < LOCK_HEARTBEAT_MS) return;
     touchedAt = Date.now();
-    const now = new Date();
+    const now = /* @__PURE__ */ new Date();
     utimesSync(lock, now, now);
   };
   try {
@@ -112,20 +97,18 @@ export function withSidecarLock(page, work) {
   } finally {
     try {
       unlinkSync(lock);
-    } catch {}
+    } catch {
+    }
   }
 }
-
-export function readManifest(page) {
+function readManifest(page) {
   const path = join(sidecarOf(page), "manifest.json");
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, "utf8"));
 }
-
-const hash8 = (bytes) => createHash("sha256").update(bytes).digest("hex").slice(0, 8);
-const toBytes = (value) => Buffer.from(JSON.stringify(value), "utf8");
-
-const checkFeed = (page, feed) => {
+var hash8 = (bytes) => createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+var toBytes = (value) => Buffer.from(JSON.stringify(value), "utf8");
+var checkFeed = (page, feed) => {
   const shared = feed.shared ?? {};
   for (const name of Object.keys(shared)) checkName(name, `${page} shared`);
   for (const [tab, runs] of Object.entries(feed.tabs ?? {})) {
@@ -137,10 +120,8 @@ const checkFeed = (page, feed) => {
     }
   }
 };
-
-/** Every repository-relative path a manifest names, `/`-separated. */
-const namedBy = (manifest) => {
-  const names = new Set();
+var namedBy = (manifest) => {
+  const names = /* @__PURE__ */ new Set();
   if (!manifest) return names;
   for (const entry of Object.values(manifest.shared ?? {})) names.add(entry.file);
   for (const [tab, { runs }] of Object.entries(manifest.tabs ?? {})) {
@@ -151,8 +132,7 @@ const namedBy = (manifest) => {
   }
   return names;
 };
-
-const listFiles = (root, under) => {
+var listFiles = (root, under) => {
   const found = [];
   const walk = (rel) => {
     const abs = join(root, rel);
@@ -166,16 +146,14 @@ const listFiles = (root, under) => {
   walk(under);
   return found;
 };
-
-const removeEmptyDirs = (abs) => {
+var removeEmptyDirs = (abs) => {
   if (!existsSync(abs)) return;
   for (const entry of readdirSync(abs, { withFileTypes: true })) {
     if (entry.isDirectory()) removeEmptyDirs(join(abs, entry.name));
   }
   if (readdirSync(abs).length === 0) rmdirSync(abs);
 };
-
-export function writeDerived(page, feed) {
+function writeDerived(page, feed) {
   checkFeed(page, feed);
   const keepRuns = feed.keepRuns ?? DEFAULT_KEEP_RUNS;
   const folder = sidecarOf(page);
@@ -184,7 +162,6 @@ export function writeDerived(page, feed) {
     if (previous && previous.kind !== "derived") fail(folder, `a ${previous.kind} sidecar is appended to, never rewritten`);
     let written = 0;
     let kept = 0;
-
     const writeHashed = (prefix, value) => {
       const bytes = toBytes(value);
       const file = `${prefix}.${hash8(bytes)}.json`;
@@ -196,14 +173,12 @@ export function writeDerived(page, feed) {
       touch();
       return { file, bytes: bytes.length };
     };
-
-    const manifest = { schema: SCHEMA, kind: "derived", fedAt: new Date().toISOString(), shared: {}, tabs: {} };
+    const manifest = { schema: SCHEMA, kind: "derived", fedAt: (/* @__PURE__ */ new Date()).toISOString(), shared: {}, tabs: {} };
     for (const [name, value] of Object.entries(feed.shared ?? {})) {
       manifest.shared[name] = writeHashed(`shared/${name}`, value);
     }
-    const dropped = new Set(); // run folders past keepRuns: gone now, whatever the previous manifest said
+    const dropped = /* @__PURE__ */ new Set();
     for (const [tab, runs] of Object.entries(feed.tabs ?? {})) {
-      // A tab's runs come newest first (D3): the first keepRuns are kept, the rest pruned.
       const live = runs.slice(0, keepRuns);
       for (const run of runs.slice(keepRuns)) dropped.add(`data/${tab}/${run.name}/`);
       manifest.tabs[tab] = {
@@ -220,16 +195,14 @@ export function writeDerived(page, feed) {
             }
             touch();
           }
-          const entry = { name: run.name, ...(run.stopped !== undefined && { stopped: run.stopped }), ...writeHashed(`${dir}/run`, run.run) };
+          const entry = { name: run.name, ...run.stopped !== void 0 && { stopped: run.stopped }, ...writeHashed(`${dir}/run`, run.run) };
           return { ...entry, files: files.map(([file]) => file) };
-        }),
+        })
       };
     }
-
     writeAtomically(join(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
     written++;
     touch();
-
     const keep = namedBy(manifest);
     for (const name of namedBy(previous)) {
       if (![...dropped].some((dir) => name.startsWith(dir))) keep.add(name);
@@ -246,22 +219,14 @@ export function writeDerived(page, feed) {
     return { written, kept, pruned };
   });
 }
-
-const logFile = (dir, n) => `data/${dir}/${String(n).padStart(6, "0")}.json`;
-const writeManifest = (folder, manifest) =>
-  writeAtomically(join(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
-
-const readLogManifest = (page, folder) => {
+var logFile = (dir, n) => `data/${dir}/${String(n).padStart(6, "0")}.json`;
+var writeManifest = (folder, manifest) => writeAtomically(join(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
+var readLogManifest = (page, folder) => {
   const manifest = readManifest(page) ?? { schema: SCHEMA, kind: "log", count: 0, notes: [] };
   if (manifest.kind !== "log") fail(folder, `a ${manifest.kind} sidecar is written whole, never appended to`);
   return manifest;
 };
-
-/**
- * Appends `entry` as entry count + 1 and returns that 1-based number. The entry is renamed in
- * first (over any leftover of a dead writer past count), the manifest's count bumped last.
- */
-export function appendEntry(page, entry) {
+function appendEntry(page, entry) {
   const folder = sidecarOf(page);
   return withSidecarLock(page, (touch) => {
     const manifest = readLogManifest(page, folder);
@@ -272,17 +237,25 @@ export function appendEntry(page, entry) {
     return n;
   });
 }
-
-/** Merges `notes` into entry `n`'s notes; throws when the log has no entry `n`. */
-export function annotate(page, n, notes) {
+function annotate(page, n, notes) {
   const folder = sidecarOf(page);
   withSidecarLock(page, (touch) => {
     const manifest = readLogManifest(page, folder);
     if (!Number.isInteger(n) || n < 1 || n > manifest.count) fail(folder, `no entry ${n} to annotate (count ${manifest.count})`);
     const path = join(folder, logFile("notes", n));
-    const merged = { ...(existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}), ...notes };
+    const merged = { ...existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}, ...notes };
     writeAtomically(path, toBytes(merged));
     touch();
     if (!manifest.notes.includes(n)) writeManifest(folder, { ...manifest, notes: [...manifest.notes, n].sort((a, b) => a - b) });
   });
 }
+export {
+  annotate,
+  appendEntry,
+  checkName,
+  readManifest,
+  renameWithRetry,
+  sidecarOf,
+  withSidecarLock,
+  writeDerived
+};

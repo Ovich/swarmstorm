@@ -28,13 +28,25 @@ const companions = [
     bundlePaths: ["skills/companions/aiview/dist", "skills/companions/aiview/dist-cli"],
     extraTestScripts: ["test:app"],
   },
-];
-
-// The skill scripts' own tests, as RELEASING.md lists them.
-const skillScriptTests = [
-  "skills/plan/write-plan/scripts/decisions.test.mjs",
-  "skills/review/pr-review/scripts/scope.test.mjs",
-  "skills/project/write-conventions/scripts/rules.test.mjs",
+  {
+    // the loose skill scripts, written back bundled to their old paths under skills/
+    dir: "packages/tools",
+    bundlePaths: [
+      "skills/architecture/dependency-graph/scripts",
+      "skills/architecture/simplify/scripts",
+      "skills/execute/long-horizon/scripts",
+      "skills/guides/guide-screaming-architecture/scripts",
+      "skills/orchestrate/scripts",
+      "skills/plan/write-plan/scripts",
+      "skills/project/write-conventions/scripts",
+      "skills/review/pr-review/scripts",
+      "skills/review/recurring-review-findings/scripts",
+      "skills/verify/verification-skill-create/scripts",
+      "skills/workbench/create-workbench/scripts",
+      "skills/workbench/create-workbench/assets",
+    ],
+    checkScripts: ["test"],
+  },
 ];
 
 const manifestVersionReaders = [
@@ -111,18 +123,12 @@ function testFailures() {
   const env = { ...process.env, SWARMSTORM_HOME: scratchHome };
   const failures = [];
   try {
-    for (const { dir, extraTestScripts = [] } of companions) {
-      for (const script of ["test", "typecheck", ...extraTestScripts]) {
+    for (const { dir, extraTestScripts = [], checkScripts = ["test", "typecheck"] } of companions) {
+      for (const script of [...checkScripts, ...extraTestScripts]) {
         console.log(`\n== ${dir}: npm run ${script}`);
         if (!runSucceeds("npm", ["run", script], { cwd: dir, env })) {
           failures.push(`${dir}: npm run ${script} failed; rerun it there: cd ${dir} && npm run ${script}`);
         }
-      }
-    }
-    for (const testFile of skillScriptTests) {
-      console.log(`\n== node --test ${testFile}`);
-      if (!runSucceeds(process.execPath, ["--test", testFile], { env })) {
-        failures.push(`${testFile}: node --test failed; rerun it: node --test "${testFile}"`);
       }
     }
   } finally {

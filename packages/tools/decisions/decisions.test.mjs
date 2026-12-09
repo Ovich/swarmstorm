@@ -1,4 +1,4 @@
-// node --test skills/plan/write-plan/scripts/decisions.test.mjs   (from the repository root)
+// npm test in packages/tools
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

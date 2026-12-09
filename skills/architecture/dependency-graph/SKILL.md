@@ -12,8 +12,10 @@ description: "Use when a JavaScript or TypeScript project's dependencies must be
 Translate the ask into options, then run it once:
 
 ```sh
-node <skill-dir>/scripts/graph.mjs --root <the package's folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] --title "<title>" --out <path>
+swarmstorm dependency-graph --root <the package's folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] --title "<title>" --out <path>
 ```
+
+`swarmstorm` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/graph.mjs`).
 
 - **What a module depends on**: `--from` that module or folder.
 - **Who depends on it**: `--to` it.
