@@ -77,7 +77,7 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     console.error(WORDING.unknownVerb(unknownFlag, ctx.cli, KNOWN_VERBS));
     return EXIT.error;
   }
-  // the release gate (scripts/cli-surface-check.mjs) asks only whether the verb and its flags are known; nothing runs
+  // the release gate (ci/cli-surface-check.mjs) asks only whether the verb and its flags are known; nothing runs
   if (process.env.SWARMSTORM_SURFACE_PROBE) return EXIT.ok;
   try {
     refuseOptionLikeRefs(ctx);

@@ -1,4 +1,4 @@
-// Run: node --test scripts/directory-gate.test.mjs
+// Run: node --test ci/directory-gate.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';

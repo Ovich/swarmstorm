@@ -30,7 +30,7 @@ there is a `.cmd` shim that only a shell starts:
 
 - If aiview's `dist/` is missing and its source is present (a development checkout, not an
   installed release), aiview runs `npm run build` once.
-- The maintainers' `scripts/release-check.mjs` runs `npm ci` and `npm run build` in each
+- The maintainers' `ci/release-check.mjs` runs `npm ci` and `npm run build` in each
   companion. It is not part of the plugin's runtime; you run it yourself to check the source builds.
 
 ## Network
@@ -134,7 +134,7 @@ npm view swarmstorm@<version> --json   # dist.attestations names the provenance
 npm audit signatures                    # in a project that installed it: verifies registry signatures and provenance
 ```
 
-To build it yourself from a clone at the release's tag, `node scripts/release-check.mjs --dist`
+To build it yourself from a clone at the release's tag, `node ci/release-check.mjs --dist`
 runs `npm ci` and builds every package from the lock.
 
 ## Nothing outside this repository and its npm package

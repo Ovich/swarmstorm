@@ -103,7 +103,7 @@ What Swarmstorm does and does not do on your machine; the threat model and how t
 | no MCP server | nothing is added to your agent's tools; the skills are files it reads |
 | no hooks, no settings writes | it acts only when one of its skills is in use, and never edits your harness's settings ([the allow rule](#the-allow-rule) is yours to add) |
 | no listener off your machine, no telemetry | `npx` reaches the npm registry for the package `swarmstorm` on first use; its two servers, the viewer and the board, listen on `127.0.0.1` only; neither CLI contacts any host outside your machine; the viewer's page loads mermaid (diagrams) and shiki (code) from `cdn.jsdelivr.net`, at pinned versions, when a document needs them. Three skills call out when an agent runs their script: `dependency-graph` (npm, first run), `pr-review` and `recurring-review-findings` (GitHub, through your `gh`) |
-| a package you can verify | published from this repository's release workflow with npm provenance (`npm audit signatures`); `node scripts/release-check.mjs --dist` builds it from source |
+| a package you can verify | published from this repository's release workflow with npm provenance (`npm audit signatures`); `node ci/release-check.mjs --dist` builds it from source |
 
 ## Live plans, prototypes and docs your team can review
 

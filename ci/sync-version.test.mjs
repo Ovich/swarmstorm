@@ -1,5 +1,5 @@
 // sync-version --check on a scratch repository: the skills' pattern passes; a bare call, an exact pin and another
-// major each fail naming file:line. node --test scripts/sync-version.test.mjs
+// major each fail naming file:line. node --test ci/sync-version.test.mjs
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";

@@ -1,5 +1,5 @@
 # Rebuilds the `directory` branch when a release lands on main: the plugin's strict
-# minimum (scripts/directory-tree.sh), which the Claude plugin directory tracks. The
+# minimum (ci/directory-tree.sh), which the Claude plugin directory tracks. The
 # directory's validation times out on the whole repository, tests and source included.
 
 name: directory branch
@@ -28,8 +28,8 @@ jobs:
           set -euo pipefail
           version=$(jq -r .version .claude-plugin/plugin.json)
           tree=$(mktemp -d)
-          bash scripts/directory-tree.sh "$tree"
-          node scripts/directory-gate.mjs "$tree"
+          bash ci/directory-tree.sh "$tree"
+          node ci/directory-gate.mjs "$tree"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git worktree add --detach "$RUNNER_TEMP/dir"

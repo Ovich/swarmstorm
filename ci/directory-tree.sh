@@ -2,9 +2,9 @@
 # Copies into <out> what the plugin ships, which holds no code (the tools are the npm package
 # `swarmstorm`, run through npx): the skills, the agents, the Claude manifest and its icon,
 # LICENSE, and a short README of its own (the full one carries install commands the directory's
-# scan flags). scripts/directory-gate.mjs then checks it holds only prompts and the icon.
+# scan flags). ci/directory-gate.mjs then checks it holds only prompts and the icon.
 # The plugin directory's validation times out on the whole repository; it validates this.
-# Usage: scripts/directory-tree.sh <out>   (run from the repository root)
+# Usage: ci/directory-tree.sh <out>   (run from the repository root)
 set -euo pipefail
 out=${1:?usage: directory-tree.sh <out>}
 mkdir -p "$out"

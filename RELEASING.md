@@ -28,10 +28,10 @@ from the version in `.codex-plugin/plugin.json`. Cursor runs the clone as it is;
 manifest carries the version for its marketplace.
 
 Bump `version` in all four manifests, to the same value, on every release. The npm package
-`swarmstorm` (`packages/cli/package.json`) carries the same version, written by `scripts/sync-version.mjs`.
+`swarmstorm` (`packages/cli/package.json`) carries the same version, written by `ci/sync-version.mjs`.
 The skills pin the major only (`T="npx -y swarmstorm@<major>"`), so a patch or minor reaches them through npm
 alone; a new major is written into them only once `npm view swarmstorm@<major>` answers. The CLI stays additive
-within a major: `scripts/cli-surface-check.mjs` (in release-check and the pack job) fails on any call a skill
+within a major: `ci/cli-surface-check.mjs` (in release-check and the pack job) fails on any call a skill
 writes that the built CLI does not know, and `sync-version.mjs --check` on an exact pin or a bare `swarmstorm <tool>`. Not on every
 commit — on every release.
 
@@ -63,11 +63,11 @@ published.**
 #   .claude-plugin/marketplace.json
 #   .codex-plugin/plugin.json
 #   .cursor-plugin/plugin.json
-node scripts/sync-version.mjs                   # carries the version into packages/cli; a new major into the skills once on npm
+node ci/sync-version.mjs                   # carries the version into packages/cli; a new major into the skills once on npm
 npm ci                                          # the one root lock, every package
                                                 # the bump changes what the packages build (the board's version.json):
                                                 # release-check below rebuilds them from it
-node scripts/release-check.mjs                  # builds packages/* from the lock, then: the versions agree,
+node ci/release-check.mjs                  # builds packages/* from the lock, then: the versions agree,
                                                 # and every package's tests pass, the skills pin the major,
                                                 # and every call they write is one the built CLI knows
                                                 # (the skills' scripts are packages/tools, tested by its `test`)
@@ -98,7 +98,7 @@ The tag is not yours to make. `.github/workflows/tag-release.yml` watches the fo
 manifests on `main`; when the version they agree on has no `swarmstorm--v<version>` tag,
 it creates and pushes one. A push that touches those files without changing the version
 is a no-op, so editing a description or a keyword costs nothing. Before tagging, it runs
-`node scripts/release-check.mjs --dist` again, so a source that does not build is never
+`node ci/release-check.mjs --dist` again, so a source that does not build is never
 tagged; the npm package it then publishes carries npm's provenance. The workflow fails loudly
 on the one case that would otherwise ship silently wrong — the manifests disagreeing,
 where `plugin.json` wins at install time while the catalogue advertises the other number.

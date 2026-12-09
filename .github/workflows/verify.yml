@@ -2,7 +2,7 @@
 #
 # tests:   both companions' tests and typecheck, aiview's app tests, the skill scripts' tests,
 #          on packages built from the source in this job.
-# build:   node scripts/release-check.mjs --dist, so a source that does not build, on either OS,
+# build:   node ci/release-check.mjs --dist, so a source that does not build, on either OS,
 #          fails here before it can be tagged (trust-adaptations#D12).
 #
 # Every action is pinned by commit sha; the comment names the release it is.
@@ -107,4 +107,4 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Every package builds
-        run: node scripts/release-check.mjs --dist
+        run: node ci/release-check.mjs --dist

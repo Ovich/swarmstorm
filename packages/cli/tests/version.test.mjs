@@ -1,4 +1,4 @@
-// The package ships at the plugin's version (scripts/sync-version.mjs writes it), and every bin says so.
+// The package ships at the plugin's version (ci/sync-version.mjs writes it), and every bin says so.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ const repoRoot = path.resolve(packageRoot, "..", "..");
 const versionOf = (file) => JSON.parse(fs.readFileSync(file, "utf8")).version;
 const packageVersion = versionOf(path.join(packageRoot, "package.json"));
 
-test("packages/cli's version is .claude-plugin/plugin.json's: run node scripts/sync-version.mjs when it is not", () => {
+test("packages/cli's version is .claude-plugin/plugin.json's: run node ci/sync-version.mjs when it is not", () => {
   assert.equal(packageVersion, versionOf(path.join(repoRoot, ".claude-plugin", "plugin.json")));
 });
 
@@ -36,7 +36,7 @@ test("swarm and aiview run the plugin's bundles from dist/", () => {
   assert.match(aiview.stderr, /^usage: aiview <verb>/);
 });
 
-test("every swarmstorm@<version> the skills pin is the package's: run node scripts/sync-version.mjs when one is not", () => {
+test("every swarmstorm@<version> the skills pin is the package's: run node ci/sync-version.mjs when one is not", () => {
   const skills = path.join(repoRoot, "skills");
   const stale = fs
     .readdirSync(skills, { recursive: true })

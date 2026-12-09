@@ -1,5 +1,5 @@
 // A board server in its own process and members' WebSockets to it, as the load tools drive them
-// (`tests/load.bench.ts`, `scripts/board-replay.mjs`): one copy of the hello, the pending calls and the give-up timer.
+// (`tests/load.bench.ts`, `board-replay.mjs` in this package's scripts/): one copy of the hello, the pending calls and the give-up timer.
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";

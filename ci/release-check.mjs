@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The one release check (trust-adaptations#D13): nothing ships unless it is what the source builds.
 //
-//   node scripts/release-check.mjs            # everything below
-//   node scripts/release-check.mjs --dist     # only: build every package, check the manifests
+//   node ci/release-check.mjs            # everything below
+//   node ci/release-check.mjs --dist     # only: build every package, check the manifests
 //
 // It builds packages/* from the one root lock (nothing it builds is committed: the npm package
 // carries it), checks that the four manifests declare one version (the rule tag-release.yml
@@ -114,7 +114,7 @@ function testFailures() {
  *  the plugin's version, and every call a skill writes is one the built CLI knows. */
 function promiseFailures() {
   const failures = [];
-  for (const [script, ...args] of [["--test", "scripts/sync-version.test.mjs"], ["scripts/sync-version.mjs", "--check"], ["scripts/cli-surface-check.mjs"]]) {
+  for (const [script, ...args] of [["--test", "ci/sync-version.test.mjs"], ["ci/sync-version.mjs", "--check"], ["ci/cli-surface-check.mjs"]]) {
     console.log(`\n== node ${script} ${args.join(" ")}`);
     if (!runSucceeds(process.execPath, [script, ...args])) failures.push(`${script}: failed, its lines above name each finding; rerun it: node ${script} ${args.join(" ")}`);
   }

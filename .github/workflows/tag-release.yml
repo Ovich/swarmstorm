@@ -96,7 +96,7 @@ jobs:
 
       # trust-adaptations#D15: a tag names a source every package builds from, or there is no tag.
       - name: Refuse a source that does not build
-        run: node scripts/release-check.mjs --dist
+        run: node ci/release-check.mjs --dist
 
       - name: Tag
         id: tag

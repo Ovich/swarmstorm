@@ -4,7 +4,7 @@
 // Each distinct call is asked of the CLI with SWARMSTORM_SURFACE_PROBE set: it checks the tool, the verb and the flags
 // as it would for a real call, then stops before running anything.
 //
-//   node scripts/cli-surface-check.mjs    # after building packages/cli; exit 1, one line per call it refuses, file:line
+//   node ci/cli-surface-check.mjs    # after building packages/cli; exit 1, one line per call it refuses, file:line
 //
 // Not checked yet: the `--json` fields a skill parses; the skills name them in prose, with no form a script reads.
 import { spawnSync } from "node:child_process";

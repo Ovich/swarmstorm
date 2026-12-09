@@ -2,10 +2,10 @@
 // The npm package `swarmstorm` (packages/cli) ships at the plugin's version, and the skills run it pinned to the
 // plugin's major only (council conditions 6, 7): `T="npx -y swarmstorm@<major>"`, then `$T <tool> …`.
 //
-//   node scripts/sync-version.mjs           # write .claude-plugin/plugin.json's version into packages/cli (and its
+//   node ci/sync-version.mjs           # write .claude-plugin/plugin.json's version into packages/cli (and its
 //                                           # lock entry); a new major goes into the skills' pins only once
 //                                           # `npm view swarmstorm@<major>` answers
-//   node scripts/sync-version.mjs --check   # write nothing; exit 1, one line per finding (release.yml, release-check):
+//   node ci/sync-version.mjs --check   # write nothing; exit 1, one line per finding (release.yml, release-check):
 //                                           # packages/cli not at the plugin's version; an exact `swarmstorm@x.y.z`
 //                                           # in skills/ or agents/; a bare `swarmstorm <tool>` call; a pin whose
 //                                           # major is not the plugin's
@@ -56,7 +56,7 @@ function skillFindings() {
       const at = `${file}:${i + 1}`;
       for (const [pin] of line.matchAll(EXACT_PIN)) findings.push(`${at}: ${pin} is an exact pin; skills pin the major only: swarmstorm@${major}`);
       for (const [pin, pinned] of line.matchAll(MAJOR_PIN))
-        if (pinned !== major) findings.push(`${at}: ${pin} is not the plugin's major ${major}; run node scripts/sync-version.mjs once swarmstorm@${major} is on npm`);
+        if (pinned !== major) findings.push(`${at}: ${pin} is not the plugin's major ${major}; run node ci/sync-version.mjs once swarmstorm@${major} is on npm`);
       const bare = bareCall.exec(line);
       if (bare) findings.push(`${at}: '${bare[0]}' is a bare call; write it \`$T ${bare[1]} …\` under the skill's T="npx -y swarmstorm@${major}" line`);
     });
@@ -91,7 +91,7 @@ function majorOnNpm() {
 const drifted = cliVersionFiles();
 if (checkOnly) {
   const findings = [
-    ...drifted.map(([file]) => `${file}: not at ${version}, .claude-plugin/plugin.json's version; run node scripts/sync-version.mjs`),
+    ...drifted.map(([file]) => `${file}: not at ${version}, .claude-plugin/plugin.json's version; run node ci/sync-version.mjs`),
     ...skillFindings(),
   ];
   for (const line of findings) console.error(line);

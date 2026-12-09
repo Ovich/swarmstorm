@@ -36,7 +36,7 @@ function runTool(name) {
     console.error(`${unknownToNpm(name)}\n${toolsHelp()}`);
     process.exit(1);
   }
-  // the release gate (scripts/cli-surface-check.mjs): a flag no word of the tool's file names is one it does not know
+  // the release gate (ci/cli-surface-check.mjs): a flag no word of the tool's file names is one it does not know
   if (process.env.SWARMSTORM_SURFACE_PROBE) {
     const source = fs.readFileSync(path.join(toolsHome, tool.entry), "utf8");
     const unknownFlag = toolArgs.find((a) => /^--[a-z]/.test(a) && !source.includes(a.split("=")[0]));
