@@ -59,7 +59,7 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     console.log(hiddenUsage(ctx.cli, ctx.verb));
     return EXIT.ok;
   }
-  if (ctx.verb === "--help") {
+  if (ctx.verb === "--help" || ctx.verb === "-h") {
     // the core verbs; `--help code` the claim and merge verbs (D22)
     console.log(ctx.args.positional[0] === "code" ? codeUsage(ctx.cli) : coreUsage(ctx.cli));
     return EXIT.ok;

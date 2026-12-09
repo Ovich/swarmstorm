@@ -10197,7 +10197,7 @@ async function dispatch(argv, verbs) {
     console.log(hiddenUsage(ctx.cli, ctx.verb));
     return EXIT.ok;
   }
-  if (ctx.verb === "--help") {
+  if (ctx.verb === "--help" || ctx.verb === "-h") {
     console.log(ctx.args.positional[0] === "code" ? codeUsage(ctx.cli) : coreUsage(ctx.cli));
     return EXIT.ok;
   }
