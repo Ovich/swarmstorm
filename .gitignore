@@ -15,3 +15,6 @@ skills/companions/aiview/aiview.port
 .playwright-mcp/
 
 *.stackdump
+
+# packages/cli lays out its dist/ at build, for npm pack only; the plugin never reads it.
+packages/cli/dist/

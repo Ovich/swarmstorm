@@ -1,0 +1,23 @@
+{
+  "name": "swarmstorm",
+  "version": "2.4.74",
+  "description": "The swarmstorm companions on PATH: aiview (the document viewer), swarm (the board) and swarmstorm <tool> (the skills' tools).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "bin": {
+    "aiview": "bin/aiview.mjs",
+    "swarm": "bin/swarm.mjs",
+    "swarmstorm": "bin/swarmstorm.mjs"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}
