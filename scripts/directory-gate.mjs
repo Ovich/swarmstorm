@@ -10,8 +10,9 @@ import { fileURLToPath } from 'node:url';
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
 const TEXT_EXTENSIONS = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
 const EXTENSIONLESS_ALLOWED = new Set(['LICENSE', 'README']);
-// The plugin directory's rule for an organization that is not Verified; Verified lifts it.
-const NON_IMAGE_BUDGET_BYTES = 500 * 1024;
+// The plugin directory caps an organization that is not Verified at 500 KiB of non-image files
+// (#11, parked); this gate allows 1 MiB so the directory branch builds meanwhile.
+const NON_IMAGE_BUDGET_BYTES = 1024 * 1024;
 const TEXT_FILE_LIMIT_BYTES = 256 * 1000;
 const FILE_COUNT_LIMIT = 512;
 

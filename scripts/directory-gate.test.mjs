@@ -28,7 +28,7 @@ test('code, extensionless files, package.json and build outputs are refused', ()
 
 test('size and count limits are refused', () => {
   assert.match(directoryRefusals(treeWith({ 'big.md': 'x'.repeat(300_000) })).join('\n'), /text file over/);
-  const many = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`m${i}.md`, 'x'.repeat(2000)]));
+  const many = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`m${i}.md`, 'x'.repeat(4000)]));
   assert.match(directoryRefusals(treeWith(many)).join('\n'), /non-image files total/);
   const count = Object.fromEntries(Array.from({ length: 513 }, (_, i) => [`i${i}.png`, '']));
   assert.match(directoryRefusals(treeWith(count)).join('\n'), /513 files/);
