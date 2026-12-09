@@ -189,12 +189,14 @@ function compareReleases(a: string, b: string): number {
   return preA < preB ? -1 : 1;
 }
 
-/** T15: how a server of `server` meets a client of `client`. A version that is no `<major>/<release>` (a build of
- *  before T15, a hash) is another contract. */
+/** T15: how a server of `server` meets a client of `client`. A server of before T15 (its version a hash, no
+ *  `<major>/<release>`) is older, so the first client of T15 replaces it once; such a client is another contract. */
 export function meet(server: BoardVersion, client: BoardVersion): VersionMeeting {
   const [serverMajor, serverRelease] = server.split("/", 2);
   const [clientMajor, clientRelease] = client.split("/", 2);
-  if (!serverRelease || !clientRelease || serverMajor !== clientMajor) return "other contract";
+  if (!clientRelease) return "other contract";
+  if (!serverRelease) return "server older";
+  if (serverMajor !== clientMajor) return "other contract";
   const order = compareReleases(serverRelease, clientRelease);
   return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }

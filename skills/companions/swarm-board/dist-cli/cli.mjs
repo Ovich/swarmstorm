@@ -144,7 +144,9 @@ function compareReleases(a, b) {
 function meet(server, client) {
   const [serverMajor, serverRelease] = server.split("/", 2);
   const [clientMajor, clientRelease] = client.split("/", 2);
-  if (!serverRelease || !clientRelease || serverMajor !== clientMajor) return "other contract";
+  if (!clientRelease) return "other contract";
+  if (!serverRelease) return "server older";
+  if (serverMajor !== clientMajor) return "other contract";
   const order = compareReleases(serverRelease, clientRelease);
   return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }
