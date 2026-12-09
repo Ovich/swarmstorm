@@ -1,7 +1,7 @@
 # Setup: first clone, new machine
 
 ```sh
-cd <skill-dir> && npm install && npm run build && node aiview.mjs init
+swarmstorm aiview init     # the help skill's setup says how it runs; fallback: node <skill-dir>/aiview.mjs init
 ```
 
 `init` creates the data home, adopts an index left behind by an older install, and
@@ -13,4 +13,4 @@ The built UI (`dist/`) and the CLI bundle (`dist-cli/cli.mjs`)
 are versioned, so an installed copy never needs a build. Every verb prints the build
 command if a bundle is missing, and `open` and `serve` rebuild the UI themselves when
 only `dist/` is missing. Changing aiview's own source means `npm install && npm run
-build` in `<skill-dir>` and committing what it produces.
+build` in `<repo>/packages/aiview` and committing what it produces.

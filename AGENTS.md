@@ -15,12 +15,14 @@ sit beside it, situational ones under `references/`. `project/` holds what a pro
 has once and keeps, `verify/` its verification skill and the validation with the person, `workbench/` the pages worked on
 with the person during development and the project skills that feed them; the loop's phases group the rest,
 `architecture/`, `ui/`, `plan/`, `execute/`, `review/`; `help/` guides the person (how the collection works, in context; the next step at the moment it fits); `alignment/` brings the person and the agent to one understanding (interview, brainstorm, brainswarm, whiteboard-defense); `orchestrate/` and `swarm/` sit at the root;
-`companions/` holds the two tools, shipped as versioned bundles so an install never builds:
-aiview (`skills/companions/aiview/`), a CLI, the document server and the one UI, drawing the
-documents and the board; and swarm (`skills/companions/swarm-board/`, the board every plan
+`skills/` carries prompts and, during the transition, built outputs; `packages/` holds the code,
+npm workspaces published as the package `swarmstorm`, which the skills run through `npx`.
+`companions/` holds the skills of the two tools, whose code is
+aiview (`packages/aiview/`), a CLI, the document server and the one UI, drawing the
+documents and the board; and swarm (`packages/swarm-board/`, the board every plan
 runs on), a CLI, a board server and one link per member, with no page of its own. The board
 server alone opens swarm's store; each member's link carries its calls over one WebSocket to
-it. aiview reads the board only through `skills/companions/swarm-board/src/client/reader.ts`, a
+it. aiview reads the board only through `packages/swarm-board/src/client/reader.ts`, a
 client of that server, bundled into aiview's `dist-cli/`; never `board.ts` or SQL, and swarm
 never imports aiview. The plugin sees a group only through the `skills`
 list in `.claude-plugin/plugin.json`: the default scan reads one level under `skills/`,
@@ -41,11 +43,11 @@ file the person was looking for. Refresh the cache with
 
 1. **MUST reference another skill by its name alone, the `<name>` skill.** The harness resolves a skill by name wherever it is installed; a path, relative or absolute, breaks on the next layout and is paid for at every load. A file inside another skill is named as that skill's `references/<topic>.md` or `scripts/<name>`.
 
-2. **MUST keep in `SKILL.md` only what every use of the skill needs, and put what one situation needs in `references/<topic>.md`, named in `SKILL.md` at the point where the situation arises, with the condition to read it stated there.** Everything in `SKILL.md` is paid for at every load, and a condition written inside a reference is read only by an agent that has already opened it. `skills/companions/aiview/references/`, `skills/execute/execute-plan/references/`, `skills/ui/design-prototype/references/`.
+2. **MUST keep in `SKILL.md` only what every use of the skill needs, and put what one situation needs in `references/<topic>.md`, named in `SKILL.md` at the point where the situation arises, with the condition to read it stated there.** Everything in `SKILL.md` is paid for at every load, and a condition written inside a reference is read only by an agent that has already opened it. `skills/companions/aiview/references/`, `skills/plan/write-plan/references/`, `skills/ui/design-prototype/references/`.
 
 3. **MUST write a description as the trigger and nothing else: what activates the skill, what it produces, what it excludes.** Method, mechanics and instructions to a loaded agent belong in the body, and the body carries no "when to use" section of its own. The router reads only the description; the agent reads the body only after.
 
-4. **MUST give a protocol one owner and have every other skill point at it, never restate it.** Two copies drift, and the reader has to work out which lies. The tracker is `skills/execute/execute-plan/references/tracker.md`; diagram discipline is `skills/architecture/write-diagrams/`; a sketch (a page made to align on one question) is `skills/alignment/sketch/`; the interview is `skills/alignment/interview/`; the index contract is `skills/companions/aiview/`; the board protocol is `skills/companions/swarm-board/`; the run protocols (build-verify, idea-to-outcome, brainstorm, debate, council, red-team, editorial), the run's proposal built on the closest protocol, with its loop, the handoff to an orchestrator (Claude Code, Codex, Cursor), the charter, dispatch, briefs, roles, watching and the findings table are `skills/orchestrate/`; a long-horizon document (its elements, statuses and resume) is `skills/execute/long-horizon/`; offering the next skill to a person at the moment it fits is `skills/help/next-step/`; explaining the collection to the person, in context, its setup and its tour, is `skills/help/help/`.
+4. **MUST give a protocol one owner and have every other skill point at it, never restate it.** Two copies drift, and the reader has to work out which lies. The tracker is `skills/plan/write-plan/references/tracker.md`; diagram discipline is `skills/architecture/write-diagrams/`; a sketch (a page made to align on one question) is `skills/alignment/sketch/`; the interview is `skills/alignment/interview/`; the index contract is `skills/companions/aiview/`; the board protocol is `skills/companions/swarm-board/`; the run protocols (build-verify, idea-to-outcome, brainstorm, debate, council, red-team, editorial), the run's proposal built on the closest protocol, with its loop, the handoff to an orchestrator (Claude Code, Codex, Cursor), the charter, dispatch, briefs, roles, watching and the findings table are `skills/orchestrate/`; a long-horizon document (its elements, statuses and resume) is `skills/execute/long-horizon/`; offering the next skill to a person at the moment it fits is `skills/help/next-step/`; explaining the collection to the person, in context, its setup and its tour, is `skills/help/help/`.
 
 8. **MUST write a skill, its examples included, only in terms every project has, never a file, module or name from the project the change came from.** A skill loads in every project; a foreign name reads as a fact about the current codebase, and the agent looks for it. Abstract the case to the rule it taught, and the counterweight it needed.
 
@@ -59,21 +61,23 @@ file the person was looking for. Refresh the cache with
 
 ## aiview
 
-5. **MUST bundle a new runtime dependency into `dist-cli/` through `skills/companions/aiview/build.mjs`, never require `node_modules` at runtime.** An installed plugin has no `node_modules`; a bare import fails only for users. `parse5` and `mermaid` are bundled this way, the checker as its own bundle.
+5. **MUST bundle a new runtime dependency into `dist-cli/` through `packages/aiview/build.mjs`, never require `node_modules` at runtime.** An installed bundle has no `node_modules`; a bare import fails only for users. `parse5` and `mermaid` are bundled this way, the checker as its own bundle.
 
-6. **MUST bump `version` to the same value in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, rebuild, and commit `dist/` and `dist-cli/` before pushing `main`.** Without the bump no existing user receives the change, and without the build they receive the old viewer. The sequence is `RELEASING.md`.
+6. **MUST bump `version` to the same value in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the package `swarmstorm`, rebuild, and commit `dist/` and `dist-cli/` before pushing `main`.** Without the bump no existing user receives the change, and without the build they receive the old viewer. The sequence is `RELEASING.md`.
 
-15. **MUST take a helper aiview shares with swarm-board (process spawn, liveness, git, paths, the data home) from swarm-board's `src/host/`, bundled into `dist-cli/`, never a copy in aiview.** Copies drift: `isAlive` existed five times with two behaviours. aiview still reaches the board's data only through `client/reader.ts`.
+15. **MUST take a helper aiview shares with swarm-board (process spawn, liveness, git, paths, the data home) from `packages/swarm-board/src/host/`, bundled into `dist-cli/`, never a copy in aiview.** Copies drift: `isAlive` existed five times with two behaviours. aiview still reaches the board's data only through `client/reader.ts`.
 
 ## swarm-board
 
-13. **MUST write a command or next-step line a member reads in the answer module (`skills/companions/swarm-board/src/cli/answer/`: wording in `wording.ts`, the choice in `rules.ts`), never in a verb or a board event.** Each verb writing its own lines is what repeated the phase three times and set verbs contradicting each other; fixed per verb, the fixes looped. The sites predating the rule are counted by `tests/answer-ratchet.test.ts`, whose baseline only falls.
+13. **MUST write a command or next-step line a member reads in the answer module (`packages/swarm-board/src/cli/answer/`: wording in `wording.ts`, the choice in `rules.ts`), never in a verb or a board event.** Each verb writing its own lines is what repeated the phase three times and set verbs contradicting each other; fixed per verb, the fixes looped. The sites predating the rule are counted by `packages/swarm-board/tests/answer-ratchet.test.ts`, whose baseline only falls.
 
-14. **MUST keep swarm-board's units in one layer order, bottom to top: `host/`, `contract/` and `store/`, `link/` and `packs/`, `board/`, `client/` and `server/`, `cli/`; a unit imports only units of a lower row, never one of its own row, and `host/` only `node:*`.** An upward import is a ring: one change lands in every unit at once. `tests/layers.test.ts` holds the ranks; the bench's `layers --full` reads 0 upward.
+14. **MUST keep swarm-board's units (`packages/swarm-board/src/`) in one layer order, bottom to top: `host/`, `contract/` and `store/`, `link/` and `packs/`, `board/`, `client/` and `server/`, `cli/`; a unit imports only units of a lower row, never one of its own row, and `host/` only `node:*`.** An upward import is a ring: one change lands in every unit at once. `packages/swarm-board/tests/layers.test.ts` holds the ranks; the bench's `layers --full` reads 0 upward.
 
 ## Code
 
-16. **MUST put the companions' product code under its feature's home, named in the product's words, as `.claude/skills/guide-product-map/SKILL.md` maps them (layer, then feature: `board/<feature>/`, `cli/verbs/<feature>/`, `app/board/<feature>/`); storage, transport, process and the answer wording stay in the map's horizontal folders; `node skills/guides/guide-screaming-architecture/scripts/check.mjs` exits 0 before a merge.** A verb's code spread over folders named for mechanism is found only by reading them all, and a code word that differs from the verb's reads as a second concept. A new verb, screen or concept is a row or alias of the map in the same change; the bench's `check` reports the checker's new violations.
+16. **MUST put the companions' product code under its feature's home, named in the product's words, as `.claude/skills/guide-product-map/SKILL.md` maps them (under `packages/<tool>/`, layer, then feature: `board/<feature>/`, `cli/verbs/<feature>/`, `app/board/<feature>/`); storage, transport, process and the answer wording stay in the map's horizontal folders; `node skills/guides/guide-screaming-architecture/scripts/check.mjs` exits 0 before a merge.** A verb's code spread over folders named for mechanism is found only by reading them all, and a code word that differs from the verb's reads as a second concept. A new verb, screen or concept is a row or alias of the map in the same change; the bench's `check` reports the checker's new violations.
+
+17. **MUST put executable code under `packages/`, published as the npm package `swarmstorm`, never as source under `skills/`; `skills/` carries only prompts and, during the transition, built outputs.** The plugin directory refuses code from an organization that is not Verified, and code inside a prompt bundle is released and reviewed as text. `scripts/directory-gate.mjs` fails the directory tree on any file that is not a prompt or an image.
 
 ## Documents
 

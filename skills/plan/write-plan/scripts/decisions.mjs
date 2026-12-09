@@ -1,36 +1,44 @@
 #!/usr/bin/env node
-// The decision ids of a project's plans and boards, judged against each other and against
-// every citation of them: two documents of one kind sharing a topic, an id defined twice, a
-// citation that resolves to no row. It reports; it renumbers and rewrites nothing.
-//
-//   node decisions.mjs <docs-dir>... [--code <dir>]... [--json]
-//
-// Inside its document a decision is `D3`. Outside it, `<topic>#D3` is a plan's decision and
-// `<topic>.board#D3` a board's, the topic being the slug of `YYYY-MM-DD-<topic>.<kind>.md`.
-// A document from a project's older global series carries `> **Decision ids**: legacy series`,
-// and a bare `D96` cited from code resolves against those documents only.
-//
-// Exit 1 on any finding, 2 on a usage error.
+
+// decisions/decisions.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, join as join2, relative, resolve as resolve2 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+
+// help.mjs
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  if (!asked || !isProgram(moduleUrl)) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
 
-const DOCUMENT = /^\d{4}-\d{2}-\d{2}-(.+)\.(plan|brainstorm|slice)\.md$/;
-const ROW = /^\|\s*(D\d+)\s*\|/;
-const LEGACY = /^>\s*\*\*Decision ids\*\*:\s*legacy series\b/m;
-const QUALIFIED = /(?:(?<=\\[a-z])|(?<![\w.\\-]))([a-z0-9]+(?:-[a-z0-9]+)*)(\.board)?#(D\d+)\b/g; // after `\n` too
-const BARE = /(?<![\w#.-])(D\d+)\b/g;
-const SKIPPED = new Set([".git", "node_modules", "dist", "dist-cli"]);
-
-/** Every plan, board and slice document directly in the given folders, with the ids its decisions table defines. */
-export function readDocuments(dirs) {
+// decisions/decisions.mjs
+answerHelp(
+  "usage: swarmstorm decisions <docs-dir>... [--code <dir>]... [--json]\nThe decision ids of a project's plans and boards, judged against each other and against every citation of them.\nExit 1 on any finding, 2 on a usage error.",
+  import.meta.url
+);
+var DOCUMENT = /^\d{4}-\d{2}-\d{2}-(.+)\.(plan|brainstorm|slice)\.md$/;
+var ROW = /^\|\s*(D\d+)\s*\|/;
+var LEGACY = /^>\s*\*\*Decision ids\*\*:\s*legacy series\b/m;
+var QUALIFIED = /(?:(?<=\\[a-z])|(?<![\w.\\-]))([a-z0-9]+(?:-[a-z0-9]+)*)(\.board)?#(D\d+)\b/g;
+var BARE = /(?<![\w#.-])(D\d+)\b/g;
+var SKIPPED = /* @__PURE__ */ new Set([".git", "node_modules", "dist", "dist-cli"]);
+function readDocuments(dirs) {
   const documents = [];
   for (const dir of dirs) {
     for (const name of readdirSync(dir).sort()) {
       const m = name.match(DOCUMENT);
       if (!m) continue;
-      const file = join(dir, name);
+      const file = join2(dir, name);
       const text = readFileSync(file, "utf8");
       const ids = [];
       let fence = false;
@@ -44,19 +52,19 @@ export function readDocuments(dirs) {
   }
   return documents;
 }
-
-/** The citations in the documents (qualified only, outside code spans and fences) and in the code (qualified and bare). */
-export function readCitations(dirs, { code = [] } = {}) {
+function readCitations(dirs, { code = [] } = {}) {
   const citations = [];
   for (const dir of dirs) {
     for (const name of readdirSync(dir).sort()) {
       if (!name.endsWith(".md")) continue;
-      const file = join(dir, name);
+      const file = join2(dir, name);
       let fence = false;
       readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
-        if (/^\s*(```|~~~)/.test(line)) { fence = !fence; return; }
+        if (/^\s*(```|~~~)/.test(line)) {
+          fence = !fence;
+          return;
+        }
         if (fence) return;
-        // a citation shown in code is an example of the form, not a reference
         for (const c of qualified(line.replace(/`[^`]*`/g, ""))) citations.push({ file, line: i + 1, ...c });
       });
     }
@@ -71,41 +79,35 @@ export function readCitations(dirs, { code = [] } = {}) {
   }
   return citations;
 }
-
-/** The findings: `topic`, `duplicate` and `dangling`, each with the file and line it stands on. */
-export function judge(documents, citations) {
+function judge(documents, citations) {
   const findings = [];
-  const judged = documents.filter((d) => d.kind !== "slice"); // a slice's short ids are its plan's
-
-  const byTopic = new Map();
+  const judged = documents.filter((d) => d.kind !== "slice");
+  const byTopic = /* @__PURE__ */ new Map();
   for (const d of judged) {
     const key = `${d.kind}:${d.topic}`;
-    byTopic.set(key, [...(byTopic.get(key) ?? []), d]);
+    byTopic.set(key, [...byTopic.get(key) ?? [], d]);
   }
   for (const [key, ds] of byTopic) {
     if (ds.length < 2) continue;
     findings.push({ rule: "topic", file: ds[1].file, line: 1, text: `topic ${key.split(":")[1]} is used by ${ds.length} ${ds[0].kind} documents: ${ds.map((d) => basename(d.file)).join(", ")}` });
   }
-
   for (const d of judged) {
-    const seen = new Map();
+    const seen = /* @__PURE__ */ new Map();
     for (const { id, line } of d.ids) {
       if (seen.has(id)) findings.push({ rule: "duplicate", file: d.file, line, text: `${id} is defined twice in this document (first at line ${seen.get(id)})` });
       else seen.set(id, line);
     }
   }
-
   const legacy = judged.filter((d) => d.legacy);
-  const legacyIds = new Map();
+  const legacyIds = /* @__PURE__ */ new Map();
   for (const d of legacy) {
-    for (const id of new Set(d.ids.map((x) => x.id))) legacyIds.set(id, [...(legacyIds.get(id) ?? []), d]);
+    for (const id of new Set(d.ids.map((x) => x.id))) legacyIds.set(id, [...legacyIds.get(id) ?? [], d]);
   }
   for (const [id, ds] of legacyIds) {
     if (ds.length < 2) continue;
     const at = ds[1].ids.find((x) => x.id === id).line;
     findings.push({ rule: "duplicate", file: ds[1].file, line: at, text: `${id} of the legacy series is defined in ${ds.length} documents: ${ds.map((d) => basename(d.file)).join(", ")}` });
   }
-
   for (const c of citations) {
     if (c.bare) {
       if (legacy.length && !legacyIds.has(c.id)) findings.push({ rule: "dangling", file: c.file, line: c.line, text: `${c.id} is in no document of the legacy series` });
@@ -119,41 +121,37 @@ export function judge(documents, citations) {
   }
   return findings;
 }
-
 function qualified(line) {
   return [...line.matchAll(QUALIFIED)].map((m) => ({ topic: m[1], board: Boolean(m[2]), id: m[3], bare: false }));
 }
-
-/** The tracked text files of a tree when it is a git repository, otherwise every file outside the skipped folders. */
 function codeFiles(dir) {
   try {
     const out = execFileSync("git", ["grep", "-I", "-l", "-E", "D[0-9]", "--", "."], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return out.split("\n").filter(Boolean).map((f) => join(dir, f));
+    return out.split("\n").filter(Boolean).map((f) => join2(dir, f));
   } catch (e) {
-    if (e.status === 1 && e.stdout === "") return []; // a repository with no match
+    if (e.status === 1 && e.stdout === "") return [];
   }
   const files = [];
   const walk = (d) => {
     for (const name of readdirSync(d)) {
       if (SKIPPED.has(name)) continue;
-      const f = join(d, name);
+      const f = join2(d, name);
       const st = statSync(f);
       if (st.isDirectory()) walk(f);
-      else if (st.size < 1_000_000 && !readFileSync(f).includes(0)) files.push(f);
+      else if (st.size < 1e6 && !readFileSync(f).includes(0)) files.push(f);
     }
   };
   walk(dir);
   return files;
 }
-
 function main(argv) {
   const json = argv.includes("--json");
   const code = [];
   const docs = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--json") continue;
-    if (argv[i] === "--code") code.push(resolve(argv[++i] ?? ""));
-    else docs.push(resolve(argv[i]));
+    if (argv[i] === "--code") code.push(resolve2(argv[++i] ?? ""));
+    else docs.push(resolve2(argv[i]));
   }
   const missing = [...docs, ...code].filter((d) => !existsSync(d) || !statSync(d).isDirectory());
   if (!docs.length || missing.length) {
@@ -174,5 +172,9 @@ function main(argv) {
   }
   return findings.length ? 1 : 0;
 }
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && resolve2(process.argv[1]) === fileURLToPath2(import.meta.url)) process.exit(main(process.argv.slice(2)));
+export {
+  judge,
+  readCitations,
+  readDocuments
+};

@@ -12,8 +12,10 @@ description: "Use when a JavaScript or TypeScript project's dependencies must be
 Translate the ask into options, then run it once:
 
 ```sh
-node <skill-dir>/scripts/graph.mjs --root <the package's folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] --title "<title>" --out <path>
+swarmstorm dependency-graph --root <the package's folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] --title "<title>" --out <path>
 ```
+
+`swarmstorm` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/graph.mjs`).
 
 - **What a module depends on**: `--from` that module or folder.
 - **Who depends on it**: `--to` it.
@@ -26,6 +28,6 @@ The root is the folder holding the package's `tsconfig.json` (its `extends` reso
 
 ## The document
 
-**Through the `aiview` skill**: kind `report` from `YYYY-MM-DD-<subject>.dependency-graph.report.md`, tags `dependency-graph` and the module, group the piece of work it serves. The script writes it at the path `aiview path` gives, with the commit, the counts and the command that makes it again. Open it and tell the person the URL. A graph over about a hundred nodes is folded with `--level` or narrowed before it is shown.
+**Through the `aiview` skill**: kind `report` from `YYYY-MM-DD-<subject>.dependency-graph.report.md`, tags `dependency-graph` and the module, group the piece of work it serves. The script writes it at the path `swarmstorm aiview path` gives, with the commit, the counts and the command that makes it again. Open it and tell the person the URL. A graph over about a hundred nodes is folded with `--level` or narrowed before it is shown.
 
 **What the graph shows is said under it, in a few lines**: the cycles, a dependency against the project's stated boundaries (its conventions file), a module far more depended on than the rest. Nothing beyond what the edges show.

@@ -22,19 +22,31 @@ const onlyBundles = process.argv.includes("--dist");
 
 // swarm-board first: aiview's CLI bundles swarm-board's client/reader.ts.
 const companions = [
-  { dir: "skills/companions/swarm-board", bundlePaths: ["skills/companions/swarm-board/dist-cli"] },
+  { dir: "packages/swarm-board", bundlePaths: ["skills/companions/swarm-board/dist-cli"] },
   {
-    dir: "skills/companions/aiview",
+    dir: "packages/aiview",
     bundlePaths: ["skills/companions/aiview/dist", "skills/companions/aiview/dist-cli"],
     extraTestScripts: ["test:app"],
   },
-];
-
-// The skill scripts' own tests, as RELEASING.md lists them.
-const skillScriptTests = [
-  "skills/plan/write-plan/scripts/decisions.test.mjs",
-  "skills/review/pr-review/scripts/scope.test.mjs",
-  "skills/project/write-conventions/scripts/rules.test.mjs",
+  {
+    // the loose skill scripts, written back bundled to their old paths under skills/
+    dir: "packages/tools",
+    bundlePaths: [
+      "skills/architecture/dependency-graph/scripts",
+      "skills/architecture/simplify/scripts",
+      "skills/execute/long-horizon/scripts",
+      "skills/guides/guide-screaming-architecture/scripts",
+      "skills/orchestrate/scripts",
+      "skills/plan/write-plan/scripts",
+      "skills/project/write-conventions/scripts",
+      "skills/review/pr-review/scripts",
+      "skills/review/recurring-review-findings/scripts",
+      "skills/verify/verification-skill-create/scripts",
+      "skills/workbench/create-workbench/scripts",
+      "skills/workbench/create-workbench/assets",
+    ],
+    checkScripts: ["test"],
+  },
 ];
 
 const manifestVersionReaders = [
@@ -56,12 +68,13 @@ function runSucceeds(command, args, { cwd = ".", env = process.env } = {}) {
 }
 
 function buildFailures() {
+  // one lock for both companions, the npm workspaces at the root
+  console.log("\n== npm ci");
+  if (!runSucceeds("npm", ["ci"])) return ["npm ci failed at the repository root; fix it, then: npm ci"];
   for (const { dir } of companions) {
-    for (const step of [["ci"], ["run", "build"]]) {
-      console.log(`\n== ${dir}: npm ${step.join(" ")}`);
-      if (!runSucceeds("npm", step, { cwd: dir })) {
-        return [`${dir}: npm ${step.join(" ")} failed; fix it, then: cd ${dir} && npm ci && npm run build`];
-      }
+    console.log(`\n== ${dir}: npm run build`);
+    if (!runSucceeds("npm", ["run", "build"], { cwd: dir })) {
+      return [`${dir}: npm run build failed; fix it, then: npm ci && cd ${dir} && npm run build`];
     }
   }
   return [];
@@ -80,7 +93,7 @@ function staleBundleFailures() {
     .map((entry) => {
       const file = entry.slice(3);
       const companion = companions.find((c) => c.bundlePaths.some((p) => file.startsWith(`${p}/`)));
-      return `${file}: differs from what the source builds; rebuild and commit it: cd ${companion.dir} && npm ci && npm run build`;
+      return `${file}: differs from what the source builds; rebuild and commit it: npm ci && cd ${companion.dir} && npm run build`;
     });
 }
 
@@ -110,18 +123,12 @@ function testFailures() {
   const env = { ...process.env, SWARMSTORM_HOME: scratchHome };
   const failures = [];
   try {
-    for (const { dir, extraTestScripts = [] } of companions) {
-      for (const script of ["test", "typecheck", ...extraTestScripts]) {
+    for (const { dir, extraTestScripts = [], checkScripts = ["test", "typecheck"] } of companions) {
+      for (const script of [...checkScripts, ...extraTestScripts]) {
         console.log(`\n== ${dir}: npm run ${script}`);
         if (!runSucceeds("npm", ["run", script], { cwd: dir, env })) {
           failures.push(`${dir}: npm run ${script} failed; rerun it there: cd ${dir} && npm run ${script}`);
         }
-      }
-    }
-    for (const testFile of skillScriptTests) {
-      console.log(`\n== node --test ${testFile}`);
-      if (!runSucceeds(process.execPath, ["--test", testFile], { env })) {
-        failures.push(`${testFile}: node --test failed; rerun it: node --test "${testFile}"`);
       }
     }
   } finally {

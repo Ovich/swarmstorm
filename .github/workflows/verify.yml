@@ -53,40 +53,40 @@ jobs:
           echo "SWARM_START_TIMEOUT_MS=30000" >> "$GITHUB_ENV"
           echo "SWARM_TEST_WAKE_BOUND_MS=1000" >> "$GITHUB_ENV"
 
-      - name: swarm-board — install and build
-        working-directory: skills/companions/swarm-board
-        run: npm ci && npm run build
-      - name: aiview — install and build
-        working-directory: skills/companions/aiview
-        run: npm ci && npm run build
+      - name: install (npm workspaces, one lock at the root)
+        run: npm ci
+      - name: swarm-board — build
+        working-directory: packages/swarm-board
+        run: npm run build
+      - name: aiview — build
+        working-directory: packages/aiview
+        run: npm run build
 
       - name: swarm-board — tests
         timeout-minutes: 25
-        working-directory: skills/companions/swarm-board
+        working-directory: packages/swarm-board
         run: npm test
       - name: swarm-board — typecheck
         timeout-minutes: 5
-        working-directory: skills/companions/swarm-board
+        working-directory: packages/swarm-board
         run: npm run typecheck
       - name: aiview — tests
         timeout-minutes: 15
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm test
       - name: aiview — typecheck
         timeout-minutes: 5
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm run typecheck
       - name: aiview — app tests
         timeout-minutes: 10
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm run test:app
 
       - name: skill scripts — tests
         timeout-minutes: 5
-        run: |
-          node --test skills/plan/write-plan/scripts/decisions.test.mjs
-          node --test skills/review/pr-review/scripts/scope.test.mjs
-          node --test skills/project/write-conventions/scripts/rules.test.mjs
+        working-directory: packages/tools
+        run: npm test
 
   bundles:
     strategy:

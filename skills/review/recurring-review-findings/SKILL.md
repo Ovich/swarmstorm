@@ -9,7 +9,7 @@ description: "Use when the same remark keeps being made in a repository's pull r
 
 ## Read the history
 
-1. **Run `scripts/comments.mjs <owner/repo>`** for the thread openers: every review comment by a person, bots excluded, replies excluded, with its pull request, path, date and body. `--since <ISO>` after an earlier run, `--json` to parse.
+1. **Run `swarmstorm comments <owner/repo>`** (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/comments.mjs`) for the thread openers: every review comment by a person, bots excluded, replies excluded, with its pull request, path, date and body. `--since <ISO>` after an earlier run, `--json` to parse.
 2. **The person's own words are the signal.** A bot's comment counts as a second source, never as the finding. A reply that says "done" and cites a commit is the evidence of what the fix was: read it for the shape the person accepted.
 3. **Read the reports of `pr-review`** in aiview (`list --kind report`) for the findings the agent raised itself, and the conventions file for the rules that already exist: a finding a rule already covers is a finding about the rule, its wording, its cost line, or its enforcement.
 

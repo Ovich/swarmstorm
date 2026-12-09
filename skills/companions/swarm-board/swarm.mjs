@@ -11,7 +11,9 @@ process.env.SWARM_ROOT ??= here;
 
 const bundle = path.join(here, "dist-cli", "cli.mjs");
 if (!existsSync(bundle)) {
-  console.error(`swarm: not built. Run: npm install && npm run build  (in ${here})`);
+  // the source is the npm workspace package swarm-board at the repository root
+  const source = path.resolve(here, "..", "..", "..", "packages", "swarm-board");
+  console.error(`swarm: not built. Run: npm install && npm run build  (in ${source})`);
   process.exit(1);
 }
 await import(pathToFileURL(bundle).href);

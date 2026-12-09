@@ -29,8 +29,8 @@ no exception.
 
 ## Read the context first
 
-- **What is running**: the skill loaded in this session; a run on the board (`swarm status`, its
-  phase, its members, what waits on the person); the document being worked on (`aiview status`).
+- **What is running**: the skill loaded in this session; a run on the board (`swarmstorm swarm status`, its
+  phase, its members, what waits on the person); the document being worked on (`swarmstorm aiview status`).
 - **What they just met**: a verb's answer, a phase message, a findings table, a board event, a
   document's kind, a term (seat, phase, task, protocol, verifier, the data home).
 
@@ -45,6 +45,19 @@ no exception.
   when the question is about how pieces connect.
 - **Then hand back**: the work continues where it was. A skill the explanation points to is
   offered as the `next-step` skill offers, never run unasked.
+
+## Setup: the tools
+
+**The collection's tools (aiview, the swarm board, the skills' scripts) are the npm package
+`swarmstorm`, run with Node 22.5 or later as one pinned command:**
+
+```sh
+npx -y swarmstorm@2.4.74 <tool> …    # <tool>: aiview, swarm, or a skill's script
+```
+
+The version is the plugin's own; the release rewrites it here, and every other skill writes
+`swarmstorm <tool> …` meaning this command. Nothing is installed globally. While the plugin
+still ships its bundles, `node <skill-dir>/<tool>.mjs` from the tool's own skill is the fallback.
 
 ## When the question is broad
 
