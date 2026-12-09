@@ -46,6 +46,19 @@ no exception.
 - **Then hand back**: the work continues where it was. A skill the explanation points to is
   offered as the `next-step` skill offers, never run unasked.
 
+## Setup: the tools
+
+**The collection's tools (aiview, the swarm board, the skills' scripts) are the npm package
+`swarmstorm`, run with Node 22.5 or later as one pinned command:**
+
+```sh
+npx -y swarmstorm@2.4.74 <tool> …    # <tool>: aiview, swarm, or a skill's script
+```
+
+The version is the plugin's own; the release rewrites it here, and every other skill writes
+`swarmstorm <tool> …` meaning this command. Nothing is installed globally. While the plugin
+still ships its bundles, `node <skill-dir>/<tool>.mjs` from the tool's own skill is the fallback.
+
 ## When the question is broad
 
 "What can it do", "how do I start": one screen, each line a kind of help with an example drawn

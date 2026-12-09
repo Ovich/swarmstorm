@@ -5,7 +5,7 @@ description: "Use whenever a document is produced for the user to read and react
 
 # aiview: the contract
 
-**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `<skill-dir>/aiview.mjs`, `<skill-dir>` being this skill's directory as the harness states it; Node 22.5 or later. **`$A --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
+**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `swarmstorm aiview`, run as the `help` skill's setup says (one pinned `npx` command); while the plugin ships its bundle, `node <skill-dir>/aiview.mjs` is the fallback, `<skill-dir>` being this skill's directory as the harness states it. **`$A --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
 
 ## The checkout and the data home
 
@@ -22,7 +22,7 @@ description: "Use whenever a document is produced for the user to read and react
 **Ask the tool for the path**: a hand-built one is wrong on the next OS, the next machine, or in PowerShell.
 
 ```sh
-A="node <skill-dir>/aiview.mjs"
+A="swarmstorm aiview"      # as the help skill's setup runs it; fallback: node <skill-dir>/aiview.mjs
 $A status --json          # cwdProject: the project this working directory belongs to
 F=$($A path 2026-08-24-topic.brainstorm.md)   # the absolute path, joined for this OS; --project <slug> for another
 # write the document at $F

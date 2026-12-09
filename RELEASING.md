@@ -27,7 +27,10 @@ Codex caches the same way, under `~/.codex/plugins/cache/swarmstorm/swarmstorm/<
 from the version in `.codex-plugin/plugin.json`. Cursor runs the clone as it is; its
 manifest carries the version for its marketplace.
 
-Bump `version` in all four manifests, to the same value, on every release. Not on every
+Bump `version` in all four manifests, to the same value, on every release. The npm package
+`swarmstorm` (`package.json` at the root) carries the same version, and the `help` skill's
+pinned `npx -y swarmstorm@<version>` line with it: the skills run the tools at exactly the
+plugin's version, so a package behind the plugin is a command that fails. Not on every
 commit — on every release.
 
 The three `plugin.json` files list the same skills, each in its harness's terms. Claude
@@ -42,9 +45,11 @@ major and the minor move only on the person's word.
 
 ## The build output is versioned on purpose
 
-`skills/companions/aiview/dist/` (the UI, ~5 MB, the collection's one page, documents and
+The code lives in `packages/` (npm workspaces, one lock at the root: `npm ci` there installs
+every package). `npm run build -w packages/aiview` and `npm run build -w packages/swarm-board`
+produce `skills/companions/aiview/dist/` (the UI, ~5 MB, the collection's one page, documents and
 the swarm board) and `skills/companions/aiview/dist-cli/cli.mjs` (the CLI and the one server,
-swarm's BoardReader bundled in, by esbuild with no runtime dependencies) are committed.
+swarm's BoardReader bundled in, by esbuild with no runtime dependencies); both are committed.
 
 They have to be. An update installs into a *new, empty* cache directory; nothing carries
 over from the previous version. Anything not in git is therefore rebuilt by every user
@@ -58,11 +63,13 @@ the old viewer.** Run the build before tagging, every time, and commit what it p
 ## The sequence
 
 ```bash
-# bump "version" to the SAME value in all four:
+# bump "version" to the SAME value in all four, and in the package swarmstorm:
 #   .claude-plugin/plugin.json
 #   .claude-plugin/marketplace.json
 #   .codex-plugin/plugin.json
 #   .cursor-plugin/plugin.json
+#   package.json (and the help skill's pinned npx line)
+npm ci                                          # the one root lock, every package
 node scripts/release-check.mjs                  # builds both companions from their locks, then: committed bundles
                                                 # match the build, the four versions agree, every test passes
 git add -A && git commit -m "release: v<version>"
@@ -70,6 +77,10 @@ node scripts/release-check.mjs                  # again, if the first run named 
 claude plugin validate .                        # manifests, skills, commands
 git push                                        # the tag is created for you
 ```
+
+**Then the person publishes the package**, after the release lands: `npm publish` of
+`swarmstorm` at the same version. The agent never publishes. Until it is published, the
+skills' pinned `npx` command finds no package, and they fall back to the bundles.
 
 The tag is not yours to make. `.github/workflows/tag-release.yml` watches the four
 manifests on `main`; when the version they agree on has no `swarmstorm--v<version>` tag,

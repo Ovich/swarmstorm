@@ -1,7 +1,7 @@
 # Setup: first clone, new machine
 
 ```sh
-cd <repo> && npm install && npm run build -w packages/aiview && node <skill-dir>/aiview.mjs init
+swarmstorm aiview init     # the help skill's setup says how it runs; fallback: node <skill-dir>/aiview.mjs init
 ```
 
 `init` creates the data home, adopts an index left behind by an older install, and

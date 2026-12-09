@@ -13,8 +13,9 @@ work only as the orchestrator tells it, and nothing of aiview.
 
 ## The tool
 
-`S="node <skill-dir>/swarm.mjs"`, `<skill-dir>` being this skill's directory as the harness
-states it; Node 22.5 or later. **`$S --help` lists the core verbs with their flags, `$S --help
+`S="swarmstorm swarm"`, run as the `help` skill's setup says (one pinned `npx` command); while
+the plugin ships its bundle, `node <skill-dir>/swarm.mjs` is the fallback, `<skill-dir>` being
+this skill's directory as the harness states it. **`$S --help` lists the core verbs with their flags, `$S --help
 code` the verbs of a code run; every verb takes `--json`, preferred when parsing.** The store
 lives in the data home, never in a repository.
 

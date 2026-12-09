@@ -9,8 +9,10 @@ check that the code you installed is the code in this repository.
   plugin ships no hooks and no event handlers, and it never writes to your harness's settings.
 - **Two Node CLIs**, `swarm` (the board) and `aiview` (the document viewer). Each starts from a
   small launcher (`skills/companions/*/swarm.mjs`, `aiview.mjs`) that imports a bundle committed
-  to this repository (`dist-cli/`, plus aiview's viewer in `dist/`). Nothing is built or installed
-  when you install the plugin.
+  to this repository (`dist-cli/`, plus aiview's viewer in `dist/`), built from the source under
+  `packages/`. The same code is published as the npm package `swarmstorm`, which the skills run as
+  `npx -y swarmstorm@<plugin version>`; the bundles in `skills/` stay as the fallback during the
+  transition. Nothing is built when you install the plugin.
 - **A few skill scripts** (`skills/*/*/scripts/*.mjs`, one `.py`). An agent runs one when the
   skill it is following tells it to.
 
@@ -64,7 +66,7 @@ These stay in the board's store in your data home.
 Both servers write what a client needs to reach them into the data home (`~/swarmstorm_appdata`
 by default, or `$SWARMSTORM_HOME`).
 
-**aiview** (`skills/companions/aiview/src/server/guard.ts`) checks every request before any route
+**aiview** (`packages/aiview/src/server/guard.ts`) checks every request before any route
 runs:
 
 1. The `Host` header must be `localhost:<port>` or `127.0.0.1:<port>`, else 421. A DNS-rebound
@@ -82,7 +84,7 @@ A raw HTML document (`/api/raw/<id>`) is served with
 `Content-Security-Policy: sandbox allow-scripts allow-forms allow-modals allow-popups`. The page
 runs in an opaque origin of its own and cannot call aiview as the viewer.
 
-**The board** (`skills/companions/swarm-board/src/server/`):
+**The board** (`packages/swarm-board/src/server/`):
 
 - **A random secret.** Each start draws 24 random bytes, written to `swarm-server.json`. A
   connection whose first frame does not carry the secret is refused.

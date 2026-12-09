@@ -1,7 +1,7 @@
 # Setup
 
 **The board needs nothing installed beyond the plugin and Node**: a session with no run open
-pays nothing. A run starts two kinds of process, both `node <skill-dir>/swarm.mjs`:
+pays nothing. A run starts two kinds of process, both `swarmstorm swarm` (the `help` skill's setup; fallback `node <skill-dir>/swarm.mjs`):
 
 - **the board's server**, `serve`, one per data home, started detached by the first verb that
   finds none (or finds another version running); its errors land in `swarm-server.log` in the
@@ -23,10 +23,10 @@ or run in auto mode. **Show it to the person and let them add it; never write it
 (a settings change outlives the session and reaches every project):
 
 ```json
-{ "permissions": { "allow": ["Bash(node <skill-dir>/swarm.mjs:*)"] } }
+{ "permissions": { "allow": ["Bash(npx -y swarmstorm@<version> swarm:*)", "Bash(node <skill-dir>/swarm.mjs:*)"] } }
 ```
 
-It covers every verb, the link and the listener included. `<skill-dir>` holds the plugin's version, so the rule is rewritten after each plugin update.
+It covers every verb, the link and the listener included. `<version>` and `<skill-dir>` hold the plugin's version, so the rule is rewritten after each plugin update.
 
 ## Harnesses that notify on a background task's end
 

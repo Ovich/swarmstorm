@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copies into <out> the strict minimum the plugin runs from: the skills (without the tools'
-# source, tests and build files), their bundles, the Claude manifest and its icon, LICENSE, and a
+# Copies into <out> the strict minimum the plugin runs from: the skills' prompts and images (no
+# code, no build output), the Claude manifest and its icon, LICENSE, and a
 # short README of its own (the full one carries install commands the directory's scan flags).
 # The plugin directory's validation times out on the whole repository; it validates this.
 # Usage: scripts/directory-tree.sh <out>   (run from the repository root)
@@ -9,12 +9,14 @@ out=${1:?usage: directory-tree.sh <out>}
 mkdir -p "$out"
 git archive HEAD skills .claude-plugin/plugin.json .claude-plugin/icon.png LICENSE | tar -x -C "$out"
 cd "$out"
-for tool in skills/companions/*/; do
-  rm -rf "$tool"{src,app,tests,build.mjs,package-lock.json,vite.config.ts} "$tool"tsconfig*.json
-  # aiview finds its own folder by its package.json: kept, with only what names the tool
-  node -e 'const f=process.argv[1],p=JSON.parse(require("fs").readFileSync(f,"utf8"));require("fs").writeFileSync(f,JSON.stringify({name:p.name,private:p.private,type:p.type,engines:p.engines},null,2)+"\n")' "${tool}package.json"
-done
-find skills \( -name '*.test.*' -o -name '*.bench.ts' \) -delete
+# Only prompts and images ship (scripts/directory-gate.mjs holds the list): the tools are the npm
+# package `swarmstorm`, run through npx, never code inside the plugin.
+rm -rf skills/companions/*/dist skills/companions/*/dist-cli
+find . -type f -name package.json -delete
+find . -type f ! \( -iname '*.md' -o -iname '*.txt' -o -iname '*.json' -o -iname '*.yaml' -o -iname '*.yml' \
+  -o -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.ico' \
+  -o -name LICENSE -o -name README \) -delete
+find . -type d -empty -delete
 cat > README.md <<'EOF'
 # Swarmstorm
 
@@ -24,8 +26,10 @@ on your own subscription. The full guide is at https://github.com/Ovich/swarmsto
 
 ## What it runs, and what it sends
 
-- Two local tools, bundled: aiview (the documents and the board, in your browser) and the swarm
-  board. Their servers listen on 127.0.0.1 only. No telemetry, no account, no API key.
+- Two local tools, aiview (the documents and the board, in your browser) and the swarm board,
+  come from the npm package `swarmstorm`, run through `npx swarmstorm@<version>` at the plugin's
+  own version (Node 22.5 or later required); this plugin carries prompts only. Their servers listen on 127.0.0.1 only. No telemetry, no account,
+  no API key.
 - The board reads your agents' session transcripts under ~/.claude/projects to show their state;
   nothing read there leaves your machine.
 - aiview's page loads two libraries from cdn.jsdelivr.net, at pinned versions, when a document
