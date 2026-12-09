@@ -8,7 +8,8 @@
 //
 // Not checked yet: the `--json` fields a skill parses; the skills name them in prose, with no form a script reads.
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,6 +20,16 @@ if (!existsSync(join(repoRoot, "packages", "cli", "dist", "tools.json"))) {
   console.error("cli-surface-check: packages/cli is not built; run: npm run build -w packages/cli");
   process.exit(2);
 }
+// A build older than the probe would run each call for real (a `serve stop`, a `close`): refuse it, never run it.
+for (const bundle of ["swarm-board/dist-cli/cli.mjs", "aiview/dist-cli/cli.mjs"]) {
+  const file = join(repoRoot, "packages", "cli", "dist", bundle);
+  if (!existsSync(file) || !readFileSync(file, "utf8").includes("SWARMSTORM_SURFACE_PROBE")) {
+    console.error(`cli-surface-check: packages/cli/dist/${bundle} predates the surface probe; rebuild: npm run build -w packages/swarm-board -w packages/aiview -w packages/cli`);
+    process.exit(2);
+  }
+}
+// and even so, a scratch data home: a probe never reaches the person's board or documents
+const scratchHome = mkdtempSync(join(tmpdir(), "cli-surface-check-"));
 
 /** A call as a skill writes it: the tool, its verb (a companion's), its flags; quoted text and placeholders dropped. */
 function callOf(written) {
@@ -40,6 +51,9 @@ for (const file of readdirSync(join(repoRoot, "skills"), { recursive: true })) {
   readFileSync(join(repoRoot, path), "utf8").split("\n").forEach((line, i) => {
     for (const [, written] of line.matchAll(/\$T ([a-z][^`|;&#\n]*)/g)) {
       const { tool, verbs, flags } = callOf(written);
+      // a companion named alone, or asked only for its help, is the dispatcher itself: always known
+      // (aiview --help exits 1 by design, D23)
+      if (COMPANIONS.has(tool) && !verbs.length && flags.every((flag) => flag === "--help")) continue;
       const argv = [tool, ...verbs, ...flags].join(" ");
       if (!calls.has(argv)) calls.set(argv, `${path}:${i + 1}`);
     }
@@ -50,10 +64,11 @@ const refused = [];
 for (const [argv, at] of calls) {
   const r = spawnSync(process.execPath, [BIN, ...argv.split(" ")], {
     encoding: "utf8",
-    env: { ...process.env, SWARMSTORM_SURFACE_PROBE: "1" },
+    env: { ...process.env, SWARMSTORM_SURFACE_PROBE: "1", SWARMSTORM_HOME: scratchHome },
   });
   if (r.status !== 0) refused.push(`${at}: \`$T ${argv}\`: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
 }
+rmSync(scratchHome, { recursive: true, force: true });
 for (const line of refused) console.error(line);
 console.log(`cli-surface-check: ${calls.size} distinct call(s) the skills write, ${refused.length} the CLI does not know`);
 process.exit(refused.length ? 1 : 0);
