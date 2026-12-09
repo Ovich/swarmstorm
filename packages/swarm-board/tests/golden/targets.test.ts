@@ -114,6 +114,8 @@ test("S1 target: join shows the unread task posted before it", async () => {
       `#<seq> ${O}  <ts>`,
       "@w1 the task: build the thing",
       `your worktree: ${wt} (branch swarm/1-g/w1 from main, reused). Work there by absolute paths and git -C ${wt}, never cd into it; pass --as g/w1 on every call`,
+      // T20: the scene's Claude home is empty (fixtures/outside-harness.ts): the notice names where join looked
+      "the plugin's guides were not found (looked in <claude home>/plugins/marketplaces/swarmstorm/skills/guides): only the project's are listed; pass join --guides <the plugin's skills/guides folder> to name it",
       "posts are markdown, rendered on the board: steps as a list, options as a table, a task or a report in short headed parts, a flow or a structure as a mermaid block; more than one line goes through post --file <path>",
       "start your link now, in the background (your harness's background task): node <cli> link --run 1 --as g/w1",
       "start your listener now, in the background (your harness's background task): node <cli> wait --mentions --as g/w1",
