@@ -2,7 +2,7 @@
 
 [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FOvich%2Fswarmstorm%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](https://github.com/Ovich/swarmstorm/tags) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Run a swarm of coding agents in parallel. They settle shared files before the merge, and QA agents test the running app before you review.**
+**Run a swarm of coding agents in parallel. They settle shared files before the merge, and QA agents that didn't write the code prove the work is right in the running app, before you review.**
 
 ![The Swarmstorm board in aiview: a live run under its protocol, its build, verify and human phases, nine agents with their state, and the conversation where they coordinate](assets/board.png)
 
@@ -18,7 +18,8 @@ Swarmstorm is an open-source (MIT) set of agent skills for Claude Code, Codex an
 | **aiview** | a live page in your browser for everything the agents produce: the board, plans, prototypes, workbenches, diagrams, reports |
 | **Prototypes** | screens to approve before they're built, in your project's own look |
 | **Workbenches** | your own engineering tools, built as you go: the way you agreed to do a recurring piece of work, kept as a skill and a live page on your real data |
-| **The agents** | an orchestrator that runs each swarm and talks to you, workers that build, verifiers that test, and role seats that brainstorm, debate or write |
+| **The agents** | an orchestrator that runs each swarm and talks to you, workers that build, and role seats that brainstorm, debate or write |
+| **QA agents** | verifiers kept apart from the builders, so no agent checks its own work, prove the work is right in the running app: the screen matches its prototype, the API its contract, each feature its spec |
 | **The protocols** | ready-made ways to run a swarm: build and verify, idea to outcome, brainstorm, debate, editorial, or your own |
 | **28 skills** | the work around the code, from the interview and the plan to prototypes, reviews and conventions, listed under [Skills](#skills) |
 
@@ -37,7 +38,7 @@ Agents write faster than people can review, and when several of them work the sa
 
 ![The merge lock: one merge at a time, who holds it now, how long each waited and held it](assets/board-merge-lock.png)
 
-## Plans, prototypes and QA agents that test the running app
+## Plans and prototypes before the code
 
 **Almost right is not good enough.**
 
@@ -48,9 +49,21 @@ Agents are confident and fast, and they fill gaps with guesses. An ask that was 
 
 **Swarmstorm closes the gap at both ends.** Before the code, the agent works it out with you: an interview settles the open questions, a brainstorm keeps the reasoning, and a screen is designed first as a clickable prototype in your project's own look, so you approve what will be built instead of discovering it afterwards.
 
-**After the code, QA agents test every delivery.** A verifier is an agent that didn't write the code and judges what came back the way your users would: is it done as specified, is it usable, is it finished. You build it once for your project, from your app itself, and it's proven on a real feature before you rely on it. Your project can keep as many as it needs, one per focus: one walks the web UI in a browser, another drives the CLI, another checks the API or the mobile layout, each with the expertise its focus calls for.
+**After the code, QA agents prove the work is right.**
 
-They fit straight into the swarm's loop. The swarm works in phases: the builders build, then the verifiers walk the merged result in the running product, each on its own focus, and their findings are judged into one table, blockers first. Those findings become the next build's tasks, and the loop goes round again until the work is judged ready, with no blocker or major finding left. You see each pass on the board as it happens, and you can also walk a delivery yourself with a verifier at your side.
+## QA agents that prove the work is right
+
+**An agent never grades its own work.** The agent that built a change is never the one that judges it. A verifier is a separate QA agent that comes to the delivery fresh and judges it the way your users would: is it done as specified, is it usable, is it finished.
+
+**It tests the product, not the code.** Unit tests check that the code does what its author meant. A verifier checks that the product does what you asked. It starts the app and uses it: one walks the web UI in a browser, another drives the CLI, another calls the API or checks the mobile layout. Each has one focus and the expertise it calls for, and your project keeps as many as it needs.
+
+**It proves the work matches what was asked.** A verifier judges the work against what it was built from. A screen is compared with its approved prototype, one to one. An API is called as its contract documents it. A feature is walked against its requirements. What doesn't match comes back as a finding.
+
+**Built for your app, proven before you rely on it.** You create a verifier once, through a short interview: what it judges and through what, the experts it sees through, and a real feature to prove it on. It becomes a skill in your project, and it stays up to date as the app changes.
+
+**Its findings become the next tasks.** The swarm works in phases: the builders build, then the verifiers walk the merged result in the running product, each on its own focus. Their findings are judged into one table, blockers first, and become the next build's tasks. The loop goes round until the work is right, with no blocker or major finding left, or until the limit you set. Verification is work a person still does by hand after every change in most setups; handing it to agents is what makes the biggest difference to the quality of the outcome.
+
+**You keep the last word.** You see each pass on the board as it happens, and you can walk a delivery yourself with a verifier at your side: you judge, it checks, and what you want changed is changed at once.
 
 ## Clickable UI prototypes and a component library
 
@@ -143,7 +156,7 @@ The full run is available for reference: [the dossier](docs/readme-run/dossier.m
 
 ### Example: build-verify
 
-Workers build the code, then verifiers test the merged result in the running app and report what fails. Their findings become the next build's tasks, and the loop repeats. Verification is work a person still does in most setups, after every change. Handing it to agents is what makes the biggest difference to the accuracy and quality of the outcome.
+Workers build the code, then verifiers test the merged result in the running app and report what fails. Their findings become the next build's tasks, and the loop repeats.
 
 The loop repeats by design, so it needs a way to end: either a cap on the number of iterations, or a reachable stop goal. With 3 workers and 1 verifier it stays low cost, depending on the model and effort you choose for each.
 
