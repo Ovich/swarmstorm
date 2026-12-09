@@ -121,6 +121,9 @@ this shape to your settings:
 { "permissions": { "allow": ["Bash(node <plugin dir>/skills/companions/swarm-board/swarm.mjs:*)"] } }
 ```
 
+This names the bundle in `skills/`, until the bundles stop shipping; the skills' own form is
+`npx -y swarmstorm@<version> swarm`.
+
 It lets the agent run the board CLI, `swarm.mjs`, with any arguments, and nothing else. Those
 verbs read and write the board, create and remove the board's worktrees under the repository's git
 dir, and start the board server and a member's link. The plugin never writes this rule, or any
@@ -148,7 +151,7 @@ gh attestation verify skills/companions/aiview/dist-cli/cli.mjs --repo Ovich/swa
 
 The attested files are `skills/companions/swarm-board/dist-cli/cli.mjs`,
 `skills/companions/aiview/dist-cli/cli.mjs`
-and everything under `skills/companions/aiview/dist/`.
+and everything under `skills/companions/aiview/dist/`, until the bundles stop shipping.
 
 ## Nothing outside this repository
 

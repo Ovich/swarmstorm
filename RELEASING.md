@@ -28,8 +28,8 @@ from the version in `.codex-plugin/plugin.json`. Cursor runs the clone as it is;
 manifest carries the version for its marketplace.
 
 Bump `version` in all four manifests, to the same value, on every release. The npm package
-`swarmstorm` (`package.json` at the root) carries the same version, and the `help` skill's
-pinned `npx -y swarmstorm@<version>` line with it: the skills run the tools at exactly the
+`swarmstorm` (`packages/cli/package.json`) carries the same version, and the `help` skill's
+pinned `npx -y swarmstorm@<version>` line with it, both written by `scripts/sync-version.mjs`: the skills run the tools at exactly the
 plugin's version, so a package behind the plugin is a command that fails. Not on every
 commit — on every release.
 
@@ -63,24 +63,36 @@ the old viewer.** Run the build before tagging, every time, and commit what it p
 ## The sequence
 
 ```bash
-# bump "version" to the SAME value in all four, and in the package swarmstorm:
+# bump "version" to the SAME value in all four:
 #   .claude-plugin/plugin.json
 #   .claude-plugin/marketplace.json
 #   .codex-plugin/plugin.json
 #   .cursor-plugin/plugin.json
-#   package.json (and the help skill's pinned npx line)
+node scripts/sync-version.mjs                   # carries the version into the packages and the help skill's pinned npx line
 npm ci                                          # the one root lock, every package
-node scripts/release-check.mjs                  # builds both companions from their locks, then: committed bundles
-                                                # match the build, the four versions agree, every test passes
+node scripts/release-check.mjs                  # builds packages/* from the lock, then: committed bundles match
+                                                # the build, the versions agree, every package's tests pass
+                                                # (the skills' scripts are packages/tools, tested by its `test`)
 git add -A && git commit -m "release: v<version>"
 node scripts/release-check.mjs                  # again, if the first run named a bundle: it passes once committed
 claude plugin validate .                        # manifests, skills, commands
 git push                                        # the tag is created for you
 ```
 
-**Then the person publishes the package**, after the release lands: `npm publish` of
-`swarmstorm` at the same version. The agent never publishes. Until it is published, the
-skills' pinned `npx` command finds no package, and they fall back to the bundles.
+**The npm release follows the tag.** `.github/workflows/release.yml` runs on every `v*` tag:
+it packs `swarmstorm` and proves the tarball on every tag, and publishes it only when the
+repository variable `NPM_PUBLISH` is `on` and the person approves the run in the `npm`
+environment. The agent never publishes. Until a version is published, the skills' pinned
+`npx` command finds no package, and they fall back to the bundles.
+
+**The person's one-time setup**, before the first publish:
+
+1. Claim the package name with a first manual `npm publish` of `swarmstorm` from their own
+   npm account.
+2. On npmjs.com, add a trusted publisher to the package: GitHub Actions, repository
+   `Ovich/swarmstorm`, workflow `release.yml`, environment `npm`.
+3. On GitHub, create the environment `npm` with themselves as required reviewer.
+4. Set the repository variable `NPM_PUBLISH` to `on`.
 
 The tag is not yours to make. `.github/workflows/tag-release.yml` watches the four
 manifests on `main`; when the version they agree on has no `swarmstorm--v<version>` tag,

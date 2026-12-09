@@ -20,7 +20,7 @@ into `dist-cli/` at build; aiview never opens swarm's store and never writes the
 Node ≥ 22.5 (`node:sqlite`). One-time per machine, from the repository root (the source is `packages/aiview`):
 
 ```sh
-npm install && npm run build -w packages/aiview && node skills/companions/aiview/aiview.mjs init
+npm ci && npm run build -w packages/aiview && node skills/companions/aiview/aiview.mjs init   # from the repository root; one lock for every package
 ```
 
 `aiview.mjs` is the only entry point and its path never changes. If the build is
