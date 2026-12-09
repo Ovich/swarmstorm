@@ -12,7 +12,7 @@
 # failed for a reason since fixed. Manual runs tag whatever the checked-out ref
 # declares, so they are refused anywhere but main.
 
-name: tag release
+name: release
 
 on:
   push:
@@ -128,7 +128,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # trusted publishing
-    uses: ./.github/workflows/release.yml
+    uses: ./.github/workflows/npm-package.yml
     with:
       tag: ${{ needs.tag.outputs.tag }}
       publish: true

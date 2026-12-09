@@ -126,7 +126,7 @@ other setting.
 ## Verify the package
 
 The npm package `swarmstorm` is the code that runs. It is published from this repository's
-release workflow (`.github/workflows/release.yml`) through npm's trusted publishing, so every
+release workflows (`.github/workflows/tag-release.yml`, calling `npm-package.yml`) through npm's trusted publishing, so every
 version carries npm provenance linking it to the commit and workflow that built it:
 
 ```sh

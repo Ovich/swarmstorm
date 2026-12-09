@@ -9,7 +9,7 @@
 # Each test step has a timeout-minutes, and the companions' npm test a --test-timeout of 10 min (on Node 22
 # it bounds each test file, the log then naming the file and the tests it finished), so a hang fails.
 
-name: verify
+name: verify (tests)
 
 on:
   push:

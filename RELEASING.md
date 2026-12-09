@@ -77,7 +77,7 @@ git push                                        # the tag is created for you
 ```
 
 **The npm release follows the tag.** `.github/workflows/tag-release.yml`, once it has pushed a
-`swarmstorm--v<version>` tag, calls `.github/workflows/release.yml` (a tag pushed with
+`swarmstorm--v<version>` tag, calls `.github/workflows/npm-package.yml` (a tag pushed with
 `GITHUB_TOKEN` starts no workflow of its own): it packs `swarmstorm` and proves the tarball on
 every release, and publishes it only when the
 repository variable `NPM_PUBLISH` is `on` and the person approves the run in the `npm`
@@ -90,7 +90,7 @@ environment. The agent never publishes. 2.4.74 was published by hand by the pers
    npm account.
 2. On npmjs.com, add a trusted publisher to the package: GitHub Actions, repository
    `Ovich/swarmstorm`, workflow `tag-release.yml` (the calling workflow, which npm checks,
-   not `release.yml`), environment `npm`.
+   not `npm-package.yml`), environment `npm`.
 3. On GitHub, create the environment `npm` with themselves as required reviewer.
 4. Set the repository variable `NPM_PUBLISH` to `on`.
 

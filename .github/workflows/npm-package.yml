@@ -6,7 +6,7 @@
 #
 # Every action is pinned by commit sha; the comment names the release it is.
 
-name: release
+name: npm package (pack, prove, publish)
 
 on:
   workflow_call:
@@ -27,6 +27,7 @@ permissions:
 
 jobs:
   pack:
+    name: pack
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,7 +80,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [windows-latest, macos-latest, ubuntu-latest]
-    name: prove ${{ matrix.runner }}
+    name: prove (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     defaults:
@@ -122,6 +123,7 @@ jobs:
           done
 
   publish:
+    name: publish (waits for approval)
     needs: prove
     # npm's trusted publisher names tag-release.yml, environment npm: npm checks the calling workflow's
     # file, not this one's (RELEASING.md, one-time setup)

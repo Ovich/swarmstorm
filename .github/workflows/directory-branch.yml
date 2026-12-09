@@ -2,7 +2,7 @@
 # minimum (ci/directory-tree.sh), which the Claude plugin directory tracks. The
 # directory's validation times out on the whole repository, tests and source included.
 
-name: directory branch
+name: directory branch (rebuild)
 
 on:
   push:

@@ -5,7 +5,7 @@
 //   node ci/sync-version.mjs           # write .claude-plugin/plugin.json's version into packages/cli (and its
 //                                           # lock entry); a new major goes into the skills' pins only once
 //                                           # `npm view swarmstorm@<major>` answers
-//   node ci/sync-version.mjs --check   # write nothing; exit 1, one line per finding (release.yml, release-check):
+//   node ci/sync-version.mjs --check   # write nothing; exit 1, one line per finding (npm-package.yml, release-check):
 //                                           # packages/cli not at the plugin's version; an exact `swarmstorm@x.y.z`
 //                                           # in skills/ or agents/; a bare `swarmstorm <tool>` call; a pin whose
 //                                           # major is not the plugin's
