@@ -12,3 +12,12 @@ export type VerbUsage = { lines: (cli: Command) => readonly string[]; example?: 
 
 /** A POSIX shell word, double-quoted when it holds anything else than plain characters: a command runs as printed. */
 export const shellWord = (w: string): string => (/^[\w@%+=:,./-]+$/.test(w) ? w : `"${w.replace(/(["\\$`])/g, "\\$1")}"`);
+
+/** The version the CLI runs as, from the npm package's bins; a checkout has none. */
+export const cliVersion = (): string => process.env.SWARMSTORM_VERSION ?? "(a checkout)";
+
+/** How a printed command starts a companion: `npx -y swarmstorm@<its exact version> <companion>` when this CLI runs
+ *  from the npm package (its bins set SWARMSTORM_NPX), so the command reaches this same version; else node and the
+ *  launcher it runs from (a checkout, the tests). Never a path once installed from npm. */
+export const companionCommand = (companion: "swarm" | "aiview", launcher: string): Command =>
+  process.env.SWARMSTORM_NPX ? `${process.env.SWARMSTORM_NPX} ${companion}` : `node ${shellWord(launcher.split("\\").join("/"))}`;

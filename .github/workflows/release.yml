@@ -58,6 +58,8 @@ jobs:
           npm run build -w packages/aiview
           npm run build -w packages/tools
           npm run build -w packages/cli
+      - name: every call the skills write is one the built CLI knows
+        run: node scripts/cli-surface-check.mjs
       - name: pack
         run: |
           mkdir -p dist/npm

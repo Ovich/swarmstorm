@@ -89,6 +89,9 @@ const HIDDEN_VERB_USAGE = {
 export const VERB_USAGE = { ...CORE_VERB_USAGE, ...CODE_VERB_USAGE, ...HIDDEN_VERB_USAGE } satisfies Record<string, VerbUsage>;
 export type VerbName = keyof typeof VERB_USAGE;
 
+/** The verbs a caller is shown: the core help's, then the code pack's; the hidden ones never. */
+export const KNOWN_VERBS: readonly string[] = [...Object.keys(CORE_VERB_USAGE), ...Object.keys(CODE_VERB_USAGE)];
+
 /** The core verbs' help. */
 export const coreUsage = (cli: Command): string =>
   [

@@ -9,7 +9,7 @@ import { DATA_ROOT } from "../../../host/home.ts";
 import { connectBoard, connectDirectBoard } from "../../../client/remote.ts";
 import { boardHome, registerBoard } from "./aiview.ts";
 import { baseAt, worktreeHolding } from "../../../host/git.ts";
-import { CODE_WORDING, orchestratorsLines, shellWord, WORDING } from "../../answer/index.ts";
+import { CODE_WORDING, companionCommand, orchestratorsLines, shellWord, WORDING } from "../../answer/index.ts";
 import * as rules from "../../answer/rules.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
@@ -36,7 +36,7 @@ export async function openVerb(ctx: VerbContext): Promise<void> {
     fail(
       `open: no aiview project covers ${process.cwd()}, so the run's board would show nowhere. Declare it, then open again:
 ` +
-        `  ${WORDING.aiviewProjectAdd(HOME_OVERRIDE ? `SWARMSTORM_HOME=${shellWord(fwd(HOME_OVERRIDE))} ` : "", shellWord(fwd(home.launcher)), shellWord(fwd(process.cwd())))}`,
+        `  ${WORDING.aiviewProjectAdd(HOME_OVERRIDE ? `SWARMSTORM_HOME=${shellWord(fwd(HOME_OVERRIDE))} ` : "", companionCommand("aiview", home.launcher), shellWord(fwd(process.cwd())))}`,
     );
   const openRepo = repoOf(process.cwd());
   // board-split#D58: one open run per group on a project, said before anything opens

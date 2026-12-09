@@ -22,6 +22,17 @@ const declaredWireMajor = Number(/^export const WIRE_MAJOR = (\d+);$/m.exec(fs.r
 if (!Number.isInteger(declaredWireMajor)) throw new Error("build: no WIRE_MAJOR in src/contract/wire.ts");
 const { version: release } = JSON.parse(fs.readFileSync("../../.claude-plugin/plugin.json", "utf8"));
 
+/** Council condition 3: every `--flag` the CLI's source names, a superset of what it reads; a flag outside it is
+ *  answered as one this version does not know (args.ts). */
+function knownFlags() {
+  const flags = new Set();
+  for (const file of fs.readdirSync("src", { recursive: true })) {
+    if (!file.endsWith(".ts")) continue;
+    for (const [flag] of fs.readFileSync(path.join("src", file), "utf8").matchAll(/--[a-z][a-z0-9-]*/g)) flags.add(flag);
+  }
+  return [...flags].sort();
+}
+
 // CLI bundle. No runtime TS loader and no node_modules at runtime: swarm.mjs execs this output.
 // `--outfile <path>` writes it elsewhere (the test that runs the bundle alone).
 const at = process.argv.indexOf("--outfile");
@@ -35,6 +46,7 @@ await build({
   // ws is CommonJS: its require() of node builtins needs a real require in the ESM bundle (D18)
   banner: { js: 'import { createRequire as __swarmRequire } from "node:module"; const require = __swarmRequire(import.meta.url);' },
   plugins: [inlineMigrations],
+  define: { __SWARM_KNOWN_FLAGS__: JSON.stringify(knownFlags()) },
   sourcemap: false,
   logLevel: "info",
 });

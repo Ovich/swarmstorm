@@ -28,9 +28,11 @@ from the version in `.codex-plugin/plugin.json`. Cursor runs the clone as it is;
 manifest carries the version for its marketplace.
 
 Bump `version` in all four manifests, to the same value, on every release. The npm package
-`swarmstorm` (`packages/cli/package.json`) carries the same version, and the `help` skill's
-pinned `npx -y swarmstorm@<version>` line with it, both written by `scripts/sync-version.mjs`: the skills run the tools at exactly the
-plugin's version, so a package behind the plugin is a command that fails. Not on every
+`swarmstorm` (`packages/cli/package.json`) carries the same version, written by `scripts/sync-version.mjs`.
+The skills pin the major only (`T="npx -y swarmstorm@<major>"`), so a patch or minor reaches them through npm
+alone; a new major is written into them only once `npm view swarmstorm@<major>` answers. The CLI stays additive
+within a major: `scripts/cli-surface-check.mjs` (in release-check and the pack job) fails on any call a skill
+writes that the built CLI does not know, and `sync-version.mjs --check` on an exact pin or a bare `swarmstorm <tool>`. Not on every
 commit — on every release.
 
 The three `plugin.json` files list the same skills, each in its harness's terms. Claude
@@ -61,12 +63,13 @@ published.**
 #   .claude-plugin/marketplace.json
 #   .codex-plugin/plugin.json
 #   .cursor-plugin/plugin.json
-node scripts/sync-version.mjs                   # carries the version into the packages and the help skill's pinned npx line
+node scripts/sync-version.mjs                   # carries the version into packages/cli; a new major into the skills once on npm
 npm ci                                          # the one root lock, every package
                                                 # the bump changes what the packages build (the board's version.json):
                                                 # release-check below rebuilds them from it
 node scripts/release-check.mjs                  # builds packages/* from the lock, then: the versions agree,
-                                                # and every package's tests pass
+                                                # and every package's tests pass, the skills pin the major,
+                                                # and every call they write is one the built CLI knows
                                                 # (the skills' scripts are packages/tools, tested by its `test`)
 git add -A && git commit -m "release: v<version>"
 claude plugin validate .                        # manifests, skills, commands

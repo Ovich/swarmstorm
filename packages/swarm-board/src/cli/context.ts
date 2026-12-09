@@ -8,7 +8,7 @@ import { connectBoard, connectDirectBoard, linkVerbArgs, type BoardMember, type 
 import { DATA_ROOT } from "../host/home.ts";
 import { repoOf as placeRepoOf, worktreeOf } from "../host/place.ts";
 import { pausedMergingStep } from "./answer/code.ts";
-import { answer, CODE_WORDING, ORCHESTRATORS_GROUP, readSituation, shellWord, verbHelp, WORDING, type Situation } from "./answer/index.ts";
+import { answer, CODE_WORDING, companionCommand, ORCHESTRATORS_GROUP, readSituation, shellWord, verbHelp, WORDING, type Situation } from "./answer/index.ts";
 import * as rules from "./answer/rules.ts";
 import { projectPaths } from "./verbs/run/aiview.ts";
 import { parseArgs, type ParsedArgs } from "./args.ts";
@@ -65,7 +65,7 @@ export interface VerbContext {
 export function contextFor(argv: string[]): VerbContext {
   const args = parseArgs(argv);
   const asJson = args.has("--json");
-  const cli = [...(HOME_OVERRIDE ? [`SWARMSTORM_HOME=${shellWord(fwd(HOME_OVERRIDE))}`] : []), "node", shellWord(fwd(process.argv[1]))].join(" ");
+  const cli = [...(HOME_OVERRIDE ? [`SWARMSTORM_HOME=${shellWord(fwd(HOME_OVERRIDE))}`] : []), companionCommand("swarm", process.argv[1])].join(" ");
   const ctx: VerbContext = {
     args,
     verb: args.verb ?? "",

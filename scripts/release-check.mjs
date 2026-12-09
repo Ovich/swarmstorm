@@ -32,6 +32,11 @@ const companions = [
     dir: "packages/tools",
     checkScripts: ["test"],
   },
+  {
+    // the npm package around them, built last; the gate below asks it what the skills write
+    dir: "packages/cli",
+    checkScripts: ["test"],
+  },
 ];
 
 const manifestVersionReaders = [
@@ -105,9 +110,20 @@ function testFailures() {
   return failures;
 }
 
+/** The CLI's promise (council conditions 3, 6, 7): the skills pin the major and call no bare tool, packages/cli is at
+ *  the plugin's version, and every call a skill writes is one the built CLI knows. */
+function promiseFailures() {
+  const failures = [];
+  for (const [script, ...args] of [["--test", "scripts/sync-version.test.mjs"], ["scripts/sync-version.mjs", "--check"], ["scripts/cli-surface-check.mjs"]]) {
+    console.log(`\n== node ${script} ${args.join(" ")}`);
+    if (!runSucceeds(process.execPath, [script, ...args])) failures.push(`${script}: failed, its lines above name each finding; rerun it: node ${script} ${args.join(" ")}`);
+  }
+  return failures;
+}
+
 const failures = buildFailures();
 if (!failures.length) {
-  failures.push(...manifestFailures());
+  failures.push(...manifestFailures(), ...promiseFailures());
   if (!onlyBundles) failures.push(...testFailures());
 }
 

@@ -49,6 +49,11 @@ export const VERB_USAGE = {
 export type ListedVerb = keyof typeof VERB_USAGE;
 
 /** What `aiview` with no verb, or an unknown one, answers. */
+/** Council condition 3: a verb or flag this version does not know: the skills that wrote it are newer than the CLI npm
+ *  serves; then the verbs it knows. */
+export const unknownToNpm = (word: string): string =>
+  `swarmstorm ${process.env.SWARMSTORM_VERSION ?? "(a checkout)"} does not know ${word}: the plugin's skills are newer than the CLI npm serves; the release is not on npm yet: tell the person and retry after it is published\nthe verbs it knows: ${Object.keys(VERB_USAGE).join(", ")} (aiview --help)`;
+
 export const TOP_USAGE = ["usage: aiview <verb> [--json]", ...Object.values(VERB_USAGE).flatMap((u) => u.lines.map((l) => `  ${l}`))].join("\n");
 
 /** A usage line without its trailing `# comment`. */

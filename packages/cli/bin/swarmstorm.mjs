@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // `swarmstorm <tool> [args]`: runs one of the skills' tools, built into dist/tools/; --help lists them.
 // `swarmstorm swarm …` and `swarmstorm aiview …` run the two companions, so one `npx -y swarmstorm@<version>` reaches all.
+import "./node-check.mjs";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { COMPANIONS, runCompanion } from "./companion.mjs";
-import { PACKAGE_VERSION, answerVersion } from "./version.mjs";
+import { PACKAGE_VERSION, answerVersion, unknownToNpm } from "./version.mjs";
 
 const [toolName, ...toolArgs] = process.argv.slice(2);
 answerVersion(process.argv.slice(2));
@@ -32,8 +33,18 @@ if (COMPANIONS.includes(toolName)) {
 function runTool(name) {
   const tool = tools[name];
   if (!tool) {
-    console.error(`swarmstorm: no tool '${name}'\n${toolsHelp()}`);
+    console.error(`${unknownToNpm(name)}\n${toolsHelp()}`);
     process.exit(1);
+  }
+  // the release gate (scripts/cli-surface-check.mjs): a flag no word of the tool's file names is one it does not know
+  if (process.env.SWARMSTORM_SURFACE_PROBE) {
+    const source = fs.readFileSync(path.join(toolsHome, tool.entry), "utf8");
+    const unknownFlag = toolArgs.find((a) => /^--[a-z]/.test(a) && !source.includes(a.split("=")[0]));
+    if (unknownFlag) {
+      console.error(unknownToNpm(unknownFlag));
+      process.exit(1);
+    }
+    process.exit(0);
   }
   const run = spawnSync(process.execPath, [path.join(toolsHome, tool.entry), ...toolArgs], { stdio: "inherit" });
   process.exit(run.status ?? 1);

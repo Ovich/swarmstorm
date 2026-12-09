@@ -71,7 +71,7 @@ export const RUN_WORDING = {
   orchestratorsRejoin: (board: number, joins: Command[]) =>
     `your seat is on the project's orchestrators board, run ${board}; take it back: ${joins.join(" ; ")}`,
   /** V-18: aiview's project add, with the same env prefix as every other command line */
-  aiviewProjectAdd: (envPrefix: string, launcher: string, cwd: string): Command => `${envPrefix}node ${launcher} project add <slug> --path ${cwd}`,
+  aiviewProjectAdd: (envPrefix: string, aiview: Command, cwd: string): Command => `${envPrefix}${aiview} project add <slug> --path ${cwd}`,
   // ── T51 (board-split#D58): open and the run's identity ──
   /** a second open of a group already open on the project: refused, as `--as <group>/<seat>` would name two members */
   /** An open that failed after the board began the run: the run closed again, so none is left half-opened. */

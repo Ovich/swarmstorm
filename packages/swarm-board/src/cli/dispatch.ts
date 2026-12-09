@@ -6,7 +6,8 @@ import { BoardContractMismatch } from "../contract/wire.ts";
 import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
 import { DATA_ROOT } from "../host/home.ts";
-import { closedConnectionHint, codeUsage, coreUsage, hiddenUsage, WORDING, type VerbName } from "./answer/index.ts";
+import { closedConnectionHint, codeUsage, coreUsage, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
+import { unknownFlagIn } from "./args.ts";
 import { contextFor, EXIT, type VerbContext } from "./context.ts";
 import { CliError } from "./fail.ts";
 
@@ -68,9 +69,16 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
   const verb = verbs.find((v) => (v.names as readonly string[]).includes(ctx.verb));
   if (!verb) {
     // V-48: a word that is no verb names itself and where the verbs are, the same for every caller
-    console.error(WORDING.unknownVerb(ctx.verb, ctx.cli));
+    console.error(WORDING.unknownVerb(ctx.verb, ctx.cli, KNOWN_VERBS));
     return EXIT.error;
   }
+  const unknownFlag = unknownFlagIn(ctx.args.rest);
+  if (unknownFlag) {
+    console.error(WORDING.unknownVerb(unknownFlag, ctx.cli, KNOWN_VERBS));
+    return EXIT.error;
+  }
+  // the release gate (scripts/cli-surface-check.mjs) asks only whether the verb and its flags are known; nothing runs
+  if (process.env.SWARMSTORM_SURFACE_PROBE) return EXIT.ok;
   try {
     refuseOptionLikeRefs(ctx);
     // every verb reaches the board through the server, started on demand (D6, D19)
