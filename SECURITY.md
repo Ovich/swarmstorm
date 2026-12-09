@@ -137,11 +137,11 @@ npm audit signatures                    # in a project that installed it: verifi
 To build it yourself from a clone at the release's tag, `node scripts/release-check.mjs --dist`
 runs `npm ci` and builds every package from the lock.
 
-## Nothing outside this repository
+## Nothing outside this repository and its npm package
 
-Installing and running swarmstorm needs nothing beyond this repository and Node 22.5 or later. The
-only outside sources are the ones the skills above contact when you use them: the npm registry
-and GitHub through your own `gh`.
+Installing and running swarmstorm needs nothing beyond the plugin, its npm package `swarmstorm`
+(built from this repository) and Node 22.5 or later. The only other outside sources are the ones
+the skills above contact when you use them: the npm registry and GitHub through your own `gh`.
 
 ## Reporting a vulnerability
 

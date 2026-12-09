@@ -7,13 +7,13 @@ on save, and keeps an index of every document it has been given (path, project, 
 kind, tags, group, start time) so earlier work is one click away. It is the one page and
 the one document server of the collection; swarm's own board server serves no page.
 
-One npm package: a React + TypeScript + Tailwind + shadcn-style UI (`app/`, built to
+A private workspace of the npm package `swarmstorm`: a React + TypeScript + Tailwind + shadcn-style UI (`app/`, built to
 `dist/`), a small plain-Node server (the documents' API routes, the board's
 `/api/board` and static, `src/server/`), and a CLI (`src/cli/`), around one folder per
 feature (`src/documents/`, `src/plan/`, `src/prototype/`, `src/board/`, ...) over `src/store/`
 (typed sqlite index, path rules) and `src/host/`. The board is read only through swarm's
-BoardReader (`packages/swarm-board/src/client/reader.ts`), a client of the swarm board server, bundled
-into `dist-cli/` at build; aiview never opens swarm's store and never writes the board.
+BoardReader (`packages/swarm-board/src/client/reader.ts`), a client of the swarm board server, imported
+from the workspace and bundled into the CLI at build; aiview never opens swarm's store and never writes the board.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ npx -y swarmstorm@2 aiview init
 
 | Root | Holds | |
 |---|---|---|
-| This checkout | `app/`, `dist/`, `dist-cli/`, `node_modules/` | Rebuildable. Delete it, clone again, rebuild: nothing of yours was here. |
+| The package (`npx` cache, or `packages/aiview` in a checkout) | the CLI, the server and the UI | Rebuildable. Nothing of yours is here. |
 | **Data home**: `$SWARMSTORM_HOME`, else `swarmstorm_appdata` in the OS home dir | `aiview.sqlite`, `aiview.pid`, `aiview.port`, and documents under `docs/<project>/` | Yours. Never versioned, never inside a project repo. |
 
 `init` creates the home and adopts an index left next to the tool by a pre-appdata
