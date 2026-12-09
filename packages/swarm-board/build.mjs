@@ -15,8 +15,6 @@ const inlineMigrations = {
   },
 };
 
-// The skill folder the plugin ships: the bundle is written there, beside swarm.mjs.
-const SKILL_HOME = "../../skills/companions/swarm-board";
 
 // T15: the version the bundle declares, beside it: the wire contract's major (WIRE_MAJOR in src/contract/wire.ts)
 // and the collection's release (.claude-plugin/plugin.json). A server serves its release and older ones of its major.
@@ -29,7 +27,7 @@ const { version: release } = JSON.parse(fs.readFileSync("../../.claude-plugin/pl
 const at = process.argv.indexOf("--outfile");
 await build({
   entryPoints: ["src/cli/index.ts"],
-  outfile: at > 0 ? process.argv[at + 1] : `${SKILL_HOME}/dist-cli/cli.mjs`,
+  outfile: at > 0 ? process.argv[at + 1] : "dist-cli/cli.mjs",
   bundle: true,
   platform: "node",
   format: "esm",

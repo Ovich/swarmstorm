@@ -24,7 +24,7 @@ const argOf = (name) => {
   const i = process.argv.indexOf(name);
   return i > 0 ? process.argv[i + 1] : null;
 };
-const SOURCE_CLI = path.resolve(argOf("--cli") ?? path.join(here, "..", "..", "..", "skills", "companions", "swarm-board", "swarm.mjs"));
+const SOURCE_CLI = path.resolve(argOf("--cli") ?? path.join(here, "..", "swarm.mjs"));
 const KEEP = process.argv.includes("--keep");
 const LOST_S = 60;
 const GROUP = "liv";

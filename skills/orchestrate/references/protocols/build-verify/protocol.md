@@ -5,7 +5,7 @@ orchestrator turns the verifiers' findings into the next build, until the loop's
 Out: the merged branch, and the last judged findings table with the goal's state.
 
 **Runs on** a task swarm (the `swarm` skill, the default) and on a plan (the `orchestrate-plan`
-skill, when the mandate's `verify:` is on). Board: `$S open --kind task --protocol build-verify`
+skill, when the mandate's `verify:` is on). Board: `$T swarm open --kind task --protocol build-verify`
 for a task swarm; a plan's run keeps `--kind plan` and adds `--protocol build-verify`.
 
 **Propose a prototype phase first when the work adds or changes a screen** (the `orchestrate`

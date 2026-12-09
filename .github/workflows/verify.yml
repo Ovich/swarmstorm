@@ -1,9 +1,9 @@
 # Verifies every pull request and every push to main on Ubuntu and Windows (trust-adaptations#D14).
 #
 # tests:   both companions' tests and typecheck, aiview's app tests, the skill scripts' tests,
-#          on bundles built from the source in this job.
-# bundles: node scripts/release-check.mjs --dist, so a committed bundle that the source does
-#          not build, on either OS, fails here before it can be tagged (trust-adaptations#D12).
+#          on packages built from the source in this job.
+# build:   node scripts/release-check.mjs --dist, so a source that does not build, on either OS,
+#          fails here before it can be tagged (trust-adaptations#D12).
 #
 # Every action is pinned by commit sha; the comment names the release it is.
 # Each test step has a timeout-minutes, and the companions' npm test a --test-timeout of 10 min (on Node 22
@@ -106,5 +106,5 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      - name: The committed bundles are what the source builds
+      - name: Every package builds
         run: node scripts/release-check.mjs --dist

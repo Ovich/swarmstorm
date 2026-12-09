@@ -7,13 +7,10 @@ check that the code you installed is the code in this repository.
 
 - **The skills** are Markdown instructions. An agent reads them; they do not run themselves. The
   plugin ships no hooks and no event handlers, and it never writes to your harness's settings.
-- **Two Node CLIs**, `swarm` (the board) and `aiview` (the document viewer). Each starts from a
-  small launcher (`skills/companions/*/swarm.mjs`, `aiview.mjs`) that imports a bundle committed
-  to this repository (`dist-cli/`, plus aiview's viewer in `dist/`), built from the source under
-  `packages/`. The same code is published as the npm package `swarmstorm`, which the skills run as
-  `npx -y swarmstorm@<plugin version>`; the bundles in `skills/` stay as the fallback during the
-  transition. Nothing is built when you install the plugin.
-- **A few skill scripts** (`skills/*/*/scripts/*.mjs`, one `.py`). An agent runs one when the
+- **Two Node CLIs**, `swarm` (the board) and `aiview` (the document viewer), and **the skills'
+  tools**, all in the npm package `swarmstorm`, built from the source under `packages/`. The
+  plugin itself holds no code: the skills run the package as `npx -y swarmstorm@<major>`, which
+  fetches it from the npm registry on first use. An agent runs a tool when the
   skill it is following tells it to.
 
 Every process these spawn is a program given an argument array. None of them builds a shell
@@ -34,7 +31,7 @@ there is a `.cmd` shim that only a shell starts:
 - If aiview's `dist/` is missing and its source is present (a development checkout, not an
   installed release), aiview runs `npm run build` once.
 - The maintainers' `scripts/release-check.mjs` runs `npm ci` and `npm run build` in each
-  companion. It is not part of the plugin's runtime; you run it yourself to verify the bundles.
+  companion. It is not part of the plugin's runtime; you run it yourself to check the source builds.
 
 ## Network
 
@@ -118,40 +115,27 @@ A worker cannot answer a permission prompt. So the README asks you to add, yours
 this shape to your settings:
 
 ```json
-{ "permissions": { "allow": ["Bash(node <plugin dir>/skills/companions/swarm-board/swarm.mjs:*)"] } }
+{ "permissions": { "allow": ["Bash(npx -y swarmstorm@2 *)", "Bash(npx -y swarmstorm@2.*)"] } }
 ```
 
-This names the bundle in `skills/`, until the bundles stop shipping; the skills' own form is
-`npx -y swarmstorm@<version> swarm`.
-
-It lets the agent run the board CLI, `swarm.mjs`, with any arguments, and nothing else. Those
-verbs read and write the board, create and remove the board's worktrees under the repository's git
+It lets the agent run the package `swarmstorm` at the plugin's major (the board, aiview and the
+skills' tools), with any arguments, and nothing else. The board's verbs read and write the board, create and remove the board's worktrees under the repository's git
 dir, and start the board server and a member's link. The plugin never writes this rule, or any
 other setting.
 
-## Verify the bundles
+## Verify the package
 
-The bundles are the code that runs. To check they are what this repository's source builds, run
-this from a clone at the release's tag:
-
-```sh
-node scripts/release-check.mjs --dist
-```
-
-It runs `npm ci` and `npm run build` in both companions, so it fetches their locked dependencies
-from the npm registry. It then asks git whether the committed `dist/` and `dist-cli/` differ.
-Exit 0 means they match.
-
-Every release tag also attests the bundles' build provenance on GitHub. To check one file you
-installed:
+The npm package `swarmstorm` is the code that runs. It is published from this repository's
+release workflow (`.github/workflows/release.yml`) through npm's trusted publishing, so every
+version carries npm provenance linking it to the commit and workflow that built it:
 
 ```sh
-gh attestation verify skills/companions/aiview/dist-cli/cli.mjs --repo Ovich/swarmstorm
+npm view swarmstorm@<version> --json   # dist.attestations names the provenance
+npm audit signatures                    # in a project that installed it: verifies registry signatures and provenance
 ```
 
-The attested files are `skills/companions/swarm-board/dist-cli/cli.mjs`,
-`skills/companions/aiview/dist-cli/cli.mjs`
-and everything under `skills/companions/aiview/dist/`, until the bundles stop shipping.
+To build it yourself from a clone at the release's tag, `node scripts/release-check.mjs --dist`
+runs `npm ci` and builds every package from the lock.
 
 ## Nothing outside this repository
 

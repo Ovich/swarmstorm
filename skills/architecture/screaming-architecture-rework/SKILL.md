@@ -5,6 +5,8 @@ description: "Use when an existing codebase is cut by technical layer instead of
 
 # Screaming architecture rework
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **Moves, never logic.** A regrouping that also edits behaviour cannot be reviewed: the diff is
 thousands of lines of paths with a change hidden among them. The map says where each file goes,
 the checker says what is left, the person chooses, and each pass moves one feature and changes

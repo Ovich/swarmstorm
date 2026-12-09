@@ -15,7 +15,7 @@ sit beside it, situational ones under `references/`. `project/` holds what a pro
 has once and keeps, `verify/` its verification skill and the validation with the person, `workbench/` the pages worked on
 with the person during development and the project skills that feed them; the loop's phases group the rest,
 `architecture/`, `ui/`, `plan/`, `execute/`, `review/`; `help/` guides the person (how the collection works, in context; the next step at the moment it fits); `alignment/` brings the person and the agent to one understanding (interview, brainstorm, brainswarm, whiteboard-defense); `orchestrate/` and `swarm/` sit at the root;
-`skills/` carries prompts and, during the transition, built outputs; `packages/` holds the code,
+`skills/` carries prompts only, no code; `packages/` holds the code,
 npm workspaces published as the package `swarmstorm`, which the skills run through `npx`.
 `companions/` holds the skills of the two tools, whose code is
 aiview (`packages/aiview/`), a CLI, the document server and the one UI, drawing the
@@ -23,7 +23,7 @@ documents and the board; and swarm (`packages/swarm-board/`, the board every pla
 runs on), a CLI, a board server and one link per member, with no page of its own. The board
 server alone opens swarm's store; each member's link carries its calls over one WebSocket to
 it. aiview reads the board only through `packages/swarm-board/src/client/reader.ts`, a
-client of that server, bundled into aiview's `dist-cli/`; never `board.ts` or SQL, and swarm
+client of that server, imported from the workspace and bundled into aiview's build; never `board.ts` or SQL, and swarm
 never imports aiview. The plugin sees a group only through the `skills`
 list in `.claude-plugin/plugin.json`: the default scan reads one level under `skills/`,
 so a group left off the list ships none of its skills, and `claude plugin validate`
@@ -61,11 +61,11 @@ file the person was looking for. Refresh the cache with
 
 ## aiview
 
-5. **MUST bundle a new runtime dependency into `dist-cli/` through `packages/aiview/build.mjs`, never require `node_modules` at runtime.** An installed bundle has no `node_modules`; a bare import fails only for users. `parse5` and `mermaid` are bundled this way, the checker as its own bundle.
+5. **MUST bundle a new runtime dependency into the package's build through `packages/aiview/build.mjs`, never require `node_modules` at runtime.** The npm package `swarmstorm` declares no dependencies; a bare import fails only for users. `parse5` and `mermaid` are bundled this way, the checker as its own bundle.
 
-6. **MUST bump `version` to the same value in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the package `swarmstorm`, rebuild, and commit `dist/` and `dist-cli/` before pushing `main`.** Without the bump no existing user receives the change, and without the build they receive the old viewer. The sequence is `RELEASING.md`.
+6. **MUST bump `version` to the same value in `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and the package `swarmstorm`, before pushing `main`.** Without the bump no existing user receives the change, and the skills' `npx` reaches the package at the plugin's major. The sequence is `RELEASING.md`.
 
-15. **MUST take a helper aiview shares with swarm-board (process spawn, liveness, git, paths, the data home) from `packages/swarm-board/src/host/`, bundled into `dist-cli/`, never a copy in aiview.** Copies drift: `isAlive` existed five times with two behaviours. aiview still reaches the board's data only through `client/reader.ts`.
+15. **MUST take a helper aiview shares with swarm-board (process spawn, liveness, git, paths, the data home) from `packages/swarm-board/src/host/`, imported as a workspace module, never a copy in aiview.** Copies drift: `isAlive` existed five times with two behaviours. aiview still reaches the board's data only through `client/reader.ts`.
 
 ## swarm-board
 
@@ -75,9 +75,11 @@ file the person was looking for. Refresh the cache with
 
 ## Code
 
-16. **MUST put the companions' product code under its feature's home, named in the product's words, as `.claude/skills/guide-product-map/SKILL.md` maps them (under `packages/<tool>/`, layer, then feature: `board/<feature>/`, `cli/verbs/<feature>/`, `app/board/<feature>/`); storage, transport, process and the answer wording stay in the map's horizontal folders; `node skills/guides/guide-screaming-architecture/scripts/check.mjs` exits 0 before a merge.** A verb's code spread over folders named for mechanism is found only by reading them all, and a code word that differs from the verb's reads as a second concept. A new verb, screen or concept is a row or alias of the map in the same change; the bench's `check` reports the checker's new violations.
+16. **MUST put the companions' product code under its feature's home, named in the product's words, as `.claude/skills/guide-product-map/SKILL.md` maps them (under `packages/<tool>/`, layer, then feature: `board/<feature>/`, `cli/verbs/<feature>/`, `app/board/<feature>/`); storage, transport, process and the answer wording stay in the map's horizontal folders; `node packages/tools/screaming-architecture-check/screaming-architecture-check.mjs` exits 0 before a merge.** A verb's code spread over folders named for mechanism is found only by reading them all, and a code word that differs from the verb's reads as a second concept. A new verb, screen or concept is a row or alias of the map in the same change; the bench's `check` reports the checker's new violations.
 
-17. **MUST put executable code under `packages/`, published as the npm package `swarmstorm`, never as source under `skills/`; `skills/` carries only prompts and, during the transition, built outputs.** The plugin directory refuses code from an organization that is not Verified, and code inside a prompt bundle is released and reviewed as text. `scripts/directory-gate.mjs` fails the directory tree on any file that is not a prompt or an image.
+17. **MUST put executable code under `packages/`, published as the npm package `swarmstorm`, never under `skills/`; `skills/` carries no code.** The plugin directory refuses code from an organization that is not Verified, and code inside a prompt bundle is released and reviewed as text. `scripts/directory-gate.mjs` fails the directory tree on any file that is not a prompt or an image.
+
+18. **MUST keep the CLI additive within a major: a verb, flag or `--json` field a skill writes is never removed or renamed before the next major; the release gate checks it.** The skills run `npx -y swarmstorm@<major>`, so a person on an older plugin runs the newest CLI of that major; a removal breaks their skills with no release of theirs.
 
 ## Documents
 

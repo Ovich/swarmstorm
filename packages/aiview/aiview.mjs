@@ -12,7 +12,7 @@ process.env.AIVIEW_ROOT ??= here;
 const bundle = path.join(here, "dist-cli", "cli.mjs");
 if (!existsSync(bundle)) {
   // the source is the npm workspace package aiview at the repository root
-  const source = path.resolve(here, "..", "..", "..", "packages", "aiview");
+  const source = here;
   console.error(`aiview: not built. Run: npm install && npm run build  (in ${source})`);
   process.exit(1);
 }

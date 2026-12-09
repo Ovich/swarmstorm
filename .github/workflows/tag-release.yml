@@ -26,8 +26,7 @@ on:
 
 permissions:
   contents: write # the tag
-  id-token: write # the attestation's signing certificate (trust-adaptations#D15)
-  attestations: write # the attestation, stored with the repository
+  id-token: write # the npm job's trusted publishing, with npm provenance
 
 jobs:
   tag:
@@ -95,9 +94,8 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      # trust-adaptations#D15: a tag names bundles that are exactly what the source builds,
-      # or there is no tag. The bundles this rebuilds are byte-identical to the committed ones.
-      - name: Refuse bundles the source does not build
+      # trust-adaptations#D15: a tag names a source every package builds from, or there is no tag.
+      - name: Refuse a source that does not build
         run: node scripts/release-check.mjs --dist
 
       - name: Tag
@@ -111,14 +109,7 @@ jobs:
           # A push touching these files without a bump is normal (a description edit, a
           # keyword). Nothing to release, and re-tagging would move a published tag.
           if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
-            # An attest that failed after the tag was pushed is retried by a manual run:
-            # these bundles are the tag's, byte for byte, so attesting them attests the tag's.
-            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && git diff --quiet "$TAG" HEAD -- skills/companions/swarm-board/dist-cli skills/companions/aiview/dist-cli skills/companions/aiview/dist; then
-              echo "released=true" >> "$GITHUB_OUTPUT"
-              echo "::notice::$TAG already exists; its bundles are unchanged, attesting them again."
-            else
-              echo "::notice::$TAG already exists — version unchanged, nothing to release."
-            fi
+            echo "::notice::$TAG already exists — version unchanged, nothing to release."
             exit 0
           fi
 
@@ -128,17 +119,6 @@ jobs:
           git push origin "refs/tags/$TAG"
           echo "released=true" >> "$GITHUB_OUTPUT"
           echo "::notice::Released $TAG. Users get it with /plugin marketplace update swarmstorm, /plugin update swarmstorm@swarmstorm, then a restart."
-
-      # Every file a user runs from the build, attested once, when its tag is made
-      # (trust-adaptations#D15); verify with: gh attestation verify <file> --repo <owner>/<repo>
-      - name: Attest the bundles
-        if: steps.tag.outputs.released == 'true'
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            skills/companions/swarm-board/dist-cli/cli.mjs
-            skills/companions/aiview/dist-cli/cli.mjs
-            skills/companions/aiview/dist/**
 
   # the npm package `swarmstorm` at the same version, from the tag just pushed: called here because a
   # tag pushed with GITHUB_TOKEN starts no workflow of its own

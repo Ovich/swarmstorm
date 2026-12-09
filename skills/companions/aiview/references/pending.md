@@ -7,10 +7,10 @@ missing" has to arrive before someone reads to the end and draws conclusions fro
 document with holes in it.
 
 ```sh
-ID=$($A pending add "#37" --label "L4 Integration" \
+ID=$($T aiview pending add "#37" --label "L4 Integration" \
        --note "what breaks around the change: callers, consumers, migrations" --json)
 # the agent runs, you write its section into the document
-$A pending done "#<id from the json above>"
+$T aiview pending done "#<id from the json above>"
 ```
 
 Three properties. The row exists exactly while the work does, so finishing is deleting

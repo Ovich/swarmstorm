@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-const CHECKER_PATH = "skills/guides/guide-screaming-architecture/scripts/check.mjs";
+const CHECKER_PATH = "packages/tools/screaming-architecture-check/screaming-architecture-check.mjs";
 const VIOLATION_LINE = /^\s+(M\d+) /;
 
 /**

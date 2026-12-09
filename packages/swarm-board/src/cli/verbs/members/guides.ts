@@ -83,7 +83,7 @@ const SHIPPED_GUIDES = new Set(["guide-complexity", "guide-deepen-module", "guid
 /** The shipped guides (the plugin root is three levels above the swarm-board skill), then the project's;
  *  a project guide of the same name stands in for the shipped one. */
 export function discoverGuides(toolRoot: string, repoRoot: string | null): Guide[] {
-  const shipped = guidesIn(path.resolve(toolRoot, "..", "..", "..", "skills", "guides"), () => true, (f) => (SHIPPED_GUIDES.has(f) ? SHIPPED_GUIDE_PATHS : null));
+  const shipped = guidesIn(path.resolve(toolRoot, "..", "..", "skills", "guides"), () => true, (f) => (SHIPPED_GUIDES.has(f) ? SHIPPED_GUIDE_PATHS : null));
   const project = repoRoot ? guidesIn(path.join(repoRoot, ".claude", "skills"), (f) => f.startsWith("guide-")) : [];
   const names = new Set(project.map((g) => g.name));
   return [...shipped.filter((g) => !names.has(g.name)), ...project];

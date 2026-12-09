@@ -5,6 +5,8 @@ description: "Use when code is added, moved or named in a product's code, in any
 
 # Guide: screaming architecture
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **Applies** to any code a product's user reaches, through a screen, a command or an agent's verb: where its files live and what their names say. The folder tree reads like the product.
 
 ## Shaping step
@@ -30,7 +32,7 @@ description: "Use when code is added, moved or named in a product's code, in any
 - No hidden concept: every feature folder is named in the map, or listed horizontal.
 - No word drift: no retired word in a new path or identifier.
 - No cross-feature import added from one feature's folder into another's.
-- `swarmstorm screaming-architecture-check` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/check.mjs`) exits 0 (`--base <ref>` for the change's base; `--all --scope <path>` for every violation in an area). Its lines name each fix; a symptom read for the person: `references/symptoms.md`.
+- `$T screaming-architecture-check` exits 0 (`--base <ref>` for the change's base; `--all --scope <path>` for every violation in an area). Its lines name each fix; a symptom read for the person: `references/symptoms.md`.
 
 ## When not to apply
 

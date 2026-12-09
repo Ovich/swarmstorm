@@ -29,8 +29,8 @@ no exception.
 
 ## Read the context first
 
-- **What is running**: the skill loaded in this session; a run on the board (`swarmstorm swarm status`, its
-  phase, its members, what waits on the person); the document being worked on (`swarmstorm aiview status`).
+- **What is running**: the skill loaded in this session; a run on the board (`$T swarm status`, its
+  phase, its members, what waits on the person); the document being worked on (`$T aiview status`).
 - **What they just met**: a verb's answer, a phase message, a findings table, a board event, a
   document's kind, a term (seat, phase, task, protocol, verifier, the data home).
 
@@ -48,16 +48,17 @@ no exception.
 
 ## Setup: the tools
 
-**The collection's tools (aiview, the swarm board, the skills' scripts) are the npm package
-`swarmstorm`, run with Node 22.5 or later as one pinned command:**
+**The collection's tools (aiview, the swarm board, the skills' tools) are the npm package
+`swarmstorm`; the plugin itself carries no code.** Every skill that runs one opens on the same line:
 
 ```sh
-npx -y swarmstorm@2.4.74 <tool> …    # <tool>: aiview, swarm, or a skill's script
+T="npx -y swarmstorm@2"    # the plugin's major version
+$T <tool> …                   # <tool>: aiview, swarm, or a skill's tool; $T <tool> --help for its verbs
 ```
 
-The version is the plugin's own; the release rewrites it here, and every other skill writes
-`swarmstorm <tool> …` meaning this command. Nothing is installed globally. While the plugin
-still ships its bundles, `node <skill-dir>/<tool>.mjs` from the tool's own skill is the fallback.
+Nothing else is needed but Node 22.5 or later: `npx` fetches the package on first use, nothing is
+installed globally. The allow rules to show the person, and what to do when `npx` fails, are the
+`swarm-board` skill's `references/setup.md`.
 
 ## When the question is broad
 

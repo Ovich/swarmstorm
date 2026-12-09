@@ -1,7 +1,7 @@
 # The orchestrator's side
 
 You told the board the work, you watch the run, and you are the only one who interrupts.
-`$S` is the tool, as `SKILL.md` names it; every verb here takes `--as <group>/orchestrator`
+`$T swarm` is the tool, as `SKILL.md` names it; every verb here takes `--as <group>/orchestrator`
 except `open`, `seat`, `close` and `status`.
 
 ## Open the run
@@ -26,7 +26,7 @@ except `open`, `seat`, `close` and `status`.
 
 
 2. **From the repository's checkout:**
-   `$S open --kind <plan|brainstorm|task> --group <slug> --title "<title>" --seats <file> --link <plan or board URL>`,
+   `$T swarm open --kind <plan|brainstorm|task> --group <slug> --title "<title>" --seats <file> --link <plan or board URL>`,
    with `--authority <roles>` naming the roles the person handed you (the `orchestrate` skill's
    `references/authority.md`); every open's answer ends on the line registering your run on the
    project's permanent orchestrators board (its `references/orchestrators-board.md`): run it,
@@ -59,15 +59,15 @@ waits: in the foreground; a seat runs on the plugin's
   One seat waiting on the person is told so by a post; the seat leaves the run by `end --seat <seat>`.
 - **A worker stays for the whole run**, task after task; a member never ends itself while the
   run is open (its own `end` is refused). One whose context runs long is ended by you,
-  `$S end --seat <seat> --as <group>/orchestrator` (it refuses while that seat's work is not
+  `$T swarm end --seat <seat> --as <group>/orchestrator` (it refuses while that seat's work is not
   merged), and a fresh worker joins the same seat.
-- **A seat added mid-run**: `$S seat add <seat> --run <run> [--link <url>]
+- **A seat added mid-run**: `$T swarm seat add <seat> --run <run> [--link <url>]
   [--role <role>]`. It lands after the last, `ready`; an id already in the run or
   a closed run is refused. Then dispatch it like the others.
 
 ## Watching the thread
 
-- **Listen in the background from the open**: `$S wait --mentions --as <group>/orchestrator`,
+- **Listen in the background from the open**: `$T swarm wait --mentions --as <group>/orchestrator`,
   started with the harness's background-task feature; you are not a subagent, its end reaches
   you. The answers of `phase` and of your `wait` print this step: read them. The harness's
   task-end notice repeats the wait's answer: one event, already delivered, its last line says so. **These wake it**:
@@ -76,8 +76,8 @@ waits: in the foreground; a seat runs on the plugin's
   since you last mentioned it in the phase, it leaves one member owing (the straggler), or it is
   done for a phase that is not current (`late done`). Nothing else reaches you: any other
   `done` is counted, and `all-done` tells you once every member is in. **What members said to
-  each other you read back when you need it**, never whole: `$S phases`, `$S thread` (the current
-  phase's last posts, filtered by `--with <seat>` or `--about <file|Dn>`, paged), `$S read <seq>`.
+  each other you read back when you need it**, never whole: `$T swarm phases`, `$T swarm thread` (the current
+  phase's last posts, filtered by `--with <seat>` or `--about <file|Dn>`, paged), `$T swarm read <seq>`.
   To hear a member's `done` the moment it lands (one others wait on, work you judge early), open
   the phase with `--watch <ids>`. When it ends, read its output, act, and start it again at once, in the
   background. **Block only on the board's verbs**: never a foreground loop, a poll or a sleep of
@@ -100,20 +100,20 @@ waits: in the foreground; a seat runs on the plugin's
   the branch's tip by then; the report adds what it found.
 - **A merge past the lock is yours alone**: `merged` refuses a member that holds no merge lock;
   when a merge had to land without it (the holder died mid-merge), record it with
-  `$S merged <sha> --report - --unlocked "<why>" --as <plan>/orchestrator`, the why posted in the run.
+  `$T swarm merged <sha> --report - --unlocked "<why>" --as <plan>/orchestrator`, the why posted in the run.
 - **With no background notification in the harness** (`references/setup.md`), a foreground
-  `$S wait --mentions --as <plan>/orchestrator --timeout <ms>` between other work, and when nothing else is to do.
+  `$T swarm wait --mentions --as <plan>/orchestrator --timeout <ms>` between other work, and when nothing else is to do.
 - **Answer what is asked of you**, on the thread. Two workers' agreement is theirs to make; an
   agreement that changes a decision the plan took is recorded in the plan.
 - **A brainstorm's events**: an agreement and its endorsement, an escalation, a new question,
   handled as the `brainswarm` skill's protocol says.
-- **Phases**: `$S phase <name> "<what it asks>" --as <group>/orchestrator` opens phase
+- **Phases**: `$T swarm phase <name> "<what it asks>" --as <group>/orchestrator` opens phase
   `<name>` in two steps, as `close`: its first answer asks you to confirm, the opt-in phases weighed
   first; read it, then run the confirming call it prints. The current phase ends with it. **A name opens on its kind**, one word, the same every time
   the phase recurs (`build`, `verify`, `simplify`, `reflect`, or any word a request needs), anything
   after it free (`verify-3`, `build-desk`): the board counts a loop's passes by it. A separator on the thread that wakes every member
   of the run, and the run's current phase, the first line of everything a member reads from
-  then on. A member runs `$S done <name>` when its part is in, which tells you; when every member
+  then on. A member runs `$T swarm done <name>` when its part is in, which tells you; when every member
   is done, the board tells you once, `all-done`. Each answer prints the step to run next. Phases
   belong to every kind of run: when to open which is the run's protocol (the `orchestrate` skill's
   protocols), and, for a plan, the phases it names (the `orchestrate-plan` skill). Only members
@@ -121,20 +121,20 @@ waits: in the foreground; a seat runs on the plugin's
   a part: only they are woken and owe `done`, and `all-done` counts them alone; the others read
   the phase as their first line the next time they read. A seat with nothing to do is never woken
   for it: each wake costs its tokens.
-- **`$S roster`** (and `status`) shows each run's title, current phase and its `<n>/<m> done`,
+- **`$T swarm roster`** (and `status`) shows each run's title, current phase and its `<n>/<m> done`,
   then each member's state with its open or last tool, its badge and reason in brackets
   (`[lost: its link was lost]`), its doing and its files.
 
 ## Interrupt
 
-**To stop the whole run**, `$S pause "<why>" --as <group>/orchestrator`: every member is told to
+**To stop the whole run**, `$T swarm pause "<why>" --as <group>/orchestrator`: every member is told to
 stop and wait, merge-lock is refused, and no `stopped` or `lost` alert fires.
 A paused run is silent for you too: only `urgent` wakes you; everything else (`lost`,
 `done`, `all-done`) is held.
-`$S resume "<what changed, what to do>" --as <group>/orchestrator` lets them go on, the message
+`$T swarm resume "<what changed, what to do>" --as <group>/orchestrator` lets them go on, the message
 in their wake, and its answer hands you every held line, one each. The answers print the next step.
 
-**While the run waits on the person**, pause it: `$S pause --person "<what they decide>" --as
+**While the run waits on the person**, pause it: `$T swarm pause --person "<what they decide>" --as
 <group>/orchestrator`. The members' paused line and the viewer then say `waiting on the person:
 <what>`; a protocol's human phase opens with it. Resume with their answer. One seat alone waiting on
 the person: a post to it says so (*Seat states*).
@@ -144,14 +144,14 @@ the roster's `unread` shows what it has not read yet. **You may always message a
 directly** (`SendMessage`), whenever you judge it faster: a member busy in a long run of work, a
 seat between its waits, one that reads `stopped`. Post it on the board too, so the thread has it:
 
-1. **`$S post --as <group>/orchestrator "@<seat> <the message>"`**.
+1. **`$T swarm post --as <group>/orchestrator "@<seat> <the message>"`**.
 2. **`SendMessage` to the member with the same message**; when it does not take it mid-call,
    stop it (`TaskStop`) and resume it with that message. It resumes with its context.
 
 ## A lost member
 
 **Its state decides, never a guess.** `stopped` is alive and not moving: *Interrupt*. `lost`:
-**`$S end --seat <seat> --as <group>/orchestrator`** frees its files and the merge lock if it held
+**`$T swarm end --seat <seat> --as <group>/orchestrator`** frees its files and the merge lock if it held
 it; dispatch a fresh worker, which joins the same seat; repost its open task.
 
 **An `away` member is resumed, never re-dispatched**: it finished and handed back. Post its next
@@ -164,17 +164,17 @@ dispatch a fresh agent that joins the same seat.
 
 ## Close
 
-**`$S close --run <run>`** once the work is done (a task left to the person never holds it
+**`$T swarm close --run <run>`** once the work is done (a task left to the person never holds it
 open), or the brainstorm concluded. It takes two calls: the first closes nothing, and its answer
 says what comes before the close (who still owes, or the closing post to write) and the
 `--confirm` call that closes and archives the run's posts; read it and do that. **Before ending
 your session, close** the run you opened unless it is still being worked: one left open stays an
 active tab. A run with no activity for a day is archived by the board on its own, closed as a
-close does (its clean merged worktrees go, branches kept); `$S reopen --run <run>` takes it back up,
+close does (its clean merged worktrees go, branches kept); `$T swarm reopen --run <run>` takes it back up,
 its answer giving each seat the join that brings it back. A member's pending `wait`, and any call it makes after, answers with the
 `end` command to run and the summary to return.
 
 **`close` cleans up the worktrees the board made for the run**: each one clean and merged goes,
 its branch kept; its answer names each one kept and why (uncommitted changes, commits not
-merged). Merge or discard what it names, then `$S worktree prune` (shown by `$S --help code`), which sweeps every worktree
+merged). Merge or discard what it names, then `$T swarm worktree prune` (shown by `$T swarm --help code`), which sweeps every worktree
 of a closed run that is clean and merged, and names the rest.
