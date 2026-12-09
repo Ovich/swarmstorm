@@ -63,6 +63,8 @@ published.**
 #   .cursor-plugin/plugin.json
 node scripts/sync-version.mjs                   # carries the version into the packages and the help skill's pinned npx line
 npm ci                                          # the one root lock, every package
+                                                # the bump changes what the packages build (the board's version.json):
+                                                # release-check below rebuilds them from it
 node scripts/release-check.mjs                  # builds packages/* from the lock, then: the versions agree,
                                                 # and every package's tests pass
                                                 # (the skills' scripts are packages/tools, tested by its `test`)

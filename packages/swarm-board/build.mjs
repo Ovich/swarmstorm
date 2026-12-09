@@ -39,5 +39,5 @@ await build({
   logLevel: "info",
 });
 // beside the bundle written, whichever --outfile named
-const bundleDir = path.dirname(at > 0 ? process.argv[at + 1] : `${SKILL_HOME}/dist-cli/cli.mjs`);
+const bundleDir = path.dirname(at > 0 ? process.argv[at + 1] : "dist-cli/cli.mjs");
 fs.writeFileSync(path.join(bundleDir, "version.json"), `${JSON.stringify({ wire: declaredWireMajor, release }, null, 2)}\n`);
