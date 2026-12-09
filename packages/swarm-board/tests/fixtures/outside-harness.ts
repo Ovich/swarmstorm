@@ -1,11 +1,19 @@
 // The suite runs outside a harness session (swarm-relay D39), even when started from inside one: a verb then starts a
 // detached link as before, instead of waiting 10 s for an agent's own. A test of the harness case sets the variable itself.
 import childProcess from "node:child_process";
+import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import os from "node:os";
+import path from "node:path";
 
 delete process.env.CLAUDE_CODE_SESSION_ID;
 // Every test home is a temporary one: printed commands stay bare, as the suite's patterns expect (G3 has its own test).
 process.env.SWARMSTORM_PRINT_HOME = "0";
+// T21: the machine's Claude home is never read: join looks for the plugin's guides under it (T20), and a test sees
+// only the guides it sets up. An empty Claude home per test process, its children inheriting it.
+const emptyClaudeHome = fs.mkdtempSync(path.join(os.tmpdir(), "swarm-claude-home-"));
+process.env.CLAUDE_CONFIG_DIR = emptyClaudeHome;
+process.once("exit", () => fs.rmSync(emptyClaudeHome, { recursive: true, force: true }));
 // board-split D55 (amended, U-F27): the older scenes confirm a badge in two ticks; the 10 s confirm has its own tests,
 // which clear this for themselves (tests/stall.test.ts)
 process.env.SWARM_BADGE_CONFIRM_MS = "1";
