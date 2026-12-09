@@ -32,6 +32,9 @@ permissions:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.tag.outputs.released }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -136,3 +139,16 @@ jobs:
             skills/companions/swarm-board/dist-cli/cli.mjs
             skills/companions/aiview/dist-cli/cli.mjs
             skills/companions/aiview/dist/**
+
+  # the npm package `swarmstorm` at the same version, from the tag just pushed: called here because a
+  # tag pushed with GITHUB_TOKEN starts no workflow of its own
+  npm:
+    needs: tag
+    if: needs.tag.outputs.released == 'true'
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+      publish: true

@@ -79,10 +79,12 @@ claude plugin validate .                        # manifests, skills, commands
 git push                                        # the tag is created for you
 ```
 
-**The npm release follows the tag.** `.github/workflows/release.yml` runs on every `v*` tag:
-it packs `swarmstorm` and proves the tarball on every tag, and publishes it only when the
+**The npm release follows the tag.** `.github/workflows/tag-release.yml`, once it has pushed a
+`swarmstorm--v<version>` tag, calls `.github/workflows/release.yml` (a tag pushed with
+`GITHUB_TOKEN` starts no workflow of its own): it packs `swarmstorm` and proves the tarball on
+every release, and publishes it only when the
 repository variable `NPM_PUBLISH` is `on` and the person approves the run in the `npm`
-environment. The agent never publishes. Until a version is published, the skills' pinned
+environment. The agent never publishes. 2.4.74 was published by hand by the person (2026-12-09). Until a version is published, the skills' pinned
 `npx` command finds no package, and they fall back to the bundles.
 
 **The person's one-time setup**, before the first publish:
@@ -90,7 +92,8 @@ environment. The agent never publishes. Until a version is published, the skills
 1. Claim the package name with a first manual `npm publish` of `swarmstorm` from their own
    npm account.
 2. On npmjs.com, add a trusted publisher to the package: GitHub Actions, repository
-   `Ovich/swarmstorm`, workflow `release.yml`, environment `npm`.
+   `Ovich/swarmstorm`, workflow `tag-release.yml` (the calling workflow, which npm checks,
+   not `release.yml`), environment `npm`.
 3. On GitHub, create the environment `npm` with themselves as required reviewer.
 4. Set the repository variable `NPM_PUBLISH` to `on`.
 
