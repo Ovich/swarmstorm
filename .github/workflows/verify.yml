@@ -1,4 +1,4 @@
-# Verifies every push and pull request on Ubuntu and Windows (trust-adaptations#D14).
+# Verifies every pull request and every push to main on Ubuntu and Windows (trust-adaptations#D14).
 #
 # tests:   both companions' tests and typecheck, aiview's app tests, the skill scripts' tests,
 #          on bundles built from the source in this job.
@@ -13,7 +13,14 @@ name: verify
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# one run per pull request or main: a pull request's newer push cancels its older run; main's runs queue,
+# so every commit on main is verified
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
