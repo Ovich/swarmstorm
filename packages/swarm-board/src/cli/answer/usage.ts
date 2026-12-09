@@ -44,7 +44,7 @@ const CORE_VERB_USAGE = {
     example: () => "reopen --run 3 --as my-team/orchestrator",
   },
   join: {
-    lines: () => [`  join    --run <id> --seat <id> --doing <t> [--files "<path>,<path>,…"]   # a file not there yet is one you create, declared from the project's root; prints the roster, how you listen (a seat waits in the foreground, a worker listens in the background), then the command that starts your link; ${CODE_IN_CORE_HELP.joinMakes}`],
+    lines: () => [`  join    --run <id> --seat <id> --doing <t> [--files "<path>,<path>,…"] [--guides <dir>]   # a file not there yet is one you create, declared from the project's root; prints the roster, how you listen (a seat waits in the foreground, a worker listens in the background), then the command that starts your link; ${CODE_IN_CORE_HELP.joinMakes}`],
     example: () => `join --run 3 --seat w1 --doing "joining" --as my-team/w1`,
   },
   doing: { lines: () => ["  doing   [--as <member>] <text>"] },

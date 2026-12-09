@@ -175,7 +175,7 @@ export function boardVersion(entry?: string): BoardVersion {
 }
 
 /** -1, 0 or 1 as release `a` is older, the same or newer than `b`: numeric parts, a prerelease before its release. */
-function compareReleases(a: string, b: string): number {
+export function compareReleases(a: string, b: string): number {
   const [coreA, preA = ""] = a.split("-", 2);
   const [coreB, preB = ""] = b.split("-", 2);
   const partsA = coreA.split(".").map(Number);
