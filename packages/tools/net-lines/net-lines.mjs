@@ -3,6 +3,12 @@
 // Usage: node net-lines.mjs <base> [--scope <path>...]
 // Exit 0: code net negative, scope respected. Exit 1: either failed. Exit 2: bad usage.
 import { execFileSync } from "node:child_process";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm net-lines <base> [--scope <path>...]\nNet lines of the working tree against <base>, code and tests apart, and files touched outside --scope.\nExit 0: code net negative, scope respected. 1: either failed. 2: bad usage.",
+  import.meta.url,
+);
 
 const args = process.argv.slice(2);
 const base = args[0];

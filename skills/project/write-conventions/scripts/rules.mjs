@@ -3,7 +3,25 @@
 // rules/rules.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { resolve, dirname } from "node:path";
+import { resolve as resolve2, dirname } from "node:path";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// rules/rules.mjs
+answerHelp(
+  "usage: swarmstorm rules [<AGENTS.md|CLAUDE.md>] [--json]\nA conventions file's rules with the next free number, and every AGENTS EXCEPTION marker with the rule it cites.\nExit 1 when a marker cites a rule that does not exist.",
+  import.meta.url
+);
 var argv = process.argv.slice(2);
 var json = argv.includes("--json");
 var file = argv.find((a) => !a.startsWith("--"));
@@ -12,7 +30,7 @@ if (!file || !existsSync(file)) {
   console.error("rules: no AGENTS.md or CLAUDE.md here; pass the path");
   process.exit(2);
 }
-file = resolve(file);
+file = resolve2(file);
 var root = dirname(file);
 var rules = [];
 var section = "";

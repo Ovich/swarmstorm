@@ -1,6 +1,24 @@
 // watched-browser/watched-browser.mjs
 import { execSync } from "node:child_process";
 import { createServer } from "node:net";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// watched-browser/watched-browser.mjs
+answerHelp(
+  "usage: swarmstorm watched-browser [--port <devtools port>] [--specs-port <port>] [--app <url>]\nA headed Chromium kept running across sessions: DevTools on localhost:<port> (default 9222), Playwright on ws://localhost:<specs-port>/playwright (default 3100).\nCopied into a project's verify skill with SIGN_IN filled; needs the project's playwright.",
+  import.meta.url
+);
 var APP = "http://localhost:3000";
 var SIGN_IN = "";
 var flag = (name, fallback) => {
@@ -40,8 +58,8 @@ var devtoolsBrowser = async () => {
     return void 0;
   }
 };
-var portFree = (port) => new Promise((resolve) => {
-  const probe = createServer().once("error", () => resolve(false)).once("listening", () => probe.close(() => resolve(true))).listen(port, "127.0.0.1");
+var portFree = (port) => new Promise((resolve2) => {
+  const probe = createServer().once("error", () => resolve2(false)).once("listening", () => probe.close(() => resolve2(true))).listen(port, "127.0.0.1");
 });
 var signIn = async (cookies2) => {
   const browser = await chromium.connectOverCDP(`http://localhost:${devtoolsPort}`);

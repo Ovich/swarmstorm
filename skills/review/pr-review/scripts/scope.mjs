@@ -4,6 +4,24 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative, extname } from "node:path";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// scope/scope.mjs
+answerHelp(
+  "usage: swarmstorm scope [diff | pr <number> | branch [<base>] | path <p>... | all] [--ext ts,tsx] [--layers] [--json]\nResolves a review scope to a file list: the working diff by default; vendored, generated, build, lockfile and binary paths skipped.",
+  import.meta.url
+);
 var argv = process.argv.slice(2);
 var flag = (n) => {
   const i = argv.indexOf(n);

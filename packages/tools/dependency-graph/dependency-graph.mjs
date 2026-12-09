@@ -16,6 +16,12 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { cruiserTypescriptVersion, npmInstallArgs, npmInvocation, projectTypescriptVersion } from "./cruiser-install.mjs";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm dependency-graph --root <folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] [--title <text>] [--out <file.md>]\nA project's dependency graph, parsed by dependency-cruiser, as Mermaid (stdout without --out).",
+  import.meta.url,
+);
 
 const cruiserVersion = "18.5.0";
 const core =

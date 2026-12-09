@@ -3,6 +3,24 @@
 // long-horizon-check/long-horizon-check.mjs
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// long-horizon-check/long-horizon-check.mjs
+answerHelp(
+  "usage: swarmstorm long-horizon-check <document> [--repo <checkout>] [--head <sha>]\nChecks a long-horizon document: the rows the format forbids, and the open elements not checked against the branch head.\nExit 0: clean. 1: findings printed. 2: usage or read error.",
+  import.meta.url
+);
 var OPEN = ["proposed", "asked", "accepted", "doing", "done", "verified"];
 var CLOSED = ["ticked", "dropped"];
 var args = process.argv.slice(2);

@@ -5,6 +5,12 @@
 // Exit 0: clean. Exit 1: findings printed. Exit 2: usage or read error.
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm long-horizon-check <document> [--repo <checkout>] [--head <sha>]\nChecks a long-horizon document: the rows the format forbids, and the open elements not checked against the branch head.\nExit 0: clean. 1: findings printed. 2: usage or read error.",
+  import.meta.url,
+);
 
 const OPEN = ["proposed", "asked", "accepted", "doing", "done", "verified"];
 const CLOSED = ["ticked", "dropped"];

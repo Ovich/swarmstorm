@@ -16,6 +16,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join, relative, extname } from "node:path";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm scope [diff | pr <number> | branch [<base>] | path <p>... | all] [--ext ts,tsx] [--layers] [--json]\nResolves a review scope to a file list: the working diff by default; vendored, generated, build, lockfile and binary paths skipped.",
+  import.meta.url,
+);
 
 const argv = process.argv.slice(2);
 const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };

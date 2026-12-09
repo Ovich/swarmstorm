@@ -3,8 +3,26 @@
 // decisions/decisions.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve as resolve2 } from "node:path";
+import { fileURLToPath as fileURLToPath2 } from "node:url";
+
+// help.mjs
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// decisions/decisions.mjs
+answerHelp(
+  "usage: swarmstorm decisions <docs-dir>... [--code <dir>]... [--json]\nThe decision ids of a project's plans and boards, judged against each other and against every citation of them.\nExit 1 on any finding, 2 on a usage error.",
+  import.meta.url
+);
 var DOCUMENT = /^\d{4}-\d{2}-\d{2}-(.+)\.(plan|brainstorm|slice)\.md$/;
 var ROW = /^\|\s*(D\d+)\s*\|/;
 var LEGACY = /^>\s*\*\*Decision ids\*\*:\s*legacy series\b/m;
@@ -129,8 +147,8 @@ function main(argv) {
   const docs = [];
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--json") continue;
-    if (argv[i] === "--code") code.push(resolve(argv[++i] ?? ""));
-    else docs.push(resolve(argv[i]));
+    if (argv[i] === "--code") code.push(resolve2(argv[++i] ?? ""));
+    else docs.push(resolve2(argv[i]));
   }
   const missing = [...docs, ...code].filter((d) => !existsSync(d) || !statSync(d).isDirectory());
   if (!docs.length || missing.length) {
@@ -151,7 +169,7 @@ function main(argv) {
   }
   return findings.length ? 1 : 0;
 }
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(main(process.argv.slice(2)));
+if (process.argv[1] && resolve2(process.argv[1]) === fileURLToPath2(import.meta.url)) process.exit(main(process.argv.slice(2)));
 export {
   judge,
   readCitations,

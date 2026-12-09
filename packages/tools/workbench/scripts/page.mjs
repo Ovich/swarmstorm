@@ -8,6 +8,12 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { answerHelp } from "../../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm workbench-page <file.workbench.html> --label \"<label>\" [--replace]\nWrites a workbench page, Basecoat, jsonTree and bench inlined; --replace swaps the code block of an existing page.",
+  import.meta.url,
+);
 
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--label");

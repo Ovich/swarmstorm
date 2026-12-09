@@ -5,6 +5,24 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// screaming-architecture-check/screaming-architecture-check.mjs
+answerHelp(
+  "usage: swarmstorm screaming-architecture-check [--base <ref>] [--all] [--scope <path>\u2026]\nHow far a repository's folders and names stray from its product map, now and at a base.\nExit 0: no new violation (with --all: none). 1: violations. 2: usage.",
+  import.meta.url
+);
 var MAP_PATH = ".claude/skills/guide-product-map/SKILL.md";
 var CODE_FILE = /\.[mc]?[jt]sx?$/;
 var TEST_FILE = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[^/]+$/;

@@ -15,6 +15,24 @@ import {
   writeFileSync
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// workbench/scripts/data-folder.mjs
+answerHelp(
+  "swarmstorm workbench-data-folder: a library, not a command. Copy it into the bench skill's scripts/ and import it from the feed:\n  derived feed  writeDerived(page, feed) -> { written, kept, pruned }\n  log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)\n  any reader    readManifest(page) -> the committed manifest, or null",
+  import.meta.url
+);
 var SCHEMA = 1;
 var DEFAULT_KEEP_RUNS = 5;
 var LOCK_HEARTBEAT_MS = 5e3;

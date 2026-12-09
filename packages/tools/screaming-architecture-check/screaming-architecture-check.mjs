@@ -10,6 +10,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm screaming-architecture-check [--base <ref>] [--all] [--scope <path>…]\nHow far a repository's folders and names stray from its product map, now and at a base.\nExit 0: no new violation (with --all: none). 1: violations. 2: usage.",
+  import.meta.url,
+);
 
 const MAP_PATH = ".claude/skills/guide-product-map/SKILL.md";
 const CODE_FILE = /\.[mc]?[jt]sx?$/;

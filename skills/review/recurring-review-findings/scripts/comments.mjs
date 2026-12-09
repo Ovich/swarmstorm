@@ -2,6 +2,24 @@
 
 // comments/comments.mjs
 import { execFileSync } from "node:child_process";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// comments/comments.mjs
+answerHelp(
+  "usage: swarmstorm comments <owner/repo> [--since ISO] [--json]\nThe thread openers of a repository's pull request reviews, by people; replies and bots dropped.",
+  import.meta.url
+);
 function openers(comments, since = "") {
   return comments.filter((c) => !c.in_reply_to_id).filter((c) => c.user?.type !== "Bot" && !/\[bot\]$/.test(c.user?.login ?? "")).filter((c) => !since || c.created_at >= since).map((c) => ({
     pr: Number(String(c.pull_request_url ?? "").split("/").pop()),

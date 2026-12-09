@@ -23,6 +23,12 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm watch-agents <dir-or-file...> [--idle 300] [--forbidden '<regex>'] [--json] [--label <id>=<name> ...]\nOne status line per running subagent: <id> calls=<n> idle=<s>[ BREACH xN] | <last tool>:<hint> | <what it last said>",
+  import.meta.url,
+);
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {

@@ -2,6 +2,24 @@
 
 // net-lines/net-lines.mjs
 import { execFileSync } from "node:child_process";
+
+// help.mjs
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
+// net-lines/net-lines.mjs
+answerHelp(
+  "usage: swarmstorm net-lines <base> [--scope <path>...]\nNet lines of the working tree against <base>, code and tests apart, and files touched outside --scope.\nExit 0: code net negative, scope respected. 1: either failed. 2: bad usage.",
+  import.meta.url
+);
 var args = process.argv.slice(2);
 var base = args[0];
 if (!base || base.startsWith("--")) {

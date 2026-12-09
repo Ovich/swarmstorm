@@ -15,6 +15,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm decisions <docs-dir>... [--code <dir>]... [--json]\nThe decision ids of a project's plans and boards, judged against each other and against every citation of them.\nExit 1 on any finding, 2 on a usage error.",
+  import.meta.url,
+);
 
 const DOCUMENT = /^\d{4}-\d{2}-\d{2}-(.+)\.(plan|brainstorm|slice)\.md$/;
 const ROW = /^\|\s*(D\d+)\s*\|/;

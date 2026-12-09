@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync as existsSync2, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join as join2, relative, resolve as resolve2 } from "node:path";
+import { join as join2, relative, resolve as resolve3 } from "node:path";
 
 // dependency-graph/cruiser-install.mjs
 import { existsSync, readFileSync } from "node:fs";
@@ -41,7 +41,23 @@ function npmInvocation(npmArgs, { platform = process.platform, execPath = proces
   return { program: execPath, argv: [npmCli, ...npmArgs] };
 }
 
+// help.mjs
+import { resolve as resolve2 } from "node:path";
+import { fileURLToPath } from "node:url";
+function answerHelp(usage, moduleUrl) {
+  const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+  const program = process.argv[1] && resolve2(process.argv[1]).toLowerCase();
+  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  process.stdout.write(`${usage.trim()}
+`);
+  process.exit(0);
+}
+
 // dependency-graph/dependency-graph.mjs
+answerHelp(
+  "usage: swarmstorm dependency-graph --root <folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] [--title <text>] [--out <file.md>]\nA project's dependency graph, parsed by dependency-cruiser, as Mermaid (stdout without --out).",
+  import.meta.url
+);
 var cruiserVersion = "18.5.0";
 var core = "^(node:)?(assert|async_hooks|buffer|child_process|cluster|crypto|dgram|dns|events|fs|http|http2|https|module|net|os|path|perf_hooks|process|querystring|readline|stream|string_decoder|timers|tls|url|util|v8|vm|worker_threads|zlib)(/|$)";
 var fail = (error, fix) => {
@@ -53,7 +69,7 @@ var option = (name) => {
   const at = args.indexOf(`--${name}`);
   return at === -1 ? void 0 : args[at + 1];
 };
-var root = resolve2(option("root") ?? ".");
+var root = resolve3(option("root") ?? ".");
 if (!existsSync2(join2(root, "package.json")) && !existsSync2(join2(root, "tsconfig.json")))
   fail(`no package.json or tsconfig.json in ${root}`, "--root <the folder of the package to graph>");
 var projectTs = projectTypescriptVersion(root);
@@ -77,7 +93,7 @@ var cruiser = () => {
 };
 var from = option("from") ?? (existsSync2(join2(root, "src")) ? "src" : ".");
 var exclude = ["node_modules", core, option("exclude")].filter(Boolean).join("|");
-var cruiseArgs = [relative(root, resolve2(root, from)) || ".", "--no-config", "--do-not-follow", "node_modules", "--exclude", exclude, "--output-type", "mermaid"];
+var cruiseArgs = [relative(root, resolve3(root, from)) || ".", "--no-config", "--do-not-follow", "node_modules", "--exclude", exclude, "--output-type", "mermaid"];
 if (existsSync2(join2(root, "tsconfig.json"))) cruiseArgs.push("--ts-config", "tsconfig.json");
 if (option("to")) cruiseArgs.push("--reaches", option("to"));
 if (option("focus")) cruiseArgs.push("--focus", option("focus"), "--focus-depth", option("depth") ?? "1");

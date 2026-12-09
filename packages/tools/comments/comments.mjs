@@ -4,6 +4,12 @@
 // Prints one line per opener, "<pr> <date> <author> <path>: <body>", or JSON with --json.
 // Replies and bots are dropped: the person's opening remark is the finding, the reply is its evidence.
 import { execFileSync } from "node:child_process";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm comments <owner/repo> [--since ISO] [--json]\nThe thread openers of a repository's pull request reviews, by people; replies and bots dropped.",
+  import.meta.url,
+);
 
 /** Keep the openers by people. Exported for the test; pure. */
 export function openers(comments, since = "") {

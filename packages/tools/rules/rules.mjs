@@ -9,6 +9,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
+import { answerHelp } from "../help.mjs";
+
+answerHelp(
+  "usage: swarmstorm rules [<AGENTS.md|CLAUDE.md>] [--json]\nA conventions file's rules with the next free number, and every AGENTS EXCEPTION marker with the rule it cites.\nExit 1 when a marker cites a rule that does not exist.",
+  import.meta.url,
+);
 
 const argv = process.argv.slice(2);
 const json = argv.includes("--json");
