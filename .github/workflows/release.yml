@@ -151,4 +151,10 @@ jobs:
           shopt -s nullglob
           tarballs=(dist/npm/swarmstorm-*.tgz)
           [ "${#tarballs[@]}" -eq 1 ] || { echo "::error::expected one swarmstorm tarball"; exit 1; }
+          # a version npm already has (a re-attest run of tag-release, or one the person published by hand) is skipped
+          version="$(tar -xOzf "${tarballs[0]}" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          if npm view "swarmstorm@$version" version > /dev/null 2>&1; then
+            echo "::notice::swarmstorm@$version is already on npm; nothing to publish."
+            exit 0
+          fi
           npm publish "${tarballs[0]}" --access public --provenance
