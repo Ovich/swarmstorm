@@ -29,8 +29,8 @@ no exception.
 
 ## Read the context first
 
-- **What is running**: the skill loaded in this session; a run on the board (`swarm status`, its
-  phase, its members, what waits on the person); the document being worked on (`aiview status`).
+- **What is running**: the skill loaded in this session; a run on the board (`swarmstorm swarm status`, its
+  phase, its members, what waits on the person); the document being worked on (`swarmstorm aiview status`).
 - **What they just met**: a verb's answer, a phase message, a findings table, a board event, a
   document's kind, a term (seat, phase, task, protocol, verifier, the data home).
 

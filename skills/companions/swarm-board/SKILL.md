@@ -98,7 +98,7 @@ after a stop) is its word as much as a post: act on it first.
 
 ## The page
 
-The person watches in aiview, a client of the board's server (`swarm serve`, started on demand by
+The person watches in aiview, a client of the board's server (`swarmstorm swarm serve`, started on demand by
 any verb, the only process that opens the store); swarm has no page of its own. The project has one board, pinned at the top of aiview; a run is a tab of the one
 conversation, its roster beside it, the archive behind ☰. `open` prints the run's aiview URL.
 Without aiview, `open` still opens the run and says the board is read in aiview once it is

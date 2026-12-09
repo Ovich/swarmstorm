@@ -13,7 +13,7 @@ other worker waits on it. Never merge without the lock: `merged` refuses it.
 2. `git rebase <target>`.
 3. A conflict in a file another worker changed: resolve it. You merge second; the resolution
    is yours, but the other worker hears of it: `merged` ends, for each such file, on `if you
-   resolved a conflict in <file>, tell them: swarm post "@<them> I resolved <file>: <how>"
+   resolved a conflict in <file>, tell them: swarmstorm swarm post "@<them> I resolved <file>: <how>"
    --about <file>`. For each file you resolved, run that post with `<how>` filled in.
 4. Run the task's **quick check** on the rebased branch, then fast-forward `<target>` from your own
    worktree: `git -C <path> push . HEAD:<target>`, never forced. A refused push means `<target>` moved:

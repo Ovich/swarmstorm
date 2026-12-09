@@ -7,7 +7,7 @@
 set -euo pipefail
 out=${1:?usage: directory-tree.sh <out>}
 mkdir -p "$out"
-git archive HEAD skills .claude-plugin/plugin.json .claude-plugin/icon.png LICENSE | tar -x -C "$out"
+git archive HEAD skills agents .claude-plugin/plugin.json .claude-plugin/icon.png LICENSE | tar -x -C "$out"
 cd "$out"
 # Only prompts and images ship (scripts/directory-gate.mjs holds the list): the tools are the npm
 # package `swarmstorm`, run through npx, never code inside the plugin.

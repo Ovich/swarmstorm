@@ -31,7 +31,7 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 | **L4 Integration** | blast radius: callers, consumers, contracts, other repos, config, deploy needs, migration execution order | the diff changes a surface something else consumes |
 | **L5 Delivery & Intent** | stated intent against the diff, completeness, scope creep, documentation, coverage of the stated behaviour | the PR states an intent: description, linked issue, commit messages, or a plan, whose user stories are then checked one by one |
 
-- **A plan reaches the review** when the person names it or the PR's group tag finds it (`aiview list --kind plan --tag <group>`); a named plan makes L5 material whatever the script says.
+- **A plan reaches the review** when the person names it or the PR's group tag finds it (`swarmstorm aiview list --kind plan --tag <group>`); a named plan makes L5 material whatever the script says.
 - **No stated intent: "L5: not run, no stated intent."** An inferred intent checks the code against itself.
 - **A pattern L5 finds unruled** that would pass the five filters of `write-conventions` is proposed as a capture, in chat.
 
@@ -46,7 +46,7 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 | Holds | the claims | the evidence for each |
 
 - **Read `references/documents.md` before writing either**: the sections, the report's register, the stamp, which diagrams go where.
-- **Publish both before any layer returns**: the report's Abstract, What changed and change map, with one `aiview pending` card per dispatched layer, closed as its return lands.
+- **Publish both before any layer returns**: the report's Abstract, What changed and change map, with one `swarmstorm aiview pending` card per dispatched layer, closed as its return lands.
 - **Every report claim traces to a section of the analysis.**
 
 ## Running the layers
