@@ -12,9 +12,16 @@
     "swarm": "bin/swarm.mjs",
     "swarmstorm": "bin/swarmstorm.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ovich/swarmstorm.git",
+    "directory": "packages/cli"
+  },
   "files": [
     "bin",
-    "dist"
+    "dist",
+    "LICENSE",
+    "README.md"
   ],
   "scripts": {
     "build": "node build.mjs",

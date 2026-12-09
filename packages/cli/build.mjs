@@ -3,6 +3,7 @@
 //   dist/swarm-board/                 swarm.mjs + dist-cli/, beside dist/aiview/ as swarm looks for it
 //   dist/aiview/                      aiview.mjs + dist-cli/ + dist/ (the UI)
 //   dist/tools/<name>.mjs             each tool packages/tools lists, and dist/tools.json for --help
+// LICENSE is the repository's, copied beside package.json, where npm pack takes it from.
 // The companions' bundles are the committed ones under skills/companions/ (release-check proves them built).
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +19,7 @@ const companionFiles = {
   aiview: ["aiview.mjs", "dist-cli", "dist"],
 };
 
+fs.copyFileSync(path.join(repoRoot, "LICENSE"), path.join(packageRoot, "LICENSE"));
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, ".claude-plugin"), { recursive: true });
 fs.writeFileSync(path.join(out, ".claude-plugin", "plugin.json"), `${JSON.stringify({ name: "swarmstorm", version }, null, 2)}\n`);

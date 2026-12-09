@@ -18,3 +18,4 @@ skills/companions/aiview/aiview.port
 
 # packages/cli lays out its dist/ at build, for npm pack only; the plugin never reads it.
 packages/cli/dist/
+packages/cli/LICENSE

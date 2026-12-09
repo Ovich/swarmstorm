@@ -1,0 +1,132 @@
+# The npm release of `swarmstorm` (packages/cli), modelled on graph-bench's: a v* tag packs the
+# package, proves the tarball on each OS, and publishes it behind the person's gates. A manual run
+# (workflow_dispatch) packs and proves only. One package, Node only: no per-OS packages.
+#
+# Every action is pinned by commit sha; the comment names the release it is.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  # pack and prove only: publish runs on a tag alone
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # .claude-plugin/plugin.json's version is the one source; a tag must name it
+      - name: the tag names the plugin's version
+        if: github.ref_type == 'tag'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          plugin_version="$(node -p 'require("./.claude-plugin/plugin.json").version')"
+          if [ "$RELEASE_TAG" != "v$plugin_version" ]; then
+            echo "::error::tag $RELEASE_TAG is not v$plugin_version, .claude-plugin/plugin.json's version"
+            exit 1
+          fi
+      - name: the package and the skills' pinned npx carry that version
+        run: node scripts/sync-version.mjs --check
+      - run: npm ci
+      - name: build the tools, then the package around the committed bundles
+        run: |
+          npm run build -w packages/tools
+          npm run build -w packages/cli
+      - name: pack
+        run: |
+          mkdir -p dist/npm
+          npm pack -w packages/cli --pack-destination dist/npm
+          cd dist/npm && sha256sum ./*.tgz > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-tarball
+          path: |
+            dist/npm/*.tgz
+            dist/npm/SHA256SUMS
+          if-no-files-found: error
+
+  prove:
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, macos-latest, ubuntu-latest]
+    name: prove ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarball
+          path: dist/npm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # the tarball installed as a user installs it, into a prefix of its own; its bins answer
+      - name: install the tarball into a temp prefix and run its bins
+        env:
+          SWARMSTORM_HOME: ${{ runner.temp }}/swarmstorm-home
+        run: |
+          prefix="$RUNNER_TEMP/npm-prefix"
+          npm install --global --prefix "$prefix" dist/npm/swarmstorm-*.tgz
+          if [ "$RUNNER_OS" = Windows ]; then bin="$prefix"; else bin="$prefix/bin"; fi
+          export PATH="$bin:$PATH"
+          expected="$(node -p 'require("./.claude-plugin/plugin.json").version')"
+          actual="$(swarmstorm --version)"
+          [ "$actual" = "$expected" ] || { echo "::error::swarmstorm --version is $actual, not $expected"; exit 1; }
+          swarm --help > /dev/null
+          swarmstorm swarm --help > /dev/null
+          aiview --help 2>&1 | grep -q '^usage: aiview' || { echo "::error::aiview --help printed no usage"; exit 1; }
+          # the path through the environment: a Windows path's backslashes would break a JS string literal
+          export INSTALLED="$(npm root --global --prefix "$prefix")/swarmstorm"
+          for tool in $(node -p 'Object.keys(require(process.env.INSTALLED + "/dist/tools.json")).join(" ")'); do
+            echo "== swarmstorm $tool --help"
+            swarmstorm "$tool" --help > /dev/null
+          done
+
+  publish:
+    needs: prove
+    # a tag only, and the NPM_PUBLISH variable is the gate until the person turns it on
+    if: github.ref_type == 'tag' && vars.NPM_PUBLISH == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # the person approves here
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-tarball
+          path: dist/npm
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # trusted publishing (OIDC) needs npm >= 11.5.1; no token anywhere
+      - run: npm install --global npm@11.6.2
+      - name: publish the proven tarball
+        run: |
+          shopt -s nullglob
+          tarballs=(dist/npm/swarmstorm-*.tgz)
+          [ "${#tarballs[@]}" -eq 1 ] || { echo "::error::expected one swarmstorm tarball"; exit 1; }
+          npm publish "${tarballs[0]}" --access public --provenance
