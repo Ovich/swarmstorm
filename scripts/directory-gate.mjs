@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fails when the tree scripts/directory-tree.sh built holds anything the Claude plugin directory
-// would refuse: a file that is not Markdown, text, JSON, YAML or an image (LICENSE and README
-// aside), the non-image files over their budget together, one text file too large, too many files.
+// would refuse: a file that is not Markdown, text, JSON or YAML (LICENSE and README aside), any
+// image but the plugin's icon, the non-image files over their budget together, one text file too large, too many files.
 // Usage: node scripts/directory-gate.mjs <tree>
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, extname, basename } from 'node:path';
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico']);
 const TEXT_EXTENSIONS = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
+// The plugin's icon is the one image the directory tree ships: the skills and agents hold none.
+const ALLOWED_IMAGE_PATH = '.claude-plugin/icon.png';
 const EXTENSIONLESS_ALLOWED = new Set(['LICENSE', 'README']);
 // The plugin directory caps an organization that is not Verified at 500 KiB of non-image files
 // (#11, parked); this gate allows 1 MiB so the directory branch builds meanwhile.
@@ -33,7 +35,10 @@ export function directoryRefusals(treeRoot) {
     const shown = relative(treeRoot, file).replaceAll('\\', '/');
     const extension = extname(file).toLowerCase();
     const size = statSync(file).size;
-    if (IMAGE_EXTENSIONS.has(extension)) continue;
+    if (IMAGE_EXTENSIONS.has(extension)) {
+      if (shown !== ALLOWED_IMAGE_PATH) refusals.push(`image not allowed (only ${ALLOWED_IMAGE_PATH}): ${shown}`);
+      continue;
+    }
     nonImageBytes += size;
     nonImageSizes.push([size, shown]);
     const allowed = TEXT_EXTENSIONS.has(extension) || EXTENSIONLESS_ALLOWED.has(basename(file));

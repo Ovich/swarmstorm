@@ -16,7 +16,7 @@ function treeWith(files) {
 }
 
 test('prompts, manifests, images, LICENSE and README pass', () => {
-  const root = treeWith({ 'skills/a/SKILL.md': '# a', '.claude-plugin/plugin.json': '{}', 'icon.png': 'x', LICENSE: 'MIT', 'README.md': '#', 'a/b.yaml': 'k: v' });
+  const root = treeWith({ 'skills/a/SKILL.md': '# a', '.claude-plugin/plugin.json': '{}', '.claude-plugin/icon.png': 'x', LICENSE: 'MIT', 'README.md': '#', 'a/b.yaml': 'k: v' });
   assert.deepEqual(directoryRefusals(root), []);
 });
 
@@ -24,6 +24,13 @@ test('code, extensionless files, package.json and build outputs are refused', ()
   const root = treeWith({ 'a.mjs': '', 'b.sh': '', 'c.html': '', VERSION: '1', 'x/package.json': '{}', 'x/dist/readme.md': '' });
   const refusals = directoryRefusals(root).join('\n');
   for (const name of ['a.mjs', 'b.sh', 'c.html', 'VERSION', 'x/package.json', 'x/dist/readme.md']) assert.match(refusals, new RegExp(name.replace('.', '\\.')));
+});
+
+test('any image but the plugin icon is refused, with its path', () => {
+  const refusals = directoryRefusals(treeWith({ '.claude-plugin/icon.png': 'x', 'skills/a/shot.png': 'x', 'agents/b.jpg': 'x' })).join('\n');
+  assert.match(refusals, /image not allowed.*skills\/a\/shot\.png/);
+  assert.match(refusals, /image not allowed.*agents\/b\.jpg/);
+  assert.doesNotMatch(refusals, /: \.claude-plugin\/icon\.png/);
 });
 
 test('size and count limits are refused', () => {
