@@ -1,15 +1,18 @@
 // workbench/scripts/page.mjs
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join as join2 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // help.mjs
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);
@@ -49,13 +52,13 @@ if (existsSync(out)) {
   console.error(`page.mjs: ${out} does not exist; --replace remakes an existing page`);
   process.exit(1);
 }
-var assets = join(dirname(fileURLToPath2(import.meta.url)), "../assets/basecoat");
-var css = readFileSync(join(assets, "basecoat.min.css"), "utf8").replace(/<\/style/gi, "<\\/style");
-var js = readFileSync(join(assets, "basecoat.min.js"), "utf8").replace(/<\/script/gi, "<\\/script");
-var jsonTreeDir = join(assets, "../json-tree");
-var treeCss = readFileSync(join(jsonTreeDir, "json-tree.css"), "utf8");
-var treeJs = readFileSync(join(jsonTreeDir, "json-tree.js"), "utf8").replace(/<\/script/gi, "<\\/script");
-var benchJs = readFileSync(join(assets, "../bench/bench.js"), "utf8").replace(/<\/script/gi, "<\\/script");
+var assets = join2(dirname(fileURLToPath2(import.meta.url)), "../assets/basecoat");
+var css = readFileSync(join2(assets, "basecoat.min.css"), "utf8").replace(/<\/style/gi, "<\\/style");
+var js = readFileSync(join2(assets, "basecoat.min.js"), "utf8").replace(/<\/script/gi, "<\\/script");
+var jsonTreeDir = join2(assets, "../json-tree");
+var treeCss = readFileSync(join2(jsonTreeDir, "json-tree.css"), "utf8");
+var treeJs = readFileSync(join2(jsonTreeDir, "json-tree.js"), "utf8").replace(/<\/script/gi, "<\\/script");
+var benchJs = readFileSync(join2(assets, "../bench/bench.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 var text = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 var page = `<!doctype html>
 <html lang="en">

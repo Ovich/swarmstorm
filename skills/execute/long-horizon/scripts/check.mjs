@@ -5,12 +5,15 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
 // help.mjs
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);

@@ -14,12 +14,13 @@ import {
   rmdirSync, statSync, unlinkSync, utimesSync, writeFileSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import { answerHelp } from "../../help.mjs";
+import { answerCopyTo, answerHelp } from "../../help.mjs";
 
 answerHelp(
-  "swarmstorm workbench-data-folder: a library, not a command. Copy it into the bench skill's scripts/ and import it from the feed:\n  derived feed  writeDerived(page, feed) -> { written, kept, pruned }\n  log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)\n  any reader    readManifest(page) -> the committed manifest, or null",
+  "swarmstorm workbench-data-folder: a library, not a command. Copy it into the bench skill's scripts/ (swarmstorm workbench-data-folder --copy-to <dir>) and import it from the feed:\n  derived feed  writeDerived(page, feed) -> { written, kept, pruned }\n  log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)\n  any reader    readManifest(page) -> the committed manifest, or null",
   import.meta.url,
 );
+answerCopyTo("data-folder.mjs", import.meta.url);
 
 const SCHEMA = 1;
 const DEFAULT_KEEP_RUNS = 5;

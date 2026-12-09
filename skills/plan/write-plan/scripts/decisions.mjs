@@ -3,16 +3,19 @@
 // decisions/decisions.mjs
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { basename, join, relative, resolve as resolve2 } from "node:path";
+import { basename, join as join2, relative, resolve as resolve2 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // help.mjs
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);
@@ -35,7 +38,7 @@ function readDocuments(dirs) {
     for (const name of readdirSync(dir).sort()) {
       const m = name.match(DOCUMENT);
       if (!m) continue;
-      const file = join(dir, name);
+      const file = join2(dir, name);
       const text = readFileSync(file, "utf8");
       const ids = [];
       let fence = false;
@@ -54,7 +57,7 @@ function readCitations(dirs, { code = [] } = {}) {
   for (const dir of dirs) {
     for (const name of readdirSync(dir).sort()) {
       if (!name.endsWith(".md")) continue;
-      const file = join(dir, name);
+      const file = join2(dir, name);
       let fence = false;
       readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
         if (/^\s*(```|~~~)/.test(line)) {
@@ -124,7 +127,7 @@ function qualified(line) {
 function codeFiles(dir) {
   try {
     const out = execFileSync("git", ["grep", "-I", "-l", "-E", "D[0-9]", "--", "."], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    return out.split("\n").filter(Boolean).map((f) => join(dir, f));
+    return out.split("\n").filter(Boolean).map((f) => join2(dir, f));
   } catch (e) {
     if (e.status === 1 && e.stdout === "") return [];
   }
@@ -132,7 +135,7 @@ function codeFiles(dir) {
   const walk = (d) => {
     for (const name of readdirSync(d)) {
       if (SKIPPED.has(name)) continue;
-      const f = join(d, name);
+      const f = join2(d, name);
       const st = statSync(f);
       if (st.isDirectory()) walk(f);
       else if (st.size < 1e6 && !readFileSync(f).includes(0)) files.push(f);

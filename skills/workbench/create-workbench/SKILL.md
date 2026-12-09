@@ -75,7 +75,7 @@ Each answer is written into the bench skill's head as it lands.
    run's page has its own sidecar: its feed's `init` makes each run's page, and its `refresh`
    puts changed code onto every page as `page.mjs --replace` does, the code block replaced,
    the sidecar untouched.
-2. **The feed**: copy `scripts/data-folder.mjs` into the bench skill's `scripts/` and write
+2. **The feed**: write `data-folder.mjs` into the bench skill's `scripts/` with `swarmstorm workbench-data-folder --copy-to <its scripts/>` (run as the `help` skill's setup says; without it, copy `<skill-dir>/scripts/data-folder.mjs`) and write
    `feed.mjs` over it. It writes the sidecar, the folder `YYYY-MM-DD-<bench>.workbench/`
    beside the page. A derived feed calls `writeDerived` and takes `--watch`. A log feed, new
    ones included, takes verbs that call `appendEntry` and `annotate`. Run it: the page updates

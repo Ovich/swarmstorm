@@ -4,15 +4,18 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join as join2 } from "node:path";
 
 // help.mjs
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);
@@ -188,7 +191,7 @@ function snapshotOf(root, revision, scopes, retiredWords) {
       if (CODE_FILE.test(file) && inScope(file)) hitsByFile.set(file, [...hitsByFile.get(file) ?? [], Number(number)]);
     }
     for (const [file, numbers] of hitsByFile) {
-      const source = revision ? tryGit(root, ["show", `${revision}:${file}`]) : readFileSync(join(root, file), "utf8");
+      const source = revision ? tryGit(root, ["show", `${revision}:${file}`]) : readFileSync(join2(root, file), "utf8");
       const codeLines = identifiersOnly(source ?? "").split("\n");
       for (const number of numbers) lines.push({ file, number, text: codeLines[number - 1] ?? "" });
     }
@@ -235,17 +238,17 @@ function measureWordDrift({ map, snapshot }) {
   return [...violations.values()];
 }
 function findCruiser(root) {
-  const local = join(root, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs");
+  const local = join2(root, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs");
   if (existsSync(local)) return local;
-  const cache = join(homedir(), ".cache", "swarmstorm-depgraph");
+  const cache = join2(homedir(), ".cache", "swarmstorm-depgraph");
   if (!existsSync(cache)) return null;
-  const cached = readdirSync(cache).filter((version) => Number(/-ts(\d+)/.exec(version)?.[1] ?? 0) < 7).sort().reverse().map((version) => join(cache, version, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs")).find(existsSync);
+  const cached = readdirSync(cache).filter((version) => Number(/-ts(\d+)/.exec(version)?.[1] ?? 0) < 7).sort().reverse().map((version) => join2(cache, version, "node_modules", "dependency-cruiser", "bin", "dependency-cruiser.mjs")).find(existsSync);
   return cached ?? null;
 }
 function measureCrossFeatureImports({ root, layout, scopes }) {
   const cruiser = findCruiser(root);
   if (!cruiser) return { notMeasured: "dependency-cruiser not found (the dependency-graph skill installs it)" };
-  const roots = layout.layers.filter((layer) => existsSync(join(root, layer))).filter((layer) => scopes.length === 0 || scopes.some((scope) => isUnder(layer, scope) || isUnder(scope, layer))).map((layer) => layer || ".");
+  const roots = layout.layers.filter((layer) => existsSync(join2(root, layer))).filter((layer) => scopes.length === 0 || scopes.some((scope) => isUnder(layer, scope) || isUnder(scope, layer))).map((layer) => layer || ".");
   if (roots.length === 0) return { notMeasured: "no feature layer on disk" };
   let modules;
   try {
@@ -327,7 +330,7 @@ function main() {
   const top = tryGit(process.cwd(), ["rev-parse", "--show-toplevel"]);
   if (!top) fail("not inside a git repository: run it from the repository whose product map is checked");
   const root = top.trim();
-  const mapFile = join(root, MAP_PATH);
+  const mapFile = join2(root, MAP_PATH);
   const map = existsSync(mapFile) ? readProductMap(readFileSync(mapFile, "utf8")) : null;
   if (!map) {
     console.log(`no product map at ${MAP_PATH} (or no "## Map" table with word | entries | home | retired): write it as the guide-screaming-architecture skill's references/product-map.md says; nothing measured`);

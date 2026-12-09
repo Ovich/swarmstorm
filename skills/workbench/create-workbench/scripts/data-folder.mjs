@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
   existsSync,
-  mkdirSync,
+  mkdirSync as mkdirSync2,
   openSync,
   readdirSync,
   readFileSync,
@@ -14,15 +14,33 @@ import {
   utimesSync,
   writeFileSync
 } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, join as join2 } from "node:path";
 
 // help.mjs
-import { resolve } from "node:path";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
+function answerCopyTo(fileName, moduleUrl) {
+  const at = process.argv.indexOf("--copy-to");
+  if (at < 0 || !isProgram(moduleUrl)) return;
+  const dir = process.argv[at + 1];
+  if (!dir) {
+    console.error("usage: --copy-to <dir>");
+    process.exit(2);
+  }
+  mkdirSync(dir, { recursive: true });
+  const copy = resolve(join(dir, fileName));
+  copyFileSync(fileURLToPath(moduleUrl), copy);
+  console.log(copy);
+  process.exit(0);
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);
@@ -30,9 +48,10 @@ function answerHelp(usage, moduleUrl) {
 
 // workbench/scripts/data-folder.mjs
 answerHelp(
-  "swarmstorm workbench-data-folder: a library, not a command. Copy it into the bench skill's scripts/ and import it from the feed:\n  derived feed  writeDerived(page, feed) -> { written, kept, pruned }\n  log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)\n  any reader    readManifest(page) -> the committed manifest, or null",
+  "swarmstorm workbench-data-folder: a library, not a command. Copy it into the bench skill's scripts/ (swarmstorm workbench-data-folder --copy-to <dir>) and import it from the feed:\n  derived feed  writeDerived(page, feed) -> { written, kept, pruned }\n  log feed      appendEntry(page, entry) -> n (1-based), annotate(page, n, notes)\n  any reader    readManifest(page) -> the committed manifest, or null",
   import.meta.url
 );
+answerCopyTo("data-folder.mjs", import.meta.url);
 var SCHEMA = 1;
 var DEFAULT_KEEP_RUNS = 5;
 var LOCK_HEARTBEAT_MS = 5e3;
@@ -47,7 +66,7 @@ var fail = (path, message) => {
 };
 var sleepMs = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 function sidecarOf(page) {
-  return join(dirname(page), basename(page).replace(/\.html?$/i, ""));
+  return join2(dirname(page), basename(page).replace(/\.html?$/i, ""));
 }
 function checkName(name, where) {
   const bad = (why) => fail(where, `bad name ${JSON.stringify(name)}: ${why}`);
@@ -70,15 +89,15 @@ function renameWithRetry(from, to) {
   }
 }
 var writeAtomically = (path, bytes) => {
-  mkdirSync(dirname(path), { recursive: true });
+  mkdirSync2(dirname(path), { recursive: true });
   const tmp = `${path}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
   writeFileSync(tmp, bytes);
   renameWithRetry(tmp, path);
 };
 function withSidecarLock(page, work) {
   const folder = sidecarOf(page);
-  mkdirSync(folder, { recursive: true });
-  const lock = join(folder, ".lock");
+  mkdirSync2(folder, { recursive: true });
+  const lock = join2(folder, ".lock");
   for (; ; ) {
     try {
       const fd = openSync(lock, "wx");
@@ -120,7 +139,7 @@ function withSidecarLock(page, work) {
   }
 }
 function readManifest(page) {
-  const path = join(sidecarOf(page), "manifest.json");
+  const path = join2(sidecarOf(page), "manifest.json");
   if (!existsSync(path)) return null;
   return JSON.parse(readFileSync(path, "utf8"));
 }
@@ -153,7 +172,7 @@ var namedBy = (manifest) => {
 var listFiles = (root, under) => {
   const found = [];
   const walk = (rel) => {
-    const abs = join(root, rel);
+    const abs = join2(root, rel);
     if (!existsSync(abs)) return;
     for (const entry of readdirSync(abs, { withFileTypes: true })) {
       const child = `${rel}/${entry.name}`;
@@ -167,7 +186,7 @@ var listFiles = (root, under) => {
 var removeEmptyDirs = (abs) => {
   if (!existsSync(abs)) return;
   for (const entry of readdirSync(abs, { withFileTypes: true })) {
-    if (entry.isDirectory()) removeEmptyDirs(join(abs, entry.name));
+    if (entry.isDirectory()) removeEmptyDirs(join2(abs, entry.name));
   }
   if (readdirSync(abs).length === 0) rmdirSync(abs);
 };
@@ -183,9 +202,9 @@ function writeDerived(page, feed) {
     const writeHashed = (prefix, value) => {
       const bytes = toBytes(value);
       const file = `${prefix}.${hash8(bytes)}.json`;
-      if (existsSync(join(folder, file))) kept++;
+      if (existsSync(join2(folder, file))) kept++;
       else {
-        writeAtomically(join(folder, file), bytes);
+        writeAtomically(join2(folder, file), bytes);
         written++;
       }
       touch();
@@ -204,7 +223,7 @@ function writeDerived(page, feed) {
           const dir = `data/${tab}/${run.name}`;
           const files = Object.entries(run.files ?? {});
           for (const [file, value] of files) {
-            const path = join(folder, dir, file);
+            const path = join2(folder, dir, file);
             const bytes = toBytes(value);
             if (existsSync(path) && readFileSync(path).equals(bytes)) kept++;
             else {
@@ -218,7 +237,7 @@ function writeDerived(page, feed) {
         })
       };
     }
-    writeAtomically(join(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
+    writeAtomically(join2(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
     written++;
     touch();
     const keep = namedBy(manifest);
@@ -228,17 +247,17 @@ function writeDerived(page, feed) {
     let pruned = 0;
     for (const file of [...listFiles(folder, "data"), ...listFiles(folder, "shared")]) {
       if (keep.has(file)) continue;
-      unlinkSync(join(folder, file));
+      unlinkSync(join2(folder, file));
       pruned++;
       touch();
     }
-    removeEmptyDirs(join(folder, "data"));
-    removeEmptyDirs(join(folder, "shared"));
+    removeEmptyDirs(join2(folder, "data"));
+    removeEmptyDirs(join2(folder, "shared"));
     return { written, kept, pruned };
   });
 }
 var logFile = (dir, n) => `data/${dir}/${String(n).padStart(6, "0")}.json`;
-var writeManifest = (folder, manifest) => writeAtomically(join(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
+var writeManifest = (folder, manifest) => writeAtomically(join2(folder, "manifest.json"), Buffer.from(JSON.stringify(manifest, null, 1), "utf8"));
 var readLogManifest = (page, folder) => {
   const manifest = readManifest(page) ?? { schema: SCHEMA, kind: "log", count: 0, notes: [] };
   if (manifest.kind !== "log") fail(folder, `a ${manifest.kind} sidecar is written whole, never appended to`);
@@ -249,7 +268,7 @@ function appendEntry(page, entry) {
   return withSidecarLock(page, (touch) => {
     const manifest = readLogManifest(page, folder);
     const n = manifest.count + 1;
-    writeAtomically(join(folder, logFile("entries", n)), toBytes(entry));
+    writeAtomically(join2(folder, logFile("entries", n)), toBytes(entry));
     touch();
     writeManifest(folder, { ...manifest, count: n });
     return n;
@@ -260,7 +279,7 @@ function annotate(page, n, notes) {
   withSidecarLock(page, (touch) => {
     const manifest = readLogManifest(page, folder);
     if (!Number.isInteger(n) || n < 1 || n > manifest.count) fail(folder, `no entry ${n} to annotate (count ${manifest.count})`);
-    const path = join(folder, logFile("notes", n));
+    const path = join2(folder, logFile("notes", n));
     const merged = { ...existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {}, ...notes };
     writeAtomically(path, toBytes(merged));
     touch();

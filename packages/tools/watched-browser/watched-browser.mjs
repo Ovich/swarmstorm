@@ -9,12 +9,13 @@
 // ends it. One window per verifier seat: a seat passes its own --port and --specs-port.
 import { execSync } from "node:child_process";
 import { createServer } from "node:net";
-import { answerHelp } from "../help.mjs";
+import { answerCopyTo, answerHelp } from "../help.mjs";
 
 answerHelp(
-  "usage: swarmstorm watched-browser [--port <devtools port>] [--specs-port <port>] [--app <url>]\nA headed Chromium kept running across sessions: DevTools on localhost:<port> (default 9222), Playwright on ws://localhost:<specs-port>/playwright (default 3100).\nCopied into a project's verify skill with SIGN_IN filled; needs the project's playwright.",
+  "usage: swarmstorm watched-browser [--port <devtools port>] [--specs-port <port>] [--app <url>] | --copy-to <dir>\nA headed Chromium kept running across sessions: DevTools on localhost:<port> (default 9222), Playwright on ws://localhost:<specs-port>/playwright (default 3100).\nCopied into a project's verify skill with SIGN_IN filled; needs the project's playwright.",
   import.meta.url,
 );
+answerCopyTo("watched-browser.mjs", import.meta.url);
 
 // ── the project's part, filled when copied ──────────────────────────────────────────────────────────
 /** The app's address, as a person opens it. */

@@ -3,12 +3,30 @@ import { execSync } from "node:child_process";
 import { createServer } from "node:net";
 
 // help.mjs
-import { resolve } from "node:path";
+import { copyFileSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+function isProgram(moduleUrl) {
+  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
+  return program === fileURLToPath(moduleUrl).toLowerCase();
+}
+function answerCopyTo(fileName, moduleUrl) {
+  const at = process.argv.indexOf("--copy-to");
+  if (at < 0 || !isProgram(moduleUrl)) return;
+  const dir = process.argv[at + 1];
+  if (!dir) {
+    console.error("usage: --copy-to <dir>");
+    process.exit(2);
+  }
+  mkdirSync(dir, { recursive: true });
+  const copy = resolve(join(dir, fileName));
+  copyFileSync(fileURLToPath(moduleUrl), copy);
+  console.log(copy);
+  process.exit(0);
+}
 function answerHelp(usage, moduleUrl) {
   const asked = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
-  const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
-  if (!asked || program !== fileURLToPath(moduleUrl).toLowerCase()) return;
+  if (!asked || !isProgram(moduleUrl)) return;
   process.stdout.write(`${usage.trim()}
 `);
   process.exit(0);
@@ -16,9 +34,10 @@ function answerHelp(usage, moduleUrl) {
 
 // watched-browser/watched-browser.mjs
 answerHelp(
-  "usage: swarmstorm watched-browser [--port <devtools port>] [--specs-port <port>] [--app <url>]\nA headed Chromium kept running across sessions: DevTools on localhost:<port> (default 9222), Playwright on ws://localhost:<specs-port>/playwright (default 3100).\nCopied into a project's verify skill with SIGN_IN filled; needs the project's playwright.",
+  "usage: swarmstorm watched-browser [--port <devtools port>] [--specs-port <port>] [--app <url>] | --copy-to <dir>\nA headed Chromium kept running across sessions: DevTools on localhost:<port> (default 9222), Playwright on ws://localhost:<specs-port>/playwright (default 3100).\nCopied into a project's verify skill with SIGN_IN filled; needs the project's playwright.",
   import.meta.url
 );
+answerCopyTo("watched-browser.mjs", import.meta.url);
 var APP = "http://localhost:3000";
 var SIGN_IN = "";
 var flag = (name, fallback) => {

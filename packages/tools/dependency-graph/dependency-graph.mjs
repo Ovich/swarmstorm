@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A project's dependency graph, parsed, never guessed: dependency-cruiser over the code, as Mermaid.
-//   node graph.mjs --root <folder holding the tsconfig or package.json> [options] [--out <file.md>]
+//   swarmstorm dependency-graph --root <folder holding the tsconfig or package.json> [options] [--out <file.md>]
 // Options, combinable:
 //   --from <path>     what this module or folder depends on (the cruise starts there; default: the root's src, else the root)
 //   --to <path>       only what leads to this module or folder (who depends on it)
@@ -14,7 +14,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { cruiserTypescriptVersion, npmInstallArgs, npmInvocation, projectTypescriptVersion } from "./cruiser-install.mjs";
 import { answerHelp } from "../help.mjs";
 
@@ -106,6 +106,6 @@ const commit = (() => {
 const shown = args.filter((each) => each !== "--out" && each !== out).join(" ");
 writeFileSync(
   out,
-  `# ${option("title") ?? `Dependency graph · ${from}`}\n\nParsed at \`${commit}\` with dependency-cruiser ${cruiserVersion}${ts.fallback ? ` on ${ts.fallback}` : ""}: ${nodes} modules, ${edges} dependencies. Made again with:\n\n\`\`\`sh\nnode graph.mjs ${shown}\n\`\`\`\n\n\`\`\`mermaid\n${mermaid.trim()}\n\`\`\`\n`,
+  `# ${option("title") ?? `Dependency graph · ${basename(root)}${from === "." ? "" : `/${from}`}`}\n\nParsed at \`${commit}\` with dependency-cruiser ${cruiserVersion}${ts.fallback ? ` on ${ts.fallback}` : ""}: ${nodes} modules, ${edges} dependencies. Made again with:\n\n\`\`\`sh\nswarmstorm dependency-graph ${shown}\n\`\`\`\n\n\`\`\`mermaid\n${mermaid.trim()}\n\`\`\`\n`,
 );
 console.log(JSON.stringify({ out, nodes, edges, ms: Math.round(performance.now() - began), ...(ts.fallback ? { typescript: ts.fallback } : {}) }));

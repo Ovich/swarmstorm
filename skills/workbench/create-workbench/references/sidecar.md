@@ -30,7 +30,7 @@ A workbench is one registered page and one unregistered folder beside it, the si
 
 ## The writer: `scripts/data-folder.mjs`
 
-Copied into the bench skill's `scripts/`; `feed.mjs` imports it. Only the feed calls it.
+Written into the bench skill's `scripts/` by `swarmstorm workbench-data-folder --copy-to <its scripts/>` (run as the `help` skill's setup says; without it, copy the `create-workbench` skill's `scripts/data-folder.mjs`); `feed.mjs` imports it. Only the feed calls it.
 
 ```js
 writeDerived(page, { keepRuns?, shared?, tabs: { [tab]: [{ name, stopped?, run, files? }] } }) -> { written, kept, pruned }
