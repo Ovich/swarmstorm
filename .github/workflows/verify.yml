@@ -19,7 +19,7 @@ on:
 # one run per pull request or main: a pull request's newer push cancels its older run; main's runs queue,
 # so every commit on main is verified
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

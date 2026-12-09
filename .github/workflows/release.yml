@@ -119,6 +119,8 @@ jobs:
 
   publish:
     needs: prove
+    # npm's trusted publisher names tag-release.yml, environment npm: npm checks the calling workflow's
+    # file, not this one's (RELEASING.md, one-time setup)
     # called by tag-release with publish, and the NPM_PUBLISH variable is the gate until the person turns it on
     if: inputs.publish && vars.NPM_PUBLISH == 'on'
     runs-on: ubuntu-latest
