@@ -3,13 +3,11 @@ name: long-horizon
 description: "Use when work on one subject runs over many sessions and must be stoppable anytime and resumable by a fresh session. Produces a document in aiview: a summary and elements with status and evidence."
 ---
 
-# Long horizon
-
 **The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **The document is the only thing a resuming session reads.** It holds the work, never the
 sessions: no log, no phases, no design. A design or a plan the work rests on is linked from
-the header, never copied in. A resume that had to read a 50 KB plan let stale items through.
+the header, never copied in.
 
 ## The document
 
@@ -30,11 +28,9 @@ opened and its URL given to the person every session.
 | # | Element | Status | Owner | Checked @ | Evidence |
 |---|---------|--------|-------|-----------|----------|
 | 1 | Row writer repeats a deed in one entry | accepted | agent | c5eb2fc4 walk2 | walk2 0166, 0175 |
-| 2 | Repeat a section's title on page 2? | asked | person | c5eb2fc4 | asked 10-31 |
 
 ## Closed
 - ticked · 4 · Teaching section removed · 5ec49a81 · "we shall get rid of that section" (10-31)
-- dropped · 3 · Rows over 220 chars · decided: "we write rows until the loop is ended" (10-31)
 ```
 
 | Status | Meaning |
@@ -48,9 +44,9 @@ opened and its URL given to the person every session.
 | `ticked` | the person's word, quoted and dated; moves to Closed |
 | `dropped` | stale, rejected or decided away, its reason quoted; moves to Closed |
 
-- **An element's number never changes**, never reused. The person says "#12" a week later.
+- **An element's number never changes** and is never reused.
 - **Checked @ opens on the commit the element was last checked against**, then the walk or run
-  if any. It is what makes staleness decidable.
+  if any.
 - **An element is written as it stands now, not as first seen.** A re-check rewrites its
   wording; an element whose diagnosis moved keeps its number with the new statement.
 - **`ticked` only on the person's word, quoted.** A verifier's pass is `verified`, never more.
