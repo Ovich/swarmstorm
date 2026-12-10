@@ -1,6 +1,6 @@
 ---
 name: screaming-architecture-rework
-description: "Use when an existing codebase is cut by technical layer instead of by what its users do, and is to be audited or regrouped: one feature spread over many folders, files named in words no screen, command or verb uses, a folder tree that says nothing about the product, or the person asks to make the code mirror the product or to stop it drifting back. Produces the product map drafted with the person, an audit of every entry with its files and a proposed move, the chosen moves applied one feature per pass, and the guard. Not for dead code or duplicates (simplify-rework), branching complexity (complexity-rework) or one module's interface (deepen-module)."
+description: "Use when a codebase is split by technical layer instead of by what users do, and should be regrouped by feature. Produces a product map, an audit with proposed moves, the moves, and a guard."
 ---
 
 # Screaming architecture rework

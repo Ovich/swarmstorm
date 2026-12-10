@@ -1,6 +1,6 @@
 ---
 name: whiteboard-defense
-description: "Use when a person wants to be questioned about a system they shipped, says \"defend <feature>\" or \"whiteboard me on <subsystem>\", or wants to be ready to explain and defend a design to anyone who pulls them aside. Hard questions on the system and on its stack, open-book. Produces a defense report: the gaps, the reading that closes them, and the architecture leads the questions turned up. Not a review of the code, not a test of the person, not a quiz on names and lines, and it changes nothing in the repository."
+description: "Use when a person wants to be questioned on a system they shipped (\"whiteboard me on the sync engine\") to be ready to explain it. Produces a report of the gaps and what to read. Changes no code."
 ---
 
 # Whiteboard defense

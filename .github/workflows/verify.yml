@@ -108,3 +108,5 @@ jobs:
           node-version-file: .nvmrc
       - name: Every package builds
         run: node ci/release-check.mjs --dist
+      - name: Skill descriptions fit the skill list
+        run: node ci/description-check.mjs

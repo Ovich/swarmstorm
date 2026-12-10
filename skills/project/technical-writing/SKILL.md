@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: "Use when the work produces a document that must be understood by someone who was not there when the system, procedure or decision was made, and that stays in the repository after the work merges: a README, an architecture or system document, an ADR, a runbook, an onboarding guide, an API guide, a migration note. Not for the working documents of a piece of work (boards, specs, plans and reports belong to the skills that produce them) and not for persuasive prose."
+description: "Use when writing a document that stays in the repository for readers who were not there: a README, architecture doc, ADR, runbook, onboarding or API guide. Not for working documents or persuasive prose."
 ---
 
 # Technical writing

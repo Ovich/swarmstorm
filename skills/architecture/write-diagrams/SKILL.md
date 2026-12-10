@@ -1,6 +1,6 @@
 ---
 name: write-diagrams
-description: "Use when a document produced in this collection (board, plan, report, analysis, durable doc) could carry a diagram, or when a design question would settle faster shown than said. Picks the diagram that answers the open question and holds the discipline that keeps a diagram readable. Not for decoration: no open question, no diagram."
+description: "Use when a document could carry a diagram, or a design question would settle faster shown than said. Picks the diagram that answers the question and keeps it readable. No open question, no diagram."
 ---
 
 # Write diagrams

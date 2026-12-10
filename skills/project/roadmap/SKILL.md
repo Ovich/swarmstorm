@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: Use when a project has to be declared above its pieces of work, from nothing or from the boards, plans and prototypes already made, when a slot has landed or the picture has changed and the roadmap must be redrawn, or when someone asks where the project stands. Produces and keeps the roadmap (iterations of deliverable slots, each slot's state derived from what exists for it) and the foundation reference (the technology decisions). Not for designing a slot (brainstorm), planning it (write-plan) or building it (execute-plan).
+description: "Use when a project needs a roadmap above its pieces of work, or it must be redrawn, or someone asks where the project stands. Produces the roadmap of deliverable slots and the technology decisions."
 ---
 
 # Roadmap
