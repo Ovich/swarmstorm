@@ -3,32 +3,18 @@ name: write-plan
 description: "Use when something non-trivial is to be built or reworked and needs an implementation plan, or a plan must be redrawn. Produces, through an interview, one plan document in aiview with its tracker."
 ---
 
-# Write a plan
-
 **The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
-**One document holds the design and the plan.** What the interview settles is written
-once, there, and each task points into it, narrowed to its scope.
+**One document holds the design and the plan, written for an agent that was not in the conversation**: every decision, its reason and every detail the work needs; nothing settled lives only in chat, and each task points into it. **No code for the thing planned until the plan is approved.**
 
-**The plan is written for an agent that was not in the conversation.** Read alone, it gives
-every decision, its reason and every detail the work needs, so that agent is as aligned as
-the person and you are now. Nothing settled lives only in the chat.
+1. **Open `YYYY-MM-DD-<topic>.plan.md` before the first question** through the `aiview` skill (kind `plan`, tag the topic), its Design and Execution parts as `references/skeleton.md` says. A board on the topic is the starting point: its agreed decisions become rows, their source the board's id, not asked again.
+2. **Run the `interview` skill** on the decisions table, writing each section as its decisions land; a choice clearer seen goes through the `sketch` skill. Declined: its short mode; a row still unasked has source `agent default`. The restatement the person confirmed is the *Intent* line. Several independent systems: one plan each. One plan per increment, stopping where the next would begin.
+3. **Every major area is a deep module** (the `deepen-module` skill), in the modules section, or its own `module` document quoted there. **Each guide that applies** (`guide-*` skills, shipped or the project's) gets its decision in the *Guides* section.
+4. **No row left open: ask once what else it should cover.**
+5. **Settle the phases before the cut**: read `references/phases.md`, then ask `phases:`, `seats:` and `verify:`, one per message, as `references/mandate.md` says.
+6. **Cut the phases** (`references/phases.md`, the `orchestrate` skill's `references/tasks.md`) **and draw the tracker** (`references/tracker.md`, from `references/tracker-skeleton.md`); the plan's orchestrator keeps it from then on. After every edit, `$T aiview tracker check <plan>` and `$T decisions <the plan's folder>`.
+7. **A cold read before the mandate**: a fresh subagent on the `cold-read` skill, given the plan's id and none of the conversation; talk with it as a peer until you understand each other, write every settled point into the plan, until it says `ready`.
+8. **The mandate**: the questions of `references/mandate.md`, answered in the *Mandate* section and the line under the tracker; `tests: at the plan end` adds the tests phase. Whatever it changed, the cold reader reads again until `ready`.
+9. **Ask the person to approve.** First offer once the `interview` skill's walkthrough ("Walk you through it before you approve?"); on a yes, write its entries in the interview log and each fact it found into its section, a contradiction being a disagreement. The request opens on the disagreements (`W<n>`, the decisions named), then the `agent default` rows numbered, `contract` first ("4 decisions are mine: confirm them, or name the ones to change"), then the link. A changed `contract` row or phase goal goes back to step 7. The approval goes in the status line with the defaults it confirmed, then `$T aiview plan check <plan>`. Tasks are written at each phase's open, never now.
 
-**No code in the repository for the thing being planned until the plan is approved.**
-
-1. **Open `YYYY-MM-DD-<topic>.plan.md` before the first question**, through the `aiview` skill: kind `plan`, tags = topic, in the group aiview gives a plan, shared with its task documents when a task needs one. With a roadmap, the slot's slug is a tag. Its two parts, Design and Execution, are `references/skeleton.md`, read before writing the first section. A board on the topic is the starting point: its agreed decisions become rows, numbered in this plan with the board's id in their source (`board <topic>.board#D2`), and are not asked again.
-2. **Run the `interview` skill** on the decisions table, and write each section as its decisions land; a design choice clearer seen goes through the `sketch` skill. If the person declines it, offer its short mode; a decision still unasked is a row with source `agent default`. The restatement the person confirmed at its close is the plan's *Intent* line, as confirmed. A request that is several independent systems is split first, one plan each. One plan per increment: it stops where the next increment would begin.
-3. **Every major area is a deep module**, designed as the `deepen-module` skill says, in the plan's modules section. A module the interview cannot settle there gets its own `module` document, and the plan quotes its entry.
-   **Each guide that applies** (the shipped `guide-*` skills, the project's `.claude/skills/guide-*`) gets its decision for this plan in the plan's *Guides* section.
-4. **When no row is open, ask once what else this should cover.**
-5. **Settle the phases before the cut**: the plan runs on N seats, phase by phase, on the board of the `swarm-board` skill. Read `references/phases.md` now; then ask `phases:`, `seats:` and `verify:`, one per message, as `references/mandate.md` says.
-6. **Cut the phases** as `references/phases.md` and the `orchestrate` skill's `references/tasks.md` say, **and draw the tracker** to `references/tracker.md`, from `references/tracker-skeleton.md`, both read first. The `execute-plan` skill keeps it from then on. `$T aiview tracker check <plan>` and `$T decisions <the plan's folder>` after every edit: the last says whether a topic, an id or a citation collides or points nowhere.
-7. **Before the mandate, dispatch a fresh subagent on the `cold-read` skill**, with the plan's id and none of the conversation; discuss with it as a peer, explaining your intent and asking how it read each part, until you understand each other; every point you settle goes into the plan, and it re-reads until it says `ready`.
-8. **Close the interview with the orchestrator's mandate**: the questions of `references/mandate.md`, the answers in the plan's *Mandate* section and in the one line under the tracker. `tests: at the plan end` adds the tests phase to the tracker then. Whatever the mandate changed in the plan, the cold reader re-reads, until it says `ready` again.
-9. **Stop and ask the person to approve the plan.** First offer, in one line and once per plan, the `interview` skill's walkthrough: "Walk you through it before you approve, one part at a time?"; a no ends it. On a yes it walks the plan read-only and hands back its entries and lists: write the entries in the interview log, and each fact that fills a gap as a sentence with its source in the section it belongs to, before the request; a fact that contradicts a decision is a disagreement. The request opens on the disagreements, each with its `W<n>` and the decisions it names, then on the `agent default` rows, numbered, `contract` ones first, "4 decisions are mine: … confirm them, or name the ones to change", and the link to the plan comes after the list. A decision changed there that is a `contract` row or changes a phase goes back to step 7 before the approval. The approval goes in the status line with the defaults it confirmed, then `$T aiview plan check <plan>`. No task is written now: each is written at its phase's open.
-
-## Red flags
-
-| Thought | Reality |
-|---|---|
-| "I'll plan the whole feature while I have the context" | The next plan is written with this increment's learning in hand, which you do not have yet. |
+**One increment at a time**: "I'll plan the whole feature while I have the context" misses what this increment will teach.
