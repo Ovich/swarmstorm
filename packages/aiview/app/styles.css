@@ -110,6 +110,12 @@ a:focus-visible > .star-glow {
   }
 }
 
+/* a document's YAML frontmatter (a skill's name and description) */
+.md-frontmatter { margin: 0 0 16px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+.md-frontmatter > div { display: flex; gap: 12px; padding: 2px 0; }
+.md-frontmatter dt { flex: 0 0 96px; color: var(--muted-foreground); font-family: ui-monospace, monospace; }
+.md-frontmatter dd { margin: 0; }
+
 /* rendered markdown — mirrors the prototype's .md styles */
 .md {
   @apply leading-relaxed;
