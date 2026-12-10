@@ -25,7 +25,8 @@ const CORE_VERB_USAGE = {
   },
   phase: {
     lines: () => [
-      "  phase   <name> <text> [--for <seat>,…] [--watch <seat>,…] [--confirm] [--as <member>]   # without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it: a separator on the thread that wakes every member of the run (orchestrator)",
+      "  phase   <name> <text> | --file <path> [--for <seat>,…] [--watch <seat>,…] [--confirm] [--as <member>]   # without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it: a separator on the thread that wakes every member of the run (orchestrator)",
+      "          # --file: a long or multi-line message read from a file, never through the shell (a newline ends a command line on Windows)",
       "          # --for: only those seats are woken and owe done (all-done counts them alone); the others read the phase as their next header",
     ],
     example: (as) => `phase build "build the slices" --as ${as}`,

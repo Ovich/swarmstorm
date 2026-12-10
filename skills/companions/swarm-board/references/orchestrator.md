@@ -120,7 +120,10 @@ waits: in the foreground; a seat runs on the plugin's
   still in the run count toward `all-done`. **`--for <seat>[,<seat>]`** when only some seats have
   a part: only they are woken and owe `done`, and `all-done` counts them alone; the others read
   the phase as their first line the next time they read. A seat with nothing to do is never woken
-  for it: each wake costs its tokens.
+  for it: each wake costs its tokens. **A message longer than one line goes in a file**,
+  `--file <path>`: on Windows a newline ends the command line, and what follows it, `--as`
+  included, is lost. **`all-done` closes the phase's count**: a task posted after it is owed
+  under a new phase, whose `all-done` counts it.
 - **`$T swarm roster`** (and `status`) shows each run's title, current phase and its `<n>/<m> done`,
   then each member's state with its open or last tool, its badge and reason in brackets
   (`[lost: its link was lost]`), its doing and its files.
