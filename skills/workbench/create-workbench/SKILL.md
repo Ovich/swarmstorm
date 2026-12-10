@@ -189,7 +189,7 @@ The page's URL, the skill's path, the sources and the feed's kind, what was walk
 - [ ] *Ergonomic for the agent* · `check.mjs` ran, exit 0; `shot.mjs` ran, exit 0, its
   screenshot read
 - [ ] *A bench is never tested* · no test file for the page, the feed or the scripts in the change
-- [ ] *Prove it* · the feed run from a clean shell, the page reloaded with real data, one walk
-  done with the person
+- [ ] *Prove it* · the feed's exit 0 from a clean shell; the page after reload, `data-ready` on
+  the project's real data and no `data-error`; the person's words on the walk, quoted
 - [ ] *Handoff* · the page's URL, the skill's path, the sources, the feed's kind and what was
   walked, in the reply

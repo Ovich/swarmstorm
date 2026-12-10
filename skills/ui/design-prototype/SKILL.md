@@ -56,6 +56,8 @@ No component code, no route, no CSS in the app for the screen being designed unt
 
 - [ ] Flow 1 · `design-language.reference.md` read, or written and registered with the
   person's answer to "does this match how you see the product?"
+- [ ] Flow 2 · the new screen's name, its row in the product map (N/A when the screen reuses a
+  name)
 - [ ] Flow 3 · the sibling screen named and the ASCII wireframe shown, before the HTML
 - [ ] *HARD-GATE* · the person's approval of the prototype, quoted, before any component
   code, route or CSS
