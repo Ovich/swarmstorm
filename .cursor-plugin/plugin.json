@@ -23,7 +23,7 @@
   "category": "developer-tools",
   "skills": [
     "./skills/orchestrate/",
-    "./skills/task-a-swarm/",
+    "./skills/task-swarm/",
     "./skills/project/",
     "./skills/architecture/",
     "./skills/ui/",

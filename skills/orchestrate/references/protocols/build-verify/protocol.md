@@ -4,7 +4,7 @@ Builders change the code, verifiers judge the merged result in the running produ
 orchestrator turns the verifiers' findings into the next build, until the loop's goal is met.
 Out: the merged branch, and the last judged findings table with the goal's state.
 
-**Runs on** a task swarm (the `task-a-swarm` skill, the default) and on a plan (the `orchestrate-plan`
+**Runs on** a task swarm (the `task-swarm` skill, the default) and on a plan (the `orchestrate-plan`
 skill, when the mandate's `verify:` is on). Board: `$T swarm open --kind task --protocol build-verify`
 for a task swarm; a plan's run keeps `--kind plan` and adds `--protocol build-verify`.
 

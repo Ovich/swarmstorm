@@ -1,20 +1,8 @@
----
-name: task-a-swarm
-description: "Use when a person asks to swarm, delegate or parallelize work, or a task splits into independent parts: propose a swarm in one line and open it on a yes. Workers take tasks; verifiers can check the running app."
----
+# The task swarm's orchestrator
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
+**The tool**: `T="npx -y swarmstorm@2"`; Node 22.5 or later.
 
-**A task swarm**: workers take tasks posted on the board, with no plan behind them. This skill owns what a task swarm adds; the run's proposal, handoff, dispatch and findings are the `orchestrate` skill's, the board the `swarm-board` skill's.
-
-## The session the person talks to
-
-- **Offer it unasked** when the work splits into parts or must be seen working: one line, the proposal filled in; on a no, do the work yourself.
-- **Propose the run as the `orchestrate` skill's *Propose the run* says**, adding: the workers (3 to start from) and each one's area; under build-verify, the verifiers, their focus and port ranges; each seat's model and effort (Opus; builders `low`, verifiers `medium`); the branch the work merges into, a new `swarm/<topic>` by default.
-- **Once approved, hand the run to the `orchestrator` agent**, as the `orchestrate` skill's handoff says, and stay with the person. Orchestrate it yourself only when it is small (one or two workers) or the person wants to steer it closely.
-- **The person keeps giving work**: pass each request to the orchestrator as tasks.
-
-## The orchestrator
+What a task swarm's orchestrator does, beside the `orchestrate` skill.
 
 1. **The branch**: create it, push it, and leave it checked out nowhere; each worker's join makes its own worktree from it.
 2. **Open**: a seats file, `w1` … `w<n>` role `worker`, under build-verify `v1` … `v<m>` role `verifier` with the area its focus; then `$T swarm open --kind task --group <topic> --title "<what it is for>" --seats <file> --onto <branch> --protocol <the charter's base, or none>`, start your link as it prints, and give the board's URL. Under a protocol, open its first phase before the first task.

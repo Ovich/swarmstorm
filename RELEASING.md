@@ -38,7 +38,7 @@ commit — on every release.
 The three `plugin.json` files list the same skills, each in its harness's terms. Claude
 Code and Cursor scan one level under each listed folder, so a new skill group goes into
 `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` both; Cursor also lists the
-two skills at the root, `skills/orchestrate/` and `skills/task-a-swarm/`, since a listed
+two skills at the root, `skills/orchestrate/` and `skills/task-swarm/`, since a listed
 `skills` replaces its default scan. Codex walks `./skills/` to any depth and needs no
 change.
 
