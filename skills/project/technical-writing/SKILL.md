@@ -3,18 +3,15 @@ name: technical-writing
 description: "Use when writing a document that stays in the repository for readers who were not there: a README, architecture doc, ADR, runbook, onboarding or API guide. Not for working documents or persuasive prose."
 ---
 
-# Technical writing
+**The reader arrives with a question; the document reduces the uncertainty around it** until the reader can understand the system, make the decision, or perform the action.
 
-**The reader arrives with a question; the document reduces the uncertainty around it** until the reader can understand the system, make the decision, or perform the action. The structure, the constraints, the decisions, the evidence and the consequences are made visible, without making the engineering look simpler than it is.
+## How it reads
 
-## Mindset
-
-- **One reader, one question.** "How do I run this?", "why does this service depend on this database?" and "what do I do when the deployment fails?" are three documents. Name the reader and the question first, answer first, let background follow.
+- **One reader, one question.** Name the reader and the question first, answer first, let background follow.
 - **Draw the structure before writing**, through the `write-diagrams` skill, picking from its catalog by the reader's question. A concept with components, ordering, states, ownership or dependencies is drawn, never narrated.
 - **State where a responsibility ends.** For each significant component: what it owns, consumes, produces, depends on, deliberately does not do, and what can change without affecting it. Never "handles" or "manages".
-- **Start decisions from constraints.** Problem, constraints, alternatives, decision, consequences. "Data cannot leave the organisation, therefore inference runs inside its infrastructure" is a design; "the system uses Kubernetes and llama.cpp" is inventory.
-- **Preserve the reasoning a future engineer would otherwise rediscover**, for the decisions whose reversal would need it and only those: the problem, the plausible options, the constraint that mattered, what was chosen and rejected, what it costs, what it makes possible, what remains unresolved.
-- **Keep fact, constraint, decision and consequence apart**, each stated as what it is.
+- **Start decisions from constraints.** Problem, constraints, alternatives, decision, consequences.
+- **Preserve the reasoning a future engineer would otherwise rediscover**, for the decisions whose reversal would need it: the options, the constraint that mattered, what was rejected, what it costs, what stays unresolved.
 - **Say what is hard and why, and no more.** A named risk gets discussed; an adjective gets nodded past.
 
 ## Flow

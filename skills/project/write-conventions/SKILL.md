@@ -3,8 +3,6 @@ name: write-conventions
 description: "Use when a project's conventions should be written down or extended: a new codebase, a framework choice, a decision just made, unwritten patterns. Produces or grows AGENTS.md or CLAUDE.md. Any stack."
 ---
 
-# Project conventions
-
 **The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **A convention document is the set of decisions a fresh agent would otherwise guess differently every time**, as short checkable rules in the repo's `AGENTS.md` (or `CLAUDE.md`, whichever the repo uses; `AGENTS.md` if neither).
@@ -29,7 +27,7 @@ N. **MUST <imperative>.** <the cost of not doing it, or where it lives.> <option
 
 - **Two or three sentences, under 50 words.** MUST for invariants, SHOULD for strong defaults.
 - **The real symbol, path or command**, never a paraphrase of the idea.
-- **Every rule states its cost**: a rule whose reason is invisible gets rationalised away.
+- **Every rule states its cost**, or it gets rationalised away.
 
 <Good>
 `2. **MUST derive DB-row types from Drizzle, never hand-write them.** Use `typeof <table>.$inferSelect`, or the aliases exported from the project's db package. Hand-written copies drift from the schema silently.`
@@ -37,8 +35,8 @@ N. **MUST <imperative>.** <the cost of not doing it, or where it lives.> <option
 
 ## Modes
 
-- **bootstrap**, a new codebase. Read the stack first: the foundation reference when the project has a roadmap, its boards in aiview, any conventions file present. Ask only what none answers, through the `interview` skill, on the decision points that stack forces (`decision-points.md`). Write an `## Architecture (context you must not break)` section and the rules the answers produce. Stop at 5 to 8: rules written before the code are guesses.
-- **harvest**, an existing codebase. Read the source and recent history for patterns followed but unwritten, and for places the codebase contradicts itself. Propose each with its evidence: the files that comply and the ones that do not. A pattern with no counter-example may not need writing down. A pattern broken in three places is a rule or a mistake: say which.
+- **bootstrap**, a new codebase. Read the stack first: the project's recorded technology decisions and documents, any conventions file present. Ask only what none answers, through the `interview` skill, on the decision points that stack forces (`decision-points.md`). Write an `## Architecture (context you must not break)` section and the rules the answers produce. Stop at 5 to 8: rules written before the code are guesses.
+- **harvest**, an existing codebase. Read the source and recent history for patterns followed but unwritten, and for places the codebase contradicts itself. Propose each with its evidence: the files that comply and the ones that do not. A pattern with no counter-example may not need writing down; one broken in three places is a rule or a mistake: say which.
 - **capture**, a decision just made. Run the five filters, write it in the shape, place it in its section.
 
 ## The vendor's own docs
@@ -48,7 +46,7 @@ N. **MUST <imperative>.** <the cost of not doing it, or where it lives.> <option
 - **The docs yield candidates**, which still face the five filters.
 - **Cite the URL in the rule.** A rule that departs from official guidance says so and why.
 - **Where the docs are silent, say so and decide on the merits.**
-- **A framework with a catalogue at `references/framework-<name>.md`** (`references/framework-angular.md` today): read it after the stack catalogue, when that tier is about to get real. A framework without one gets a catalogue first: per fork, the official URL, the major version read, and two lines that let someone who does not know the framework judge it.
+- **A framework with a catalogue at `references/framework-<name>.md`**: read it after the stack catalogue, when that tier is about to get real. A framework without one gets a catalogue first: per fork, the official URL, the major version read, and two lines that let someone who does not know the framework judge it.
 
 ## Placement and numbering
 
