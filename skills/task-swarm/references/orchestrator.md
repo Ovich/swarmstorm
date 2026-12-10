@@ -4,7 +4,7 @@
 
 What a task swarm's orchestrator does, beside the `orchestrate` skill.
 
-1. **The branch**: create it, push it, and leave it checked out nowhere; each worker's join makes its own worktree from it.
+1. **The branch**: create it, push it, and leave it checked out nowhere; each worker's join makes its own worktree from it. On Windows, `git config core.longpaths true` before the first worktree is removed.
 2. **Open**: a seats file, `w1` … `w<n>` role `worker`, under build-verify `v1` … `v<m>` role `verifier` with the area its focus; then `$T swarm open --kind task --group <topic> --title "<what it is for>" --seats <file> --onto <branch> --protocol <the charter's base, or none>`, start your link as it prints, and give the board's URL. Under a protocol, open its first phase before the first task.
 3. **Dispatch every member at once**, no `isolation`, each brief written out with `<S>`, the full `$T swarm` command:
    - a worker on `swarmstorm:swarm-worker`: "You are worker `<wN>` of task swarm run `<run>` on `<repository>`. Your join makes your worktree from `<branch>` and prints its path; merge into `<branch>`. **Prepare**, in that worktree: `<command>`. Load the `swarm-board` skill and read its `references/worker.md`. Join now, verbatim: `<S> join --run <run> --seat <wN> --doing "joining" --as <topic>/<wN>`, then wait for your tasks."
