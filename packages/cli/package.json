@@ -1,6 +1,6 @@
 {
   "name": "swarmstorm",
-  "version": "2.4.74",
+  "version": "2.5.0",
   "description": "The swarmstorm companions on PATH: aiview (the document viewer), swarm (the board) and swarmstorm <tool> (the skills' tools).",
   "license": "MIT",
   "type": "module",
