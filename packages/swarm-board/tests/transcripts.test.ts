@@ -211,7 +211,7 @@ test("U-F30: a background task stopped by its id (TaskStop, no notification) and
 });
 
 test("U-F30: the member's own link and listener, run in the background with an env prefix or after a cd, are never its background activity", () => {
-  const cli = "SWARMSTORM_HOME=C:/h node C:/x/skills/companions/swarm-board/swarm.mjs";
+  const cli = "SWARMSTORM_HOME=C:/h node C:/x/skills/agent/swarm-board/swarm.mjs";
   const file = writeMain(root, PROJECT, SESSION, [
     toolCall("Bash", { command: `${cli} link --run 7 --as g/w3`, run_in_background: true }, "toolu_link", "2026-10-22T10:00:00.000Z"),
     toolResult("toolu_link"),

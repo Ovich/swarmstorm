@@ -48,3 +48,15 @@ describe("MarkdownView", () => {
     expect(container.querySelectorAll("tbody td")).toHaveLength(2);
   });
 });
+
+import { splitFrontmatter } from "./ui/viewers/MarkdownView.tsx";
+
+test("a skill's frontmatter is split into its fields, quotes undone", () => {
+  const { fields, body } = splitFrontmatter('---\nname: x\ndescription: "Use when \\"a\\" b"\n---\n\n# X\n');
+  expect(fields).toEqual([["name", "x"], ["description", 'Use when "a" b']]);
+  expect(body).toBe("\n# X\n");
+});
+
+test("no frontmatter leaves the document as is", () => {
+  expect(splitFrontmatter("# X\n---\n").fields).toEqual([]);
+});

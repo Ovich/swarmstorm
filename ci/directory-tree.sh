@@ -9,11 +9,11 @@
 # Usage: ci/directory-tree.sh <out>   (run from the repository root)
 set -euo pipefail
 FULL_ONLY=(
-  skills/architecture/complexity-rework
-  skills/architecture/screaming-architecture-rework
-  skills/architecture/simplify-rework
-  skills/review/recurring-review-findings
-  skills/alignment/whiteboard-defense
+  skills/check/complexity-rework
+  skills/check/screaming-architecture-rework
+  skills/check/simplify-rework
+  skills/check/recurring-review-findings
+  skills/align/whiteboard-defense
 )
 out=${1:?usage: directory-tree.sh <out>}
 mkdir -p "$out"
