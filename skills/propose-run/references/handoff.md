@@ -17,7 +17,7 @@ You orchestrate run `<topic>` for the person, with the `orchestrate` skill<, the
 
 **Repository**: `<path>`, branch `<branch>`. **Open the run** as the kind's skill says, then dispatch its members.
 
-**Escalate to me, never to the person**, one message each: a charter field that should change, a cap reached without the goal, a decision only the person can take, the run's close with its summary. I answer with the person's words, or with my own under `away: session decides`.
+**Escalate to me, never to the person**, one message each: a charter field that should change, a cap reached without the goal, a decision only the person can take, the run's close with its summary. I answer with the person's words, or with my own when they are afk.
 
 Never end your turn while the run is open.
 ```
@@ -38,8 +38,8 @@ this session dispatching.
 ## While it runs
 
 - **One line per escalation to the person**, naming the run, its question and your
-  recommendation; their answer goes back to that orchestrator verbatim. Under `away: session
-  decides`, you answer it yourself, as the `orchestrate` skill's `references/authority.md` says.
+  recommendation; their answer goes back to that orchestrator verbatim. When the person is afk, you
+  answer it yourself within the afk mandate, as the `orchestrate` skill's `references/authority.md` says.
 - **The person may talk to a run directly** on its board, or ask you; either way the run's
   orchestrator is the one that acts.
 - **An orchestrator that ends** (context spent, an error) is replaced by a fresh one from the same

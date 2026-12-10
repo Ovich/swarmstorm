@@ -131,7 +131,7 @@ A paused run is silent for you too: only `urgent` wakes you; everything else (`l
 `$T swarm resume "<what changed, what to do>" --as <group>/orchestrator` lets them go on, the message
 in their wake, and its answer hands you every held line, one each. The answers print the next step.
 
-**While the run waits on the person** (never under `away: session decides`, where the session answers), pause it: `$T swarm pause --person "<what they decide>" --as
+**While the run waits on the person** (never under `presence: afk`, where the session answers), pause it: `$T swarm pause --person "<what they decide>" --as
 <group>/orchestrator`. The members' paused line and the viewer then say `waiting on the person:
 <what>`; a protocol's human phase opens with it. Resume with their answer. One seat alone waiting on
 the person: a post to it says so (*Seat states*).

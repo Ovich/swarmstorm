@@ -18,8 +18,8 @@ message, each proposed from the work with its reason:
   wait on, is any missing. A phase narrower than the seats is pointed out with the offer to
   merge or shrink it. An extra (a baseline, a cross-review, a gate) is offered with its cost and
   is in only on a yes.
-- **`authority:`** as the `orchestrate` skill's `references/authority.md` asks it, its *Away* option
-  included when the run will outlast the person's presence.
+- **`authority:`** as the `orchestrate` skill's `references/authority.md` asks it, and, when the person will
+  leave while it runs, the afk mandate (its *Presence*).
 - **`seats:`** the number of seats working at once, sized from the estimate of the work (the
   `propose-run` skill): the widest phase's tasks; the person's number wins, the
   phases' tasks re-cut to it.
@@ -51,7 +51,7 @@ message, each proposed from the work with its reason:
 3. **stop at each phase**: close the phase, report, name what is next, wait.
 
 Under any pace, a task marked `👤` stops before it starts, and a finding that changes the next
-phase is an escalation, decided by the session under `away: session decides`.
+phase is an escalation, decided by the session under `presence: afk`.
 
 **`model:`** **opus** (recommended).
 

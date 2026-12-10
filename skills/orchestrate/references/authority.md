@@ -42,15 +42,20 @@ alignment. Over four roles, a second question in the same call, the next four.
 - **A level the person writes in for a role** ("decide, no need to show", "ask before any work")
   replaces it for that role.
 
-## Away: decisions to the session
+## Presence: present or afk
 
-**The person may hand the decisions to the session they aligned with**, so the work never stops while they are away (overnight, a long run): offered as one more option of the same question, *"Decide for me while I'm away"*. Written `authority: … · away: session decides`.
+**The person is `present` or `afk`**, written `presence:` in the charter, `present` by default. Present, escalations reach them and they answer. **Going afk needs a mandate first**, settled with them before they leave ("going to sleep", "I'm off for the day"), so the work never stops while they are gone:
 
-- **Every escalation is then answered by that session**, never held for the person: decided on the alignment's record (the decisions, the criteria, the person's quoted preferences), the closest to what they would choose, and the run goes on.
-- **Each decision is written where the work keeps decisions**, source `agent, delegated`, with its reason and the options set aside, and listed for the person's return: *Decided while you were away*, at the head of the run's document or the long-horizon summary.
-- **Still waits for the person**: what they reserved by name, and by default an action that leaves the machine and does not undo cheaply (a production deploy, a migration on shared data, publishing, spending money). Work that does not depend on it goes on meanwhile.
-- **It covers every hand-off to "the person" during the run**: what a phase, protocol or role file sends to the person (a pause, a go, a choice, a cap reached, a risk accepted, the "whatever the authority" hand-backs of the role files) goes to the session, which answers it; before the run, alignment stays the person's.
-- **On return**, the person reviews the list; a decision they overturn is amended like any other.
+1. **Draw the afk mandate** (a sketch) and confirm it in one message: what the session will decide on their behalf (the roles and kinds of decision, widest first); what it reserves (by default an action that leaves the machine and does not undo cheaply: a production deploy, a migration on shared data, publishing, spending money); what it does when blocked on a reserved one (parks it, goes on with the rest); and where they will find the result.
+2. **On their yes**, `presence: afk` with the mandate's id in the charter; a change of mandate later is a new one, confirmed the same way.
+
+**While afk**:
+
+- **Every escalation inside the mandate is answered by the session**, never held: decided on the alignment's record (the decisions, the criteria, the person's quoted preferences), the closest to what they would choose, and the run goes on.
+- **Each decision is written where the work keeps decisions**, source `agent, delegated`, with its reason and the options set aside, listed for their return: *Decided while you were away*, at the head of the run's document or the long-horizon summary.
+- **What the mandate reserves waits**, parked; work that does not depend on it goes on.
+- **It covers every hand-off to "the person" during the run**: what a phase, protocol or role file sends to the person (a pause, a go, a choice, a cap reached, a risk accepted, the "whatever the authority" hand-backs of the role files) goes to the session. Before the run, alignment stays the person's.
+- **On return**, `presence: present`; they review the list, and a decision they overturn is amended like any other.
 
 ## Hold
 

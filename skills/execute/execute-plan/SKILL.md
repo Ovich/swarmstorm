@@ -14,7 +14,7 @@ description: "Use when an approved implementation plan is to be carried out, sta
 
 ## When the orchestrator pauses
 
-It pauses for exactly three things. You take each to the person, unless they handed you the decisions (`away: session decides`, the `orchestrate` skill's `references/authority.md`, *Away*): then you decide it on the plan's decisions and criteria, write it as a decision row, source `agent, delegated`, and the run goes on; only what they reserved waits.
+It pauses for exactly three things. You take each to the person, unless they went afk (`presence: afk`, the `orchestrate` skill's `references/authority.md`, *Presence*): then, within the afk mandate, you decide it on the plan's decisions and criteria, write it as a decision row, source `agent, delegated`, and the run goes on; only what they reserved waits.
 
 - **A decision that is the person's**: a finding that breaks a decision the plan rests on, a repair with real options, work outside the plan's scope.
 - **Verification only a person can do**: a browser flow, a real sign-in, another team's approval.

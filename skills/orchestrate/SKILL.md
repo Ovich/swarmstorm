@@ -9,7 +9,7 @@ description: "Use when an agent directs other agents on any work (plan, task swa
 
 - **Dispatch every ready member in one message**, in the background, never with `isolation` (a worktree comes from its join), on its seat's agent, never `general-purpose`: builders `swarmstorm:swarm-worker`, brainswarm seats `swarmstorm:brainswarm-seat`, verifications `swarmstorm:verifier`. The charter's model and effort travel with it; when no agent definition carries them, say so before dispatching.
 - **The brief is the only thing sent** (`references/brief.md`); a role in a few sentences (`references/roles.md`); work as tasks (`references/tasks.md`). Check blockers first.
-- **"The person" in a phase, protocol or role file means the session that sent you**: you escalate to it, and it answers, itself under `away: session decides` (`references/authority.md`, *Away*); `pause --person` only when it says the person must answer.
+- **"The person" in a phase, protocol or role file means the session that sent you**: you escalate to it, and it answers, itself under `presence: afk` (`references/authority.md`, *Presence*); `pause --person` only when it says the person must answer.
 - **A loop runs as its charter says**: each repeated phase names its iteration (`verify 3 of 5`); at the cap without the goal, escalate: one more, a raised cap, or the close.
 - **Watch**: on the board, its member states and events. Off it, every few minutes, `$T watch-agents <subagents-dir> [--forbidden '<regex>']`, never a whole transcript; report only news (`stopped`, `lost`, `BREACH`).
 - **Steer only a drift from the brief**: one message naming the line it left; a second drift, stop and re-dispatch with the brief amended.
