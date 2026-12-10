@@ -98,15 +98,18 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      # the tarball installed as a user installs it, into a prefix of its own; its bins answer
-      - name: install the tarball into a temp prefix and run its bins
+      # the tarball installed as npx installs it, into a folder of its own; its bins answer. Not
+      # npm install --global --prefix: on Windows its shims point at <prefix>/node_modules while
+      # the package lands elsewhere (2.5.0's prove failed on it); node_modules/.bin is one layout everywhere
+      - name: install the tarball into a temp folder and run its bins
         env:
           SWARMSTORM_HOME: ${{ runner.temp }}/swarmstorm-home
         run: |
-          prefix="$RUNNER_TEMP/npm-prefix"
-          npm install --global --prefix "$prefix" dist/npm/swarmstorm-*.tgz
-          if [ "$RUNNER_OS" = Windows ]; then bin="$prefix"; else bin="$prefix/bin"; fi
-          export PATH="$bin:$PATH"
+          tarball="$(ls "$PWD"/dist/npm/swarmstorm-*.tgz)"
+          user="$RUNNER_TEMP/npm-user"
+          mkdir -p "$user"
+          ( cd "$user" && npm init -y > /dev/null && npm install "$tarball" )
+          export PATH="$user/node_modules/.bin:$PATH"
           expected="$(node -p 'require("./.claude-plugin/plugin.json").version')"
           actual="$(swarmstorm --version)"
           [ "$actual" = "$expected" ] || { echo "::error::swarmstorm --version is $actual, not $expected"; exit 1; }
@@ -116,7 +119,7 @@ jobs:
           { aiview --help 2>&1 || true; } | grep -q '^usage: aiview' || { echo "::error::aiview --help printed no usage"; exit 1; }
           { swarmstorm aiview --help 2>&1 || true; } | grep -q '^usage: aiview' || { echo "::error::swarmstorm aiview --help printed no usage"; exit 1; }
           # the path through the environment: a Windows path's backslashes would break a JS string literal
-          export INSTALLED="$(npm root --global --prefix "$prefix")/swarmstorm"
+          export INSTALLED="$user/node_modules/swarmstorm"
           for tool in $(node -p 'Object.keys(require(process.env.INSTALLED + "/dist/tools.json")).join(" ")'); do
             echo "== swarmstorm $tool --help"
             swarmstorm "$tool" --help > /dev/null
