@@ -61,3 +61,13 @@ The **roadmap** is the one document above the pieces of work: what is delivered 
 | Thought | Reality |
 |---|---|
 | "The stack can be decided when the first plan is written" | Then it is decided in one plan, and the second slot inherits it without seeing it. Rows close in the foundation, before the slot. |
+
+## Completion checklist
+
+- [ ] *The two documents* · the roadmap's and the foundation's aiview ids, in the product's group, their URLs given to the person
+- [ ] *Slots and their state* · each slot's documents carrying its slug as a tag; each slot's state the one its tag finds
+- [ ] *The diagram* · looked at in aiview after the last edit, no `mermaid failed`
+- [ ] Declare, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed
+- [ ] Declare, step 5 · the state node naming the first slot and its next step, said in chat
+- [ ] *Redraw* · each landed slot with the person's evidence; what changed and why in the redraw log; the landed slot's groups retired
+- [ ] *Redraw* · the slot the work reached split into its pieces of work, each a group; the foundation rows the next slot needs asked, none of them open

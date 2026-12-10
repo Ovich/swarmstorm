@@ -110,3 +110,5 @@ jobs:
         run: node ci/release-check.mjs --dist
       - name: Skill descriptions fit the skill list
         run: node ci/description-check.mjs
+      - name: Skills end on their completion checklist
+        run: node --test ci/skill-checklists.test.mjs
