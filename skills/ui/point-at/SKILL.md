@@ -1,6 +1,6 @@
 ---
 name: point-at
-description: "Use when about to ask the person a question, answer one of theirs, or explain something to them, about a screen, a region or a component of the interface: in an interview, a plan, a board, a review or plain chat. Also when the person says they do not see what is meant on a screen. Finds the screen's prototype and points the person's viewer at the components concerned, so the question or the answer is given in the prototype's own names with the thing lit in front of them. Not for designing or changing a prototype (design-prototype), and not for a question with no screen in it."
+description: "Use when asking, answering or explaining something about a screen or component. Points the person's viewer at it in the prototype, using the prototype's names. Not for designing a prototype (design-prototype)."
 ---
 
 # Point at it

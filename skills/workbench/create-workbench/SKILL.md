@@ -1,6 +1,6 @@
 ---
 name: create-workbench
-description: "Use when a page is wanted to work on something with the person during development, fed the project's real data (comparing model answers, walking an agent call by call, measuring an output against its template), when such a workbench has to change, be reworked or its feed broke, or mid-session when turns went into aligning with the person on how to do a kind of work that recurs and real project data could show it. Produces the page in aiview, kind `workbench`, and the project's `workbench-<bench>` skill with its feed and operating steps. Not for designing a product screen (design-prototype) or verifying user stories (verification-skill-create)."
+description: "Use when a page fed with the project's real data would help work on something with the person (compare model answers, walk an agent call by call), or one must change. Produces the page and its skill."
 ---
 
 # Create a workbench

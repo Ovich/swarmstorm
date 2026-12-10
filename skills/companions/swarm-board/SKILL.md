@@ -1,6 +1,6 @@
 ---
 name: swarm-board
-description: "Use when agents run together on the project's swarm board: a plan, a task swarm or a brainswarm, as its orchestrator or a member whose brief names a run, or when a run on the board has to be opened, read, interrupted or closed. Produces nothing but the run's state on the board. Not for documents (aiview)."
+description: "Use when agents run together on the project's swarm board (a plan, task swarm or brainswarm), as orchestrator or member, or a run must be opened, read, paused or closed. Not for documents (aiview)."
 ---
 
 # swarm-board: the board

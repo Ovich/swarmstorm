@@ -1,6 +1,6 @@
 ---
 name: aiview
-description: "Use whenever a document is produced for the user to read and react to while it evolves: a brainstorm board, a plan, a design language, a prototype, a PR analysis, a review report, a live PDF. Also when a document must be registered, opened, listed, moved or retired, or a prototype's bindings checked. Not for code, tests or configuration, or any file nobody opens in a browser."
+description: "Use when a document is made for the person to read and react to as it evolves: a board, plan, prototype, review or report; or to register, open, list, move or retire one. Not for code or config."
 ---
 
 # aiview: the contract

@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: Use when something non-trivial is to be built or reworked and its implementation plan has to be written, from an idea or from a board, or when a plan has to be redrawn after an increment landed. Produces, through an interview, the one plan document that holds the design, the decisions, the phases and seats, the tracker execute-plan runs from and the orchestrator's mandate. Not for keeping an open discussion (brainstorm), not for writing a phase's tasks (orchestrate-plan, at the phase's open) and not for carrying the plan out (execute-plan).
+description: "Use when something non-trivial is to be built or reworked and needs an implementation plan, or a plan must be redrawn. Produces, through an interview, one plan document in aiview with its tracker."
 ---
 
 # Write a plan

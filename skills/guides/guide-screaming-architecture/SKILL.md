@@ -1,6 +1,6 @@
 ---
 name: guide-screaming-architecture
-description: "Use when code is added, moved or named in a product's code, in any tier: a new screen, verb, command or concept, a new file or folder, an identifier the user would read. Produces the code placed under its product feature's folder and named in the product's words, and the bar it must meet at merge. Not for a library or a tiny tool with no product surface, and not for reworking a codebase not yet aligned (screaming-architecture-rework)."
+description: "Use when adding, moving or naming code in a product: a new screen, command, concept, file or folder. Places it under its feature's folder, named in the product's words. Not for libraries."
 ---
 
 # Guide: screaming architecture
