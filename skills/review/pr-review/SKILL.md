@@ -74,3 +74,18 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 | "Unverifiable from here, so it blocks" | Ask the author. A question they answer in one line is not a change request. |
 | "The proposed comment is the deliverable" | The report is. The comment is its condensate. |
 | "The recommendation decides the merge" | It drafts the reviewer's words. The decision stays theirs. |
+
+## Completion checklist
+
+- [ ] *Scope* · the scope script ran, exit 0
+- [ ] *Scope*, the search base · the head revision searched, or the line saying the blast radius
+  was not repo-verified
+- [ ] *Scope*, the conventions · each conventions file read, by name
+- [ ] *Scope*, a decision citation · `decisions.mjs` ran, exit 0, or exit 1 and each finding it
+  printed among the review's; N/A when no citation changed
+- [ ] *The five layers* · one line per layer, run or not run with its reason, in the analysis and
+  the verdict
+- [ ] *The documents* · both documents' aiview ids in group `pr-<id>`, the report's URL given, every
+  pending card closed
+- [ ] *Running the layers* · each finding that carries the verdict re-verified, its source cited
+- [ ] *Beyond the layers* · the bug hunt that ran, or the line "Correctness: not covered."

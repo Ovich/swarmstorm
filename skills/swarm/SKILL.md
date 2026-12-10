@@ -93,3 +93,17 @@ quoting the accepted architecture's entries and citing the prototype's screens i
 When the person says so, or propose it once every worker waits and nothing is left: `$S close
 --run <run>`. Then the summary: what each task delivered, the branch and its commits, and the
 choice that is the person's, a pull request or a merge into their branch. Never delete a branch.
+
+## Completion checklist
+
+Walk this before *Closing*.
+
+- [ ] *Setting it up* · the person's yes to the proposal, quoted, with the branch it named
+- [ ] *Open and dispatch*, step 1 · the branch pushed, checked out in no worktree
+- [ ] *Open and dispatch*, step 2 · the run id, and the board URL given to the person
+- [ ] *Open and dispatch*, step 3 · every seat of the seats file on the roster
+- [ ] *Giving work* · each task's post id, with its done-when in it
+- [ ] *A report* · each report's acknowledgement post id
+- [ ] *A report*, the re-run · each task's done-when on the merged branch: exit 0, or what was
+  observed
+- [ ] *Under build-verify* · the judged table's last rows, none left standing; N/A with no protocol
