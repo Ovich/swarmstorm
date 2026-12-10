@@ -10,7 +10,7 @@
 | Custom/wrapped components (`components/custom/`, `layout/`, `typography/`, `shell/`) | the project's named vocabulary: layout primitives, chips, pills, hints, state chips, dialogs, the words the codebase already uses for visual things |
 | 2 to 3 representative existing screens (pages/routes) | page skeleton (shell, header, content width, section spacing), density, how lists, cards and tables are used, empty and loading states, where actions sit |
 | Copy in those screens, `nomenclature.md`, `AGENTS.md` | tone, capitalisation, button verbs, how errors are phrased |
-| Existing prototypes for this project (`aiview list --kind prototype --tag <project>`) | what has already been proposed and accepted or rejected |
+| Existing prototypes for this project (`$T aiview list --kind prototype --tag <project>`) | what has already been proposed and accepted or rejected |
 
 - **Write it as the template in `design-language-template.md`, beside this file**: tokens (as CSS custom properties, light and dark), type scale, spacing, radius and shadow, the UI libraries with versions, component vocabulary (name, purpose, where defined), layout patterns, states and feedback, voice, and an explicit "don't" list. Only what a designer needs to draw a native screen.
 - **Register it via the `aiview` skill**: kind `reference`, tags = design.

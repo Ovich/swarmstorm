@@ -5,6 +5,8 @@ description: "Use when work on one subject runs over many sessions and iteration
 
 # Long horizon
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **The document is the only thing a resuming session reads.** It holds the work, never the
 sessions: no log, no phases, no design. A design or a plan the work rests on is linked from
 the header, never copied in. A resume that had to read a 50 KB plan let stale items through.
@@ -59,7 +61,7 @@ opened and its URL given to the person every session.
 ## Resume
 
 1. Read the header, the Summary and Elements; nothing else yet.
-2. Run `node <skill-dir>/scripts/check.mjs <document> --repo <checkout>`. It lists the open
+2. Run `$T long-horizon-check <document> --repo <checkout>`. It lists the open
    elements not checked against the branch head, and the rows the format forbids. Fix the rows.
 3. **Re-check every stale element before the person sees the list**, one read-only subagent
    per element, all in one message, each given the element's row, its evidence, the commit to
@@ -83,4 +85,4 @@ opened and its URL given to the person every session.
 
 Possible at any moment, so the document is never behind the work. Before ending a session:
 the Summary rewritten, the header's sha current, every moved element's status and Checked @
-updated, `check.mjs` clean.
+updated, `long-horizon-check` clean.

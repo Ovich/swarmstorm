@@ -29,8 +29,8 @@ no exception.
 
 ## Read the context first
 
-- **What is running**: the skill loaded in this session; a run on the board (`swarm status`, its
-  phase, its members, what waits on the person); the document being worked on (`aiview status`).
+- **What is running**: the skill loaded in this session; a run on the board (`$T swarm status`, its
+  phase, its members, what waits on the person); the document being worked on (`$T aiview status`).
 - **What they just met**: a verb's answer, a phase message, a findings table, a board event, a
   document's kind, a term (seat, phase, task, protocol, verifier, the data home).
 
@@ -45,6 +45,20 @@ no exception.
   when the question is about how pieces connect.
 - **Then hand back**: the work continues where it was. A skill the explanation points to is
   offered as the `next-step` skill offers, never run unasked.
+
+## Setup: the tools
+
+**The collection's tools (aiview, the swarm board, the skills' tools) are the npm package
+`swarmstorm`; the plugin itself carries no code.** Every skill that runs one opens on the same line:
+
+```sh
+T="npx -y swarmstorm@2"    # the plugin's major version
+$T <tool> …                   # <tool>: aiview, swarm, or a skill's tool; $T <tool> --help for its verbs
+```
+
+Nothing else is needed but Node 22.5 or later: `npx` fetches the package on first use, nothing is
+installed globally. The allow rules to show the person, and what to do when `npx` fails, are the
+`swarm-board` skill's `references/setup.md`.
 
 ## When the question is broad
 

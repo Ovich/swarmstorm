@@ -5,28 +5,27 @@ description: "Use whenever a document is produced for the user to read and react
 
 # aiview: the contract
 
-**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `<skill-dir>/aiview.mjs`, `<skill-dir>` being this skill's directory as the harness states it; Node 22.5 or later. **`$A --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
+**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `T="npx -y swarmstorm@2"`, then `$T aiview <verb>` (the `help` skill's setup says what it needs: Node 22.5 or later, nothing else). **`$T aiview --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
 
 ## The checkout and the data home
 
 | Root | Holds |
 |---|---|
-| The checkout, `<skill-dir>` | code, `dist/`, `dist-cli/`; rebuildable |
+| The npm package `swarmstorm`, fetched by `npx` | the CLI, the server and the viewer; nothing of yours |
 | The data home, `$SWARMSTORM_HOME` or `swarmstorm_appdata` in the OS home directory | `aiview.sqlite`, the server's pid and port files, every document under `docs/<project>/` |
 
 - **Every document lives in the data home, outside any project repository.**
-- **On a fresh clone, a new machine, or when a verb prints a build command**: `references/setup.md`.
+- **On a new machine, or when `npx` fails**: `references/setup.md`.
 
 ## Where a document goes
 
 **Ask the tool for the path**: a hand-built one is wrong on the next OS, the next machine, or in PowerShell.
 
 ```sh
-A="node <skill-dir>/aiview.mjs"
-$A status --json          # cwdProject: the project this working directory belongs to
-F=$($A path 2026-08-24-topic.brainstorm.md)   # the absolute path, joined for this OS; --project <slug> for another
+$T aiview status --json          # cwdProject: the project this working directory belongs to
+F=$($T aiview path 2026-08-24-topic.brainstorm.md)   # the absolute path, joined for this OS; --project <slug> for another
 # write the document at $F
-$A open "$F" --tag <topic>
+$T aiview open "$F" --tag <topic>
 ```
 
 - **`open` is the standard gesture**, on creation: it registers the file, starts a detached server if none runs, and prints the URL. **Its last line says what the person now sees** (the tabs on the agent's project moved to it, or a new tab opened when none was on it); tell the person that and nothing more. Each tab keeps its own project: `references/projects.md`.
@@ -48,7 +47,7 @@ $A open "$F" --tag <topic>
 - **Prototypes are self-contained HTML**, per the `design-prototype` skill.
 - **A sketch is one self-contained HTML page made to align on one question, per the `sketch` skill**; the viewer lists sketches in their own Sketches, never among the documents.
 - **A workbench is one HTML page, its data optionally in a sidecar `<stem>/` beside it, read only through the frame's bridge, per the `create-workbench` skill**; a trace is a workbench. `move` carries the sidecar with the page.
-- **The project's board is aiview's board page, `#board&project=<name>`, never a document**: `swarm open` adds the run's repository to it with `aiview board --repo <path>`, and `aiview board` alone prints its link. aiview draws it through swarm's `client/reader.ts`, a client of swarm's board server, and never opens swarm's store. `&run=<id>` opens one run's tab; `/board#run=<id>` opens one too.
+- **The project's board is aiview's board page, `#board&project=<name>`, never a document**: `$T swarm open` adds the run's repository to it with `$T aiview board --repo <path>`, and `$T aiview board` alone prints its link. aiview draws it through swarm's `client/reader.ts`, a client of swarm's board server, and never opens swarm's store. `&run=<id>` opens one run's tab; `/board#run=<id>` opens one too.
 
 ## Publishing before the work is done
 

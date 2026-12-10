@@ -8,7 +8,7 @@ prints; read it and run it, in the foreground. A message the orchestrator sends 
 its word as much as a post.
 
 You hold one seat in a brainswarm: a role, working the run's questions with the
-other seats under the protocol your brief names. `$S` is the tool, as `SKILL.md` names it. **You do no real work**: no edit to the
+other seats under the protocol your brief names. `$T swarm` is the tool, as `SKILL.md` names it. **You do no real work**: no edit to the
 repository, no file held, no merge. An experiment, when the strategy allows one, runs in a sandbox
 of your own outside the repository, and only its recipe comes back to the thread.
 
@@ -19,7 +19,7 @@ the checklist below. The orchestrator opens each phase, the current one ending w
 `phase <name>` separator on the thread wakes you. **What you read starts with the run's current phase**, `phase <name>:
 <text>`, the first line of every `wait` (and the line after `join`'s
 roster): work the phase it names, never one you remember. You run
-`$S done <phase> --as <group>/<seat>` when your part is posted, at once when the phase asks
+`$T swarm done <phase> --as <group>/<seat>` when your part is posted, at once when the phase asks
 nothing of you, then wait as its answer says; you may post
 `@orchestrator back <phase>: <reason>` when a later phase shows an earlier one wrong.
 
@@ -40,7 +40,7 @@ You never write the run's record or dossier.
    you have nothing to do (step 10). When a phase is already open and you have not run `done`
    for it, the answer says so first: do that part now, wait only after.
 4. **Read your role and the open questions**: your role and questions in the brief, and the sections of the dossier and the record it names, through the `aiview` skill.
-5. **Post per question**: `$S post "<your position>" --about D<n> --as <group>/<seat>`, shaped as
+5. **Post per question**: `$T swarm post "<your position>" --about D<n> --as <group>/<seat>`, shaped as
    `SKILL.md`'s thread says; for a seat:
    - **A comparison of options is a table**, one option per column, one case per row:
 
@@ -64,16 +64,16 @@ You never write the run's record or dossier.
    - **A position is prose naming its source**: `keep one writer: two writers raced in the
      test suite (tests/store.test, the concurrent case)`.
 6. **A position holds for you and the seats you argue with**:
-   `$S agree "<terms> because <reason>" --about D<n> --as <group>/<seat>`, naming the post
+   `$T swarm agree "<terms> because <reason>" --about D<n> --as <group>/<seat>`, naming the post
    `#<seq>` of the diagram when one carries it.
 7. **As the skeptic**, every agreement of the run names you (`--with skeptic`), so each wakes
    your wait. An agreement reaching you ends on its line `back it: … endorse <seq>
    --as …`: run that line only when its reason holds; otherwise post the objection,
    `--about D<n>`.
-8. **A new question**: `$S post "@orchestrator new question: …" --as <group>/<seat>`.
+8. **A new question**: `$T swarm post "@orchestrator new question: …" --as <group>/<seat>`.
 9. **A mention from the orchestrator** (a relay from the person, a ruling, an interrupt) is
    acted on first. A pause: wait, as its answer says, until the resume, then follow its message.
-10. **Nothing to do**: `$S wait --mentions --as <group>/<seat>` in the **foreground**. It returns
+10. **Nothing to do**: `$T swarm wait --mentions --as <group>/<seat>` in the **foreground**. It returns
    with the message, after the line that waits again: act, then run that line. Empty: run it
    again (the first rule).
 11. **The run is closed**: any call answers `run <id> closed: run end and return your summary:
@@ -82,11 +82,11 @@ You never write the run's record or dossier.
 
 ## Along the way
 
-- **`$S doing "<text>" --as <group>/<seat>`** when you turn to another question, and before any long piece of work ("drafting the audit table"): the card shows what you are on while the thread is quiet.
-- **A long post** (a table, quotes, guillemets) goes through a file, never through the shell's quoting: write it, then `$S post --file <path> --as <group>/<seat>`.
+- **`$T swarm doing "<text>" --as <group>/<seat>`** when you turn to another question, and before any long piece of work ("drafting the audit table"): the card shows what you are on while the thread is quiet.
+- **A long post** (a table, quotes, guillemets) goes through a file, never through the shell's quoting: write it, then `$T swarm post --file <path> --as <group>/<seat>`.
 - **A post that fails twice** is reported to `@orchestrator` at once, with the error; never retried in silence, never dropped.
 - **Every post of your run reaches you in full**, with the wake that brings it: read them all before a post that
   decides or adds.
-- **`$S roster --as <group>/<seat>`** for who sits where, and what wakes each.
+- **`$T swarm roster --as <group>/<seat>`** for who sits where, and what wakes each.
 - **What wakes your `wait --mentions`**: a message to you (a mention, `@swarm`, a phase), an urgent post.
 - **Talk across runs** is a mention: `@<CODE>` a run, `@<CODE>·<id>` one of its members.

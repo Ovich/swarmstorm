@@ -1,8 +1,0 @@
-{
-  "name": "swarm",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22.5"
-  }
-}

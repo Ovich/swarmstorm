@@ -13,8 +13,8 @@ work only as the orchestrator tells it, and nothing of aiview.
 
 ## The tool
 
-`S="node <skill-dir>/swarm.mjs"`, `<skill-dir>` being this skill's directory as the harness
-states it; Node 22.5 or later. **`$S --help` lists the core verbs with their flags, `$S --help
+`T="npx -y swarmstorm@2"`, then `$T swarm <verb>` (the `help` skill's setup says what it needs: Node 22.5 or
+later, nothing else). **`$T swarm --help` lists the core verbs with their flags, `$T swarm --help
 code` the verbs of a code run; every verb takes `--json`, preferred when parsing.** The store
 lives in the data home, never in a repository.
 
@@ -81,7 +81,7 @@ you owed the phase). `status` and
 `roster` show both. A `lost` member, and a swarm none of whose members moved (`stopped`), is told
 to the orchestrator alone.
 
-**A listener is how you hear the board while you work**: a `$S wait --mentions` kept running as
+**A listener is how you hear the board while you work**: a `$T swarm wait --mentions` kept running as
 a background task. It ends on a message that mentions you or an urgent post, your harness tells
 you, you read it, act, and start it again. **When you are waiting, the same command runs in the
 foreground**: an agent that ends its turn is not woken by its listener. A seat only ever
@@ -97,7 +97,7 @@ after a stop) is its word as much as a post: act on it first.
 
 ## The page
 
-The person watches in aiview, a client of the board's server (`swarm serve`, started on demand by
+The person watches in aiview, a client of the board's server (`$T swarm serve`, started on demand by
 any verb, the only process that opens the store); swarm has no page of its own. The project has one board, pinned at the top of aiview; a run is a tab of the one
 conversation, its roster beside it, the archive behind ☰. `open` prints the run's aiview URL.
 Without aiview, `open` still opens the run and says the board is read in aiview once it is

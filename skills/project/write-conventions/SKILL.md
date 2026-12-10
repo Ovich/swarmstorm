@@ -5,6 +5,8 @@ description: "Use when a project's conventions need to be written down or extend
 
 # Project conventions
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **A convention document is the set of decisions a fresh agent would otherwise guess differently every time**, as short checkable rules in the repo's `AGENTS.md` (or `CLAUDE.md`, whichever the repo uses; `AGENTS.md` if neither).
 
 ## What earns a rule
@@ -51,7 +53,7 @@ N. **MUST <imperative>.** <the cost of not doing it, or where it lives.> <option
 ## Placement and numbering
 
 - **Numbering is append-only**: `AGENTS EXCEPTION (rule 11)` markers in the code point at numbers.
-- **Run `node scripts/rules.mjs` before writing a rule and before saying a marker holds**: it prints the rules, the next free number and every marker with the rule it cites, exit 1 on a marker citing no rule or on a duplicate number.
+- **Run `$T rules` before writing a rule and before saying a marker holds**: it prints the rules, the next free number and every marker with the rule it cites, exit 1 on a marker citing no rule or on a duplicate number.
 - **Group under the headings the document already uses**; a new heading waits for its third rule.
 - **Two clauses near the top of every document, once.** The escape hatch: a rule may be deviated from at a specific site with a comment beginning `AGENTS EXCEPTION (rule N):` and the reason; without one, deviation is a review finding, and so is a marker whose reason does not hold. The capture clause: a decision made during a session that would pass the five filters is said in chat before the session ends, and written only on the person's yes.
 

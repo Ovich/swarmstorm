@@ -12,7 +12,7 @@ measuring: a word they would not use is fixed now, not after the audit is built 
 
 Run once each, on the commit the audit names:
 
-- **The guide's checker**, `scripts/check.mjs --all` (`--scope` the product's source folders):
+- **The guide's checker**, `$T screaming-architecture-check --all` (`--scope` the product's source folders):
   every spread file, hidden concept and word drift today, with the alignment figure.
 - **The `dependency-graph` skill at folder level** (`--level` folding each area into one node),
   the whole package first, then `--focus` each feature's folders: which features import which,

@@ -5,6 +5,8 @@ description: Use before building or changing any screen (a new page, dialog, pan
 
 # Design a prototype
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **Learn the project's design language, propose prototypes in that language, iterate live, hand off to implementation.**
 
 <HARD-GATE>

@@ -5,19 +5,21 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 
 # PR review
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **The deliverable is the decisions a reviewer can make**: what changed, how the structure moved, the blast radius, the decision points, then findings, each citing its source. It reviews in **layers**, independent subagents each reading the change at one altitude.
 
 ## Scope
 
-- `/pr-review <PR#>`: `node scripts/scope.mjs pr <PR#> --layers --json`
-- `/pr-review <branch|ref>`: `node scripts/scope.mjs branch <ref> --layers --json`
+- `/pr-review <PR#>`: `$T scope pr <PR#> --layers --json`
+- `/pr-review <branch|ref>`: `$T scope branch <ref> --layers --json`
 - **Neither: ask for the fixed point.**
 
-**Run the script first** (path relative to this skill). It resolves the merge-base, lists the files with vendored, generated, build and lockfile paths skipped, carries the stated intent, and says which of L3 and L5 have material. Exit 1 is an empty scope, exit 2 a ref that does not resolve: either stops the review. A dirty working tree is invisible to it: say so.
+**Run the script first**, `$T scope`. It resolves the merge-base, lists the files with vendored, generated, build and lockfile paths skipped, carries the stated intent, and says which of L3 and L5 have material. Exit 1 is an empty scope, exit 2 a ref that does not resolve: either stops the review. A dirty working tree is invisible to it: say so.
 
 - **The diff and the search base are the same revision.** Check out the PR's head, or say that the blast radius was not repo-verified: a search against a tree without the PR cites `file:line` confidently wrong.
 - **Read the repo's conventions before dispatch**: `AGENTS.md`, `CLAUDE.md`, architecture docs, `write-conventions` where it applies. A broken house rule is a finding; unusual but unruled is a decision point.
-- **The diff adds or changes a decision citation** (`<topic>#D<n>`, or a bare `D<n>` in code): run the `write-plan` skill's `scripts/decisions.mjs` on the PR's head, with the project's plan folder and `--code` the repository. A finding it prints is a finding of the review.
+- **The diff adds or changes a decision citation** (`<topic>#D<n>`, or a bare `D<n>` in code): run `$T decisions` on the PR's head, with the project's plan folder and `--code` the repository. A finding it prints is a finding of the review.
 
 ## The five layers
 
@@ -31,7 +33,7 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 | **L4 Integration** | blast radius: callers, consumers, contracts, other repos, config, deploy needs, migration execution order | the diff changes a surface something else consumes |
 | **L5 Delivery & Intent** | stated intent against the diff, completeness, scope creep, documentation, coverage of the stated behaviour | the PR states an intent: description, linked issue, commit messages, or a plan, whose user stories are then checked one by one |
 
-- **A plan reaches the review** when the person names it or the PR's group tag finds it (`aiview list --kind plan --tag <group>`); a named plan makes L5 material whatever the script says.
+- **A plan reaches the review** when the person names it or the PR's group tag finds it (`$T aiview list --kind plan --tag <group>`); a named plan makes L5 material whatever the script says.
 - **No stated intent: "L5: not run, no stated intent."** An inferred intent checks the code against itself.
 - **A pattern L5 finds unruled** that would pass the five filters of `write-conventions` is proposed as a capture, in chat.
 
@@ -46,7 +48,7 @@ description: "Use when reviewing a pull request, branch or diff in any language,
 | Holds | the claims | the evidence for each |
 
 - **Read `references/documents.md` before writing either**: the sections, the report's register, the stamp, which diagrams go where.
-- **Publish both before any layer returns**: the report's Abstract, What changed and change map, with one `aiview pending` card per dispatched layer, closed as its return lands.
+- **Publish both before any layer returns**: the report's Abstract, What changed and change map, with one `$T aiview pending` card per dispatched layer, closed as its return lands.
 - **Every report claim traces to a section of the analysis.**
 
 ## Running the layers

@@ -6,7 +6,7 @@ person; its tests are written once the person accepts it. The next idea is frame
 builds, so the run waits on nobody. Out: the merged branch; per idea, its note, its measured
 before → after and the person's verdict; the run's record.
 
-**Runs on** a task swarm (the `swarm` skill). Board: `$S open --kind task --protocol
+**Runs on** a task swarm (the `swarm` skill). Board: `$T swarm open --kind task --protocol
 idea-to-outcome`. Built on build-verify: its verifier rules hold here unless this file says
 otherwise (`references/protocols/build-verify/protocol.md`, *Phases* and *Your duties*).
 

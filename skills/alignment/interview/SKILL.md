@@ -5,6 +5,8 @@ description: Use when a person says "interview me" or asks to be interviewed abo
 
 # Interview
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **The interview ends at shared understanding**: the person and the agent would describe
 the object the same way, and every decision is agreed or deferred. Until then, keep going.
 

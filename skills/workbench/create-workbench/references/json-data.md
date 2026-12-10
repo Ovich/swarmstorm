@@ -28,7 +28,7 @@ container.append(jsonTree(value, { open: 1, label: "request" }));
 
 **The toolbar comes with every tree, never without it**: Fold all, Unfold all, Unfold n levels with 2 by default,
 Copy (the value as indented JSON). It sticks at the top of the tree while the tree scrolls.
-A bench that needs another action on a tree adds it to `assets/json-tree/json-tree.js` here,
+A bench that needs another action on a tree adds it to the source, `packages/tools/workbench/assets/json-tree/json-tree.js` in the swarmstorm repository (its build writes this skill's `assets/` copy),
 so every bench gets it.
 
 ## Where it goes
