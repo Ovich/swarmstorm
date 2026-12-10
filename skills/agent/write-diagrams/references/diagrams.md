@@ -1,7 +1,6 @@
 # Diagram catalog
 
-Pick by **the question currently on the table**. If no question is open, no diagram is
-needed.
+**Pick by the question on the table**; no open question, no diagram.
 
 | The question | Diagram | § |
 |---|---|---|
@@ -20,269 +19,122 @@ needed.
 | Which approach do we pick? | Option comparison | 13 |
 | What ships first, what blocks what? | Phasing | 14 |
 
-**On Mermaid's C4 support:** `C4Context` / `C4Container` blocks exist but are still
-experimental and render inconsistently across viewers. Use `flowchart` with C4
-conventions instead: person, system, external system, styled by `classDef`. Same
-information, renders everywhere.
-
----
-
 ## 1. System context
 
-**Q:** What is this system, who uses it, what does it depend on, and what is *not* ours?
-**Draw when:** starting anything new, or when scope is being argued.
-**Skip when:** adding a feature inside a system whose boundary is already settled.
+**Draw when** starting anything new, or scope is argued; **skip** for a feature inside a settled boundary. Boxes inside the system: that is §2.
 
 ```mermaid
 flowchart LR
-    student([Student]):::person
-    teacher([Teacher]):::person
-    classroom[["Classroom: lab & group management"]]:::system
-    github[("GitHub: repos, org membership")]:::external
-
-    student -->|"joins a group, submits work"| classroom
-    teacher -->|"creates labs, reviews groups"| classroom
-    classroom -->|"creates repos, reads members (REST)"| github
-
-    classDef person fill:#08427b,color:#fff
-    classDef system fill:#1168bd,color:#fff
-    classDef external fill:#777,color:#fff
+    customer([Customer]):::person
+    shop[["Shop: orders & checkout"]]:::system
+    pay[("Payments provider")]:::external
+    customer -->|"places orders"| shop
+    shop -->|"charges cards (REST)"| pay
+    classDef person fill:#08427b33
+    classDef system fill:#1168bd33
+    classDef external fill:#7777771a
 ```
-
-**Wrong-diagram tell:** you're drawing boxes that live *inside* your system. That's §2.
 
 ## 2. Container
 
-**Q:** What separately-runnable pieces exist, and over what protocol do they talk?
-**Draw when:** almost always. The highest value-per-minute diagram there is.
-**Skip when:** single process, single binary, no datastore.
+**Draw** almost always: the highest value per minute; **skip** for one process, one binary, no datastore. Two boxes always deployed together in one process are components: §3.
 
 ```mermaid
 flowchart TB
-    teacher([Teacher])
-    subgraph classroom["Classroom"]
-        spa["apps/www: React SPA (Vite)"]
-        api["apps/api: Hono Worker"]
-        d1[("D1: SQLite")]
+    subgraph shop["Shop"]
+        web["web: single-page app"]
+        api["api: HTTP service"]
+        db[("db: SQL")]
     end
-    gh[("GitHub API")]
-
-    teacher -->|HTTPS| spa
-    spa -->|"RPC over fetch, typed via AppType"| api
-    api -->|"Drizzle queries"| d1
-    api -->|"REST, only from lib/github/"| gh
+    web -->|"JSON over HTTPS"| api
+    api -->|"queries"| db
+    api -->|"REST, from one module only"| pay[("Payments provider")]
 ```
-
-**Wrong-diagram tell:** two boxes that always deploy together and share a process:
-they're components, not containers. That's §3.
 
 ## 3. Component
 
-**Q:** Inside one container, what are the major parts and where does new code go?
-**Draw when:** a container is growing, or a placement convention is being decided.
-**Skip when:** the container has one obvious module.
-
-```mermaid
-flowchart LR
-    routes["routes/: paths + middleware"] --> handlers["handlers/: request logic"]
-    handlers --> lib["lib/: named units"]
-    lib --> ghlib["lib/github/: one call + narrowing per fn"]
-```
-
-**Wrong-diagram tell:** you're naming functions. That's §4, and it's usually not worth
-drawing.
+**Draw when** a container grows or a placement convention is decided; **skip** when it has one obvious module. Naming functions: that is §4.
 
 ## 4. Code
 
-**Q:** How do these specific types relate?
-**Draw when:** a genuinely intricate relationship: a variance problem, a state-carrying
-hierarchy. Rare.
-**Skip when:** almost always. The IDE generates this on demand and it goes stale fastest.
-
-```mermaid
-classDiagram
-    class Reconciler { <<interface>> +reconcile(ctx) Result }
-    Reconciler <|.. GroupReconciler
-    Reconciler <|.. RepoReconciler
-```
+**Draw** only for a genuinely intricate relationship (a variance problem, a state-carrying hierarchy); almost always **skip**: the IDE generates it and it goes stale fastest. `classDiagram`.
 
 ## 5. System architecture
 
-**Q:** What does the whole solution look like, cloud services and all?
-**Draw when:** infrastructure is part of the design: queues, CDNs, buckets, auth
-providers, schedulers.
-**Skip when:** it would be §2 with logos on it. Only draw this if infra choices are
-genuinely under discussion.
-
-Same form as §2, plus the managed services and the edges to them, grouped by provider
-or by environment.
-
-**Wrong-diagram tell:** every box is a vendor logo and no arrow says what flows. Label
-the edges or delete the diagram.
+**Draw when** infrastructure choices are under discussion (queues, CDNs, buckets, auth providers, schedulers): §2's form plus the managed services, grouped by provider or environment. **Skip** when it would be §2 with logos. Every edge labelled, or delete it.
 
 ## 6. Sequence
 
-**Q:** In what order does this happen, who calls whom, and where can it fail midway?
-**Draw when:** ordering *is* the design: auth flows, webhooks, retries, multi-step
-writes, anything with a partial-failure window.
-**Skip when:** one call, one response.
+**Draw when** ordering is the design: auth flows, webhooks, retries, multi-step writes, any partial-failure window; **skip** for one call, one response. **Put the failure note in**: the happy path was never the reason to draw it.
 
 ```mermaid
 sequenceDiagram
-    actor S as Student
-    participant W as SPA
-    participant A as API
-    participant G as GitHub
-    S->>W: click "join group"
-    W->>A: POST /groups/:id/join
-    A->>G: add collaborator
-    G-->>A: 201
-    A-->>W: group + members
-    Note over A,G: GitHub call fails → membership row must not be written
+    actor C as Customer
+    participant A as api
+    participant P as Payments
+    C->>A: POST /orders
+    A->>P: charge
+    P-->>A: 201
+    Note over A,P: charge fails → no order row is written
 ```
-
-Put the failure note in. The happy path was never the reason to draw this.
 
 ## 7. State machine
 
-**Q:** What states can this entity be in, what transitions are legal, and what's
-unreachable?
-**Draw when:** anything with a lifecycle: invitations, jobs, submissions, subscriptions.
-Very high value, very under-drawn.
-**Skip when:** the thing has two states and one transition.
+**Draw for** anything with a lifecycle (invitations, jobs, subscriptions): high value, under-drawn; **skip** for two states, one transition. One state per boolean combination means one field, not N booleans.
 
 ```mermaid
 stateDiagram-v2
     [*] --> invited
-    invited --> accepted: student accepts
+    invited --> accepted: user accepts
     invited --> expired: 7 days elapse
-    accepted --> removed: teacher removes
+    accepted --> [*]
     expired --> [*]
-    removed --> [*]
 ```
-
-**Payoff:** this is what stops `isLoading` and `isError` both being true. If the diagram
-has one state per boolean combination, the state should be one field, not N booleans.
 
 ## 8. Entity-relationship
 
-**Q:** What do we store, what owns what, and what does the cardinality actually mean?
-**Draw when:** new tables, or a relationship anyone had to ask about twice.
-**Skip when:** adding a column.
-
-```mermaid
-erDiagram
-    COURSE ||--o{ LAB : contains
-    LAB ||--o{ GROUP : has
-    GROUP }o--o{ USER : "membership"
-```
-
-Say the cardinality out loud while drawing: "a group has many users, a user is in many
-groups". That sentence is where the wrong assumption surfaces.
+**Draw for** new tables, or a relationship anyone asked about twice; **skip** for a column. **Say the cardinality aloud** ("an order has many lines"): that sentence is where the wrong assumption surfaces. `erDiagram`.
 
 ## 9. Data flow with trust boundaries
 
-**Q:** Where does untrusted data enter, where is it validated, and what crosses a
-boundary unchecked?
-**Draw when:** user input, third-party payloads, webhooks, file uploads, anything
-security-relevant. **This doubles as the threat model.**
-**Skip when:** all data originates inside the system.
+**Draw for** user input, third-party payloads, webhooks, uploads, anything security-relevant: it doubles as the threat model. **Skip** when all data originates inside. **The boundary is the point**: without it, it is §2.
 
 ```mermaid
 flowchart LR
-    subgraph untrusted["untrusted"]
+    subgraph untrusted
         u([User input])
-        wh([GitHub webhook])
+        wh([Webhook])
     end
-    subgraph trusted["trusted: our worker"]
-        v["zod validation (drizzle-zod)"]
-        h["handler"]
-        db[("D1")]
+    subgraph trusted["trusted: our service"]
+        v["schema validation"] -->|"typed, validated"| h["handler"] --> db[("db")]
     end
     u -->|"raw JSON body"| v
-    wh -->|"payload + HMAC signature"| v
-    v -->|"typed, validated"| h
-    h --> db
+    wh -->|"payload + signature"| v
 ```
-
-**Wrong-diagram tell:** no boundary drawn. Then it's §2 with different words: the
-boundary is the entire point.
 
 ## 10. Deployment
 
-**Q:** What runs where, what fails together, and where does the latency come from?
-**Draw when:** multiple environments, regions, or availability requirements.
-**Skip when:** one region, one platform, no ops question open.
-
-Nodes as `subgraph`s (region / edge / origin), containers inside them, edges labeled
-with protocol *and* rough latency where it matters.
+**Draw for** several environments, regions or availability requirements; **skip** for one region, one platform. Regions and edges as `subgraph`s, edges labelled with protocol and rough latency where it matters.
 
 ## 11. Dependency graph
 
-**Q:** What may import what?
-**Draw when:** setting or defending layering rules. Its output becomes a
-`write-conventions` rule directly.
-**Skip when:** two modules.
+**Draw when** setting or defending layering rules (its output is a `write-conventions` rule); **skip** for two modules. **Draw the forbidden edges too**, marked.
 
 ```mermaid
 flowchart TD
-    routes --> handlers --> lib --> db["@app/db"]
-    www["apps/www"] -.->|"FORBIDDEN"| db
+    routes --> handlers --> lib --> db
+    web -.->|"FORBIDDEN"| db
     linkStyle 3 stroke:#c00,stroke-dasharray:4
 ```
 
-Draw the **forbidden** edges too, marked. A dependency diagram showing only what's
-allowed doesn't say what it's protecting against.
-
 ## 12. User flow
 
-**Q:** How many steps, decisions, and dead ends does the user actually face?
-**Draw when:** a multi-screen flow, or when the product shape is what's disputed.
-**Skip when:** one screen.
-
-```mermaid
-flowchart TD
-    a["Open lab"] --> b{"In a group?"}
-    b -->|no| c["Browse open groups"] --> d{"Seats free?"}
-    d -->|no| e["Waitlist"]
-    d -->|yes| f["Join"]
-    b -->|yes| g["Group view"]
-```
-
-Often settles a design argument faster than any architecture diagram, because it's the
-only one the non-engineers in the room can check.
+**Draw for** a multi-screen flow, or when the product's shape is disputed; **skip** for one screen. The one diagram non-engineers can check: it often settles an argument fastest.
 
 ## 13. Option comparison
 
-**Q:** Which of these approaches?
-**Draw when:** the options differ *structurally*. Two small diagrams side by side beat
-two paragraphs.
-**Skip when:** they differ only in a library choice: that's a sentence.
-
-```mermaid
-flowchart LR
-    subgraph A["Option A: sync in handler"]
-        a1["handler"] --> a2["GitHub"] --> a3[("D1")]
-    end
-    subgraph B["Option B: queue"]
-        b1["handler"] --> b2[["queue"]] --> b3["worker"] --> b4["GitHub"]
-    end
-```
-
-State the deciding trade-off under it in one line, not a feature matrix.
+**Draw when** options differ structurally: two small diagrams side by side, as `subgraph`s; **skip** when they differ by a library, a sentence. The deciding trade-off in one line under it, never a feature matrix.
 
 ## 14. Phasing
 
-**Q:** What ships first, and what blocks what?
-**Draw when:** the plan has 4+ phases or a real dependency order.
-**Skip when:** three sequential steps: a numbered list is clearer.
-
-```mermaid
-flowchart LR
-    p1["1 · schema + migration"] -->|tables to query| p2["2 · API handlers"]
-    p1 -->|tables to fill| p3["3 · seed + fixtures"]
-    p2 --> p4["4 · SPA screens"]
-    p3 --> p4
-```
-
-Put the riskiest unknown in phase 1. If it's late in the graph, the graph is wrong.
+**Draw when** a plan has 4+ phases or a real dependency order; **skip** for three sequential steps, a numbered list. **The riskiest unknown in phase 1**: late in the graph, the graph is wrong.

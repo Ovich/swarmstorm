@@ -19,7 +19,7 @@ user-invocable: false
 1. **Write its tasks now**, at most one per seat (the `orchestrate` skill's `references/tasks.md`), from the phase's goal, the seats' areas and what the run taught; the tracker's placeholder becomes the phase's seats, each step a task's done-when.
 2. **Open it**: `phase <name> "<text>"` naming every seat's part, then each task to its worker; a seat with no task is told `done <name>`.
 3. **A merge**: re-run its done-when on the merged branch, and what the testing prompt asked; tick its steps.
-4. **It closes** on `all-done` and the full check green on the merged branch; only then the next phase's tasks. A worker stopped on a finding: fix the task, or the plan for a decision, and post it again, or pause when it changes the phase.
+4. **It closes** on `all-done` and the full check green on the merged branch (with `tests: at the plan end`, but for the tests its returns listed as broken, kept for the tests phase); only then the next phase's tasks. A worker stopped on a finding: fix the task, or the plan for a decision, and post it again, or pause when it changes the phase.
 
 **Two seats' agreements are theirs**; one that changes a plan decision becomes a row in the plan's decisions.
 

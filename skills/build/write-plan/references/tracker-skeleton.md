@@ -1,8 +1,8 @@
 # The tracker's skeleton
 
-Copy the block, replace every phrase, delete what the plan has no use for. Keep the caption
-line above the fence and the mandate line under it. Unless `tests: at the plan end`, delete
-the tests phase; unless `verify:` is on, the validation phase.
+**Copy it, replace every phrase, delete what the plan has no use for**, keeping the caption line
+above the fence and the mandate line under it. The tests phase only with `tests: at the plan end`,
+the validation phase only with `verify:` on.
 
 Phasing diagram: the phases, every seat's task in each, and what each phase has to show before the next opens.
 

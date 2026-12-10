@@ -1,6 +1,6 @@
 # The shape of `verify-<app>-<focus>/SKILL.md`
 
-Short, as a proven project skill is: an agent arriving cold reads it in a minute and works. Angle brackets are filled from the repository; the sentences outside them are carried as written. When the project already has a skill that runs the app, **Run the app** names it and restates none of it.
+**Short enough for an agent arriving cold to read in a minute.** Angle brackets are filled from the repository; the sentences outside them are carried as written. A project skill that already runs the app is named in **Run the app**, none of it restated.
 
 ```markdown
 ---

@@ -1,14 +1,9 @@
 # Editorial: the documents
 
-An editorial run has both documents, always: the **dossier** of the text, one per text, kept
-across its runs, and a new **record** per run. Each template below is the skeleton to copy;
-`<…>` is filled, nothing else is added except what the run's template adds, and only inside
-**Inputs** and **Seats**.
-
-| Document | Kind | Created | Read by |
-|---|---|---|---|
-| the dossier | `reference` | before the first run on the text, during the interview | each seat the sections its brief names (`seats.md`) |
-| the record | `report` | when the run opens, before the dispatch | every seat at the start of each phase; readers only what their brief names |
+**Both documents, always**: the **dossier**, kind `reference`, one per text, kept across its runs,
+created during the interview before the first run; and a new **record**, kind `report`, per run.
+Copy each skeleton: `<…>` is filled, nothing added but what the run's template adds inside
+**Inputs** and **Seats**. Each seat reads the dossier sections its brief names (`seats.md`).
 
 ## The dossier
 
@@ -61,8 +56,7 @@ Shown: A « … » / B « … ». **Preference: <A | B | their own>.** The cost 
 
 ## Given research
 
-<context researched before the run, each figure and quote with its source and date; refreshed
-when the evidence or the reader changes>
+<context researched before the run, each figure and quote with its source and date>
 
 ## Seats
 
@@ -90,27 +84,22 @@ its length); the election (slots, source of candidates, the vote's rules)>
 <what holds for the next run only, overriding the sections above where it differs>
 ```
 
-**How it is kept.** The interview is written as it goes, the person confirming each restated
-answer; a later round of preferences supersedes the answers it names, dated. Feedback is added
-after each run. **This run** is the one section rewritten per run, what it changed for good
-moved up first; the rest only grows or is corrected.
+**Keeping it**: the interview written as it goes, the person confirming each restated answer; a
+later round of preferences supersedes the answers it names, dated; given research refreshed when
+the evidence or the reader changes; feedback added after each run. **This run** is the one section
+rewritten per run, what it changed for good moved up first; the rest only grows or is corrected.
 
 ## The record
 
-`YYYY-MM-DD-<topic>-record.report.md`, a new one per run.
+`YYYY-MM-DD-<topic>-record.report.md`.
 
 ```markdown
 # <Topic>: run record
 
-The record of one run: every phase's work, written here as the phase closes. Every seat reads
-it at the start of each phase and builds on it. The inputs are in the dossier.
-
-**Question**: <what the text must do, for whom>.
+**Question**: <what the text must do, for whom>. The inputs are in the dossier.
 
 ## 1. Research
 ### Judge
-<the post>
-
 ## 2. Brief
 ### Strategist
 <the brief>
@@ -120,7 +109,6 @@ it at the start of each phase and builds on it. The inputs are in the dossier.
 <a correction, if any>
 ### Strategist
 <the settled brief>
-
 ## 3. Election: candidates
 ## 4. Election: votes and count
 ## 5. Draft

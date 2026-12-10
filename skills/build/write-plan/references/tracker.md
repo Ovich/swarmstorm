@@ -1,19 +1,19 @@
 # The tracker
 
-The **tracker** is the plan's phasing diagram and the single record of where the work stands.
-Run `$T aiview tracker check <plan>` after every edit, and look at the tracker in aiview: a block
-that fails to parse shows `mermaid failed` there. A new tracker starts from `references/tracker-skeleton.md`.
+**The tracker is the plan's phasing diagram and the single record of where the work stands.**
+A new one starts from `references/tracker-skeleton.md`. After every edit, `$T aiview tracker check <plan>`
+and a look at it in aiview, where a block that fails to parse shows `mermaid failed`.
 
 ## Markers
 
 - **First thing in the plan**, under the header, above every other section and diagram.
 - **`%% tracker`** as the first line inside the fence, under `flowchart TB`.
 - **A seat's part of a phase is a `subgraph` with id `SL<phase><seat>`**, holding steps `S<phase><seat>.<step>` (its task's done-when); its title carries its phase, its seat, the task id, the stories it serves and `👤` when it needs a person (`P2 · seat3 · T7 · US3 · 👤 decision`).
-- **A step is a node at the granularity someone would pause at.** A step found between `S12.3` and `S12.4` is `S12.3b`: insert, never renumber. A step carrying two glyphs is two steps.
+- **A step is a node at the granularity someone would pause at.** One found between `S12.3` and `S12.4` is `S12.3b`: insert, never renumber. A step carrying two glyphs is two steps.
 
 ## The step
 
-**A step says where the run stands and what decided it, never what was built.** Three lines at
+**A step says where the run stands and what decided it, never what was built**: three lines at
 most, each under 80 characters.
 
 ```
@@ -30,19 +30,18 @@ done when: <the command that exits 0, or what is observed>
 | ✖ | dropped | `dropped: <what happened> · <decision id, or the step replacing it>` |
 
 - **The first line names an observable outcome**, no identifier from the code.
-- **`went on` is this session's own observation**, never the subagent's claim, and names the result, not its numbers.
-- **A last line `run:`** only when the orchestrator changed the route: a steer, a retry, a task added mid-run. One event.
-- **Everything else has a home elsewhere**: what changed and where is the pull request's; a decision is a row in the plan's decisions; work owed to a later task is a dotted edge to the step that pays (`S11.1 -.->|"owes: its tests"| S20.1`); a subagent's unchecked claim keeps the step ▶.
+- **`went on` is this session's own observation**, never the subagent's claim, and names the result, not its numbers; a subagent's unchecked claim keeps the step ▶.
+- **A last line `run:`** only when the orchestrator changed the route (a steer, a retry, a task added mid-run): one event.
+- **Nothing else goes in a step**: what changed and where is the pull request's; a decision is a row in the plan's decisions; work owed to a later task is a dotted edge to the step that pays (`S11.1 -.->|"owes: its tests"| S20.1`).
 
 ## Phases
 
-- **A phase's seats are arms from the phase before, joined at the next**: arrows leaving one node and joining at a later one, the join labeled with what it waits on (`phase 1 merged, check green`).
-- **Until a phase opens, one subgraph `SL<phase>0` stands for it**, its one step naming its goal; it is replaced by its seats' subgraphs when its tasks are posted.
-- **The join's done-when covers what the phase produced together**: the full check on the merged branch.
+- **A phase's seats are arms from the phase before, joined at the next**, the join labeled with what it waits on (`phase 1 merged, check green`); its done-when is the full check on the merged branch.
+- **Until a phase opens, one subgraph `SL<phase>0` stands for it**, its one step naming its goal, replaced by its seats' subgraphs when its tasks are posted.
 
 ## The state node
 
-**One node, connected to nothing, pinned above the flow (`ST ~~~ GO`). Its fields are overwritten, never appended.**
+**One node, connected to nothing, pinned above the flow (`ST ~~~ GO`); its fields overwritten, never appended.**
 
 ```
 📍 state · <date>
@@ -53,15 +52,15 @@ blocked  <what and on whom, or nothing>
 parked   <side work, stashes, environments left behind, or nothing>
 ```
 
-Add a field only when a resumer would act on it. **The mandate is not state**: it is one line right
-under the diagram, `mandate: seats 4 · phases 3 · …`, or `mandate: not asked yet`.
+A field is added only when a resumer would act on it. **The mandate is not state**: it is the one
+line under the diagram, `mandate: seats 4 · phases 3 · …`, or `mandate: not asked yet`.
 
 ## Layout and styling
 
 - **One column**, `flowchart TB`; only gates and a phase's seats go sideways. Short `<br/>` lines.
 - **Dotted edge is a debt, solid a dependency.** A node a dotted edge leaves labels its solid one too (`then`).
 - **No `direction` in a subgraph that is itself an edge endpoint.**
-- **`$T aiview tracker sync <plan>` writes the `class` lines from the glyphs**; never by hand. Colours are eight-digit hex, never `rgba()`.
+- **`$T aiview tracker sync <plan>` writes the `class` lines from the glyphs**, never by hand. Colours are eight-digit hex, never `rgba()`.
 
 ## Slots
 

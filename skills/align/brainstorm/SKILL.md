@@ -17,6 +17,6 @@ description: "Align: use when a person wants to think an idea through with the a
 - **Context being built on.**
 - **Diagrams and sketches**, drawn during the questions, each beside the decision it served.
 - **What ran**: the recipes the experiments hand back.
-- **Interview log**, last: per question, verbatim, the options, the recommendation, the answer as given.
+- **Interview log**, or a brainswarm's log on a brainswarm board, last: per question, verbatim, the options, the recommendation, the answer as given.
 
 **No code in the repository for the thing discussed.** **Close** on what is agreed and what is open.

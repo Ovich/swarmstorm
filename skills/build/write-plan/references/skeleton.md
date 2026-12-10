@@ -1,8 +1,8 @@
 # The plan document
 
-The tracker first, then two parts. **Design** is what gets built, and every task points into its
-structure, in the one design format. **Execution** is for whoever runs the plan. A section that does not apply is left
-out, and the header says which. A small change's section is a sentence.
+**The tracker first, then Design (what gets built, every task pointing into it) and Execution
+(for whoever runs the plan).** A section that does not apply is left out, the header saying which;
+a small change's section is a sentence.
 
 ```markdown
 # <topic>, plan
@@ -16,17 +16,14 @@ out, and the header says which. A small change's section is a sentence.
 > **Left out**: the sections below that do not apply
 
 ## The tracker
-The diagram, above everything else. Drawn when the phases are cut; until then the heading
-holds one line saying so. Under it, the mandate in one line: `mandate: not asked yet` until
-it is.
+The diagram, above everything else, drawn when the phases are cut; until then one line saying
+so. Under it the mandate line, `mandate: not asked yet` until it is.
 
 # Design
 
 ## 1. … ## 9.
-The nine sections of the `orchestrate` skill's `references/design.md`, read before writing the
-first: why and why not, before and after, the modules after (deep modules), the flows as
-pseudo-code, state and its writers, failure modes, what ran, the decisions, the guides. The
-status line names the `agent default` rows the person confirmed; `$T aiview plan check <plan>`
+The nine sections of the `orchestrate` skill's `references/design.md`, read before the first.
+The status line names the `agent default` rows the person confirmed; `$T aiview plan check <plan>`
 warns on an approved plan whose defaults it does not name.
 
 # Execution

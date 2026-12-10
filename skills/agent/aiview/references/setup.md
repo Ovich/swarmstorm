@@ -1,14 +1,5 @@
 # Setup: new machine
 
-```sh
-$T aiview init     # T="npx -y swarmstorm@2", as the aiview skill opens on
-```
+`$T aiview init` creates the data home, adopts an index an older install left, and prints the home, docs and sqlite paths. **Read `docs` from `status --json`** (`home`, `docs`, `sqlite`, `tool`), never assume it: `SWARMSTORM_HOME` may be set.
 
-`init` creates the data home, adopts an index left behind by an older install, and
-prints the three paths: home, docs, sqlite. `status` prints them any time; `status
---json` exposes them as `home`, `docs`, `sqlite`, `tool`. Read `docs` from there rather
-than assuming it, since `SWARMSTORM_HOME` may be set.
-
-The CLI, the server and the viewer come from the npm package `swarmstorm`, which `npx`
-fetches on first use; nothing is built or installed by hand. The allow rules to show the
-person, and what to do when `npx` fails, are the `swarm-board` skill's `references/setup.md`.
+Nothing is built or installed by hand: `npx` fetches the package `swarmstorm` on first use. The allow rule to show the person, and what to do when `npx` fails: the `swarm-board` skill's `references/setup.md`.

@@ -1,14 +1,14 @@
 # Protocol: brainstorm
 
-Ideas first, judgment last, in separate phases. Out: per question, 3 to 5 options, each with
-its pre-mortem, ranked against the criteria.
+Ideas first, judgment last, in separate phases. Out: per question, 3 to 5 options, each with its
+pre-mortem, ranked against the criteria.
 
-**Runs on** a brainswarm (the `brainswarm` skill). **No loop**: its phases run once, so the setup
-interview asks no loop question.
+**Runs on** a brainswarm (the `brainswarm` skill), swarm kind `brainstorm`. **No loop**: the phases
+run once; the setup interview asks no loop question. **Record**: `documents.md`.
 
-**Record**: the `brainstorm` skill's board (`documents.md`), its sections as that skill orders them. Swarm kind
-`brainstorm`. **Seats**: 3 to 4 to start from, reconsidered against the angles the topic needs, roles chosen so each sees what the others would not (a user, a
-builder, an operator, an outsider), no skeptic: judgment has its own phase. `on` none.
+**Seats**: 3 to 4 to start from, reconsidered against the angles the topic needs, each seeing what
+the others would not (a user, a builder, an operator, an outsider); no skeptic, judgment has its
+own phase. `on` none.
 
 | Phase | Seats may | Seats may not | You, after |
 |---|---|---|---|
@@ -17,15 +17,13 @@ builder, an operator, an outsider), no skeptic: judgment has its own phase. `on`
 | **3 pre-mortem** | per option: "it failed a year on; why", each cause naming its source, as the evidence allows | propose new options | write the options and their causes on the board |
 | **4 rank** | — | — | rank the options per question against the criteria, the reason per rank, written on the board |
 
-**Phase 1 is blind**: the brief's order is join, post the ideas, then read the thread. The
-board cannot hide the thread; a seat that read it first says so on the thread before its `done`.
+**Phase 1 is blind**: the brief's order is join, post the ideas, then read the thread. A seat
+that read it first says so on the thread before its `done`.
 
-**The debate log** holds, per question, the ideas by theme with their `#<seq>`, then the
-options and their causes verbatim.
+**The debate log** holds, per question, the ideas by theme with their `#<seq>`, then the options
+and their causes verbatim.
 
-**Phase messages**:
-
-| phase | text |
+| phase | message |
 |---|---|
 | ideas | `Blind: post your ideas before reading the thread, one line each, the odd ones included, --about Q<n>; then done ideas.` |
 | build | `Read the ideas first: thread ideas (thread alone shows only this phase). Combine, extend, flip them, each post naming the #seq it builds on; no criticism; then done build.` |

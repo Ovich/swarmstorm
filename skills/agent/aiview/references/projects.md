@@ -1,12 +1,12 @@
 # Projects
 
-A project is a declared record, never a value guessed from a path:
+**A project is a declared record, never guessed from a path:**
 
 | Field | Meaning |
 |---|---|
-| `slug` | The name. Also the folder name under `docs/` and the sidebar label. |
+| `slug` | The name: the folder under `docs/` and the sidebar label. |
 | `title` | Optional longer name; falls back to the slug. |
-| `paths` | The working directories the project covers, absolute, therefore machine-specific. |
+| `paths` | The working directories it covers, absolute, so machine-specific. |
 
 ```sh
 $T aiview project add acme --path <the acme working dir on THIS machine>   # also creates docs/acme/
@@ -14,36 +14,21 @@ $T aiview project list                                                      # sl
 $T aiview use acme                                                          # the default project: new tabs, the CLI's fallback
 ```
 
-`paths` never decides where a document lives; documents always live in `docs/<slug>/`.
-It answers the other question, asked before a file exists: "I am working in
-`C:\acme\portal`, which project is that?" The longest declared prefix wins, so a
-sub-repository can be split out later without disturbing its parent.
-
-`paths` is a list, which is what makes a data home synced between machines work: give
-the same project one entry per device (`C:\acme` on Windows, `/Users/you/acme` on
-macOS) and the longest-prefix match picks whichever exists locally. Adding a path never
-removes the others.
+- **Documents always live in `docs/<slug>/`**; `paths` only answers which project a working directory belongs to, the longest declared prefix winning.
+- **On a data home synced between machines, give a project one path per device** (`C:\acme`, `/Users/you/acme`); adding a path never removes the others.
 
 ## Each tab keeps its project
 
-**A tab's project is its own**: the open document's, or on the board the one its address names
-(`#board&project=<name>[&run=<id>]`, the name a project's slug or the name its board knows it by), so a reload
-keeps it. A tab opened without one takes the project shown last once (else the first) and writes it in.
-There is no global project and no All projects: each tab shows one project, each verb works in one.
-Two sessions on two projects never pull each other's tabs.
+**A tab shows one project**: the open document's, or on the board the one its address names (`#board&project=<name>[&run=<id>]`). A tab opened without one takes the project shown last (else the first). There is no global project and no All projects.
 
-- **The person's pick in a tab's project switcher** changes that tab only, and records the
-  project a new tab opens on.
-- **Every CLI verb takes its project from `--project <slug>`, else the working directory's**;
-  neither, it is refused, naming the known projects. `list` is one project's (no `--all`).
-- **The agent's `open` and `show` go to the tabs on the agent's project**, the one claiming the
-  CLI's working directory: every such tab moves, no tab on another project does. None open there:
-  aiview opens a new tab on it.
+- **The person's pick in a tab's project switcher** changes that tab only, and sets where a new tab opens.
+- **Every CLI verb takes its project from `--project <slug>`, else the working directory's**; neither, it is refused, naming the known projects. `list` is one project's.
+- **The agent's `open` and `show` move every tab on the agent's project**, none on another; with none open there, a new tab opens.
 
-The answer's last line says what the person now sees, and the agent says only that:
+The answer's last line says what the person now sees:
 
 | line | meaning |
 |---|---|
 | `opened in <n> open tab(s) on <p>` / `shown in <n> open tab(s) on <p>` | the tabs on the project show it |
-| `no tab showed <p>: opened a new one` | no tab was on the project: a new one shows it |
+| `no tab showed <p>: opened a new one` | a new tab shows it |
 | `no aiview server answered: give the person the link` | `show` reached no server: the link goes in chat |

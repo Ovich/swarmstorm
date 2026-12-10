@@ -1,16 +1,14 @@
 # Protocol: debate
 
-Seats argue the open questions to decisions, each agreement endorsed by a skeptic. Out: per
+Seats argue the open questions to decisions, a skeptic endorsing each agreement. Out: per
 question, a decision with its sources, or both sides written and the row left open.
 
-**Runs on** a brainswarm (the `brainswarm` skill).
+**Runs on** a brainswarm (the `brainswarm` skill), swarm kind `brainstorm`. **Record**:
+`documents.md`; the questions are its decisions rows, status open, ordered as a tree.
 
-**The loop**: cycle `debate` (a round: every open question argued once more); goal (recommended)
-every question settled or escalated; cap: the budget. A round that settles nothing ends the loop
-early, the open rows written both ways.
-
-**Record**: the `brainstorm` skill's board (`documents.md`), its sections as that skill orders them; the questions
-are its decisions rows, status open, ordered as a tree. Swarm kind `brainstorm`.
+**The loop**: cycle `debate`, a round in which every open question is argued once more; goal
+(recommended) every question settled or escalated; cap: the budget. A round that settles nothing
+ends the loop early, the open rows written both ways.
 
 **Strategy, beyond the shared fields:**
 
@@ -24,24 +22,23 @@ are its decisions rows, status open, ordered as a tree. Swarm kind `brainstorm`.
 | budget | as shared | 45 minutes |
 
 **One phase, `debate`**: seats post positions, `agree` and, the skeptic, `endorse`, as the
-`swarm-board` skill's brainswarm-seat side says. **Every claim names its source**; the skeptic's sign-off checks it
-is there.
+`swarm-board` skill's brainswarm-seat side says. **Every claim names its source**; the skeptic's
+endorsement checks it is there.
 
 ## While it runs
 
-- **An agreement the skeptic endorsed**: its row `agreed`, `Source` the agreement's `#<seq>`;
-  a table it names promoted into the row's section as posted; a diagram it names promoted to
-  *Diagrams* through the `write-diagrams` skill, its caption line above the fence, each
-  rendering in aiview; the human part refreshed.
-- **N exchanges on one question without one**: an escalation. With `arbiter: orchestrator`,
-  post the ruling and its reason on the thread; it stands only once the skeptic endorses it,
-  and is marked `ruled (by orchestrator)` in the row. With `arbiter: none`,
-  or a ruling the skeptic objects to: the row goes `open`, both sides written.
+- **An agreement the skeptic endorsed**: its row `agreed`, `Source` the agreement's `#<seq>`; a
+  table it names promoted into the row's section as posted; a diagram it names promoted to
+  *Diagrams and sketches* through the `write-diagrams` skill; the human part refreshed.
+- **N exchanges on one question without one**: an escalation. With `arbiter: orchestrator`, post
+  the ruling and its reason on the thread; it stands only once the skeptic endorses it, marked
+  `ruled (by orchestrator)` in the row. With `arbiter: none`, or a ruling the skeptic objects to:
+  the row `open`, both sides written.
 - **A new question from a seat**: a row, when `new questions: yes` and the budget allows.
 
 ## Close
 
-When every question is settled or the budget is hit. **The debate log**: per question, the posts
+When every question is settled or the budget is spent. **The debate log**: per question, the posts
 that moved it, the agreement verbatim.
 
 **Phase message**: `debate`: `The questions <Q1…>. Post positions with their sources, agree when you do, the skeptic endorsing; at most <N> exchanges on one question before it escalates to @orchestrator; then done debate when your questions are settled.`

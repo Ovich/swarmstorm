@@ -1,63 +1,43 @@
 # Phases and seats
 
-Every plan runs on the swarm board: N seats, phase by phase. This says how the phases and seats
-are cut.
+**Every plan runs on the swarm board, N seats phase by phase**; the fields are asked as
+`references/mandate.md` says, the tracker drawn as `references/tracker.md` says.
 
 ## The seats
 
-- **The plan runs on N seats**, `seat1` … `seat<N>`, plus the validator when the person wants
-  one. N is the mandate's `seats:` field: sized as the `propose-run` skill says (how many of the widest
-  phase's tasks run at once; usually 3 to 6, 2 for a small plan); the person's number wins, the tasks re-cut to it.
-- **A seat is a place in the swarm, not an agent.** Each phase dispatches a fresh subagent into
-  it; what it learned reaches the next phase through the board's thread and its report.
+- **N seats, `seat1` … `seat<N>`, plus the validator when the person wants one.** N is the
+  mandate's `seats:`, sized as the `propose-run` skill says (usually 3 to 6, 2 for a small plan);
+  the person's number wins, the tasks re-cut to it.
+- **A seat is a place in the run, not an agent**: what its member learned reaches the next phase
+  through the board's thread and its report.
 
 ## The phases
 
-- **A phase exists only where work must wait for other work merged**: a contract, a move, a
-  schema the rest builds on; the tests once the code stands. Work that can run together is one
-  phase. Most plans need one to three.
-- **Derive the phases from what each piece of work needs merged**: name, for each, the merged
-  work it cannot start without; that, and nothing else, puts it in a later phase.
-- **A phase of one seat is still a phase**, a ground phase most often: on the board like the
-  others, never run outside it.
+- **A phase exists only where work must wait for other work merged** (a contract, a move, a schema
+  the rest builds on; the tests once the code stands); work that can run together is one phase.
+  Most plans need one to three. **Derive them** by naming, for each piece of work, the merged work
+  it cannot start without; that alone puts it in a later phase.
+- **A phase of one seat is still a phase**, on the board, never run outside it.
 - **A phase is seats working, nothing else.** A run of the person's (a gate, a trial) is a `👤`
-  step; work of yours (a baseline, a check) is an orchestrator step. Neither is called a phase,
-  and neither is added unless the person asks for it: offer it with its cost, never as a
-  default.
-- **Every seat works in every phase**, one task each, a special seat's
-  phase excepted: a phase has at most N tasks. **A phase with fewer tasks than seats is said
-  to the person**, with why, and with the offer to merge it into its neighbour or shrink it.
-- **A special seat runs alone in its own phase**, no other seat working in it: the validator,
-  a reviewer reading every merge. Its role is the mandate's, in the person's words.
-- **Each phase names every seat's role and area in it**, one line each: builder of the api,
-  tests of the store, reviewer of another seat's merge. A seat's role may change from one phase
-  to the next.
-- **The riskiest unknown goes in the first phase**, so the tasks after it are written knowing it.
+  step, work of yours (a baseline, a check) an orchestrator step; neither is added unless the
+  person asks, offered with its cost.
+- **Every seat works in every phase, one task each**, a special seat's phase excepted: at most N
+  tasks. **A phase with fewer tasks than seats is said to the person**, with why and the offer to
+  merge or shrink it.
+- **A special seat runs alone in its own phase** (the validator, a reviewer of every merge), its
+  role the mandate's, in the person's words.
+- **Each phase names every seat's role and area**, one line each (builder of the api, tests of the
+  store, reviewer of another seat's merge); a role may change from phase to phase.
+- **The riskiest unknown goes in the first phase.**
+- **No task is written with the plan**: each phase's tasks are posted at its open, as the
+  `orchestrate` skill's `references/tasks.md` says.
 
 ## The validator
 
-**Opt in, the mandate's `verify:` field**: the plan then runs the `orchestrate` skill's
-build-verify protocol, its phases the builds, the validator its verifier. **A building phase
-before a verify ends on a feature the verifier can check end to end**, never a layer (the api
-without its screen), and its goal names that feature. **The plan names, per verify, what to
-validate**: the feature, the stories or screens to walk, what counts as a blocker. The verify
-phase itself, its findings and the cut they decide are the protocol's.
+**On with the mandate's `verify:`**: the plan runs the `orchestrate` skill's build-verify protocol,
+its phases the builds, the validator its verifier.
 
-## The tasks
-
-**No task is written with the plan.** The plan fixes each phase's goal and every seat's role
-and area; each phase's tasks are posted at its open, as the `orchestrate` skill's
-`references/tasks.md` says.
-
-## The tracker
-
-**One subgraph per seat per phase, titled with its phase and seat**, `P1 · seat2 · the api`, its id
-`SL<phase><seat>`, its steps `S<phase><seat>.<step>`; until a phase opens, one subgraph
-`SL<phase>0` stands for it. The shape is `references/tracker.md`.
-
-## The mandate
-
-**`phases:`, `seats:` and `verify:` come first**, proposed from the work and settled with the
-person as `mandate.md` asks them. The *Mandate*
-section holds the phase table (each phase, what it waits on, its goal, every seat's role and
-area), and what the person added for the validator to watch, in their words.
+- **A building phase before a verify ends on a feature checkable end to end**, never a layer (the
+  api without its screen), its goal naming that feature.
+- **The plan names, per verify, what to validate**: the feature, the stories or screens to walk,
+  what counts as a blocker. The verify phase, its findings and the cut they decide are the protocol's.

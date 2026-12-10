@@ -1,18 +1,15 @@
 # Measure
 
-Two numbers per function: its complexity and its fingerprint hits. Use what the project already runs before adding anything, and say in the report which measure, which tool and which threshold the numbers come from.
+**Two numbers per function: its complexity and its fingerprint hits.** Use what the project already runs before adding anything; the report says which measure, tool and threshold the numbers come from.
 
-## Complexity
+- **Cyclomatic** (independent paths, the testing effort): 1, plus one per `if`, loop, `case` (not `default`), `catch`, ternary, `&&`, `||` and `??`; nesting adds nothing. ESLint also counts `?.` and default parameters, inflating readable chains: say which counting the numbers use.
+- **Cognitive** (reading effort, Sonar's specification): +1 per break in flow (a whole `switch` once), plus one per nesting level, plus one per run of like boolean operators; `?.` and `??` do not count.
+- **Neither stands in for the other** (SKILL.md's bands): a flat 12-way switch is 13 paths and cognitive 1; a loop of nested ternaries 6 paths and cognitive 11. A toolchain giving one: count the other from the syntax tree (a short walk) or a scratch analyzer.
 
-- **Cyclomatic**: independent paths, the testing effort. 1, plus one per decision point: `if`, each loop, each `case` (not `default`), each `catch`, each ternary, each `&&`, `||` and `??`. Nesting adds nothing. Tools differ: ESLint also counts `?.` and default parameters, which inflates readable chains; say which counting the numbers use.
-- **Cognitive**: reading effort. +1 per break in flow (a whole `switch` counts once), plus one per level of nesting, plus one per run of like boolean operators; `?.` and `??` do not count (Sonar's specification).
+**Where the numbers come from**, in order:
 
-**Each measure has its bands** (SKILL.md) and neither stands in for the other: a flat 12-way switch is 13 paths and cognitive 1; a loop of nested ternaries is 6 paths and cognitive 11. Where a toolchain gives only one, count the other from the language's syntax tree (a short walk) or with a scratch analyzer.
-
-## Where the numbers come from, in order
-
-1. **The project's own linter**, when it has a complexity rule (the rule per language: `languages.md`). Run it with the rule on at a low threshold, from a scratch configuration when the project's own must not change.
-2. **A language-agnostic analyzer**, when the linter has no rule or the repository mixes languages. `lizard`, for example, parses most mainstream languages and prints cyclomatic complexity, length and parameter count per function. Not installed: ask the person to install it (it is theirs to add), then run it:
+1. **The project's linter**, when it has a complexity rule (`languages.md`), run at a low threshold, from a scratch configuration when the project's must not change.
+2. **A language-agnostic analyzer**, when the linter has none or the languages mix: `lizard`, for example (cyclomatic, length, parameters per function). Not installed: ask the person to install it, then:
 
    ```bash
    pip install lizard
@@ -20,18 +17,16 @@ Two numbers per function: its complexity and its fingerprint hits. Use what the 
    lizard <path> --csv > cc.csv    # every function, for sorting
    ```
 
-3. **By hand**, when neither is available or the code is small: search the fingerprints below, count the decision points in what they point to.
+3. **By hand**, with neither or on small code: search the fingerprints below, count the decision points they point to.
 
-A tool installed in a scratch folder only to measure is not a dependency; the no-dependency rule covers what lands in the repository. When two tools disagree on where a function starts, match by the enclosing function's line range: a closure counts toward its parent.
-
-Confirm every lead by reading the function.
+A tool installed in a scratch folder only to measure is not a dependency. Two tools disagreeing on where a function starts: match by the enclosing function's line range, a closure counting toward its parent. **Confirm every lead by reading the function.**
 
 ## Fingerprints
 
-| Signal | What it suggests |
+| Signal | Suggests |
 |---|---|
 | Two or more type tests or parse attempts in one function | late typing, dispatch by trial |
-| The same field compared to string literals twice, or three or more literal `case` labels | stringly-typed variants |
+| One field compared to string literals twice, or three or more literal `case` labels | stringly-typed variants |
 | An untyped input parameter | the shape decided late |
 | Casts on nested values | types unknown at the use site |
 | Defaults on fields that should be guaranteed (`?? 0`, `or []`, `getOrDefault`) | the model does not encode its guarantees |
@@ -60,9 +55,4 @@ Confirm every lead by reading the function.
 
 **A field compared to a literal**: `x["kind"] ==`, `x.kind ==`, `x.get("kind") ==`, `x.getType().equals("...")`, `x[:kind] ==`, `$x['kind'] ===`.
 
-## Not signals on their own
-
-- Many conditions over values (thresholds, permissions, flag combinations): the domain, shape H.
-- One parse or type check at an I/O boundary: that is where it belongs.
-- Guard clauses at the top of a function.
-- Generated code, parsers, lexers and interpreters, where a large switch is the natural form. Note them and move on.
+**Not signals on their own**: many conditions over values (thresholds, permissions, flag combinations: the domain, shape H); one parse or type check at an I/O boundary; guard clauses at a function's top; generated code, parsers, lexers and interpreters, where a large switch is the natural form (noted, then passed).

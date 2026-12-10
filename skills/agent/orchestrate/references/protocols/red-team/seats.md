@@ -1,8 +1,5 @@
 # Red team: the seats
 
-Each seat's role prompt, in full (the `orchestrate` skill's `references/roles.md`), goes into the
-strategy's seats; its parts are what each phase message asks of it.
-
 | seat | effort | owns | never |
 |---|---|---|---|
 | red, `r1` … `r<n>` | medium | one attack angle, named as the attacker it is; its rows, their evidence and their re-attacks | defends, or attacks outside the scope |
@@ -10,13 +7,13 @@ strategy's seats; its parts are what each phase message asks of it.
 | white | medium | the ruling on every row and the judged table; the residual risks | attacks, defends, or rules without a source |
 
 - **A red seat attacks as its angle would, never as a checklist of every angle**: the angles
-  divide the target, and a seat attacking all of it repeats the others.
-- **Blue is briefed on the target's intent** (the plan, the requirement, the decision behind
-  it), so it can tell a real hole from a choice made on purpose.
+  divide the target.
+- **Blue is briefed on the target's intent** (the plan, the requirement, the decision behind it),
+  so it can tell a real hole from a choice made on purpose.
 
 ## Angles by kind of target
 
-The `angles` field's recommendation, and the `objective` it implies; the person adds, drops or
+The `angles` field's recommendation and the `objective` it implies; the person adds, drops or
 renames any.
 
 | Target | Angles (one red seat each) | A landed attack |

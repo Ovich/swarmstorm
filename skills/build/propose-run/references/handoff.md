@@ -1,14 +1,12 @@
 # Handing a run to an orchestrator
 
-**The session the person talks to settles the run, then hands it to an orchestrator of its
-own**, so it can hold several runs at once and stay light. It keeps the conversation with the
-person, the charters, and what each run escalates; the orchestrator holds the run: opening it,
-the tasks, the dispatch, the watching, the judged findings, the loop.
+**The session the person talks to keeps the person, the charters and what each run escalates; the
+orchestrator it hands the run to holds the rest** (the opening, tasks, dispatch, watching, judged
+findings, loop), so the session stays light and can hold several runs.
 
-**The handoff carries no conversation the harness cannot carry.** What the orchestrator works
-from is written: the charter (in the kind's document, or the run's brief document when the kind
-has none), the plan when there is one, and the board. A fork's inherited context is a bonus where
-the harness has one, never the source of truth.
+**The orchestrator works from what is written**: the charter (in the kind's document, or a brief
+document of the run when the kind has none), the plan when there is one, the board. A fork's
+inherited context is a bonus, never the source of truth.
 
 ## The brief
 
@@ -40,9 +38,6 @@ this session dispatching.
 - **One line per escalation to the person**, naming the run, its question and your
   recommendation; their answer goes back to that orchestrator verbatim. When the person is afk, you
   answer it yourself within the afk mandate, as the `orchestrate` skill's `references/authority.md` says.
-- **The person may talk to a run directly** on its board, or ask you; either way the run's
-  orchestrator is the one that acts.
+- **The person may talk to a run on its board or through you**; either way its orchestrator acts.
 - **An orchestrator that ends** (context spent, an error) is replaced by a fresh one from the same
   brief: the board and the documents hold where the run stands.
-- **Small runs stay here**: a run of one or two members, or one the person wants to steer
-  closely, is orchestrated in this session, without a handoff.

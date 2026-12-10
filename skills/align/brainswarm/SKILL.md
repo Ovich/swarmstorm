@@ -8,9 +8,9 @@ description: "Align: use when a person wants several agents in set roles to work
 ## The person's session
 
 - **Propose it through the `propose-run` skill**, on the closest protocol that runs on a brainswarm (brainstorm, debate, council, red team, editorial, or the project's own); the person adjusts phases, seats and roles.
-- **Two documents, through the `aiview` skill, in the topic's group**: a **record** per run (each phase's work, then what came out) and a **dossier** kept across the topic's runs; the protocol's `documents.md` says their shape.
+- **Two documents, through the `aiview` skill, in the topic's group**: a **record** per run (each phase's work, then what came out) and a **dossier** kept across the topic's runs when it will run again (without one, its parts open the record); the protocol's `documents.md` says their shape.
 - **Interview the person first** (the `interview` skill): their ask split into its demands, each gap one question, written into the dossier. Their answers bind; your proposals may be overturned. A fact they confirm goes into the evidence on their yes.
-- **The strategy** is the dossier's `field: value` table, the charter of this run:
+- **The strategy** is the dossier's (or the record's) `field: value` table, the charter of this run:
 
 | Field | Content | Default |
 |---|---|---|

@@ -18,27 +18,25 @@ _Extracted <YYYY-MM-DD> from the codebase; every claim cites its source file. Re
 
 ## Type scale & rhythm (cite)
 - Sizes: display / h1 / h2 / body / caption → …
-- Weights used: …  · line-height: …
-- Spacing steps actually used (4/8/12/16/24/32…): …
+- Weights: …  · line-height: …
+- Spacing steps used (4/8/12/16/24/32…): …
 - Content width: …  · gutters: …
 
 ## UI libraries (cite `package.json` or the stack's equivalent)
-| Library | Version | Role in the app | Primitives the prototype must reuse |
+| Library | Version | Role in the app | Primitives the prototype reuses |
 |---|---|---|---|
-| shadcn/ui, spartan, MUI, Angular Material, Bootstrap, Tailwind, a design-system package | … | the kit, the utility layer, the icon set | Button, Dialog, Badge, Card, Table, their sizes and variants |
+| … | … | the kit, the utility layer, the icon set | Button, Dialog, Badge, Card, Table: sizes and variants |
 
 ## Component vocabulary (cite each)
 | Name | Purpose | Defined in | Variants / states |
 |---|---|---|---|
-| Pill | … | `components/custom/…` | … |
-| StatusChip | … | … | … |
-| … | | | |
+| … | … | … | … |
 
 ## Layout patterns (cite the screens)
 - App shell: …
 - Page header: … (title, actions on the right?, breadcrumb?)
-- List/grid of things: … (cards vs table; density; empty state shape)
-- Forms & dialogs: … (dialog widths, footer buttons order, destructive placement)
+- Lists of things: … (cards or table; density; empty state)
+- Forms & dialogs: … (widths, footer button order, destructive placement)
 - Where primary actions live: …
 
 ## States & feedback
@@ -48,7 +46,7 @@ _Extracted <YYYY-MM-DD> from the codebase; every claim cites its source file. Re
 ## Voice
 - Capitalization: …  · Button verbs: …  · Error phrasing: …  · Language(s): …
 
-## Don't (things this codebase avoids)
+## Don't (what this codebase avoids)
 - …
 
 ## Open questions for the design owner

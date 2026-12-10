@@ -1,27 +1,9 @@
 # A merge by hand
 
-The merge the `merge-lock` call of `references/worker.md` delivers by itself, step by step, for a
-member the board gave no worktree: there the call takes the lock alone (as `merge-lock
---lock-only` does anywhere). The lock is held only to rebase, check and fast-forward: every
-other worker waits on it. Never merge without the lock: `merged` refuses it.
+For a member the board gave no worktree, whose `merge-lock` takes the lock alone (as `merge-lock --lock-only` does anywhere). **Hold the lock only to rebase, check and fast-forward**: every other worker waits on it. Never merge without it: `merged` refuses.
 
-0. **Before the lock**: commit, then run the task's done-when on your branch. What fails is
-   fixed here, never under the lock.
-1. `$T swarm merge-lock --lock-only --onto <target>`. `held by …`: run the foreground `$T swarm wait --mentions` in
-   the foreground for its merged event, then run `merge-lock` again. `… is checked out at …`
-   (exit 5): git would refuse the push; do what the answer says.
-2. `git rebase <target>`.
-3. A conflict in a file another worker changed: resolve it. You merge second; the resolution
-   is yours, but the other worker hears of it: `merged` ends, for each such file, on `if you
-   resolved a conflict in <file>, tell them: $T swarm post "@<them> I resolved <file>: <how>"
-   --about <file>`. For each file you resolved, run that post with `<how>` filled in.
-4. Run the task's **quick check** on the rebased branch, then fast-forward `<target>` from your own
-   worktree: `git -C <path> push . HEAD:<target>`, never forced. A refused push means `<target>` moved:
-   rebase again.
-5. `$T swarm merged <sha> --report "<your report>"` (the files of the merge are read from your branch
-   at the lock's grant, never typed): the
-   report (step 7) rides on the merge, posted as `@orchestrator merged <sha>: <report>`, the
-   orchestrator's one wake; a long report goes through `--report-file <path>` (a file's path given to
-   `--report` is refused); `--report -` merges silently, recorded in the run only. After a
-   change to an *interface* file, `$T swarm post "@swarm <what changed in it>" --about <file>`.
-   Your worktree stays for your next task; `end` removes it once clean and merged.
+0. **Before the lock**: commit, then run the task's done-when on your branch; fix what fails here.
+1. `$T swarm merge-lock --lock-only --onto <target>`; do what its answer says when it is not granted.
+2. `git rebase <target>`. A conflict in a file another worker changed is yours to resolve; `merged` then names the post telling them: run it with `<how>` filled in.
+3. Run the task's **quick check** on the rebased branch, then fast-forward from your worktree: `git -C <path> push . HEAD:<target>`, never forced. Refused: `<target>` moved; rebase again.
+4. `$T swarm merged <sha> --report "<your report>"`: the merge's files are read from your branch, and the report is posted as `@orchestrator merged <sha>: <report>`. A long one through `--report-file <path>` (a path given to `--report` is refused); `--report -` merges silently. After changing an *interface* file, `$T swarm post "@swarm <what changed in it>" --about <file>`.

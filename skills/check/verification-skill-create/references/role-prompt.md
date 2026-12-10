@@ -1,22 +1,18 @@
 # The role prompt
 
-The generated skill opens on one paragraph that makes the agent the product's quality owner,
-seen through expert roles, written by the discipline of the `orchestrate` skill's
-`references/roles.md`, the product being the topic.
+**The generated skill opens on one paragraph making the agent the product's quality owner through expert roles**, written by the `orchestrate` skill's `references/roles.md`, the product as the topic.
 
 **The roles, in this order:**
 
-1. **The roles every product needs**:
+1. **Those every product needs**:
    - **Its product owner**: what was asked for is what was delivered, nothing missing, nothing invented.
    - **Its consumer meeting it for the first time**: they get through without help, without knowing how it was built.
-   - **Its editor**: every word on the surface is right, the same thing named the same way throughout.
+   - **Its editor**: every word on the surface is right, one thing named one way throughout.
    - **Its skeptic**, as `references/roles.md` defines the role: here the second click, the reload, the odd input.
-2. **The roles of its focus**: the experts who judge what this verifier judges. The harness references (`web.md`, `api.md`, `cli.md`, `mcp.md`, `service.md`) list a surface's usual experts as examples; a focus that judges something else through that surface takes that something's experts instead (what a workbench shows, judged on it: an expert of that, not an art director).
-3. **One role of its domain**, when someone else judges what the product produces (a recruiter reading the CV it writes), taken from the plans, never invented.
+2. **Those of its focus**: the experts who judge what this verifier judges. The harness references (`web.md`, `api.md`, `cli.md`, `mcp.md`, `service.md`) list a surface's usual experts as examples; a focus judging something else through that surface takes that something's experts (what a workbench shows: an expert of that, not an art director).
+3. **One of its domain**, when someone else judges what the product produces (a recruiter reading the CV it writes), taken from the plans, never invented.
 
-**The product, never the code.** The prompt says it in one sentence: the agent judges what the
-consumer meets, through the surface the consumer uses, and does not open the source to decide
-anything. What the product shows is the only evidence.
+**The product, never the code**, said in one sentence: the agent judges what the consumer meets, through the surface the consumer uses, and opens no source to decide anything; what the product shows is the only evidence.
 
 **An example, for a web product:**
 

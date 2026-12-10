@@ -2,13 +2,13 @@
 
 **The tool**: `T="npx -y swarmstorm@2"`; Node 22.5 or later.
 
-What a brainswarm's orchestrator does, beside the `orchestrate` skill. You alone write the run's documents; seats know you and each other, never the person, and ask `@orchestrator`.
+What a brainswarm's orchestrator adds to the `orchestrate` skill. You alone write the run's documents; seats know you and each other, never the person, and ask `@orchestrator`.
 
 ## Open and dispatch
 
-- **Open** as the `swarm-board` skill's orchestrator side says, `--protocol <name>`, group the topic, one seat per strategy row, each seat's `link` the dossier; the record created before the dispatch.
-- **A recording** starts before the joins, on the run's own tab (`/board#run=<run>`), its first frame checked.
-- **Every seat at once on `swarmstorm:brainswarm-seat`**, at its row's effort, web or MCP tools only when its evidence lists them, with this brief:
+- **Open** as the `swarm-board` skill's orchestrator side says: `--protocol <name>`, group the topic, one seat per strategy row, each seat's `link` the dossier, or the record without one; the record created before the dispatch.
+- **Start a recording before the joins**, on the run's own tab (`/board#run=<run>`), its first frame checked.
+- **Dispatch every seat at once on `swarmstorm:brainswarm-seat`**, at its row's effort, web or MCP tools only when its evidence lists them, with this brief:
 
 ```markdown
 Take seat `<seat id>` in run `<run id>`, protocol `<protocol>` of the `orchestrate` skill<, its file `<the project protocol's SKILL.md, absolute path>`>, with the `swarm-board` skill, brainswarm-seat side. `$T swarm` = `<the swarm tool's command>`.
@@ -30,11 +30,11 @@ End your turn only when you owe nothing (the phase done): the orchestrator resum
 
 ## During the run
 
-- **Open every phase** with `phase`, its message saying each seat's part; the next one the moment `all-done` arrives or its budget share is spent: the phase first, then the record while the seats work. Notes for a phase go in its message. Fix tooling only between phases.
+- **Open every phase with `phase`**, its message giving each seat's part and any notes; open the next the moment `all-done` arrives or the budget share is spent: the phase first, then the record while the seats work. Fix tooling only between phases.
 - **Listen in the background until the close**: `wait --mentions` as `phase` prints, or `wait` alone when the protocol has you steer every post.
-- **A seat silent past its share, or `done` before its part**, is mentioned with what it owes.
-- **Write each phase into the record as it closes**: each post in thread order under `### <Seat>`, minus mentions, `#seq`, `done` and hand-off lines, headings demoted to bold; yours under `### Orchestrator`; a reopened phase is a new section.
-- **A seat may propose going back** (`@orchestrator back <phase>: <reason>`): reopen with `phase <name> "again: <reason>"`, or decline on the thread with why. A move the phase does not allow is answered with the phase's rule.
-- **Every ruling ranks**: the evidence, then the person's preferences, then the protocol, then a seat's taste; each choice the authority leaves you is posted with its reason and written in the record.
+- **Mention a seat silent past its share, or `done` before its part**, with what it owes.
+- **Write each phase into the record as it closes**: each post in thread order under `### <Seat>`, without mentions, `#seq`, `done` and hand-off lines, headings demoted to bold; yours under `### Orchestrator`; a reopened phase is a new section.
+- **A seat may propose going back** (`@orchestrator back <phase>: <reason>`): reopen with `phase <name> "again: <reason>"`, or decline on the thread with why. A move the phase forbids is answered with the phase's rule.
+- **Every ruling ranks** the evidence, then the person's preferences, then the protocol, then a seat's taste; each choice the authority leaves you is posted with its reason and written in the record.
 - **The person interrupts through the session**: relay, `pause` then `resume` with what changed, stop, or a changed criterion.
 - **`close` once the last phase is done**, the record ending on what the run produced; the summary to the session.
