@@ -11,4 +11,4 @@ The machine is shared by your run's other members, by other runs and by the pers
 
 ## A watched browser
 
-The run's shared browser window, driven through a browser MCP as the project's verify skill sets it up: **one hand on a window at a time** (your own window and ports when your brief gives them), **every script run in a page carries its own time limit** (a promise that never settles outlasts any tool timeout), and it stays running unless you started it.
+The run's shared browser window, driven by the browser tool the project's verify skill names: **one hand on a window at a time** (your own window and ports when your brief gives them), **every script run in a page carries its own time limit** (a promise that never settles outlasts any tool timeout), and it stays running unless you started it.
