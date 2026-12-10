@@ -1,6 +1,6 @@
 ---
 name: simplify
-description: "Use when the code a piece of work changed is to be cut back to fewer lines, behaviour unchanged: a commit range (`<base>..<head>`) whose changes left old paths, unused code or a second implementation behind, a path the work just replaced, one family handed over by a simplify-rework audit, or a run's simplify phase. Produces each superseded path deleted and each duplicate consolidated, one narrow pass each, tests green, net lines negative, and a short summary. Not for auditing a whole codebase (simplify-rework), branching complexity (complexity-rework) or an interface's shape (deepen-module)."
+description: "Use when the code a piece of work changed should be cut back, behaviour unchanged: old paths left behind, unused code, duplicates. Produces fewer lines, tests green. Not for a whole codebase (simplify-rework)."
 ---
 
 # Simplify

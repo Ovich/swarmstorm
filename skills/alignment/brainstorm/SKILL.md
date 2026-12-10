@@ -1,6 +1,6 @@
 ---
 name: brainstorm
-description: "Use when a person wants to think an idea through and keep the discussion: a feature, a tool choice, an architecture question, before a plan or without one, with the agent through an interview. Produces a board in aiview holding the decisions, the diagrams and what was investigated. Not for a swarm of seats working it (brainswarm), not for an implementation plan and not for bug fixes."
+description: "Use when a person wants to think an idea through with the agent and keep the discussion. Produces a board in aiview with the decisions, diagrams and findings. Not for several agents (brainswarm) or a plan."
 ---
 
 # Brainstorm

@@ -1,6 +1,6 @@
 ---
 name: long-horizon
-description: "Use when work on one subject runs over many sessions and iterations, with verifiers and the person judging as it goes, and must be stoppable at any moment and resumed by a fresh session the next day, or when the person or a brief asks to keep, resume or tick a long-horizon document. Produces and keeps that document in aiview, kind `long-horizon`: a summary and a list of elements, each with its status, owner, last check and evidence. Not for a plan's phases and tracker (write-plan, execute-plan), and not for work that ends in one sitting."
+description: "Use when work on one subject runs over many sessions and must be stoppable anytime and resumable by a fresh session. Produces a document in aiview: a summary and elements with status and evidence."
 ---
 
 # Long horizon

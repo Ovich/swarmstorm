@@ -1,6 +1,6 @@
 ---
 name: orchestrate-plan
-description: "Use whenever execute-plan runs, as the plan's orchestrator: settling the mandate, running the plan phase by phase on the swarm board, dispatching the plan's workers once, posting each phase's tasks to them, watching the board, verifying merges, and handling the branch and pull request. Not for keeping the tracker or deciding when to pause (execute-plan), and not for doing a task (the swarm-worker agent)."
+description: "Use whenever execute-plan runs, as the plan's orchestrator: running it phase by phase on the swarm board, dispatching workers, posting tasks, verifying merges, handling the branch and pull request."
 ---
 
 # Orchestrate a plan

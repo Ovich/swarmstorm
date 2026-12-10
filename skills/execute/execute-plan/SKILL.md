@@ -1,6 +1,6 @@
 ---
 name: execute-plan
-description: Use when carrying out an implementation plan the person has already approved, whether starting it or resuming it in a later session, and the tracker in it has to stay true while the work happens. Not for producing the plan (write-plan) and not for reviewing the result.
+description: "Use when carrying out an approved implementation plan, starting or resuming it, keeping its tracker true as the work happens. Not for writing the plan (write-plan) or reviewing the result."
 ---
 
 # Execute a plan

@@ -1,6 +1,6 @@
 ---
 name: dependency-graph
-description: "Use when a JavaScript or TypeScript project's dependencies must be seen as they are in the code: the whole graph, what one module depends on, who depends on it, or its neighbourhood, at file or folder level. Produces a Mermaid graph document in aiview, parsed by a deterministic script, never inferred. Not for designing a module's interface (deepen-module)."
+description: "Use when a JavaScript or TypeScript project's dependencies must be seen as they really are: the whole graph or one module's. Produces a Mermaid graph in aiview, parsed from the code, never guessed."
 ---
 
 # Dependency graph
