@@ -59,6 +59,6 @@ and area; each phase's tasks are posted at its open, as the `orchestrate` skill'
 ## The mandate
 
 **`phases:`, `seats:` and `verify:` come first**, proposed from the work and settled with the
-person as the `orchestrate-plan` skill's `references/mandate.md` asks them. The *Mandate*
+person as `mandate.md` asks them. The *Mandate*
 section holds the phase table (each phase, what it waits on, its goal, every seat's role and
 area), and what the person added for the validator to watch, in their words.

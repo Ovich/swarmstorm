@@ -1,44 +1,29 @@
 ---
 name: execute-plan
-description: "Use when carrying out an approved implementation plan, starting or resuming it, keeping its tracker true as the work happens. Not for writing the plan (write-plan) or reviewing the result."
+description: "Use when an approved implementation plan is to be carried out, started or resumed: hands it to its orchestrator, takes its pauses to the person, and closes it with them. Not for writing the plan (write-plan)."
 ---
 
-# Execute a plan
-
-**You are the plan's orchestrator; the `orchestrate-plan` skill holds those duties** (the mandate, dispatch, checking the run, verification, merges, pull requests). Load it with this one.
-
-**The plan is a living document.** `write-plan` built it and its tracker; this skill keeps both true as the work teaches something. Amending a task, adding one, dropping one or moving a decision is normal work, written into the plan as it happens.
+**You are the session the person talks to; the plan's orchestrator runs it.** You start the run, hand it off, take its pauses to the person, and close it with them. The run itself is the `orchestrate-plan` skill's.
 
 ## Before starting
 
 - **Open the plan in aiview every session** and give the person the URL.
-- **Do not start** if the plan has no tracker, a phase has no goal, seats' roles and areas, or a check as a command (its tasks are written at its open). Say so and finish the plan first.
-- **Reconcile a tracker the repository has moved past** before starting; say what you found.
-- **Every phase runs on the swarm board**, however few seats it has, through the `orchestrate-plan` skill.
+- **Do not start** if the plan has no tracker, a phase lacks a goal, its seats' roles and areas, or a check as a command, or its *Mandate* is open: say so and finish the plan first (the `write-plan` skill).
+- **Reconcile a tracker the repository has moved past**, and say what you found.
+- **Hand the run to the `orchestrator` agent** as the `propose-run` skill's handoff says, its brief naming the `orchestrate-plan` skill and the plan; the plan's *Mandate* is the charter. The orchestrator holds the plan and its tracker while the run is open.
 
-## Keeping the plan and its tracker
+## When the orchestrator pauses
 
-The tracker's protocol is the `write-plan` skill's `references/tracker.md`, read before the first edit.
+It pauses for exactly three things, and you take each to the person:
 
-- **Tick as you go, never in a batch.** ✅ only once this session has re-run the step's done-when.
-- **Update before every handoff**: a question, an approval, the end of a turn.
-- **Change the plan before acting on the change.** New work is a node, a dropped step is ✖ with the reason. A change that decides a module, interface, schema, contract or architecture is a row in the plan's decisions; one that becomes a slice gets its slice document first (`write-slice`).
-- **A subagent's return is read, never pasted into a step**; each line of it has a home, listed in the tracker's protocol.
+- **A decision that is the person's**: a finding that breaks a decision the plan rests on, a repair with real options, work outside the plan's scope.
+- **Verification only a person can do**: a browser flow, a real sign-in, another team's approval.
+- **An action that leaves the machine and does not undo cheaply**: a production deploy, a migration on shared data, approved once each; a merge the mandate's `pace` gives the orchestrator is approved by the mandate.
 
-## When to pause
-
-Stop for exactly three things:
-
-- **A decision that is the person's.** A finding that breaks a decision the plan rests on, a repair with real options, work outside the plan's scope.
-- **Verification only a person can do.** A browser flow, a real sign-in, another team's approval. Do everything mechanical first.
-- **An action that leaves the machine and does not undo cheaply.** A production deploy, a migration on shared data. Approved once each. A merge the mandate's `pace` gives the orchestrator is approved by the mandate.
-
-**A pause is a handoff**: the tracker current; what happened, the decision wanted, the options and a recommendation; then what the person does next, numbered, each with its exact command. A secret goes in a file the pause names, by path and keys.
-
-**Do not pause for** per-step sign-off, verification you can do yourself, naming, structure, tool choice, or a failure you understand whose fix changes nothing decided. **Stop the line** when one step fails twice for unrelated reasons.
+**Give the person**: what happened, the decision wanted, the options and your recommendation, then what they do next, numbered, each with its exact command; a secret goes in a file named by path and keys. Their answer goes back to the orchestrator, written into the plan first when it changes a decision.
 
 ## The close
 
-With a roadmap, say the plan finished and the roadmap may need redrawing; the person confirms the slot landed. When the plan delivered something a person looks at, offer to walk it with them through the project's verify skill, they judging.
-
-List the decisions whose source is `agent default` that shipped, and ask whether any is to be revisited; when one of them is a `contract`, offer that walk even if nothing was delivered for a person to look at.
+- **With a roadmap**, say the plan finished and the roadmap may need redrawing.
+- **A delivery a person looks at**: offer to walk it with them through the project's verify skill, they judging.
+- **Decisions whose source is `agent default` that shipped**: list them and ask whether any is to be revisited; for a `contract`, offer that walk too.
