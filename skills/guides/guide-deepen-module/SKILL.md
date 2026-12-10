@@ -1,21 +1,20 @@
 ---
 name: guide-deepen-module
-description: "Use when writing code that adds a module or changes a module's public interface. Shapes the interface before the code behind it. Not for designing it with the person (deepen-module)."
+description: "For agents: use when the work adds a significant part of the product (a feature, a subsystem, a new kind of data) no module clearly owns. Grows the owning module or adds one deep module."
+user-invocable: false
 ---
 
-# Guide: deep modules
+## While writing
 
-**Applies** to any new module, and any change to what an existing module exposes: its exports, its signatures, what its callers must know.
-
-## Shaping step
-
-1. Before the code behind it, write the interface: the one entry point a caller uses, as signatures.
-2. Name what stays inside: every type, helper and state a caller does not need.
-3. Check each caller: it calls the entry, never reaches past it.
-4. The interface is contested, or callers already know too much: stop and run the `deepen-module` skill.
+1. **Find the module that owns the concern** and grow it behind its entry point; the default.
+2. **A new module only when none owns it**, and then one deep module: its one entry point written as signatures before the code behind it.
+3. **Keep inside what a caller does not need**: every type, helper and state.
+4. **Every caller calls the entry point**, never past it.
+5. **Which module owns it is contested, or callers already know too much**: stop and run the `deepen-module` skill.
 
 ## Ok at merge
 
+- The work landed in as few modules as it could, none of them new without step 2.
+- No new module that only forwards to another, or exposes about as much as it holds.
 - Callers import the entry point alone; nothing behind it is imported from outside.
 - The interface is smaller than what it hides.
-- No caller was changed to work around the module.
