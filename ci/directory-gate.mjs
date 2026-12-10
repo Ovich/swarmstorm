@@ -13,8 +13,8 @@ const TEXT_EXTENSIONS = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
 const ALLOWED_IMAGE_PATH = '.claude-plugin/icon.png';
 const EXTENSIONLESS_ALLOWED = new Set(['LICENSE', 'README']);
 // The plugin directory caps an organization that is not Verified at 500 KiB of non-image files
-// (#11, parked); this gate allows 1 MiB so the directory branch builds meanwhile.
-const NON_IMAGE_BUDGET_BYTES = 1024 * 1024;
+// (#11); ci/directory-tree.sh leaves skills out (FULL_ONLY) to stay under it.
+const NON_IMAGE_BUDGET_BYTES = 500 * 1024;
 const TEXT_FILE_LIMIT_BYTES = 256 * 1000;
 const FILE_COUNT_LIMIT = 512;
 
