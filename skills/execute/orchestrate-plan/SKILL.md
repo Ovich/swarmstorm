@@ -54,3 +54,15 @@ protocol says.
 ## The close
 
 **Close the run on the board once the last phase closes**, before the plan's close. A step the person does (a walk, a trial) stays open in the tracker and never holds the run open.
+
+## Completion checklist
+
+Walk this before *The close*.
+
+- [ ] *The mandate* · each question it left open answered in *Mandate* and in the line under the tracker
+- [ ] *The run* · the plan's one board run, by its id, its rows the plan's seats
+- [ ] *A phase*, step 1 · each phase's seats in the tracker as subgraphs, their steps the tasks' done-when
+- [ ] *A phase*, step 4 · each merge's done-when re-run on the merged branch, its steps ticked
+- [ ] *A phase*, step 5 · each phase's `all-done` on the board, then the full check green on the merged branch
+- [ ] *Verification* · each verify phase's judged findings table, and what it changed written in the plan (N/A when `verify:` is off)
+- [ ] *Branch and pull request* · the pull request's URL given to the person, its number in the state node; no branch deleted

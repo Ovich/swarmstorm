@@ -30,3 +30,14 @@ the person and you are now. Nothing settled lives only in the chat.
 | Thought | Reality |
 |---|---|
 | "I'll plan the whole feature while I have the context" | The next plan is written with this increment's learning in hand, which you do not have yet. |
+
+## Completion checklist
+
+- [ ] Step 1 · the plan's aiview id, kind `plan`, tagged with its topic (and the slot's slug, with a roadmap)
+- [ ] Step 2 · the *Intent* line as the person confirmed it; every decision left unasked a row with source `agent default`
+- [ ] Step 3 · a line in *Guides* for each guide that applies
+- [ ] Step 5 · the person's answers to `phases:`, `seats:` and `verify:`, written in the plan
+- [ ] Step 6 · tracker check ran on the last edit, exit 0; `decisions.mjs` ran on the last edit, exit 0
+- [ ] Steps 7 and 8 · the cold reader's `ready` on the plan as it now stands, after the mandate
+- [ ] Step 8 · the *Mandate* section and the line under the tracker, each question of the mandate answered
+- [ ] Step 9 · the approval in the status line, with the defaults it confirmed; plan check ran, exit 0
