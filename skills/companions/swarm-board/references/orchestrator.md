@@ -47,11 +47,8 @@ except `open`, `seat`, `close` and `status`.
 
 ## Dispatch
 
-**The `orchestrate` skill dispatches.** Never with `isolation`: a code run's member gets its
-worktree from its join. For a kind without worktree, each
-brief carries `--as <group>/<seat>` and the join line, whose answer tells the seat how it
-waits: in the foreground; a seat runs on the plugin's
-`brainswarm-seat` agent, as the `brainswarm` skill says.
+**The `orchestrate` skill dispatches.** For a kind without worktree, each brief carries
+`--as <group>/<seat>` and the join line.
 
 ## Seat states
 
