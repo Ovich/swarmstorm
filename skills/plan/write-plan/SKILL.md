@@ -40,4 +40,4 @@ the person and you are now. Nothing settled lives only in the chat.
 - [ ] Step 6 · tracker check ran on the last edit, exit 0; `decisions.mjs` ran on the last edit, exit 0
 - [ ] Steps 7 and 8 · the cold reader's `ready` on the plan as it now stands, after the mandate
 - [ ] Step 8 · the *Mandate* section and the line under the tracker, each question of the mandate answered
-- [ ] Step 9 · the approval in the status line, with the defaults it confirmed; plan check ran, exit 0
+- [ ] Step 9 · the approval in the status line, with the defaults it confirmed; plan check's warnings: none, or each one answered

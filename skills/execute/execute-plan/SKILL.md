@@ -50,6 +50,6 @@ Walk this before *The close*.
 - [ ] *Before starting* · the plan's aiview URL given to the person this session; what the reconciliation found, said
 - [ ] *Before starting* · the board run every phase ran on, by its id
 - [ ] *Keeping the plan and its tracker* · tracker check ran on the last edit, exit 0
-- [ ] *Keeping the plan and its tracker* · every ✅ backed by a done-when this session re-ran
+- [ ] *Keeping the plan and its tracker* · every ✅ backed by its done-when, re-run this session, exit 0
 - [ ] *Keeping the plan and its tracker* · each change written before it was acted on: its node, its ✖ with the reason, its decisions row
 - [ ] *When to pause* · each pause's handoff: the tracker current, the decision wanted, the person's numbered next steps

@@ -70,3 +70,4 @@ The **roadmap** is the one document above the pieces of work: what is delivered 
 - [ ] Declare, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed
 - [ ] Declare, step 5 · the state node naming the first slot and its next step, said in chat
 - [ ] *Redraw* · each landed slot with the person's evidence; what changed and why in the redraw log; the landed slot's groups retired
+- [ ] *Redraw* · the slot the work reached split into its pieces of work, each a group; the foundation rows the next slot needs asked, none of them open
