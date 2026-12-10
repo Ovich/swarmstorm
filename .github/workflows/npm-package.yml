@@ -106,7 +106,8 @@ jobs:
           SWARMSTORM_HOME: ${{ runner.temp }}/swarmstorm-home
         run: |
           tarball="$(ls "$PWD"/dist/npm/swarmstorm-*.tgz)"
-          user="$RUNNER_TEMP/npm-user"
+          # a POSIX path: on Windows $RUNNER_TEMP is D:\a\_temp, and a "D:" in PATH splits at the colon
+          user="$(cd "$RUNNER_TEMP" && pwd)/npm-user"
           mkdir -p "$user"
           ( cd "$user" && npm init -y > /dev/null && npm install "$tarball" )
           export PATH="$user/node_modules/.bin:$PATH"
