@@ -22,7 +22,7 @@ opened and its URL given to the person every session.
 
 ## Summary
 <rewritten at every stop, at most 10 lines: where it stands, what runs and what is down
-(app, bench, snapshot to restore), the first thing to do next time, what waits on the person>
+(app, bench, snapshot to restore), the first thing to do next time, what waits on the person, and what was decided while they were away>
 
 ## Elements
 | # | Element | Status | Owner | Checked @ | Evidence |

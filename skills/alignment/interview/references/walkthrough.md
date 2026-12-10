@@ -19,8 +19,9 @@ inferred. Say the count before the first unit: "five parts, one at a time".
 
 ## The explanation
 
-**The first explanation of a unit fits on one screen**: about 150 to 200 words, or one
-table. Detail comes only on need more; a wall of text is answered "understood" to get
+**The first explanation of a unit fits on one screen**, a picture first when the unit has a
+structure, a flow or options (a diagram, a sketch, or the `point-at` skill on a prototype), then
+about 150 to 200 words or one table. Detail comes only on need more; a wall of text is answered "understood" to get
 past it.
 
 - **In the person's terms**: what the unit builds or changes, what it does for them, what

@@ -42,7 +42,7 @@ Beyond the shared ones (the protocol, the run table, the loop, the effort):
 
 | Field | Content | Recommended |
 |---|---|---|
-| builders | how many, each one's area | 3 to start from, reconsidered against the estimate (the tasks that can run in one build at once) |
+| builders | how many, each one's area | sized as the `propose-run` skill says: the tasks that can run in one build at once, usually 3 to 6 |
 | verifiers | per verifier: id, focus, source (`verify-<app>-<focus>` or `instructed`), port range | sized from the verify's steps, about one per 15 min of steps: 2 once a verify has more than 6; the project's verify skill when it has one |
 | one instance only | the product cannot run twice on the machine | `no` |
 | verify after | `each build` or `the end` | `each build` |
@@ -102,7 +102,7 @@ the goal (with its cap), N iterations, or unbounded.
 - **From the third judged table on, closer or circling?**: the same kinds of fault coming back
   are answered by a reflect phase, not one more build (the `orchestrate` skill's
   `references/reflect-phase.md`).
-- **At the cap without the goal**, pause: the judged table to the person, with one more
+- **At the cap without the goal**, escalate: the judged table to the session, with one more
   iteration, a raised cap, or the close; never a silent extra round.
 
 ## Phase messages

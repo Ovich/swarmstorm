@@ -8,7 +8,7 @@ How the fields are asked, written and amended is the `orchestrate` skill's
 each in its own message, never folded into the approval of the defaults. The rules behind them
 are the `write-plan` skill's `references/phases.md`.
 
-**First show the run as one numbered table**, the same in every question that follows: each
+**First draw the run** (a sketch of its phases, seats and what each waits on, through the `sketch` skill), **then its numbered table**, the same in every question that follows: each
 phase, what merged work it waits on, its goal, who works in it (which seats, the validator, the
 person), and every seat's role and area. Only the word *phase*: no wave, step or round. A `👤`
 step or an orchestrator step stands as a row of its own, named as such. Then ask, one field per
@@ -18,6 +18,8 @@ message, each proposed from the work with its reason:
   wait on, is any missing. A phase narrower than the seats is pointed out with the offer to
   merge or shrink it. An extra (a baseline, a cross-review, a gate) is offered with its cost and
   is in only on a yes.
+- **`authority:`** as the `orchestrate` skill's `references/authority.md` asks it, its *Away* option
+  included when the run will outlast the person's presence.
 - **`seats:`** the number of seats working at once, sized from the estimate of the work (the
   `propose-run` skill): the widest phase's tasks; the person's number wins, the
   phases' tasks re-cut to it.
@@ -49,7 +51,7 @@ message, each proposed from the work with its reason:
 3. **stop at each phase**: close the phase, report, name what is next, wait.
 
 Under any pace, a task marked `👤` stops before it starts, and a finding that changes the next
-phase is a pause.
+phase is an escalation, decided by the session under `away: session decides`.
 
 **`model:`** **opus** (recommended).
 

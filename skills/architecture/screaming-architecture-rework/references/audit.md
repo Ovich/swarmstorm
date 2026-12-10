@@ -26,7 +26,7 @@ word, an exception), never by narrowing the measure.
 Through the `aiview` skill, kind `report`, `YYYY-MM-DD-<subject>.audit.report.md`, never in the
 repository. Its parts:
 
-1. **The choice in one table**: each question the person answers (the tree's shape, each
+1. **The tree after, drawn** (a sketch beside the report), then **the choice in one table**: each question the person answers (the tree's shape, each
    contested move, the product findings), the recommended answer and the alternative.
 2. **Every entry and its files today**: per feature, each entry (a screen "Orders", a verb
    "checkout") and every file it runs through, across all folders.

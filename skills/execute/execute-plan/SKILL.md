@@ -14,16 +14,17 @@ description: "Use when an approved implementation plan is to be carried out, sta
 
 ## When the orchestrator pauses
 
-It pauses for exactly three things. You take each to the person, unless they handed you the decisions (`away: session decides`, the `orchestrate` skill's `references/authority.md`, *Away*): then you decide it on the plan's decisions and criteria, write it as a decision row, source `agent (delegated)`, and the run goes on; only what they reserved waits.
+It pauses for exactly three things. You take each to the person, unless they handed you the decisions (`away: session decides`, the `orchestrate` skill's `references/authority.md`, *Away*): then you decide it on the plan's decisions and criteria, write it as a decision row, source `agent, delegated`, and the run goes on; only what they reserved waits.
 
 - **A decision that is the person's**: a finding that breaks a decision the plan rests on, a repair with real options, work outside the plan's scope.
 - **Verification only a person can do**: a browser flow, a real sign-in, another team's approval.
 - **An action that leaves the machine and does not undo cheaply**: a production deploy, a migration on shared data, approved once each; a merge the mandate's `pace` gives the orchestrator is approved by the mandate.
 
-**Give the person**: what happened, the decision wanted, the options and your recommendation, then what they do next, numbered, each with its exact command; a secret goes in a file named by path and keys. Their answer goes back to the orchestrator, written into the plan first when it changes a decision.
+**Give the person**: what happened, the decision wanted, the options drawn when there is a choice (a sketch, unasked) and your recommendation, then what they do next, numbered, each with its exact command; a secret goes in a file named by path and keys. Their answer goes back to the orchestrator, written into the plan first when it changes a decision.
 
 ## The close
 
 - **With a roadmap**, say the plan finished and the roadmap may need redrawing.
 - **A delivery a person looks at**: offer to walk it with them through the project's verify skill, they judging.
+- **Decisions taken while they were away** (`agent, delegated`): the list, for their review.
 - **Decisions whose source is `agent default` that shipped**: list them and ask whether any is to be revisited; for a `contract`, offer that walk too.

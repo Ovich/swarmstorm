@@ -29,10 +29,10 @@ description: "Use when work should be done by several agents together: picks the
 | reflect | a loop circles instead of converging | `reflect-phase.md` |
 
 - **Size the run from an estimate of the work**: tasks of one member's context each, how many run at once without waiting on each other's merge, how many rounds, said in one line (`≈ 12 tasks, 4 at once, 3 rounds → 4 builders`). **The best-fit width is that "at once" number**, not the number of disjoint file sets: each worker has its own worktree and the board settles a shared file with one agreement (the `orchestrate` skill's `references/tasks.md`, *Cutting*); usually 3 to 6, more only when every seat has a task in the first phase. The example's seats are the starting point and the person's number wins. For a brainswarm, one seat per viewpoint that would catch what the others miss.
-- **The proposal is one message**: `Based on <protocol>, with these changes:` each with its reason; then the run in the charter's fields (the `orchestrate` skill's `references/charter.md`); with a diagram of its phases when it has more than two or a loop; ending on `Go, or adjust?`. Every departure from the example is named.
+- **The proposal is one message**: `Based on <protocol>, with these changes:` each with its reason; then the run in the charter's fields (the `orchestrate` skill's `references/charter.md`); drawn first as a sketch of its phases, seats and loop (the `sketch` skill), linked in the message; ending on `Go, or adjust?`. Every departure from the example is named.
 - **Adjustments are talked through one at a time** (the `interview` skill), the table shown again after.
 - **Once approved**: ask the run's authority (the `orchestrate` skill's `references/authority.md`), its *Away* option included when the run will outlast the person's presence; the proposal becomes the charter. A long-horizon run loads the `long-horizon` skill.
-- **A kind of run adds its own fields** (`task-swarm`, `brainswarm`, `write-plan`).
+- **A kind of run adds its own fields** (`task-swarm`, `brainswarm`, `write-plan`); a task swarm's proposal carries its short design.
 
 ## Hand it off
 

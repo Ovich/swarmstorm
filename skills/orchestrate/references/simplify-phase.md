@@ -29,8 +29,9 @@ exploration. **The person can ask for one mid-run too**: a charter amendment
 2. **Choose**: you judge the candidates against the run's goal and their risk; the person is
    asked only for a duplicate's survivor or a candidate whose risk is high.
 3. **Remove**: one task per approved candidate, its brief the `simplify` skill's (a path or a
-   duplicate), to the builder that knows that area. Candidates touching no common file run at
-   once, in their own worktrees; the rest in order. **Each report gives its lines: `code −<n>
+   duplicate), to the builder that knows that area. Candidates run at
+   once, in their own worktrees, a shared file settled on the board; more than two on one file run
+   in order. **Each report gives its lines: `code −<n>
    +<n>`, tests apart**, and any code added is justified line by line (what it replaces, why it
    could not be cut): a `code +` without its reason is sent back.
 4. **Parity**: the full suite on the merged branch, then a verify phase with the baseline's steps.

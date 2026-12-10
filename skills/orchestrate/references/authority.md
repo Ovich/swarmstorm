@@ -47,8 +47,9 @@ alignment. Over four roles, a second question in the same call, the next four.
 **The person may hand the decisions to the session they aligned with**, so the work never stops while they are away (overnight, a long run): offered as one more option of the same question, *"Decide for me while I'm away"*. Written `authority: … · away: session decides`.
 
 - **Every escalation is then answered by that session**, never held for the person: decided on the alignment's record (the decisions, the criteria, the person's quoted preferences), the closest to what they would choose, and the run goes on.
-- **Each decision is written where the work keeps decisions**, source `agent (delegated)`, with its reason and the options set aside, and listed for the person's return: *Decided while you were away*, at the head of the run's document or the long-horizon summary.
+- **Each decision is written where the work keeps decisions**, source `agent, delegated`, with its reason and the options set aside, and listed for the person's return: *Decided while you were away*, at the head of the run's document or the long-horizon summary.
 - **Still waits for the person**: what they reserved by name, and by default an action that leaves the machine and does not undo cheaply (a production deploy, a migration on shared data, publishing, spending money). Work that does not depend on it goes on meanwhile.
+- **It covers every hand-off to "the person" during the run**: what a phase, protocol or role file sends to the person (a pause, a go, a choice, a cap reached, a risk accepted, the "whatever the authority" hand-backs of the role files) goes to the session, which answers it; before the run, alignment stays the person's.
 - **On return**, the person reviews the list; a decision they overturn is amended like any other.
 
 ## Hold

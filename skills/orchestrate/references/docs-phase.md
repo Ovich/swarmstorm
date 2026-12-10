@@ -56,7 +56,7 @@ names its phases places it the same way.
    for the close, offered there once through the `technical-writing` skill.
 3. **Update**: **one task per document**, to the builder who knows that area, as
    `references/tasks.md` says; its files are that document alone, never code. Tasks on different
-   documents run at once; two tasks never share a document. The done-when is read-only: each
+   documents run at once; one document is one task, rewritten whole so it reads as one. The done-when is read-only: each
    command and option the updated section shows matches the CLI's own `--help` or the code that
    defines it. No document command is run to prove it: one that serves never exits, takes a port,
    or writes to the person's data. What must be seen running is a verifier's step, on its own

@@ -1,8 +1,9 @@
 # The design
 
 **What gets built, settled before any code**, in one document whose sections every task points
-into. One format wherever a design is written: a plan's Design part (the `write-plan` skill) and
-a run's architecture phase on the board (`references/architecture-phase.md`). Written for an agent that
+into. One format wherever a design is written: a plan's Design part (the `write-plan` skill), a run's
+architecture phase on the board (`references/architecture-phase.md`), and a task swarm's short design
+in its run document (the `task-swarm` skill). Written for an agent that
 was not in the conversation: read alone, it gives every decision, its reason and every detail the
 work needs. A section that does not apply is left out, and the header says which; a small
 change's section is a sentence.
@@ -57,10 +58,11 @@ The project's guides that apply: the shipped `guide-*` skills and the project's 
 has no decision yet is an open row in Decisions.
 ```
 
-## The short form, on the board
+## The short form
 
-A run's architecture phase uses this form, never the nine sections: the architecture, shown. Each part
-is a post, judged before the next.
+A run's architecture phase and a task swarm's design use this form, never the nine sections: the
+architecture, shown. On the board each part is a post, judged before the next; in a run document,
+each part a section.
 
 1. **Goal**: two or three lines: what changes, what is out.
 2. **Architecture**: the module map as a diagram (through the `write-diagrams` skill): who imports
@@ -71,8 +73,11 @@ is a post, judged before the next.
    breaks, one line.
 4. **Flows**: the main flow as a sequence diagram or pseudo-code over the entries, the failure
    branches that matter on it.
-5. **Open questions**: only if any, one line each, with a recommendation.
+5. **Decisions and guides**: each decision the work rests on, numbered `D<n>` with its reason; each
+   guide that applies (the `guide-*` skills, shipped or the project's), one line with the decision
+   taken under it.
+6. **Open questions**: only if any, one line each, with a recommendation.
 
 **A task quotes the entries it implements word for word**, and cites the decisions it carries
-(on the board, the module's post `#<seq>`; in a plan, the decision `<topic>#D3`); an entry changed
+(on the board, the module's post `#<seq>`; in a plan or a run document, the decision `<topic>#D3`); an entry changed
 later is a new decision.

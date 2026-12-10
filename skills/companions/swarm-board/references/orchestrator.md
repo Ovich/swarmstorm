@@ -38,7 +38,7 @@ except `open`, `seat`, `close` and `status`.
    `--plan <slug>` stays an alias of `--kind plan --group <slug>`. It
    prints the run id, the link to this run's tab on the project's board in aiview
    (`#board&repo=<project>&run=<id>`; without `&run=`, the project's board), then the line that starts your link. `open`'s last line is the next
-   step: the first phase, or why there is none. Give the link to the person, who
+   step: the first phase, or why there is none. Give the link to the session, for the person who
    watches the run there, and run the line as it says.
 3. **You register nothing for liveness.** Each member's link finds its transcript in the
    session and reports its activity; the board derives each member's state from it (`SKILL.md`
@@ -131,7 +131,7 @@ A paused run is silent for you too: only `urgent` wakes you; everything else (`l
 `$T swarm resume "<what changed, what to do>" --as <group>/orchestrator` lets them go on, the message
 in their wake, and its answer hands you every held line, one each. The answers print the next step.
 
-**While the run waits on the person**, pause it: `$T swarm pause --person "<what they decide>" --as
+**While the run waits on the person** (never under `away: session decides`, where the session answers), pause it: `$T swarm pause --person "<what they decide>" --as
 <group>/orchestrator`. The members' paused line and the viewer then say `waiting on the person:
 <what>`; a protocol's human phase opens with it. Resume with their answer. One seat alone waiting on
 the person: a post to it says so (*Seat states*).

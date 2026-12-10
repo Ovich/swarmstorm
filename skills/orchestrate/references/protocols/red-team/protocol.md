@@ -34,7 +34,7 @@ practice.
 | scope | what may be attacked and what may not, each named | the whole target; its dependencies out |
 | methods | `reasoning`: from reading alone; `sandbox`: experiments in each seat's own sandbox outside the repository, a copy of the code running there if needed, only their recipe coming back; red uses it to prove an attack, blue and white to test a fix (the brief adds `**Experiments**: yes, in your own sandbox at <path>`) | `reasoning`; `sandbox` when the target is code |
 | prohibited | what no seat ever does: touch a live system or real data, use a real credential, reach an outside network, change the repository | all of these |
-| stop | what halts the exercise: a real secret, real data or a live weakness found. The seat stops, tells `@orchestrator` alone what it found and where, never on the thread, and never uses it; you pause the run and tell the person | as written |
+| stop | what halts the exercise: a real secret, real data or a live weakness found. The seat stops, tells `@orchestrator` alone what it found and where, never on the thread, and never uses it; you pause the run and tell the session, which tells the person | as written |
 | angles | one red seat per attack angle, each named | from the kind of target (`seats.md`), 2 to 3 |
 | blue | the defending seats: one who knows the target's intent; with two, each owns named parts of the target, and a row goes to the owner of its `where` | 1 |
 | white | `seat`: a white cell seat rules; `orchestrator`: you rule | `seat` |

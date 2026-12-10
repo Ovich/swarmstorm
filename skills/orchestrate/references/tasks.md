@@ -59,7 +59,9 @@ run's next `T<n>`, in short headed parts (the `swarm-board` skill's thread):
   merge-lock rebases the merges one at a time. So two tasks may share a file. The real limits:
   work that must wait on another's merge (a later phase), the orchestrator's capacity to judge
   the returns, and churn on one hot file (more than two tasks on it: fold them).
-- **Cut to the seats the person chose**: more seats than the work cuts into naturally, split
+- **Cut to the seats the person chose**; a split that is not natural (a task too small to be
+  worth a member, or one waiting on another) is said in one line, with fewer seats offered.
+  Then: more seats than the work cuts into naturally, split
   further (by part of the feature, by layer, code apart from its tests, a later phase's
   independent part brought forward) until each seat has a task in the phase; fewer, merge tasks.
   A split that makes two tasks share a file names both in their files and lets the workers settle

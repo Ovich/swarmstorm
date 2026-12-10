@@ -30,7 +30,7 @@ area, d1 frames it alone and d2, d3 sit it out.
 |---|---|
 | ideas | the ordered list, each a problem with its evidence |
 | yardstick | the metrics every idea must keep or move, and the harness that measures them; or `none` |
-| designers · builders · tester · verifiers | 3 · 3 · 1 · 2, reconsidered against the ideas' size |
+| designers · builders · tester · verifiers | 3 · 3 · 1 · 2, builders sized as the `propose-run` skill says |
 | frame judge | the orchestrator (the person's authority decides; `references/authority.md`) |
 | cap | 2 build → verify rounds per idea |
 | ports and data | a disjoint port range per verifier and per builder that runs anything; a temp copy of the data home each |
@@ -49,11 +49,11 @@ final
 ```
 
 **Nothing waits on the person that need not.** While human k is open, build k+1 starts if its
-note is settled and its files are disjoint from idea k's; a rework of k joins the next build.
+note is settled and it does not wait on idea k's merge (a shared file is settled on the board); a rework of k joins the next build.
 The run pauses (`pause --person`) only when every seat would otherwise idle on the answer.
 
 **An idea may close `not needed`** when an earlier one made it moot, with the evidence; **two
-small ideas on disjoint files may share one build and one verify**, each judged on its own.
+small independent ideas may share one build and one verify**, each judged on its own.
 
 ## Phases
 

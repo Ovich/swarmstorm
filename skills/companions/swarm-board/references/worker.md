@@ -21,7 +21,7 @@ never `end` while the run is open (it is refused). A turn ended while you owe wo
    run there; never `cd` into it (a shell parked in it keeps the folder from being removed), and
    every `$T swarm` call carries `--as`. Read the roster it prints: who is there, doing what, holding
    which files, and your funny name. **It lists the project's architecture guides once**: load each
-   skill whose files your task touches before you edit them.
+   skill whose files your task touches, and each guide the task's *Guides* names, before you edit.
 2. **Start your link, then your listener, as your first two background tasks.** After the
    roster, `join` prints `start your link now, in the background …`: run that command, as
    printed, as a background task (the harness's own background feature; `references/setup.md`
@@ -101,6 +101,7 @@ other check asks a verifier on the thread. What you start, stop or sign in to fo
 
 ## Sharing a file
 
+**The board sees your changes as you make them**, so an overlap notice can arrive mid-task.
 **A shared file is settled by one agreement.** When your changes and another worker's touch the
 same file, the board posts it once (`overlap: …`), to the one whose change came second, ending on
 the `agree` line to run: run it, saying who changes which part, in what order; the other hears
