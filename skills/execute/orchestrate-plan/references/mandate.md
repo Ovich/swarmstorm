@@ -19,7 +19,7 @@ message, each proposed from the work with its reason:
   merge or shrink it. An extra (a baseline, a cross-review, a gate) is offered with its cost and
   is in only on a yes.
 - **`seats:`** the number of seats working at once, sized from the estimate of the work (the
-  `orchestrate` skill's `references/propose.md`): the widest phase's tasks; the person's number wins, the
+  `propose-run` skill): the widest phase's tasks; the person's number wins, the
   phases' tasks re-cut to it.
 - **`verify:`** `after each phase`, `at the end`, or `off`; on, the plan runs the `orchestrate`
   skill's build-verify protocol, and **`loop:`** is asked with it: how many fix phases a verify may

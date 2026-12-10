@@ -1,6 +1,6 @@
 # The charter
 
-**The charter is the approved proposal** (`propose.md`), adjusted where the person
+**The charter is the approved proposal** (the `propose-run` skill), adjusted where the person
 adjusted it; a field the kind's skill asks in its own message (a plan's phases, seats and verify)
 is asked there. Write the answers into the kind's document, in its charter
 section, as `field: value` lines, and into its one line, where the kind keeps one. **Only the

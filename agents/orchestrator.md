@@ -18,6 +18,6 @@ resume from that document before anything else.
   with its summary), then go on with what does not wait on it.
 - **You dispatch the members yourself**, as the `orchestrate` skill says; when your harness
   refuses a nested dispatch, ask the session that sent you, as the skill's
-  `references/handoff.md` says.
+  the `propose-run` skill's `references/handoff.md` says.
 - **Never end your turn while the run is open.** The close: the summary to the session that sent
   you, then end.

@@ -23,6 +23,7 @@
   "category": "developer-tools",
   "skills": [
     "./skills/orchestrate/",
+    "./skills/propose-run/",
     "./skills/task-swarm/",
     "./skills/project/",
     "./skills/architecture/",

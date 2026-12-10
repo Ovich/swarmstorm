@@ -52,7 +52,7 @@ Beyond the shared ones (the protocol, the run table, the loop, the effort):
 ## The loop
 
 **Cycle**: build → verify. **Goal** (recommended): the judged verdict `ready`, no blocker or major
-standing. **Cap**: 5 iterations. Proposed as the `orchestrate` skill's `references/propose.md` says: until
+standing. **Cap**: 5 iterations. Proposed as the `propose-run` skill says: until
 the goal (with its cap), N iterations, or unbounded.
 
 ## Phases
