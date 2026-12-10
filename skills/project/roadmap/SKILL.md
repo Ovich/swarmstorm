@@ -3,61 +3,37 @@ name: roadmap
 description: "Use when a project needs a roadmap above its pieces of work, or it must be redrawn, or someone asks where the project stands. Produces the roadmap of deliverable slots and the technology decisions."
 ---
 
-# Roadmap
+**The tool**: `T="npx -y swarmstorm@2"`; Node 22.5 or later.
 
-The **roadmap** is the one document above the pieces of work: what is delivered in what order, what exists for each piece, what must be decided before the next one starts.
+**The roadmap is the one document above the pieces of work**: what is delivered in what order, what exists for each piece, what must be decided before the next one starts.
 
-- **A slot is something the customer can use or a system that can be deployed.** Nothing smaller: a screen, a service, a migration, a board are pieces of work under a slot.
-- **A slot is done when the feature is delivered and working**, never when its last plan finished.
-- **An iteration groups the slots delivered together.**
-- **The first iteration of a project from scratch is usually one slot, the foundation**: the smallest deployable system the features build on, reachable at the product's own domain, its first piece of work the repository itself, created at the provider the foundation names with its conventions file, before any code.
-- **No big design up front.** The next iteration has its slots named precisely; later iterations carry a title, the outcome and at most a rough list. A slot is split into its pieces of work, or a new piece opened for a brainstorm, when the work reaches it.
+- **A slot is something a customer can use or a system that can be deployed**; a screen, a service, a migration or a board is a piece of work under it. **Done when delivered and working**, never when its last plan finished. **An iteration** groups the slots delivered together.
+- **A project from scratch starts with one slot, the foundation**: the smallest deployable system the features build on, at the product's own domain, its first piece of work the repository and its conventions file.
+- **No big design up front**: the next iteration's slots named precisely, later ones a title, an outcome and a rough list. A slot is split into its pieces of work when the work reaches it.
 
 ## The two documents
 
-- **`YYYY-MM-DD-<project>.roadmap.md`, kind `roadmap`**, dated at declaration and kept for the life of the project.
-- **`foundation.reference.md`, kind `reference`**, undated, never retiring: the technology decisions, one row each; tags project and `roadmap`.
-- **Their contents and rows: `references/documents.md`**, read before drafting or redrawing either. The foundation also holds a code-layout row: each slot's feature folder, as the `guide-screaming-architecture` skill says.
-- **Both are registered and served via the `aiview` skill** in the product's group, the one its product-level boards and prototypes share, created and titled after the product when none exists, the roadmap started when the declaration began.
-- **Documents in the project's folder that are not the product's are linked apart**, as not its slots.
+Through the `aiview` skill, in the product's group (created after the product when none exists); their contents and rows are `references/documents.md`, read before drafting or redrawing either.
+
+- **`YYYY-MM-DD-<project>.roadmap.md`**, kind `roadmap`, kept for the life of the project, opening on its tracker: drawn to the `write-plan` skill's `references/tracker.md` (*Slots*), one subgraph per iteration ("later" for the coarse ones), one node per slot with its state's glyph, dependency edges, the state node. Look at it in aiview after every edit.
+- **`foundation.reference.md`**, kind `reference`, undated: the technology decisions, one row each, a code-layout row among them. **A row closes before the slot that needs it starts**, never inside one plan.
 
 ## Slots and their state
 
-- **Every document of a slot carries the slot's slug as a tag**, whatever group it sits in.
-- **The state is derived from what the tag finds, never typed**: **empty** (nothing), **in design** (a board, or a plan not yet approved), **drawn** (prototypes), **planned** (an approved plan), **in progress** (a plan's tracker has a ▶), **landed** (the person confirmed the feature delivered and working, with the evidence: a URL, a deployment, a customer).
-- **In the tracker only in progress is ▶ and only landed is ✅**; in design, drawn and planned stay ⬜ with the state written in the slot row.
-- **At declaration the draft derives each state from the reading**, and the tags are applied when the interview confirms which slot a document serves.
-- **A board serves a slot, or the roadmap itself when the idea is product-level**, and its tag says which.
-- **The roadmap resolves its own decisions through the `interview` skill**, never through a board of its own, and keeps the exchange in its interview log: the question with its options and recommendation, then the answer as given.
+- **Tag each document of a slot with the slot's slug yourself** (`$T aiview update <doc> --tag <slug>`), at declaration and at every redraw, once the person confirms which slot it serves; a product-level board takes the roadmap's tag.
+- **The state is derived from what the tag finds, never typed**: empty, in design (a board, or a plan not yet approved), drawn (prototypes), planned (an approved plan), in progress (a tracker with a ▶), landed (the person's evidence: a URL, a deployment, a customer). In the tracker only in progress is ▶ and only landed ✅.
+- **Decisions go through the `interview` skill**, logged in the roadmap: question, options, recommendation, answer as given.
 
 ## Declare
 
-1. **Read everything that exists for the project**: its documents in aiview, its code and conventions file, any register the person names.
-2. **Name what is missing**: slots no document covers (accounts and login, billing, the foundation itself are the usual absences), foundation rows no decision covers, dependencies between slots that nothing states.
-3. **Draft both documents whole**, a recommendation in every open place with its reason, register and serve them, tell the person the URLs, and hand them over as something to correct.
-4. **Interview on the draft.** The tree: the order of iterations, which slot each existing piece belongs to, the foundation rows the first slot needs. Rows a later slot needs stay open with that slot named. Every answer lands in the documents as it is given. For the name and domain rows, ask the person to check the candidate domains at their registrar; a name whose domain is taken is never the recommended one.
-5. **Close.** The state node names the first slot and its next step. Say so in chat.
+1. **Read everything that exists**: the project's documents, its code and conventions file, any register the person names.
+2. **Name what is missing**: slots nothing covers (accounts, billing, the foundation), foundation rows no decision covers, unstated dependencies.
+3. **Draft both documents whole**, a recommendation with its reason in every open place; give the person the URLs as something to correct.
+4. **Interview on the draft**: the iterations' order, each existing piece's slot, the rows the first slot needs; later rows stay open with their slot named. Name and domain rows: the person checks candidates at their registrar first.
+5. **Close** on the state node naming the first slot and its next step.
 
 ## Redraw
 
-**Run when a slot lands, a plan finishes, a board opens for a slot, or the person says the picture changed.**
+When a slot lands, a plan finishes, a board opens for a slot, or the picture changed: derive every state again (landed only on the person's evidence), tag what is new, split the slot the work reached into pieces of work, ask the rows the next slot needs and hold it while one is open, write what changed and why in the redraw log, and retire the landed slot's groups.
 
-- **Derive every state again.** Mark landed only with the person's evidence.
-- **Split the slot the work has reached into its pieces of work**, each a group.
-- **Ask the foundation rows the next slot needs and refuse to start it while one is open.**
-- **Deviate from the earlier drawing when the last slot taught something**, and write what changed and why in the redraw log.
-- **Retire the landed slot's groups** as the aiview contract asks.
-
-## Status
-
-**Read-only, in chat**: the iteration, the slot in progress, what blocks, the foundation rows still open for the slot ahead, the pieces of work the next slot still lacks.
-
-## The diagram
-
-**The roadmap opens on its tracker, drawn to the tracker protocol of the `write-plan` skill** (its `references/tracker.md`, the Slots section): one subgraph per iteration, one node per slot with the glyph of its derived state, dependency edges, the state node with the iteration, the slot in progress, next, blocked and the open rows. The coarse iterations share one subgraph, "later", their order carried by the edges alone. Look at it in aiview after every edit: a block that fails to parse shows `mermaid failed`.
-
-## Red flags
-
-| Thought | Reality |
-|---|---|
-| "The stack can be decided when the first plan is written" | Then it is decided in one plan, and the second slot inherits it without seeing it. Rows close in the foundation, before the slot. |
+**Status**, read-only in chat: the iteration, the slot in progress, what blocks, the open rows for the slot ahead, the pieces the next slot lacks.
