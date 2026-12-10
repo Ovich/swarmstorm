@@ -178,3 +178,18 @@ The page's URL, the skill's path, the sources and the feed's kind, what was walk
 | "This JSON is small, a `<pre>` will do" | Every JSON goes through `jsonTree`, with its toolbar. One reader, read the same way everywhere. |
 | "I'll add a test so the feed doesn't break" | A bench is never tested. Its scripts fail loudly and are adapted in place; a test is one more thing to change at every idea. |
 | "The feed can sit next to the page in the data home" | It reads the project, so it lives in the project's skill. In the data home it breaks without anyone seeing. |
+
+## Completion checklist
+
+- [ ] *Before building* · the project's local `workbench-*` skills read: the question added to
+  the one whose scope covers it, or none covers it
+- [ ] *Define* · the five answers in the bench skill's head
+- [ ] Build 1 · the page registered in aiview, kind `workbench`, open in the watched browser
+- [ ] Build 2 · the feed ran; the sidecar folder `YYYY-MM-DD-<bench>.workbench/` beside the page
+- [ ] *Ergonomic for the agent* · `check.mjs` ran, exit 0; `shot.mjs` ran, exit 0, its
+  screenshot read
+- [ ] *A bench is never tested* · no test file for the page, the feed or the scripts in the change
+- [ ] *Prove it* · the feed run from a clean shell, the page reloaded with real data, one walk
+  done with the person
+- [ ] *Handoff* · the page's URL, the skill's path, the sources, the feed's kind and what was
+  walked, in the reply

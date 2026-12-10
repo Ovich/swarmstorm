@@ -37,3 +37,18 @@ description: "Use when a project has no verifier for a focus (what is judged, th
 | "A list of what to check makes the skill thorough" | The agent checks that list and stops. The role prompt and the three counts are the protocol; the judgment is the agent's. |
 | "The inputs are obvious" | The verifier guesses them and judges against the wrong reference. Each has a default in the skill or comes in the scope. |
 | "The existing run skill could be written better" | It is proven. Wrap it; reword nothing that works. |
+
+## Completion checklist
+
+- [ ] *Before writing* · the person's answer to each of the four decisions: the focus, the
+  inputs and their defaults, the experts, the feature to prove it on
+- [ ] *Before writing* · no verifier with that focus among the project's local skills
+- [ ] *Before writing* · each input a pass depends on, with its default, in the skill's
+  *Scope and inputs*
+- [ ] *Before writing* · an existing skill that runs the app named in *Run the app*, none of it
+  restated (N/A when the project has none)
+- [ ] *The skill* · `verify-<app>-<focus>/SKILL.md` in the template's shape, opening on its role
+  prompt
+- [ ] *Prove it* · the pass by a fresh `swarmstorm:verifier` agent: its report with a verdict and
+  its findings table, every part of the scope reached
+- [ ] *Handoff* · the skill's path, its focus and the pass's report, in the reply
