@@ -3,20 +3,17 @@ name: dependency-graph
 description: "Use when a JavaScript or TypeScript project's dependencies must be seen as they really are: the whole graph or one module's. Produces a Mermaid graph in aiview, parsed from the code, never guessed."
 ---
 
-# Dependency graph
-
 **The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **The graph is parsed, never written by hand or guessed.** `$T dependency-graph` runs dependency-cruiser over the code, with the project's own TypeScript (from TypeScript 7 on, with TypeScript 6, which its answer then names), and turns the ask into options. The same options give the same graph on the same commit.
 
 ## Run it
 
-Translate the ask into options, then run it once:
+Translate the ask into options, run it once:
 
 ```sh
 $T dependency-graph --root <the package's folder> [--from <path>] [--to <path>] [--focus <path> --depth <n>] [--steps <n>] [--level <n>] [--only <regex>] [--exclude <regex>] --title "<title>" --out <path>
 ```
-
 
 - **What a module depends on**: `--from` that module or folder.
 - **Who depends on it**: `--to` it.
