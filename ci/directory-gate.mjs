@@ -3,7 +3,7 @@
 // would refuse: a file that is not Markdown, text, JSON or YAML (LICENSE and README aside), any
 // image but the plugin's icon, the non-image files over their budget together, one text file too large, too many files.
 // Usage: node ci/directory-gate.mjs <tree>
-import { readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,6 +46,8 @@ export function directoryRefusals(treeRoot) {
     if (basename(file) === 'package.json') refusals.push(`package.json not allowed: ${shown}`);
     if (shown.split('/').some((part) => part === 'dist' || part === 'dist-cli')) refusals.push(`build output not allowed: ${shown}`);
     if (size > TEXT_FILE_LIMIT_BYTES) refusals.push(`text file over ${TEXT_FILE_LIMIT_BYTES} bytes: ${shown} (${size})`);
+    // the directory refuses a step adding a local MCP server from an organization that is not Verified
+    if (allowed && /mcpServers|@playwright\/mcp|claude mcp add/.test(readFileSync(file, 'utf8'))) refusals.push(`local MCP server setup: ${shown}`);
   }
   if (nonImageBytes > NON_IMAGE_BUDGET_BYTES) {
     const largest = nonImageSizes.sort((a, b) => b[0] - a[0]).slice(0, 10).map(([size, shown]) => `  ${size} ${shown}`);
