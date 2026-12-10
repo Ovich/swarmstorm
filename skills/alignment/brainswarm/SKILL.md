@@ -21,7 +21,7 @@ skill's.
 
 ## Choose the protocol
 
-**The run is proposed as the `orchestrate` skill's *Propose the run* says**, built on the closest
+**The run is proposed as the `orchestrate` skill's `references/propose.md` says**, built on the closest
 example that runs on a brainswarm (brainstorm, debate, council, red-team, editorial, the project's own), its file read
 before the strategy, its changes named. **Protocols, templates and seats are defaults**: the person adjusts the phases,
 the seats and each role in the strategy. **A change for one run lives in the dossier.**
