@@ -35,6 +35,7 @@ const skillScriptTests = [
   "skills/plan/write-plan/scripts/decisions.test.mjs",
   "skills/review/pr-review/scripts/scope.test.mjs",
   "skills/project/write-conventions/scripts/rules.test.mjs",
+  "scripts/skill-checklists.test.mjs",
 ];
 
 const manifestVersionReaders = [

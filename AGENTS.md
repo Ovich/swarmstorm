@@ -57,6 +57,8 @@ file the person was looking for. Refresh the cache with
 
 12. **MUST name one concept with one word across the skills, the CLI and its answers: a `seat` is a place in a run (a worker, a verifier, a brainswarm role are seats), a `member` is the agent holding a seat, a `slice` is only a plan's cut of work, which a seat carries out; never `runner`.** Two words for one thing read as two things, and an agent looks for the second. A seat's role may be absent; the seats file always exists, empty for a run with none declared. These words are rows of the product map, `.claude/skills/guide-product-map/SKILL.md`; a new concept's word is added there.
 
+17. **MUST end a skill listed in `scripts/skill-checklists.test.mjs` on `## Completion checklist`, its last `## ` section: at most one lead-in line, then one to eight items `- [ ] <step or section> · <evidence>`, each ticked only with that evidence or marked N/A with the reason; an item points at its step and names its evidence, never restates the step or gives a command (rule 4).** Agents drop steps of a long skill, and the last section is what they read before closing. The test holds the grammar and runs in CI. A skill is added to its list, in the same change that gives it a checklist, when its output is one a person approves or acts on: a plan, a roadmap, a run's branch, a review, a prototype, a workbench, a verification skill, a repository document.
+
 ## aiview
 
 5. **MUST bundle a new runtime dependency into `dist-cli/` through `skills/companions/aiview/build.mjs`, never require `node_modules` at runtime.** An installed plugin has no `node_modules`; a bare import fails only for users. `parse5` and `mermaid` are bundled this way, the checker as its own bundle.

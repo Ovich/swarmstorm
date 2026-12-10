@@ -87,6 +87,7 @@ jobs:
           node --test skills/plan/write-plan/scripts/decisions.test.mjs
           node --test skills/review/pr-review/scripts/scope.test.mjs
           node --test skills/project/write-conventions/scripts/rules.test.mjs
+          node --test scripts/skill-checklists.test.mjs
 
   bundles:
     strategy:
