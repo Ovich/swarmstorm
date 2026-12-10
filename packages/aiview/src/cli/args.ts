@@ -23,6 +23,15 @@ export interface ParsedArgs {
   has(name: string): boolean;
 }
 
+/** Council condition 3: every flag the CLI's source names, written into the bundle by build.mjs; run from source, none
+ *  is refused. */
+declare const __AIVIEW_KNOWN_FLAGS__: readonly string[] | undefined;
+const KNOWN_FLAGS: ReadonlySet<string> | null = typeof __AIVIEW_KNOWN_FLAGS__ === "undefined" ? null : new Set(__AIVIEW_KNOWN_FLAGS__);
+
+/** The first flag of a command line this version does not know, if any. */
+export const unknownFlagIn = (rest: readonly string[]): string | undefined =>
+  KNOWN_FLAGS ? rest.find((a) => /^--[a-z]/.test(a) && !KNOWN_FLAGS.has(a.split("=")[0])) : undefined;
+
 export function parseArgs(argv: string[]): ParsedArgs {
   const [verb, ...rest] = argv;
   return {

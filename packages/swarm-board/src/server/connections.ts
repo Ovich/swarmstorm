@@ -7,7 +7,7 @@ import type { Authority } from "./authority.ts";
 import { callerName, type Caller, type CallTable } from "./calls.ts";
 import type { PresenceLedger } from "./presence.ts";
 import { guarded } from "./guarded.ts";
-import { decode, encode, type Frame, type Hello } from "../contract/wire.ts";
+import { decode, encode, serves, type Frame, type Hello } from "../contract/wire.ts";
 
 /** The ping that keeps a link's socket honest (D10). */
 export const PING_EVERY_MS = 10 * 1000;
@@ -81,7 +81,8 @@ export function makeConnections(d: {
       return false;
     }
     if (f.ticket !== d.ticket) return refused(s, "ticket");
-    if (f.version !== d.version) {
+    // T15: an older release of this contract is served; a newer one replaces this server, another contract is refused
+    if (!serves(d.version, f.version)) {
       d.logVersionRefused(f.version, f.member?.name ?? "a reader");
       // board-split D55: a member's link refused for its version is a drop of that cause, unless another link of it lives
       if (f.member && !otherLinkOf(f.member)) presence.linked(f.member, false, "version");

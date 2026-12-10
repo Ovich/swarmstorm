@@ -5,6 +5,8 @@ description: "Use when an agent orchestrates other agents on a piece of work, of
 
 # Orchestrate
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **This session holds the kind's document, its charter, the briefs and the decisions; members do the work.** A member never edits the kind's document or its charter.
 
 ## Propose the run
@@ -113,7 +115,7 @@ A member given a role (a seat, an expert) gets it in a few sentences. Read `refe
 
 The completion notification ends a member; it does not tell you the work is healthy. On a swarm board, the board's member states and events replace the digest below (the `swarm-board` skill's orchestrator side). Otherwise, while members work:
 
-- **Every few minutes, run the digest** and look at it: `swarmstorm watch-agents <subagents-dir> [--label <id>=<member>] [--forbidden '<regex>']` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/watch-agents.mjs`). One line per live member: calls, idle time, last tool, last words. Never open a transcript whole; it exhausts this session's context. Transcripts live under `<claude home>/projects/<project>/<session id>/subagents/`.
+- **Every few minutes, run the digest** and look at it: `$T watch-agents <subagents-dir> [--label <id>=<member>] [--forbidden '<regex>']`. One line per live member: calls, idle time, last tool, last words. Never open a transcript whole; it exhausts this session's context. Transcripts live under `<claude home>/projects/<project>/<session id>/subagents/`.
 - **Report only what is news**: a member that reads `stopped` or `lost`, a swarm `stopped`, a `BREACH` of the brief's boundary, work clearly outside the member's document. `--forbidden` is the brief's boundary as a regex anchored on a command's verb, never a path.
 - **Steer only a drift from the brief**: one `SendMessage` naming the brief line it left. A member that drifts again is stopped and re-dispatched with the brief amended. Decisions its document leaves to the member are its own.
 

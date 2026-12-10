@@ -5,6 +5,8 @@ description: "Use when a page is wanted to work on something with the person dur
 
 # Create a workbench
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **Some work is done with the person in the loop, and time goes into aligning on how to do
 it.** That alignment is kept as a skill, so the next session does not explain it all again;
 a workbench keeps it with a dev tool beside it, fed the project's real data. It is made at
@@ -65,7 +67,7 @@ Each answer is written into the bench skill's head as it lands.
 
 ## Build, live
 
-1. **The page**: `swarmstorm workbench-page <path> --label "<label>"` (run as the `help` skill's setup says; without it, `node <skill-dir>/scripts/page.mjs`), at the path the `aiview`
+1. **The page**: `$T workbench-page <path> --label "<label>"`, at the path the `aiview`
    skill gives for `YYYY-MM-DD-<bench>.workbench.html`. Register it through the `aiview`
    skill: kind `workbench`, tags the bench and `trace` for a walk, group the
    piece of work it serves. Open it in the watched browser. The page carries Basecoat,
@@ -75,7 +77,7 @@ Each answer is written into the bench skill's head as it lands.
    run's page has its own sidecar: its feed's `init` makes each run's page, and its `refresh`
    puts changed code onto every page as `page.mjs --replace` does, the code block replaced,
    the sidecar untouched.
-2. **The feed**: write `data-folder.mjs` into the bench skill's `scripts/` with `swarmstorm workbench-data-folder --copy-to <its scripts/>` (run as the `help` skill's setup says; without it, copy `<skill-dir>/scripts/data-folder.mjs`) and write
+2. **The feed**: write `data-folder.mjs` into the bench skill's `scripts/` with `$T workbench-data-folder --copy-to <its scripts/>` and write
    `feed.mjs` over it. It writes the sidecar, the folder `YYYY-MM-DD-<bench>.workbench/`
    beside the page. A derived feed calls `writeDerived` and takes `--watch`. A log feed, new
    ones included, takes verbs that call `appendEntry` and `annotate`. Run it: the page updates

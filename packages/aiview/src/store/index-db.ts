@@ -26,19 +26,19 @@ process.on("warning", (w) => {
 });
 const { DatabaseSync } = await import("node:sqlite");
 
-/** The skill folder within a repository's root: the one the code in `packages/aiview/` builds into. */
-const SKILL_IN_REPO = path.join("skills", "companions", "aiview");
+/** The package folder within a repository's root, where aiview.mjs and its build output live in a checkout. */
+const PACKAGE_IN_REPO = path.join("packages", "aiview");
 
-/** Tool root: the skill folder, where the launcher and the build output live (dist/, dist-cli/).
+/** Tool root: the folder where the launcher and the build output live (dist/, dist-cli/).
  *  The launcher sets AIVIEW_ROOT; the fallback walks up from this module to the
- *  folder holding aiview.mjs, or whose skills/companions/aiview/ does, which covers both
+ *  folder holding aiview.mjs, or whose packages/aiview/ does, which covers both
  *  dist-cli/cli.mjs and the source under packages/ (tests). User data does NOT live here — see host/home.ts. */
 function findToolRoot(): string {
   if (process.env.AIVIEW_ROOT) return process.env.AIVIEW_ROOT;
   let dir = path.dirname(fileURLToPath(import.meta.url));
   for (;;) {
     if (fs.existsSync(path.join(dir, "aiview.mjs"))) return dir;
-    if (fs.existsSync(path.join(dir, SKILL_IN_REPO, "aiview.mjs"))) return path.join(dir, SKILL_IN_REPO);
+    if (fs.existsSync(path.join(dir, PACKAGE_IN_REPO, "aiview.mjs"))) return path.join(dir, PACKAGE_IN_REPO);
     const parent = path.dirname(dir);
     if (parent === dir) return dir;
     dir = parent;

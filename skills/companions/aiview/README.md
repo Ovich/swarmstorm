@@ -7,31 +7,28 @@ on save, and keeps an index of every document it has been given (path, project, 
 kind, tags, group, start time) so earlier work is one click away. It is the one page and
 the one document server of the collection; swarm's own board server serves no page.
 
-One npm package: a React + TypeScript + Tailwind + shadcn-style UI (`app/`, built to
+A private workspace of the npm package `swarmstorm`: a React + TypeScript + Tailwind + shadcn-style UI (`app/`, built to
 `dist/`), a small plain-Node server (the documents' API routes, the board's
 `/api/board` and static, `src/server/`), and a CLI (`src/cli/`), around one folder per
 feature (`src/documents/`, `src/plan/`, `src/prototype/`, `src/board/`, ...) over `src/store/`
 (typed sqlite index, path rules) and `src/host/`. The board is read only through swarm's
-BoardReader (`packages/swarm-board/src/client/reader.ts`), a client of the swarm board server, bundled
-into `dist-cli/` at build; aiview never opens swarm's store and never writes the board.
+BoardReader (`packages/swarm-board/src/client/reader.ts`), a client of the swarm board server, imported
+from the workspace and bundled into the CLI at build; aiview never opens swarm's store and never writes the board.
 
 ## Requirements
 
-Node ≥ 22.5 (`node:sqlite`). One-time per machine, from the repository root (the source is `packages/aiview`):
+Node ≥ 22.5 (`node:sqlite`). The tool is the npm package `swarmstorm`, which `npx` fetches on
+first use; the source is `packages/aiview`. One-time per machine:
 
 ```sh
-npm ci && npm run build -w packages/aiview && node skills/companions/aiview/aiview.mjs init   # from the repository root; one lock for every package
+npx -y swarmstorm@2 aiview init
 ```
-
-`aiview.mjs` is the only entry point and its path never changes. If the build is
-missing, every verb says exactly what to run; `serve`/`open` rebuild the UI
-automatically when `dist/` is absent.
 
 ## Two roots
 
 | Root | Holds | |
 |---|---|---|
-| This checkout | `app/`, `dist/`, `dist-cli/`, `node_modules/` | Rebuildable. Delete it, clone again, rebuild: nothing of yours was here. |
+| The package (`npx` cache, or `packages/aiview` in a checkout) | the CLI, the server and the UI | Rebuildable. Nothing of yours is here. |
 | **Data home**: `$SWARMSTORM_HOME`, else `swarmstorm_appdata` in the OS home dir | `aiview.sqlite`, `aiview.pid`, `aiview.port`, and documents under `docs/<project>/` | Yours. Never versioned, never inside a project repo. |
 
 `init` creates the home and adopts an index left next to the tool by a pre-appdata
@@ -49,22 +46,22 @@ document ever being classified by its own path.
 ## Usage
 
 ```sh
-A="node <path-to>/aiview.mjs"   # wherever this folder lives
+T="npx -y swarmstorm@2"
 
-F=$($A path 2026-08-23-topic.brainstorm.md)   # never hand-build a path: this joins it for your OS
+F=$($T aiview path 2026-08-23-topic.brainstorm.md)   # never hand-build a path: this joins it for your OS
 
-$A open  "$F" --tag proj --tag topic   # THE agent gesture (see below)
-$A add   "$F" --tag proj [--group g --group-title "Title"] [--started ISO]
-$A update <file|#id> [--kind k] [--tag t] [--untag t] [--group g|--ungroup] [--group-title T] [--started ISO]
-$A list  [--kind brainstorm] [--tag proj]
-$A remove <file|#id>...
-$A move   <file|#id>... [--project <slug>]
-$A project <add|list|rm> [slug] [--title T] [--path P]...
-$A use    <slug|*>
-$A serve [file] [--port 4321] [--open] [--detach]
-$A path   <filename> [--project <slug>]
-$A status
-$A init
+$T aiview open  "$F" --tag proj --tag topic   # THE agent gesture (see below)
+$T aiview add   "$F" --tag proj [--group g --group-title "Title"] [--started ISO]
+$T aiview update <file|#id> [--kind k] [--tag t] [--untag t] [--group g|--ungroup] [--group-title T] [--started ISO]
+$T aiview list  [--kind brainstorm] [--tag proj]
+$T aiview remove <file|#id>...
+$T aiview move   <file|#id>... [--project <slug>]
+$T aiview project <add|list|rm> [slug] [--title T] [--path P]...
+$T aiview use    <slug|*>
+$T aiview serve [file] [--port 4321] [--open] [--detach]
+$T aiview path   <filename> [--project <slug>]
+$T aiview status
+$T aiview init
 ```
 
 - **open**: idempotent one-shot: ensure the file is registered (same meta flags as

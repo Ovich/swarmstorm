@@ -312,10 +312,12 @@ test("show: names are held to the page the person sees, and the link is the poin
   }
 });
 
-test("unknown verb prints usage and fails", () => {
+test("an unknown verb is one this version does not know: the npm line, the verbs it knows, and fails", () => {
   const r = run("frobnicate");
   assert.notEqual(r.status, 0);
-  assert.match(r.stderr, /usage: aiview/);
+  assert.match(r.stderr, /^swarmstorm .+ does not know frobnicate: a typo, or a verb newer than this CLI \(the release may not be on npm yet\)$/m);
+  assert.match(r.stderr, /\(node \S+ --help\)$/m);
+  assert.match(r.stderr, /^the verbs it knows: .*\badd\b/m);
 });
 
 test("project add creates the record and its docs directory; list shows it", () => {

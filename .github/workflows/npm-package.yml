@@ -6,7 +6,7 @@
 #
 # Every action is pinned by commit sha; the comment names the release it is.
 
-name: release
+name: npm package (pack, prove, publish)
 
 on:
   workflow_call:
@@ -27,6 +27,7 @@ permissions:
 
 jobs:
   pack:
+    name: pack
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -50,12 +51,16 @@ jobs:
             exit 1
           fi
       - name: the package and the skills' pinned npx carry that version
-        run: node scripts/sync-version.mjs --check
+        run: node ci/sync-version.mjs --check
       - run: npm ci
-      - name: build the tools, then the package around the committed bundles
+      - name: build the companions and the tools, then the package around them
         run: |
+          npm run build -w packages/swarm-board
+          npm run build -w packages/aiview
           npm run build -w packages/tools
           npm run build -w packages/cli
+      - name: every call the skills write is one the built CLI knows
+        run: node ci/cli-surface-check.mjs
       - name: pack
         run: |
           mkdir -p dist/npm
@@ -75,7 +80,7 @@ jobs:
       fail-fast: false
       matrix:
         runner: [windows-latest, macos-latest, ubuntu-latest]
-    name: prove ${{ matrix.runner }}
+    name: prove (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     defaults:
@@ -118,6 +123,7 @@ jobs:
           done
 
   publish:
+    name: publish (waits for approval)
     needs: prove
     # npm's trusted publisher names tag-release.yml, environment npm: npm checks the calling workflow's
     # file, not this one's (RELEASING.md, one-time setup)
@@ -151,7 +157,7 @@ jobs:
           shopt -s nullglob
           tarballs=(dist/npm/swarmstorm-*.tgz)
           [ "${#tarballs[@]}" -eq 1 ] || { echo "::error::expected one swarmstorm tarball"; exit 1; }
-          # a version npm already has (a re-attest run of tag-release, or one the person published by hand) is skipped
+          # a version npm already has (a re-run of tag-release, or one the person published by hand) is skipped
           version="$(tar -xOzf "${tarballs[0]}" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
           if npm view "swarmstorm@$version" version > /dev/null 2>&1; then
             echo "::notice::swarmstorm@$version is already on npm; nothing to publish."

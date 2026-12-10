@@ -5,6 +5,8 @@ description: "Use when a person asks to swarm, delegate or parallelize work with
 
 # Swarm
 
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+
 **You orchestrate; the workers do the work.** The `orchestrate` skill holds the protocols, the
 run's proposal, dispatch, briefs and how findings are weighed; the `swarm-board` skill holds the board, its orchestrator side in its
 `references/orchestrator.md`, read before opening. Here: what a task swarm adds. There is no
@@ -28,14 +30,14 @@ build-verify, the verifiers (sized from the verify's steps), their focus, source
 1. Create the branch, push it, and leave it checked out nowhere (detach the main checkout): a
    worker fast-forwards it from the worktree its join makes.
 2. A seats file, one row per worker, `w1` … `w<n>`, role `worker`, and under build-verify one
-   per verifier, `v1` … `v<m>`, role `verifier`, area `<focus>`, and its own port range in its brief; then `$S open --kind task
+   per verifier, `v1` … `v<m>`, role `verifier`, area `<focus>`, and its own port range in its brief; then `$T swarm open --kind task
    --group <topic> --title "<what the swarm is for>" --seats <file> --onto <branch>` with `--protocol <the
    charter's base>` when it runs one, or `--protocol none` for a swarm with no phases on purpose,
    and start your link as it prints; under a protocol, open its first phase before the first
    task post. Give the person the board's URL.
 3. **Every worker at once** on the plugin's `swarm-worker` agent (`subagent_type:
    "swarmstorm:swarm-worker"`), no `isolation` (its join makes its worktree), as the `orchestrate` skill
-   dispatches. The brief holds no task (`<S>` is the CLI as you run it, the `swarm-board` skill's `$S`, written out in full):
+   dispatches. The brief holds no task (`<S>` is the CLI as you run it, the `swarm-board` skill's `$T swarm`, written out in full):
 
    ```markdown
    You are worker `<wN>` of task swarm run `<run id>` on `<repository>`. Your join makes your worktree from `<branch>` and prints its path; merge into `<branch>`. **Prepare**, in that worktree: `<the command, install included>`. Load the `swarm-board` skill and read its `references/worker.md`. Join now, with this line verbatim: `<S> join --run <run id> --seat <wN> --doing "joining" --as <topic>/<wN>`, then wait for the tasks posted to you.
@@ -59,7 +61,7 @@ build-verify, the verifiers (sized from the verify's steps), their focus, source
 
 ## Giving work
 
-- **One post per task, to one worker**: `$S post "@w2 <the task>" --as <topic>/orchestrator`. A
+- **One post per task, to one worker**: `$T swarm post "@w2 <the task>" --as <topic>/orchestrator`. A
   task says what to do, the context the worker lacks (the files, the decisions already taken,
   what not to touch), and **done when** (a command that exits 0, or what is observed).
 - **Split so workers do not collide**: different files where you can; two tasks on one file are
@@ -90,6 +92,6 @@ quoting the accepted architecture's entries and citing the prototype's screens i
 
 ## Closing
 
-When the person says so, or propose it once every worker waits and nothing is left: `$S close
+When the person says so, or propose it once every worker waits and nothing is left: `$T swarm close
 --run <run>`. Then the summary: what each task delivered, the branch and its commits, and the
 choice that is the person's, a pull request or a merge into their branch. Never delete a branch.

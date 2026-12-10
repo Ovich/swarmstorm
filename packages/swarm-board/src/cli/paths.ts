@@ -16,15 +16,15 @@ import { fail } from "./fail.ts";
  *  PowerShell shows no doubled backslash. */
 export const fwd = (p: string): string => p.split("\\").join("/");
 
-/** The skill folder within a repository's root: the one the code in `packages/swarm-board/` builds into. */
-const SKILL_IN_REPO = path.join("skills", "companions", "swarm-board");
+/** The package folder within a repository's root, where swarm.mjs and its build output live in a checkout. */
+const PACKAGE_IN_REPO = path.join("packages", "swarm-board");
 
-/** The nearest folder at or above `from` holding swarm.mjs, or whose `skills/companions/swarm-board/` does (the source
+/** The nearest folder at or above `from` holding swarm.mjs, or whose `packages/swarm-board/` does (the source
  *  under `packages/`); `from` itself when none does. */
 const swarmBoardFolderAbove = (from: string): string => {
   for (let dir = from; ; dir = path.dirname(dir)) {
     if (fs.existsSync(path.join(dir, "swarm.mjs"))) return dir;
-    if (fs.existsSync(path.join(dir, SKILL_IN_REPO, "swarm.mjs"))) return path.join(dir, SKILL_IN_REPO);
+    if (fs.existsSync(path.join(dir, PACKAGE_IN_REPO, "swarm.mjs"))) return path.join(dir, PACKAGE_IN_REPO);
     if (path.dirname(dir) === dir) return from;
   }
 };

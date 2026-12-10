@@ -7,7 +7,7 @@
 // with their times). What the log does not record is modelled on the worker loop: a roster and a status read after
 // each write. The replay seats a new run of the same project and seats, so the server reads the real history beside it.
 //
-// Usage: node scripts/board-replay.mjs --store <swarm.sqlite> --run 95 [--server <swarm-board dir>] [--speed 10]
+// Usage, from this folder: node board-replay.mjs --store <swarm.sqlite> --run 95 [--server <swarm-board dir>] [--speed 10]
 //          [--window-min 8]
 // --server: the swarm-board folder whose src/ serves (default: this checkout's); --speed: the pace, 1 is real time;
 // --window-min: the busiest stretch of the run replayed, in minutes (0: the whole run).
@@ -22,7 +22,7 @@ const option = (name, fallback) => {
   const at = process.argv.indexOf(name);
   return at > 0 ? process.argv[at + 1] : fallback;
 };
-const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const realStore = option("--store", null);
 const recordedRun = Number(option("--run", "95"));
 const serverDir = path.resolve(option("--server", path.join(repoRoot, "packages/swarm-board")));

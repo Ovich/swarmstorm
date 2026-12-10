@@ -28,9 +28,11 @@ from the version in `.codex-plugin/plugin.json`. Cursor runs the clone as it is;
 manifest carries the version for its marketplace.
 
 Bump `version` in all four manifests, to the same value, on every release. The npm package
-`swarmstorm` (`packages/cli/package.json`) carries the same version, and the `help` skill's
-pinned `npx -y swarmstorm@<version>` line with it, both written by `scripts/sync-version.mjs`: the skills run the tools at exactly the
-plugin's version, so a package behind the plugin is a command that fails. Not on every
+`swarmstorm` (`packages/cli/package.json`) carries the same version, written by `ci/sync-version.mjs`.
+The skills pin the major only (`T="npx -y swarmstorm@<major>"`), so a patch or minor reaches them through npm
+alone; a new major is written into them only once `npm view swarmstorm@<major>` answers. The CLI stays additive
+within a major: `ci/cli-surface-check.mjs` (in release-check and the pack job) fails on any call a skill
+writes that the built CLI does not know, and `sync-version.mjs --check` on an exact pin or a bare `swarmstorm <tool>`. Not on every
 commit — on every release.
 
 The three `plugin.json` files list the same skills, each in its harness's terms. Claude
@@ -43,22 +45,15 @@ change.
 **Which number moves.** The last one, on every release, whatever the release holds. The
 major and the minor move only on the person's word.
 
-## The build output is versioned on purpose
+## The code ships on npm, never in the plugin
 
 The code lives in `packages/` (npm workspaces, one lock at the root: `npm ci` there installs
-every package). `npm run build -w packages/aiview` and `npm run build -w packages/swarm-board`
-produce `skills/companions/aiview/dist/` (the UI, ~5 MB, the collection's one page, documents and
-the swarm board) and `skills/companions/aiview/dist-cli/cli.mjs` (the CLI and the one server,
-swarm's BoardReader bundled in, by esbuild with no runtime dependencies); both are committed.
-
-They have to be. An update installs into a *new, empty* cache directory; nothing carries
-over from the previous version. Anything not in git is therefore rebuilt by every user
-on every release — a 347 MB `npm install` and a Vite build, needing network and a
-toolchain, to produce 5 MB of static files you already built here. Committed, the whole
-runtime requirement is Node ≥ 22.5.
-
-The consequence: **a release that changes aiview's source but not its build output ships
-the old viewer.** Run the build before tagging, every time, and commit what it produces.
+every package). Each package builds into its own folder (`packages/aiview/dist/`, the UI, and
+`dist-cli/`, the CLI and the one server, swarm's BoardReader bundled in; `packages/swarm-board/dist-cli/`;
+`packages/tools/dist/`), never committed, and `packages/cli` packs them into the npm package
+`swarmstorm`. The plugin carries prompts only: the skills run the tools as
+`npx -y swarmstorm@<major>`, so **a change to the code reaches users only once its npm release is
+published.**
 
 ## The sequence
 
@@ -68,24 +63,26 @@ the old viewer.** Run the build before tagging, every time, and commit what it p
 #   .claude-plugin/marketplace.json
 #   .codex-plugin/plugin.json
 #   .cursor-plugin/plugin.json
-node scripts/sync-version.mjs                   # carries the version into the packages and the help skill's pinned npx line
+node ci/sync-version.mjs                   # carries the version into packages/cli; a new major into the skills once on npm
 npm ci                                          # the one root lock, every package
-node scripts/release-check.mjs                  # builds packages/* from the lock, then: committed bundles match
-                                                # the build, the versions agree, every package's tests pass
+                                                # the bump changes what the packages build (the board's version.json):
+                                                # release-check below rebuilds them from it
+node ci/release-check.mjs                  # builds packages/* from the lock, then: the versions agree,
+                                                # and every package's tests pass, the skills pin the major,
+                                                # and every call they write is one the built CLI knows
                                                 # (the skills' scripts are packages/tools, tested by its `test`)
 git add -A && git commit -m "release: v<version>"
-node scripts/release-check.mjs                  # again, if the first run named a bundle: it passes once committed
 claude plugin validate .                        # manifests, skills, commands
 git push                                        # the tag is created for you
 ```
 
 **The npm release follows the tag.** `.github/workflows/tag-release.yml`, once it has pushed a
-`swarmstorm--v<version>` tag, calls `.github/workflows/release.yml` (a tag pushed with
+`swarmstorm--v<version>` tag, calls `.github/workflows/npm-package.yml` (a tag pushed with
 `GITHUB_TOKEN` starts no workflow of its own): it packs `swarmstorm` and proves the tarball on
 every release, and publishes it only when the
 repository variable `NPM_PUBLISH` is `on` and the person approves the run in the `npm`
 environment. The agent never publishes. 2.4.74 was published by hand by the person (2026-12-09). Until a version is published, the skills' pinned
-`npx` command finds no package, and they fall back to the bundles.
+`npx` command finds no package: the skills tell the person and wait for it.
 
 **The person's one-time setup**, before the first publish:
 
@@ -93,7 +90,7 @@ environment. The agent never publishes. 2.4.74 was published by hand by the pers
    npm account.
 2. On npmjs.com, add a trusted publisher to the package: GitHub Actions, repository
    `Ovich/swarmstorm`, workflow `tag-release.yml` (the calling workflow, which npm checks,
-   not `release.yml`), environment `npm`.
+   not `npm-package.yml`), environment `npm`.
 3. On GitHub, create the environment `npm` with themselves as required reviewer.
 4. Set the repository variable `NPM_PUBLISH` to `on`.
 
@@ -101,9 +98,8 @@ The tag is not yours to make. `.github/workflows/tag-release.yml` watches the fo
 manifests on `main`; when the version they agree on has no `swarmstorm--v<version>` tag,
 it creates and pushes one. A push that touches those files without changing the version
 is a no-op, so editing a description or a keyword costs nothing. Before tagging, it runs
-`node scripts/release-check.mjs --dist` again, so a bundle that is not what the source
-builds is never tagged, and it attests the bundles of each tag it makes (`gh attestation
-verify <file> --repo <owner>/<repo>`). The workflow fails loudly
+`node ci/release-check.mjs --dist` again, so a source that does not build is never
+tagged; the npm package it then publishes carries npm's provenance. The workflow fails loudly
 on the one case that would otherwise ship silently wrong — the manifests disagreeing,
 where `plugin.json` wins at install time while the catalogue advertises the other number.
 
@@ -133,8 +129,7 @@ In Codex, `codex plugin marketplace upgrade swarmstorm`, then a new session. In 
 
 ## Notes
 
-- swarm builds its CLI only: `skills/companions/swarm-board/dist-cli/cli.mjs` is committed; it has no
-  page and no server. The board's page is aiview's, so a release that changes swarm's board
+- swarm builds its CLI only, `packages/swarm-board/dist-cli/cli.mjs`; it has no page. The board's page is aiview's, so a release that changes swarm's board
   reader or the board's page rebuilds aiview too, or ships the old board.
 - The data home (`$SWARMSTORM_HOME`, or `swarmstorm_appdata` in the OS home) is never
   touched by an update. Documents and the index survive every release.

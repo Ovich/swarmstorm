@@ -16,7 +16,7 @@ const devProxy: ProxyOptions = {
 export default defineConfig({
   root: "app",
   plugins: [react(), tailwindcss()],
-  build: { outDir: "../../../skills/companions/aiview/dist", emptyOutDir: true },
+  build: { outDir: "../dist", emptyOutDir: true },
   server: {
     // Vite's default deny list holds **/.git/**, which denies every file of a board worktree
     // (under .git/swarm/worktrees/): the rest of the default kept, that one dropped.

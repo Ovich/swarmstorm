@@ -9,9 +9,10 @@ import { WORDING as W } from "./wording.ts";
 export { readSituation, type Situation } from "./situation.ts";
 export { closedConnectionHint, lostMentionLines, eventStep, gateLine, owesNothingLine, pausedLine } from "./rules.ts";
 export { shellWord, WORDING } from "./wording.ts";
+export { companionCommand } from "./command.ts";
 export { CODE_WORDING } from "./code.ts";
 export { orchestratorsLines, ORCHESTRATORS_GROUP, type WriteOrchestratorSeats } from "./orchestrators.ts";
-export { codeUsage, coreUsage, hiddenUsage, verbHelp, VERB_USAGE, type VerbName } from "./usage.ts";
+export { codeUsage, coreUsage, hiddenUsage, KNOWN_VERBS, verbHelp, VERB_USAGE, type VerbName } from "./usage.ts";
 
 /** A message already formatted by the verb, with the line its event registry row adds (D36). */
 export type Shown = { text: string; next?: string | null; event?: string | null };

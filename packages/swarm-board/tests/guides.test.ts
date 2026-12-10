@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SHIPPED_GUIDE_PATHS, discoverGuides, parseGuide } from "../src/cli/verbs/members/guides.ts";
+import { SHIPPED_GUIDE_PATHS, discoverGuides, parseGuide, shippedGuidesHome } from "../src/cli/verbs/members/guides.ts";
 
 const CLI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "cli", "index.ts");
 
@@ -129,7 +129,7 @@ test("guides: frontmatter forms, shipped and project sources", () => {
   const plugin = path.join(home, "plugin");
   guideFile(path.join(plugin, "skills", "guides"), "layers", 'name: guide-layers\npaths: ["src/**"]');
   guideFile(path.join(plugin, "skills", "guides"), "all", 'name: shipped-all\npaths: ["**"]');
-  const found = discoverGuides(path.join(plugin, "skills", "companions", "swarm-board"), repo);
+  const found = discoverGuides(path.join(plugin, "skills", "guides"), repo);
   // the project's guide-all stands in for the shipped one of the same name
   assert.deepEqual(found.map((g) => `${g.name}:${g.skill}`), ["layers:guide-layers", "all:guide-all", "ui:guide-ui"]);
 });
@@ -167,9 +167,55 @@ test("golden V-32 (D69): merged --report naming an existing file is refused with
 });
 
 test("the shipped guides carry no paths: key, and the board gives them every code file", () => {
-  const toolRoot = SKILL_HOME;
-  const shipped = discoverGuides(toolRoot, null);
+  // from source, with no plugin installed: the checkout's own skills/guides
+  const { dir } = shippedGuidesHome({ toolRoot: SKILL_HOME, claudeHome: path.join(home, "no-claude-home") });
+  const shipped = discoverGuides(dir, null);
   assert.deepEqual(shipped.map((g) => g.name).sort(), ["complexity", "deepen-module", "screaming-architecture"]);
   for (const g of shipped) assert.deepEqual(g.paths, SHIPPED_GUIDE_PATHS);
   assert.equal(parseGuide("---\nname: guide-x\ndescription: d\n---\n", "guide-x"), null, "a project guide still needs its own paths");
+});
+
+/** A plugin's guides folder holding one shipped guide, at `dir`. */
+const shippedGuidesAt = (dir: string): string => {
+  guideFile(dir, "guide-complexity", "name: guide-complexity");
+  return dir;
+};
+
+test("T20: --guides names the plugin's guides, and is the one place looked in", () => {
+  const given = shippedGuidesAt(path.join(home, "given", "guides"));
+  const claudeHome = path.join(home, "claude");
+  shippedGuidesAt(path.join(claudeHome, "plugins", "cache", "swarmstorm", "swarmstorm", "2.4.74", "skills", "guides"));
+  assert.deepEqual(shippedGuidesHome({ given, claudeHome, toolRoot: home }), { dir: given, searched: [given] });
+});
+
+test("T20: the installed plugin's newest version is read first, then its marketplace checkout", () => {
+  const claudeHome = path.join(home, "claude");
+  const versions = path.join(claudeHome, "plugins", "cache", "swarmstorm", "swarmstorm");
+  shippedGuidesAt(path.join(versions, "2.4.9", "skills", "guides"));
+  const newest = shippedGuidesAt(path.join(versions, "2.4.10", "skills", "guides"));
+  assert.equal(shippedGuidesHome({ claudeHome, toolRoot: home }).dir, newest);
+  fs.rmSync(versions, { recursive: true });
+  const marketplace = shippedGuidesAt(path.join(claudeHome, "plugins", "marketplaces", "swarmstorm", "skills", "guides"));
+  assert.equal(shippedGuidesHome({ claudeHome, toolRoot: home }).dir, marketplace);
+});
+
+test("T20: CLAUDE_CONFIG_DIR is the Claude home looked in", () => {
+  const claudeHome = path.join(home, "config-dir");
+  const installed = shippedGuidesAt(path.join(claudeHome, "plugins", "cache", "swarmstorm", "swarmstorm", "2.5.0", "skills", "guides"));
+  const before = process.env.CLAUDE_CONFIG_DIR;
+  process.env.CLAUDE_CONFIG_DIR = claudeHome;
+  try {
+    assert.equal(shippedGuidesHome({ toolRoot: home }).dir, installed);
+  } finally {
+    if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR;
+    else process.env.CLAUDE_CONFIG_DIR = before;
+  }
+});
+
+test("T20: no place holds the plugin's guides: none read, and every place looked in is named", () => {
+  const claudeHome = path.join(home, "empty-claude");
+  const found = shippedGuidesHome({ claudeHome, toolRoot: home });
+  assert.equal(found.dir, null);
+  assert.deepEqual(found.searched, [path.join(claudeHome, "plugins", "marketplaces", "swarmstorm", "skills", "guides")]);
+  assert.deepEqual(discoverGuides(found.dir, repo).map((g) => g.name), ["all", "ui"]);
 });

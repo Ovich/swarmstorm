@@ -9,9 +9,9 @@ A project is a declared record, never a value guessed from a path:
 | `paths` | The working directories the project covers, absolute, therefore machine-specific. |
 
 ```sh
-$A project add acme --path <the acme working dir on THIS machine>   # also creates docs/acme/
-$A project list                                                      # slugs, counts, directories, coverage
-$A use acme                                                          # the default project: new tabs, the CLI's fallback
+$T aiview project add acme --path <the acme working dir on THIS machine>   # also creates docs/acme/
+$T aiview project list                                                      # slugs, counts, directories, coverage
+$T aiview use acme                                                          # the default project: new tabs, the CLI's fallback
 ```
 
 `paths` never decides where a document lives; documents always live in `docs/<slug>/`.

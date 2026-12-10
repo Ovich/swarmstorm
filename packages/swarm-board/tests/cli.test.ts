@@ -617,7 +617,7 @@ test("the launcher has no hook verb: the unknown-verb line, exit 1, and neither 
   for (const kind of ["pre", "post"]) {
     const r = spawnSync(process.execPath, [launcher, "hook", kind], { cwd: repo, input: "{}", encoding: "utf8", env: env() });
     assert.equal(r.status, 1, kind);
-    assert.match(r.stderr, /^hook: no such verb; the verbs are in (SWARMSTORM_HOME=[^ ]+ )?node [^ ]+ --help, the code verbs in [^\n]+ --help code\n?$/);
+    assert.match(r.stderr, /^swarmstorm .+ does not know hook: a typo, or a verb newer than this CLI \(the release may not be on npm yet\)\nthe verbs it knows: [^\n]+ \((SWARMSTORM_HOME=[^ ]+ )?node [^ ]+ --help, [^\n]+ --help code\)\n?$/);
     assert.equal(r.stdout, "");
   }
   for (const help of [["--help"], ["--help", "code"]]) {

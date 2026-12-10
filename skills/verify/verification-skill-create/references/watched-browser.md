@@ -12,7 +12,7 @@ server, and each agent's connection would bring its own window.
 
 ## Set it up
 
-1. **The launcher**: write it into the verify skill's `scripts/` with `swarmstorm watched-browser --copy-to <its scripts/>` (run as the `help` skill's setup says; without it, copy this skill's `scripts/watched-browser.mjs`), and fill its
+1. **The launcher**: write it into the verify skill's `scripts/` with `$T watched-browser --copy-to <its scripts/>`, and fill its
    two constants: the app's address, and `SIGN_IN`, the project's command printing a fresh user's cookies as JSON
    (the test sign-in its e2e support uses, a seed user's login, a test helper); empty for an app with no sign-in. It
    needs Playwright installed in the project. Run once the app answers; run again, it signs a fresh user into the

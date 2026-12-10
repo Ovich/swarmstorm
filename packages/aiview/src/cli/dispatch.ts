@@ -1,10 +1,10 @@
 // One pipeline for every verb (codebase-rework#D11): find its entry, give it what it needs,
 // run it, map its failure to the line and exit the person reads, tell the tabs what moved.
 import { openIndex, type Index } from "../store/index-db.ts";
-import { parseArgs } from "./args.ts";
+import { parseArgs, unknownFlagIn } from "./args.ts";
 import { contextFor, Refusal, type VerbContext } from "./context.ts";
 import { ensureDist, notifyIndexChanged } from "./server.ts";
-import { TOP_USAGE } from "./usage.ts";
+import { TOP_USAGE, unknownToNpm } from "./usage.ts";
 
 export interface Verb {
   name: string;
@@ -23,9 +23,17 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
   const args = parseArgs(argv);
   const verb = verbs.find((v) => v.name === args.verb);
   if (!verb) {
-    console.error(TOP_USAGE);
+    const asksForHelp = !args.verb || args.verb === "--help" || args.verb === "-h" || args.verb === "help";
+    console.error(asksForHelp ? TOP_USAGE : unknownToNpm(args.verb!));
     return 1;
   }
+  const unknownFlag = unknownFlagIn(args.rest);
+  if (unknownFlag) {
+    console.error(unknownToNpm(unknownFlag));
+    return 1;
+  }
+  // the release gate (ci/cli-surface-check.mjs) asks only whether the verb and its flags are known; nothing runs
+  if (process.env.SWARMSTORM_SURFACE_PROBE) return 0;
   let index: Index | undefined;
   let code: number;
   try {

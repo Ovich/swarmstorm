@@ -1,7 +1,8 @@
 # Setup
 
-**The board needs nothing installed beyond the plugin and Node**: a session with no run open
-pays nothing. A run starts two kinds of process, both `swarmstorm swarm` (the `help` skill's setup; fallback `node <skill-dir>/swarm.mjs`):
+**The board needs nothing installed beyond the plugin and Node 22.5 or later**: `npx` fetches the
+package on first use. A session with no run open pays nothing. A run starts two kinds of process,
+both `$T swarm`:
 
 - **the board's server**, `serve`, one per data home, started detached by the first verb that
   finds none (or finds another version running); its errors land in `swarm-server.log` in the
@@ -23,14 +24,24 @@ or run in auto mode. **Show it to the person and let them add it; never write it
 (a settings change outlives the session and reaches every project):
 
 ```json
-{ "permissions": { "allow": ["Bash(npx -y swarmstorm@<version> swarm:*)", "Bash(node <skill-dir>/swarm.mjs:*)"] } }
+{ "permissions": { "allow": ["Bash(npx -y swarmstorm@2 *)", "Bash(npx -y swarmstorm@2.*)"] } }
 ```
 
-It covers every verb, the link and the listener included. `<version>` and `<skill-dir>` hold the plugin's version, so the rule is rewritten after each plugin update.
+It covers every tool of the collection (aiview, the board, the skills' tools), the link and the
+listener included. It names the major version only, so it holds across every release of that major.
+
+## When `npx` fails
+
+| What it prints | Cause | Fix |
+|---|---|---|
+| `npx` or `node` not found | Node is not installed | install Node 22.5 or later |
+| `E404` or `ETARGET` | this version of the package is not published yet | tell the person; retry once it is |
+| `ETIMEDOUT`, `ECONNREFUSED`, `SELF_SIGNED_CERT_IN_CHAIN` | the npm registry is unreachable, or a proxy stands in the way | show the person `npm config get registry` and `HTTPS_PROXY`; they fix it |
+| offline | the package is not in npm's cache yet | it works offline once it has run online once |
 
 ## Harnesses that notify on a background task's end
 
-The listener (`$S wait --mentions` in the background) needs a harness that tells the agent when
+The listener (`$T swarm wait --mentions` in the background) needs a harness that tells the agent when
 its background task ends. Read 2026-10-08:
 
 | Harness | Background task's end | Source |
@@ -40,5 +51,5 @@ its background task ends. Read 2026-10-08:
 | Pi | with an extension, such as `pi-background-bash`, which injects a follow-up result and wakes the agent when a job ends | [pi-background-bash](https://pi.dev/packages/pi-background-bash); [pi-bg-run](https://pi.dev/packages/pi-bg-run) |
 | Codex | not documented: its notify hook fires on a turn's end and on approvals, not on a background process's exit | [Codex notification pipeline](https://codex.danielvaughan.com/2026/04/13/codex-cli-notification-pipeline-osc9-hooks-alerts/) |
 
-**No notification**: a foreground `$S wait --mentions --timeout <ms>` between steps, and
+**No notification**: a foreground `$T swarm wait --mentions --timeout <ms>` between steps, and
 when idle, the timeout under the shell call's own.

@@ -10,8 +10,8 @@
 
 - **Place `<div data-bind="file#Name"></div>` where the component goes**, `file` being the sibling's bare file name. aiview replaces the placeholder with the component, no wrapper, the placeholder's `class` and `style` merged on.
 - **Bound copies are markup and style**: keep behaviour in the source prototype, or write it in the host against the bound markup. Editing the source reloads every open host.
-- **Before writing a placeholder, run `swarmstorm aiview components <file>`** on the sibling: it lists names, tags, and the ids or inline handlers that would break a component once bound. Never grep a sibling for `data-component`.
-- **After writing one, run `swarmstorm aiview check <host>`** and read the errors as text.
+- **Before writing a placeholder, run `$T aiview components <file>`** on the sibling: it lists names, tags, and the ids or inline handlers that would break a component once bound. Never grep a sibling for `data-component`.
+- **After writing one, run `$T aiview check <host>`** and read the errors as text.
 - **Components a host shows by script** (a dock of tools opened one at a time): keep their placeholders in a hidden container of the host and let the host's script clone the bound node's inner html when it needs it. A source that shows the same components in place moves them out of its library at load.
 - **A bound prototype is seen through aiview.** Opened as a plain file it shows a notice; never hand one over as standalone HTML.
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The one release check (trust-adaptations#D13): nothing ships unless it is what the source builds.
 //
-//   node scripts/release-check.mjs            # everything below
-//   node scripts/release-check.mjs --dist     # only: rebuild and compare the bundles
+//   node ci/release-check.mjs            # everything below
+//   node ci/release-check.mjs --dist     # only: build every package, check the manifests
 //
-// It builds both companions from their locks, then asks git whether the committed bundles
-// changed (trust-adaptations#D12), checks that the four manifests declare one version (the
-// rule tag-release.yml applies), and, without --dist, runs every test the release needs.
-// It imports no companion source: it runs their own npm scripts and compares, nothing more.
+// It builds packages/* from the one root lock (nothing it builds is committed: the npm package
+// carries it), checks that the four manifests declare one version (the rule tag-release.yml
+// applies), and, without --dist, runs every test the release needs.
+// It imports no package source: it runs their own npm scripts, nothing more.
 // Exit 0 when every check passes; else 1, one line per failure naming the file or manifest
 // and the command that fixes it.
 
@@ -22,29 +22,19 @@ const onlyBundles = process.argv.includes("--dist");
 
 // swarm-board first: aiview's CLI bundles swarm-board's client/reader.ts.
 const companions = [
-  { dir: "packages/swarm-board", bundlePaths: ["skills/companions/swarm-board/dist-cli"] },
+  { dir: "packages/swarm-board" },
   {
     dir: "packages/aiview",
-    bundlePaths: ["skills/companions/aiview/dist", "skills/companions/aiview/dist-cli"],
     extraTestScripts: ["test:app"],
   },
   {
-    // the loose skill scripts, written back bundled to their old paths under skills/
+    // the skills' tools, bundled into packages/tools/dist/
     dir: "packages/tools",
-    bundlePaths: [
-      "skills/architecture/dependency-graph/scripts",
-      "skills/architecture/simplify/scripts",
-      "skills/execute/long-horizon/scripts",
-      "skills/guides/guide-screaming-architecture/scripts",
-      "skills/orchestrate/scripts",
-      "skills/plan/write-plan/scripts",
-      "skills/project/write-conventions/scripts",
-      "skills/review/pr-review/scripts",
-      "skills/review/recurring-review-findings/scripts",
-      "skills/verify/verification-skill-create/scripts",
-      "skills/workbench/create-workbench/scripts",
-      "skills/workbench/create-workbench/assets",
-    ],
+    checkScripts: ["test"],
+  },
+  {
+    // the npm package around them, built last; the gate below asks it what the skills write
+    dir: "packages/cli",
     checkScripts: ["test"],
   },
 ];
@@ -78,23 +68,6 @@ function buildFailures() {
     }
   }
   return [];
-}
-
-function staleBundleFailures() {
-  const bundlePaths = companions.flatMap((c) => c.bundlePaths);
-  const status = spawnSync("git", ["status", "--porcelain", "-z", "--untracked-files=all", "--", ...bundlePaths], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  });
-  if (status.status !== 0) return [`git status failed: ${status.stderr.trim()}`];
-  return status.stdout
-    .split("\0")
-    .filter(Boolean)
-    .map((entry) => {
-      const file = entry.slice(3);
-      const companion = companions.find((c) => c.bundlePaths.some((p) => file.startsWith(`${p}/`)));
-      return `${file}: differs from what the source builds; rebuild and commit it: npm ci && cd ${companion.dir} && npm run build`;
-    });
 }
 
 function manifestFailures() {
@@ -137,9 +110,20 @@ function testFailures() {
   return failures;
 }
 
+/** The CLI's promise (council conditions 3, 6, 7): the skills pin the major and call no bare tool, packages/cli is at
+ *  the plugin's version, and every call a skill writes is one the built CLI knows. */
+function promiseFailures() {
+  const failures = [];
+  for (const [script, ...args] of [["--test", "ci/sync-version.test.mjs"], ["ci/sync-version.mjs", "--check"], ["ci/cli-surface-check.mjs"]]) {
+    console.log(`\n== node ${script} ${args.join(" ")}`);
+    if (!runSucceeds(process.execPath, [script, ...args])) failures.push(`${script}: failed, its lines above name each finding; rerun it: node ${script} ${args.join(" ")}`);
+  }
+  return failures;
+}
+
 const failures = buildFailures();
 if (!failures.length) {
-  failures.push(...staleBundleFailures(), ...manifestFailures());
+  failures.push(...manifestFailures(), ...promiseFailures());
   if (!onlyBundles) failures.push(...testFailures());
 }
 
@@ -148,4 +132,4 @@ if (failures.length) {
   for (const line of failures) console.error(line);
   process.exit(1);
 }
-console.log(`\nrelease-check: ${onlyBundles ? "bundles match the source, manifests agree" : "every check passed"}`);
+console.log(`\nrelease-check: ${onlyBundles ? "every package builds, manifests agree" : "every check passed"}`);

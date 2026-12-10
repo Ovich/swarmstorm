@@ -3,7 +3,9 @@
 // in <repo>/.claude/skills/guide-*. The board names them to a member once, at its join, as skills to
 // load; it checks nothing against them, at a merge or anywhere.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { compareReleases } from "../../../contract/wire.ts";
 
 /** `name`: the guide's short name; `skill`: the skill to load; `paths`: the repo-relative globs it speaks for. */
 export type Guide = { name: string; skill: string; paths: string[] };
@@ -80,10 +82,52 @@ function guidesIn(dir: string, keep: (folder: string) => boolean, fallback: (fol
 export const SHIPPED_GUIDE_PATHS = ["**/*.{ts,tsx,js,jsx,mjs,cjs,py,go,rs,java,kt,cs,rb,php,swift,c,cpp,h}"];
 const SHIPPED_GUIDES = new Set(["guide-complexity", "guide-deepen-module", "guide-screaming-architecture"]);
 
-/** The shipped guides (the plugin root is three levels above the swarm-board skill), then the project's;
- *  a project guide of the same name stands in for the shipped one. */
-export function discoverGuides(toolRoot: string, repoRoot: string | null): Guide[] {
-  const shipped = guidesIn(path.resolve(toolRoot, "..", "..", "..", "skills", "guides"), () => true, (f) => (SHIPPED_GUIDES.has(f) ? SHIPPED_GUIDE_PATHS : null));
+/** Where the plugin's guides are looked for (T20): the CLI runs from npm, apart from the plugin, so the guides are
+ *  found where the plugin is, never beside the CLI. `given`: `join --guides <dir>`; `claudeHome`: the harness's
+ *  config folder; `toolRoot`: this CLI's folder, inside a checkout when it runs from source. */
+export type ShippedGuidesLookup = { given?: string | null; claudeHome?: string; toolRoot: string };
+
+/** `${CLAUDE_CONFIG_DIR:-~/.claude}`, where Claude Code installs plugins. */
+export const claudeHomeOf = (): string => process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
+
+/** The installed plugin's guides, newest version first: `<claude home>/plugins/cache/swarmstorm/swarmstorm/<version>/skills/guides`. */
+function installedPluginGuides(claudeHome: string): string[] {
+  const versions = path.join(claudeHome, "plugins", "cache", "swarmstorm", "swarmstorm");
+  let installed: string[];
+  try {
+    installed = fs.readdirSync(versions);
+  } catch {
+    return [];
+  }
+  return installed.sort((a, b) => compareReleases(b, a)).map((v) => path.join(versions, v, "skills", "guides"));
+}
+
+/** The repository's own guides when this CLI runs from a checkout: the nearest folder above `toolRoot` that is the plugin's root. */
+function checkoutGuides(toolRoot: string): string[] {
+  for (let dir = path.resolve(toolRoot); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, ".claude-plugin", "plugin.json")) && fs.existsSync(path.join(dir, "skills", "guides"))) return [path.join(dir, "skills", "guides")];
+    if (path.dirname(dir) === dir) return [];
+  }
+}
+
+/** The folder the shipped guides are read from, the first of the places that holds one, and every place looked in:
+ *  `--guides` alone when given; else the installed plugin (newest version), its marketplace checkout, the repository
+ *  this CLI runs from. */
+export function shippedGuidesHome(lookup: ShippedGuidesLookup): { dir: string | null; searched: string[] } {
+  const claudeHome = lookup.claudeHome ?? claudeHomeOf();
+  const places = lookup.given
+    ? [path.resolve(lookup.given)]
+    : [...installedPluginGuides(claudeHome), path.join(claudeHome, "plugins", "marketplaces", "swarmstorm", "skills", "guides"), ...checkoutGuides(lookup.toolRoot)];
+  const dir = places.find((p) => guidesIn(p, () => true, shippedFallback).length > 0) ?? null;
+  return { dir, searched: places };
+}
+
+const shippedFallback = (f: string): string[] | null => (SHIPPED_GUIDES.has(f) ? SHIPPED_GUIDE_PATHS : null);
+
+/** The shipped guides read from `shippedDir` (none when null), then the project's; a project guide of the same name
+ *  stands in for the shipped one. */
+export function discoverGuides(shippedDir: string | null, repoRoot: string | null): Guide[] {
+  const shipped = shippedDir ? guidesIn(shippedDir, () => true, shippedFallback) : [];
   const project = repoRoot ? guidesIn(path.join(repoRoot, ".claude", "skills"), (f) => f.startsWith("guide-")) : [];
   const names = new Set(project.map((g) => g.name));
   return [...shipped.filter((g) => !names.has(g.name)), ...project];

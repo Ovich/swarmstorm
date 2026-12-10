@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connectBoard } from "../src/client/remote.ts";
 import { linkPipe } from "../src/link/link.ts";
-import { bundleVersion, type ServerState } from "../src/contract/wire.ts";
+import { boardVersion, type ServerState } from "../src/contract/wire.ts";
 import { serverStateFile } from "../src/host/home.ts";
 import { makeRepo, openTwoMembers, type Repo } from "./fixtures/worktrees.ts";
 import { stopServerOf } from "./fixtures/server.ts";
@@ -167,7 +167,7 @@ test("a server of another version is stopped and replaced by the verb (D28)", as
     assert.match(out, /no open run/);
     await gone;
     const now = state(r.home)!;
-    assert.equal(now.version, bundleVersion(CLI));
+    assert.equal(now.version, boardVersion(CLI));
     assert.notEqual(now.pid, old.pid);
   } finally {
     old.kill();

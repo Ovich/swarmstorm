@@ -1,5 +1,5 @@
-// Writes each tool back, bundled, to its old path under skills/ (and the workbench assets to theirs), so the
-// installed plugin runs it unchanged; the outputs are committed, like the companions' dist-cli.
+// Writes each tool, bundled, to its entry under dist/ (and the workbench assets beside it), which packages/cli
+// copies into the npm package; nothing is written under skills/.
 import { cpSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { build } from "esbuild";

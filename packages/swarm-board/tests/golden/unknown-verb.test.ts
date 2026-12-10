@@ -1,4 +1,4 @@
-// T70 (break-fix 3, V-48): a word that is no verb of this CLI answers `<word>: no such verb` with where the verbs are,
+// T70 (break-fix 3, V-48): a word that is no verb of this CLI answers `swarmstorm <version> does not know <word>` (council condition 3) with the verbs it knows,
 // the same for every caller, never the whole usage; a code verb from a member without the code pack keeps its D12 line.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -15,7 +15,7 @@ test("V-48: flag, conflicts, unclaimed and guides are no verbs: one line naming 
     for (const word of ["flag", "conflicts", "unclaimed", "guides"]) {
       const r = s.call(word, "--as", "bs/s1");
       assert.notEqual(r.status, 0);
-      assert.match(r.text, new RegExp(`^${word}: no such verb`, "m"));
+      assert.match(r.text, new RegExp(`^swarmstorm \\S+(?: checkout\\))? does not know ${word}: `, "m"));
       assert.doesNotMatch(r.text, /^usage:/m, "the line, not the whole usage");
     }
     // a code verb keeps its D12 refusal

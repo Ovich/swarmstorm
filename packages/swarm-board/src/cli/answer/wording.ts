@@ -3,7 +3,7 @@
 // The rules choosing which line a member reads are in rules.ts; no verb writes these lines itself. Each feature's lines
 // are in its own file (run.ts, members.ts, conversation.ts, phases.ts; product-shape#D20), spread in here; what no one
 // feature owns is written here.
-import { shellWord, type Command } from "./command.ts";
+import { cliVersion, shellWord, type Command } from "./command.ts";
 import { CONVERSATION_WORDING } from "./conversation.ts";
 import { MEMBERS_WORDING } from "./members.ts";
 import { PHASES_WORDING } from "./phases.ts";
@@ -47,8 +47,13 @@ export const WORDING = {
   /** verify 3 F17: roster on a project with no open run says so, never nothing */
   /** verify-decisions F20: a verb run outside any repository names the flag that picks a project */
   notInRepository: (dir: string) => `${dir} is in no repository: name the project with --project <name> (an aiview project) or --project <path>`,
-  /** V-48: a word that is no verb of this CLI, for every caller */
-  unknownVerb: (word: string, cli: Command) => `${word}: no such verb; the verbs are in ${cli} --help, the code verbs in ${cli} --help code`,
+  /** T15: a board server of another wire contract: both versions, and the two ways out. */
+  otherBoardContract: (serverVersion: string, clientVersion: string, cli: Command) =>
+    `swarm: the board server runs ${serverVersion} and this swarm ${clientVersion} (<wire contract>/<release>): another contract, so neither serves the other. Run the same release as the server, or once no run needs it stop it with ${cli} serve stop; the next call starts one of this version`,
+  /** V-48, council condition 3: a verb or flag this version does not know, for every caller: the skills that wrote it
+   *  are newer than the CLI npm serves; then the verbs it knows */
+  unknownVerb: (word: string, cli: Command, verbs: readonly string[]) =>
+    `swarmstorm ${cliVersion()} does not know ${word}: a typo, or a verb newer than this CLI (the release may not be on npm yet)\nthe verbs it knows: ${verbs.join(", ")} (${cli} --help, ${cli} --help code)`,
   ...RUN_WORDING,
   ...MEMBERS_WORDING,
   ...CONVERSATION_WORDING,

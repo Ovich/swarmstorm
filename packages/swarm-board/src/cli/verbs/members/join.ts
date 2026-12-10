@@ -1,7 +1,7 @@
 import path from "node:path";
 import type { Declared, Participant } from "../../../contract/board.ts";
 import { FOREGROUND_WAIT_MS, eventOf } from "../../../contract/events.ts";
-import { discoverGuides, guidesLine, type Guide } from "./guides.ts";
+import { discoverGuides, guidesLine, shippedGuidesHome, type Guide } from "./guides.ts";
 import { resolveIn, worktreeOf } from "../../../host/place.ts";
 import { answer, CODE_WORDING, shellWord, WORDING } from "../../answer/index.ts";
 import type { VerbContext } from "../../context.ts";
@@ -34,7 +34,10 @@ export async function joinVerb(ctx: VerbContext): Promise<void> {
   // spec §7: the worktree is made at join, so its link reads its changes from the start (§8: still by the pack)
   if (own) await madeWorktree(ctx, member, "join");
   // the project's guides, listed once at join: skills for the member to load, nothing the board checks
-  const guidesAtJoin = own ? guidesLine(guidesHere(member)) : null;
+  const shippedGuides = own ? shippedGuidesHome({ given: ctx.args.flag("--guides"), toolRoot: toolRoot() }) : null;
+  const guidesAtJoin = own && shippedGuides ? guidesLine(guidesHere(member, shippedGuides.dir)) : null;
+  // T20: said once, at join, when no place held the plugin's guides
+  const guidesNotFound = shippedGuides && !shippedGuides.dir ? WORDING.noShippedGuides(shippedGuides.searched.map(fwd)) : null;
   // the member's link, from now on how its verbs reach the board (D29), started by its agent (D32)
   const link = ctx.startLinkLine({ name: member.name, run: member.run });
   // a kind without worktree: the checkout is shared, so every call names the member (D21, D36)
@@ -65,7 +68,7 @@ export async function joinVerb(ctx: VerbContext): Promise<void> {
   const head = [`you are ${member.name}, ${member.nick}: @${member.seat} or @${member.nick.replace(/\s+/g, "")} mentions you`, ...composition.lines, ...rosterNow.map((r) => rosterLine(r, rosterNow))];
   // a seat taken back, or a run already under way: what came before is read back on demand, never delivered whole
   const history = joined.entry === "back" || (await ctx.board.currentPhase(member.run)) !== null ? WORDING.seatHistory(ctx.cli, member.run, member.seat) : null;
-  const tail = [...(as ? [as] : []), ...(guidesAtJoin ? [guidesAtJoin] : []), ...(history ? [history] : []), ...(lockNotHeldLine ? [lockNotHeldLine] : []), ...(commands ?? []), ...(drawing ? [drawing] : []), link];
+  const tail = [...(as ? [as] : []), ...(guidesAtJoin ? [guidesAtJoin] : []), ...(guidesNotFound ? [guidesNotFound] : []), ...(history ? [history] : []), ...(lockNotHeldLine ? [lockNotHeldLine] : []), ...(commands ?? []), ...(drawing ? [drawing] : []), link];
   // the phase and pause events are left out: the join's own phase or paused line states them (one fact, once)
   const statedByJoin = new Set(["phase", "pause"]);
   const shown = shownOf({ full: waiting.full.filter((m) => !statedByJoin.has(eventOf(m) ?? "")) });
@@ -85,8 +88,8 @@ const POSTS_MARKDOWN = "posts are markdown, rendered on the board: steps as a li
 /** The commands a member of a kind without worktree runs next, `--as` filled in (D21, D36). */
 const seatCommands = (ctx: VerbContext, as: string): string[] => WORDING.seatCommands(ctx.cli, shellWord(as), FOREGROUND_WAIT_MS);
 
-/** The guides of the caller's repository: shipped beside this tool, and the project's own. */
-const guidesHere = (p: Participant): Guide[] => discoverGuides(toolRoot(), p.place ?? worktreeOf(process.cwd()));
+/** The guides of the caller's repository: the plugin's, read from `shippedDir`, and the project's own. */
+const guidesHere = (p: Participant, shippedDir: string | null): Guide[] => discoverGuides(shippedDir, p.place ?? worktreeOf(process.cwd()));
 
 /** `<path>`, resolved (D6); a file not there yet is one the seat creates, declared from the repository root. */
 const parseFile = (ctx: VerbContext, spec: string): Declared => ({ path: repoRelative(ctx.pathsRoot(), declaredPath(spec)) });

@@ -4,7 +4,7 @@
 //   dist/aiview/                      aiview.mjs + dist-cli/ + dist/ (the UI)
 //   dist/tools/<name>.mjs             each tool packages/tools lists, and dist/tools.json for --help
 // LICENSE is the repository's, copied beside package.json, where npm pack takes it from.
-// The companions' bundles are the committed ones under skills/companions/ (release-check proves them built).
+// The companions' bundles are their packages' own build output (packages/<companion>/), built first.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -26,7 +26,7 @@ fs.writeFileSync(path.join(out, ".claude-plugin", "plugin.json"), `${JSON.string
 
 for (const [companion, files] of Object.entries(companionFiles)) {
   for (const file of files) {
-    const from = path.join(repoRoot, "skills", "companions", companion, file);
+    const from = path.join(repoRoot, "packages", companion, file);
     if (!fs.existsSync(from)) throw new Error(`${from} missing: build packages/${companion} first`);
     fs.cpSync(from, path.join(out, companion, file), { recursive: true });
   }

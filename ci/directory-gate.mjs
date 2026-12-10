@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Fails when the tree scripts/directory-tree.sh built holds anything the Claude plugin directory
+// Fails when the tree ci/directory-tree.sh built holds anything the Claude plugin directory
 // would refuse: a file that is not Markdown, text, JSON or YAML (LICENSE and README aside), any
 // image but the plugin's icon, the non-image files over their budget together, one text file too large, too many files.
-// Usage: node scripts/directory-gate.mjs <tree>
+// Usage: node ci/directory-gate.mjs <tree>
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative, extname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';

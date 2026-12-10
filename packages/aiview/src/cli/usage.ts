@@ -49,6 +49,16 @@ export const VERB_USAGE = {
 export type ListedVerb = keyof typeof VERB_USAGE;
 
 /** What `aiview` with no verb, or an unknown one, answers. */
+/** aiview's help as a command to copy, like swarm's: `npx -y swarmstorm@<exact> aiview --help` from the npm package (its
+ *  bins set SWARMSTORM_NPX), else node and this launcher. */
+const helpCommand = (): string =>
+  process.env.SWARMSTORM_NPX ? `${process.env.SWARMSTORM_NPX} aiview --help` : `node ${(process.argv[1] ?? "aiview.mjs").split("\\").join("/")} --help`;
+
+/** Council condition 3: a verb or flag this version does not know, a typo or one newer than this CLI; then the verbs it
+ *  knows and its help. */
+export const unknownToNpm = (word: string): string =>
+  `swarmstorm ${process.env.SWARMSTORM_VERSION ?? "(a checkout)"} does not know ${word}: a typo, or a verb newer than this CLI (the release may not be on npm yet)\nthe verbs it knows: ${Object.keys(VERB_USAGE).join(", ")} (${helpCommand()})`;
+
 export const TOP_USAGE = ["usage: aiview <verb> [--json]", ...Object.values(VERB_USAGE).flatMap((u) => u.lines.map((l) => `  ${l}`))].join("\n");
 
 /** A usage line without its trailing `# comment`. */

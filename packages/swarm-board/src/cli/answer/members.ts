@@ -36,6 +36,9 @@ export const MEMBERS_WORDING = {
   allJoinedTasked: (cli: Command, as: string) => `every declared seat has joined, its tasks already posted: open the first phase if the run has one (${cli} phase <name> "<text>" --as ${as})`,
   /** break-flow V-17: the end verb as it runs, never "close its seat" */
   lostMove: (cli: Command, seat: string, as: string) => `its agent is not running: dispatch it again, or end its seat: ${cli} end --seat ${seat} --as ${as}`,
+  /** T20: no plugin guide found at join: where it looked, and the flag that names the folder */
+  noShippedGuides: (searched: string[]) =>
+    `the plugin's guides were not found (looked in ${searched.length ? searched.join(", ") : "no place"}): only the project's are listed; pass join --guides <the plugin's skills/guides folder> to name it`,
   /** board-split D36: a member's badge beside its state in the roster, its reason after it */
   badgeShown: (badge: { name: string; reason: string }) => ` [${badge.name}: ${badge.reason}]`,
 

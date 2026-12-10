@@ -6,10 +6,10 @@ The command line of [swarmstorm](https://github.com/Ovich/swarmstorm), the skill
 - `swarmstorm swarm …` the swarm board the agents of a run talk on.
 - `swarmstorm <tool> …` the skills' tools; `swarmstorm --help` lists them.
 
-The skills run it pinned to the plugin's version, with nothing to install but Node 22.5 or later:
+The skills run it pinned to the plugin's major, with nothing to install but Node 22.5 or later:
 
 ```sh
-npx -y swarmstorm@<version> --help
+npx -y swarmstorm@2 --help
 ```
 
 Installed globally (`npm i -g swarmstorm`), `aiview` and `swarm` are on PATH too.

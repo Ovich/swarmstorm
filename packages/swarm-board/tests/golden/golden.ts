@@ -58,6 +58,9 @@ export function normalise(text: string, home: string, nicks: Map<string, string>
   for (const p of [CLI, home]) {
     out = out.split(slashed(p)).join(p === CLI ? "<cli>" : "<home>").split(p).join(p === CLI ? "<cli>" : "<home>");
   }
+  // T24: the empty Claude home every test process gets (fixtures/outside-harness.ts), named in join's guides notice
+  const claudeHome = process.env.CLAUDE_CONFIG_DIR;
+  if (claudeHome) out = out.split(slashed(claudeHome)).join("<claude home>").split(claudeHome).join("<claude home>");
   for (const [nick, seat] of nicks) out = out.split(nick).join(`<nick:${seat}>`).split(nick.replace(/\s+/g, "")).join(`<Nick:${seat}>`);
   return out
     .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z/g, "<ts>")

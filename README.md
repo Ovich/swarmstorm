@@ -83,7 +83,7 @@ When you and the agent keep spending turns agreeing on how to do something that 
 
 ![An AI bench built for one project: the cache share of a live run, predicted against billed, and when each model call ran](assets/workbench-ai-bench.png)
 
-## Open source, its dependencies bundled
+## Open source, one npm package
 
 **Your tools, in your hands.**
 
@@ -92,7 +92,7 @@ When you and the agent keep spending turns agreeing on how to do something that 
 
 AI coding agents add a new way in: they import packages that don't exist, often the same invented names every time, and an attacker can register those names first ([USENIX Security 2025, via the Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-slopsquatting-ai-supply-chain-20260419/)). Meanwhile most teams install a whole tool to use a small slice of it.
 
-**A bench built for your need is your code, in your repository**, with nothing extra to install and nothing loaded from the internet. Swarmstorm itself installs nothing when it runs but one tool: on its first run, the `dependency-graph` skill installs `dependency-cruiser`, with the TypeScript version your project uses, into a user cache (`~/.cache/swarmstorm-depgraph/`). The viewer's page loads two libraries from the jsDelivr CDN, each at a pinned version and only when a document needs it: mermaid for diagrams, shiki for code. Its other few dependencies are bundled into each release, it's MIT-licensed and readable, and it changes only when you update it.
+**A bench built for your need is your code, in your repository**, with nothing extra to install and nothing loaded from the internet. Swarmstorm's tools come from one npm package, `swarmstorm`, which `npx` fetches on first use at the plugin's major (`npx -y swarmstorm@2`); nothing is installed globally. Beyond it, one tool installs something: on its first run, the `dependency-graph` skill installs `dependency-cruiser`, with the TypeScript version your project uses, into a user cache (`~/.cache/swarmstorm-depgraph/`). The viewer's page loads two libraries from the jsDelivr CDN, each at a pinned version and only when a document needs it: mermaid for diagrams, shiki for code. The package declares no dependencies of its own (its few are bundled into it), it's MIT-licensed and readable, and the plugin carries prompts only.
 
 ## Security at a glance
 
@@ -102,8 +102,8 @@ What Swarmstorm does and does not do on your machine; the threat model and how t
 |---|---|
 | no MCP server | nothing is added to your agent's tools; the skills are files it reads |
 | no hooks, no settings writes | it acts only when one of its skills is in use, and never edits your harness's settings ([the allow rule](#the-allow-rule) is yours to add) |
-| no listener off your machine, no telemetry | its two servers, the viewer and the board, listen on `127.0.0.1` only; neither CLI contacts any host outside your machine; the viewer's page loads mermaid (diagrams) and shiki (code) from `cdn.jsdelivr.net`, at pinned versions, when a document needs them. Three skills call out when an agent runs their script: `dependency-graph` (npm, first run), `pr-review` and `recurring-review-findings` (GitHub, through your `gh`) |
-| bundles you can verify | `node scripts/release-check.mjs --dist` rebuilds them from source and compares; each release tag's bundles are attested (`gh attestation verify <file> --repo <owner>/<repo>`) |
+| no listener off your machine, no telemetry | `npx` reaches the npm registry for the package `swarmstorm` on first use; its two servers, the viewer and the board, listen on `127.0.0.1` only; neither CLI contacts any host outside your machine; the viewer's page loads mermaid (diagrams) and shiki (code) from `cdn.jsdelivr.net`, at pinned versions, when a document needs them. Three skills call out when an agent runs their script: `dependency-graph` (npm, first run), `pr-review` and `recurring-review-findings` (GitHub, through your `gh`) |
+| a package you can verify | published from this repository's release workflow with npm provenance (`npm audit signatures`); `node ci/release-check.mjs --dist` builds it from source |
 
 ## Live plans, prototypes and docs your team can review
 
@@ -152,7 +152,7 @@ Cost was not the goal. Fourteen Opus seats is far more than a README needs; I th
 
 It met both. The README meets its goals, every claim is backed by the code, and the writer, given a persona and a list of Claude's usual writing patterns to avoid, no longer sounds like Claude.
 
-The full run is available for reference: [the dossier](docs/readme-run/dossier.md) and [the record](docs/readme-run/record.md).
+The protocols it ran on, and how to start one, are in the [orchestrate skill](skills/orchestrate/SKILL.md).
 
 ### Example: build-verify
 
@@ -162,7 +162,7 @@ The loop repeats by design, so it needs a way to end: either a cap on the number
 
 ## Install in Claude Code, Codex or Cursor
 
-With Node 22.5 or later, install the plugin in Claude Code:
+With Node 22.5 or later, install the plugin in Claude Code. Nothing else: its tools come from the npm package `swarmstorm`, which the skills run through `npx -y swarmstorm@2`.
 
 ```
 /plugin marketplace add Ovich/swarmstorm
@@ -194,13 +194,13 @@ Star the repo, and send it to whoever on your team runs coding agents in paralle
 
 ### The allow rule
 
-A worker can't answer a permission prompt. In a session that prompts before shell commands, or in auto mode, its calls to the board wait until you add this rule to your own `settings.json`, project or user. The plugin never writes it for you.
+A worker can't answer a permission prompt. In a session that prompts before shell commands, or in auto mode, its calls to the board wait until you add these rules to your own `settings.json`, project or user. The plugin never writes them for you.
 
 ```json
-{ "permissions": { "allow": ["Bash(node ~/.claude/plugins/cache/swarmstorm/swarmstorm/<version>/skills/companions/swarm-board/swarm.mjs:*)"] } }
+{ "permissions": { "allow": ["Bash(npx -y swarmstorm@2 *)", "Bash(npx -y swarmstorm@2.*)"] } }
 ```
 
-It grants one command, the board's CLI, `swarm.mjs`, with any arguments, and nothing else: every member posts, waits and merges through it, so without it each call stops on a prompt no worker can answer. The path contains the plugin's version, so the rule needs rewriting after each update.
+They grant one command, the package `swarmstorm` at the plugin's major (the board, the viewer and the skills' tools), with any arguments, and nothing else: every member posts, waits and merges through it, so without it each call stops on a prompt no worker can answer. They name the major only, so they hold across updates.
 
 <details>
 <summary><b>Codex and Cursor</b></summary>
@@ -210,7 +210,7 @@ All three harnesses need Node 22.5 or later, and all three load the same skills 
 - **Codex** installs the skills, not the agent definitions: a Codex plugin has no place for them, so the orchestrator's briefs name each member's role instead. Codex needs `agents.max_depth` at 2 or more in its config before the orchestrator can spawn workers. Update with `codex plugin marketplace upgrade swarmstorm`, then start a new session.
 - **Cursor** installs the skills and the agent definitions. It allows a single level of nesting, which means the orchestrator launches the members and they launch nothing. Update with `git -C ~/.cursor/plugins/local/swarmstorm pull`, then reload the window. The folder must be the clone itself: Cursor skips a symlink that points outside `~/.cursor/plugins/local`. On an Enterprise plan, an admin enables **Allow Local Plugin Imports** first; a team admin can instead add this repository to a team marketplace (**Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**).
 
-The allow rule above is Claude Code's. In Codex and Cursor, allow the same command in that harness's own approval settings, with the path of its install folder: `~/.codex/plugins/cache/swarmstorm/swarmstorm/<version>/` in Codex, `~/.cursor/plugins/local/swarmstorm/` in Cursor.
+The allow rule above is Claude Code's. In Codex and Cursor, allow the same command, `npx -y swarmstorm@2`, in that harness's own approval settings.
 
 </details>
 
@@ -331,6 +331,10 @@ Run these in Claude Code, then restart it. An update reaches only sessions start
 Swarmstorm used to be called Charrette. An install from before the rename keeps its data home, `~/charrette_appdata`, for as long as no `~/swarmstorm_appdata` exists, so nothing moves. `$CHARRETTE_HOME` is still read.
 
 </details>
+
+### For contributors
+
+The plugin is prompts only; the code lives in `packages/`, npm workspaces with one lock at the root (`npm ci` there installs everything). `packages/cli` is the published npm package `swarmstorm`; swarm-board, aiview and tools are private workspaces bundled into it. Releasing, the version and the npm publish are in [RELEASING.md](RELEASING.md); the conventions in [AGENTS.md](AGENTS.md).
 
 ### License
 

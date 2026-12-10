@@ -11,3 +11,7 @@ export function answerVersion(argv) {
     process.exit(0);
   }
 }
+
+/** A verb, tool or flag this version does not know: the skills that wrote it are newer than the CLI npm serves. */
+export const unknownToNpm = (word) =>
+  `swarmstorm ${PACKAGE_VERSION} does not know ${word}: a typo, or a verb newer than this CLI (the release may not be on npm yet)`;
