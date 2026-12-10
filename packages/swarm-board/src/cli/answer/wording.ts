@@ -53,7 +53,7 @@ export const WORDING = {
   /** V-48, council condition 3: a verb or flag this version does not know, for every caller: the skills that wrote it
    *  are newer than the CLI npm serves; then the verbs it knows */
   unknownVerb: (word: string, cli: Command, verbs: readonly string[]) =>
-    `swarmstorm ${cliVersion()} does not know ${word}: the plugin's skills are newer than the CLI npm serves; the release is not on npm yet: tell the person and retry after it is published\nthe verbs it knows: ${verbs.join(", ")} (${cli} --help, ${cli} --help code)`,
+    `swarmstorm ${cliVersion()} does not know ${word}: a typo, or a verb newer than this CLI (the release may not be on npm yet)\nthe verbs it knows: ${verbs.join(", ")} (${cli} --help, ${cli} --help code)`,
   ...RUN_WORDING,
   ...MEMBERS_WORDING,
   ...CONVERSATION_WORDING,
