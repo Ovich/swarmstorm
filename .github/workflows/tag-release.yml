@@ -8,9 +8,10 @@
 # Equivalent to `claude plugin tag --push`, minus the CLI. See RELEASING.md.
 #
 # It also runs on demand, for the cases the push trigger cannot cover: a bump that
-# landed before this workflow existed, a tag deleted by hand, or a release whose run
-# failed for a reason since fixed. Manual runs tag whatever the checked-out ref
-# declares, so they are refused anywhere but main.
+# landed before this workflow existed, or a tag deleted by hand. Manual runs tag whatever
+# the checked-out ref declares, so they are refused anywhere but main. A manual run finds
+# an existing tag and releases nothing: a publish that failed after its tag was pushed is
+# retried with "Re-run failed jobs" on that same run.
 
 name: release
 
@@ -25,8 +26,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # the tag
-  id-token: write # the npm job's trusted publishing, with npm provenance
+  contents: write # the tag; the npm job asks for its own id-token
 
 jobs:
   tag:
