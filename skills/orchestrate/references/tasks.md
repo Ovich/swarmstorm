@@ -18,7 +18,7 @@ run's next `T<n>`, in short headed parts (the `swarm-board` skill's thread):
 **Goal**: the end-to-end behaviour, from the user's side, in one or two sentences.
 **Builds on**: what is merged that this needs; the tasks of this phase it shares a file with.
 **Contract**: the decisions it must hold, by id (`D3`); an interface it creates or changes, as code (below).
-**Guides**: the plan's *Guides* decisions within this task's scope, quoted word for word; none, left out.
+**Guides**: the *Guides* decisions of the plan or the run's design within this task's scope, quoted word for word; none, left out.
 **Files**: `path` interface · `path` inside — every file it will edit; an interface file is said so in words.
 **Done when**: a command that exits 0, or what is observed; the tests the mandate asks for, by case.
 **Not this**: what a reader would assume is included and is not; the boundary it must not cross.
@@ -41,8 +41,8 @@ run's next `T<n>`, in short headed parts (the `swarm-board` skill's thread):
 - **Its tests are the narrowest covering the seat's change**, named as files or a filter, never
   the full suites; the full check is the orchestrator's, on the merged branch. Never a test for
   a workbench (the `create-workbench` skill).
-- **The design is the plan's**: a decision the task needs that the plan does not carry is a
-  question to the person, never one taken in the task.
+- **The design is the plan's, or the run's design**: a decision the task needs that it does not carry
+  goes to whoever holds that role in the charter's `authority:`, never taken in the task.
 
 ## Cutting a phase into tasks
 
@@ -54,6 +54,11 @@ run's next `T<n>`, in short headed parts (the `swarm-board` skill's thread):
 - **Every merge leaves the branch green**: complete, or inert where it is not yet, and the task
   says what makes it inert.
 - **A fix task names the findings it fixes** (`FIX F1 + F4`), from the judged table.
+- **Width comes from independence, not from disjoint files.** Each worker has its own worktree;
+  the board sees what each changes, flags an overlap once, one agreement settles it, and
+  merge-lock rebases the merges one at a time. So two tasks may share a file. The real limits:
+  work that must wait on another's merge (a later phase), the orchestrator's capacity to judge
+  the returns, and churn on one hot file (more than two tasks on it: fold them).
 - **Cut to the seats the person chose**: more seats than the work cuts into naturally, split
   further (by part of the feature, by layer, code apart from its tests, a later phase's
   independent part brought forward) until each seat has a task in the phase; fewer, merge tasks.

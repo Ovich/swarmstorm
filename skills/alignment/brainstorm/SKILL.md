@@ -5,7 +5,7 @@ description: "Use when a person wants to think an idea through with the agent an
 
 **The discussion lives in one board from the first question, never in chat**: `YYYY-MM-DD-<topic>.brainstorm.md` through the `aiview` skill, kind `brainstorm`, tag and group the topic. A resuming session reads the board before asking anything again.
 
-**Show, then ask**: an option, a flow or a change is drawn before it is described, a diagram through the `write-diagrams` skill or a sketch through the `sketch` skill; the person validates a picture faster than a paragraph. Text carries only what a picture cannot.
+**A board is mostly pictures**: the interview's *Show, then ask* runs at every question, so its diagrams and sketches carry the discussion and the text only what they cannot.
 
 **Run the `interview` skill**, writing each answer into the board as it lands. A swarm of seats on it is the `brainswarm` skill, on this board.
 
