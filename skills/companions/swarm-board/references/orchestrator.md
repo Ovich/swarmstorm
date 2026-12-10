@@ -103,7 +103,7 @@ except `open`, `seat`, `close` and `status`.
 - **Answer what is asked of you**, on the thread. Two workers' agreement is theirs to make; an
   agreement that changes a decision the plan took is recorded in the plan.
 - **A brainstorm's events**: an agreement and its endorsement, an escalation, a new question,
-  handled as the `brainswarm` skill's protocol says.
+  handled as the run's protocol says.
 - **Phases**: `$T swarm phase <name> "<what it asks>" --as <group>/orchestrator` opens phase
   `<name>` in two steps, as `close`: its first answer asks you to confirm, the opt-in phases weighed
   first; read it, then run the confirming call it prints. The current phase ends with it. **A name opens on its kind**, one word, the same every time

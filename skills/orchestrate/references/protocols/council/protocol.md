@@ -55,7 +55,7 @@ roster shows each seat's role. So no seat id, role or post may tie a councillor 
   another; a letter stays with its answer through every round. Masking strips only what names the
   author (a seat id, a viewpoint's name, "as the …"), never content or wording.
 
-**The order between phases departs from the `brainswarm` skill's** (*phase first, then the
+**The order between phases departs from the `brainswarm` skill's `references/orchestrator.md`** (*phase first, then the
 record*): at `all-done`, read the private files, then the masked posts and the record, then
 open the next phase naming the posts' `#seq`, so a seat reading the record at the phase's start
 finds them. A `done` that wakes you with `no post since` is checked against the seat's private
