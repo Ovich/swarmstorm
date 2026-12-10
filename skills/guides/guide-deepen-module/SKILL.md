@@ -1,6 +1,7 @@
 ---
 name: guide-deepen-module
-description: "Use when the work adds a significant part of the product (a feature, a subsystem, a new kind of data) no module clearly owns. Grows the owning module or adds one deep module. Not for designing it with the person."
+description: "For agents: use when the work adds a significant part of the product (a feature, a subsystem, a new kind of data) no module clearly owns. Grows the owning module or adds one deep module."
+user-invocable: false
 ---
 
 ## While writing

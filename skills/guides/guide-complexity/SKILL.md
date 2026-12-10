@@ -1,6 +1,7 @@
 ---
 name: guide-complexity
-description: "Use when writing or changing code that branches: condition chains, a dispatch on a kind, a flag that changes what a function does, deep nesting. Shapes the branching before it lands. Not for reworking old code."
+description: "For agents: use when writing or changing code that branches: condition chains, a dispatch on a kind, a flag changing what a function does, deep nesting. Shapes the branching before it lands."
+user-invocable: false
 ---
 
 ## While writing

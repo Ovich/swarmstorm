@@ -1,6 +1,7 @@
 ---
 name: guide-screaming-architecture
-description: "Use when adding, moving or naming code a product's user reaches: a screen, command, concept, file or folder. Places it under its feature's folder, in the product's words. Not for libraries, tiny tools or generated code."
+description: "For agents: use when adding, moving or naming code a product's user reaches: a screen, command, concept, file or folder. Places it under its feature's folder, in the product's words."
+user-invocable: false
 ---
 
 **The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs.

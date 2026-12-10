@@ -11,13 +11,17 @@ that skill's shape; it is written here only on the person's yes.
 ## Architecture (context you must not break)
 
 Every skill is one folder under `skills/`, opening on a `SKILL.md`; supporting files
-sit beside it, situational ones under `references/`. `project/` holds what a project
-has once and keeps, `verify/` its verification skill and the validation with the person, `workbench/` the pages worked on
-with the person during development and the project skills that feed them; the loop's phases group the rest,
-`architecture/`, `ui/`, `plan/`, `execute/`, `review/`; `alignment/` brings the person and the agent to one understanding (interview, brainstorm, brainswarm, whiteboard-defense); `orchestrate/`, `propose-run/` and `task-swarm/` sit at the root;
+sit beside it, situational ones under `references/`. **The group says who the skill is for**:
+three doors for the person, `align/` (one understanding: interview, brainstorm, sketch,
+prototype, brainswarm, conventions), `build/` (getting it done: propose-run, task-swarm, plans,
+long-horizon, workbenches) and `check/` (is it right: verification, review, the rework audits);
+and two for agents only, never asked for by the person and hidden from the `/` menu
+(`user-invocable: false`): `agent/` (orchestrate, orchestrate-plan, swarm-board, aiview,
+write-diagrams, cold-read, point-at) and `guides/` (the coding guides). A description opens on
+its group's word: `Align:`, `Build:`, `Check:`, or `For agents:`.
 `skills/` carries prompts only, no code; `packages/` holds the code,
 npm workspaces published as the package `swarmstorm`, which the skills run through `npx`.
-`companions/` holds the skills of the two tools, whose code is
+`agent/swarm-board` and `agent/aiview` are the skills of the two tools, whose code is
 aiview (`packages/aiview/`), a CLI, the document server and the one UI, drawing the
 documents and the board; and swarm (`packages/swarm-board/`, the board every plan
 runs on), a CLI, a board server and one link per member, with no page of its own. The board
@@ -43,11 +47,11 @@ file the person was looking for. Refresh the cache with
 
 1. **MUST reference another skill by its name alone, the `<name>` skill.** The harness resolves a skill by name wherever it is installed; a path, relative or absolute, breaks on the next layout and is paid for at every load. A file inside another skill is named as that skill's `references/<topic>.md` or `scripts/<name>`.
 
-2. **MUST keep in `SKILL.md` only what every use of the skill needs, and put what one situation needs in `references/<topic>.md`, named in `SKILL.md` at the point where the situation arises, with the condition to read it stated there.** Everything in `SKILL.md` is paid for at every load, and a condition written inside a reference is read only by an agent that has already opened it. `skills/companions/aiview/references/`, `skills/plan/write-plan/references/`, `skills/ui/design-prototype/references/`.
+2. **MUST keep in `SKILL.md` only what every use of the skill needs, and put what one situation needs in `references/<topic>.md`, named in `SKILL.md` at the point where the situation arises, with the condition to read it stated there.** Everything in `SKILL.md` is paid for at every load, and a condition written inside a reference is read only by an agent that has already opened it. `skills/agent/aiview/references/`, `skills/build/write-plan/references/`, `skills/align/design-prototype/references/`.
 
 3. **MUST write a description as the trigger and nothing else: what activates the skill, what it produces, what it excludes.** Method, mechanics and instructions to a loaded agent belong in the body, and the body carries no "when to use" section of its own. The router reads only the description; the agent reads the body only after.
 
-4. **MUST give a protocol one owner and have every other skill point at it, never restate it.** Two copies drift, and the reader has to work out which lies. The tracker is `skills/plan/write-plan/references/tracker.md`; diagram discipline is `skills/architecture/write-diagrams/`; a sketch (a page made to align on one question) is `skills/alignment/sketch/`; the interview is `skills/alignment/interview/`; the index contract is `skills/companions/aiview/`; the board protocol is `skills/companions/swarm-board/`; the run protocols (build-verify, idea-to-outcome, brainstorm, debate, council, red-team, editorial), the charter, dispatch, briefs, roles, watching and the findings table are `skills/orchestrate/`; the run's proposal, built on the closest protocol, and the handoff to an orchestrator (Claude Code, Codex, Cursor) are `skills/propose-run/`; a long-horizon document (its elements, statuses and resume) is `skills/execute/long-horizon/`; what the tools need (Node, the allow rules) is the `swarm-board` skill's `references/setup.md`.
+4. **MUST give a protocol one owner and have every other skill point at it, never restate it.** Two copies drift, and the reader has to work out which lies. The tracker is `skills/build/write-plan/references/tracker.md`; diagram discipline is `skills/agent/write-diagrams/`; a sketch (a page made to align on one question) is `skills/align/sketch/`; the interview is `skills/align/interview/`; the index contract is `skills/agent/aiview/`; the board protocol is `skills/agent/swarm-board/`; the run protocols (build-verify, idea-to-outcome, brainstorm, debate, council, red-team, editorial), the charter, dispatch, briefs, roles, watching and the findings table are `skills/agent/orchestrate/`; the run's proposal, built on the closest protocol, and the handoff to an orchestrator (Claude Code, Codex, Cursor) are `skills/build/propose-run/`; a long-horizon document (its elements, statuses and resume) is `skills/build/long-horizon/`; what the tools need (Node, the allow rules) is the `swarm-board` skill's `references/setup.md`.
 
 8. **MUST write a skill, its examples included, only in terms every project has, never a file, module or name from the project the change came from.** A skill loads in every project; a foreign name reads as a fact about the current codebase, and the agent looks for it. Abstract the case to the rule it taught, and the counterweight it needed.
 

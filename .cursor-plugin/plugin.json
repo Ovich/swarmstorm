@@ -22,19 +22,10 @@
   ],
   "category": "developer-tools",
   "skills": [
-    "./skills/orchestrate/",
-    "./skills/propose-run/",
-    "./skills/task-swarm/",
-    "./skills/project/",
-    "./skills/architecture/",
-    "./skills/ui/",
-    "./skills/plan/",
-    "./skills/execute/",
-    "./skills/verify/",
-    "./skills/workbench/",
-    "./skills/review/",
-    "./skills/companions/",
-    "./skills/alignment/",
+    "./skills/align/",
+    "./skills/build/",
+    "./skills/check/",
+    "./skills/agent/",
     "./skills/guides/"
   ],
   "agents": "./agents/"
