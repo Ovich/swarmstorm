@@ -2,7 +2,7 @@
 
 [![version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FOvich%2Fswarmstorm%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version)](https://github.com/Ovich/swarmstorm/tags) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**Run a swarm of coding agents in parallel. They settle shared files before the merge, and QA agents test the running app before you review.**
+**Run a swarm of coding agents in parallel. They settle shared files before the merge, and QA agents that didn't write the code prove the work is right in the running app, before you review.**
 
 ![The Swarmstorm board in aiview: a live run under its protocol, its build, verify and human phases, nine agents with their state, and the conversation where they coordinate](assets/board.png)
 
@@ -18,7 +18,8 @@ Swarmstorm is an open-source (MIT) set of agent skills for Claude Code, Codex an
 | **aiview** | a live page in your browser for everything the agents produce: the board, plans, prototypes, workbenches, diagrams, reports |
 | **Prototypes** | screens to approve before they're built, in your project's own look |
 | **Workbenches** | your own engineering tools, built as you go: the way you agreed to do a recurring piece of work, kept as a skill and a live page on your real data |
-| **The agents** | an orchestrator that runs each swarm and talks to you, workers that build, verifiers that test, and role seats that brainstorm, debate or write |
+| **The agents** | an orchestrator that runs each swarm and talks to you, workers that build, and role seats that brainstorm, debate or write |
+| **QA agents** | verifiers kept apart from the builders, so no agent checks its own work, prove the work is right in the running app: the screen matches its prototype, the API its contract, each feature its spec |
 | **The protocols** | ready-made ways to run a swarm: build and verify, idea to outcome, brainstorm, debate, editorial, or your own |
 | **28 skills** | the work around the code, from the interview and the plan to prototypes, reviews and conventions, listed under [Skills](#skills) |
 
@@ -37,7 +38,7 @@ Agents write faster than people can review, and when several of them work the sa
 
 ![The merge lock: one merge at a time, who holds it now, how long each waited and held it](assets/board-merge-lock.png)
 
-## Plans, prototypes and QA agents that test the running app
+## Plans and prototypes before the code
 
 **Almost right is not good enough.**
 
@@ -48,9 +49,21 @@ Agents are confident and fast, and they fill gaps with guesses. An ask that was 
 
 **Swarmstorm closes the gap at both ends.** Before the code, the agent works it out with you: an interview settles the open questions, a brainstorm keeps the reasoning, and a screen is designed first as a clickable prototype in your project's own look, so you approve what will be built instead of discovering it afterwards.
 
-**After the code, QA agents test every delivery.** A verifier is an agent that didn't write the code and judges what came back the way your users would: is it done as specified, is it usable, is it finished. You build it once for your project, from your app itself, and it's proven on a real feature before you rely on it. Your project can keep as many as it needs, one per focus: one walks the web UI in a browser, another drives the CLI, another checks the API or the mobile layout, each with the expertise its focus calls for.
+**After the code, QA agents prove the work is right.**
 
-They fit straight into the swarm's loop. The swarm works in phases: the builders build, then the verifiers walk the merged result in the running product, each on its own focus, and their findings are judged into one table, blockers first. Those findings become the next build's tasks, and the loop goes round again until the work is judged ready, with no blocker or major finding left. You see each pass on the board as it happens, and you can also walk a delivery yourself with a verifier at your side.
+## QA agents that prove the work is right
+
+**An agent never grades its own work.** The agent that built a change is never the one that judges it. A verifier is a separate QA agent that comes to the delivery fresh and judges it the way your users would: is it done as specified, is it usable, is it finished.
+
+**It tests the product, not the code.** Unit tests check that the code does what its author meant. A verifier checks that the product does what you asked. It starts the app and uses it: one walks the web UI in a browser, another drives the CLI, another calls the API or checks the mobile layout. Each has one focus and the expertise it calls for, and your project keeps as many as it needs.
+
+**It proves the work matches what was asked.** A verifier judges the work against what it was built from. A screen is compared with its approved prototype, one to one. An API is called as its contract documents it. A feature is walked against its requirements. What doesn't match comes back as a finding.
+
+**Built for your app, proven before you rely on it.** You create a verifier once, through a short interview: what it judges and through what, the experts it sees through, and a real feature to prove it on. It becomes a skill in your project, and it stays up to date as the app changes.
+
+**Its findings become the next tasks.** The swarm works in phases: the builders build, then the verifiers walk the merged result in the running product, each on its own focus. Their findings are judged into one table, blockers first, and become the next build's tasks. The loop goes round until the work is right, with no blocker or major finding left, or until the limit you set. Verification is work a person still does by hand after every change in most setups; handing it to agents is what makes the biggest difference to the quality of the outcome.
+
+**You keep the last word.** You see each pass on the board as it happens, and you can walk a delivery yourself with a verifier at your side: you judge, it checks, and what you want changed is changed at once.
 
 ## Clickable UI prototypes and a component library
 
@@ -70,7 +83,7 @@ When you and the agent keep spending turns agreeing on how to do something that 
 
 ![An AI bench built for one project: the cache share of a live run, predicted against billed, and when each model call ran](assets/workbench-ai-bench.png)
 
-## Open source, its dependencies bundled
+## Open source, one npm package
 
 **Your tools, in your hands.**
 
@@ -79,7 +92,7 @@ When you and the agent keep spending turns agreeing on how to do something that 
 
 AI coding agents add a new way in: they import packages that don't exist, often the same invented names every time, and an attacker can register those names first ([USENIX Security 2025, via the Cloud Security Alliance](https://labs.cloudsecurityalliance.org/research/csa-research-note-slopsquatting-ai-supply-chain-20260419/)). Meanwhile most teams install a whole tool to use a small slice of it.
 
-**A bench built for your need is your code, in your repository**, with nothing extra to install and nothing loaded from the internet. Swarmstorm itself installs nothing when it runs but one tool: on its first run, the `dependency-graph` skill installs `dependency-cruiser`, with the TypeScript version your project uses, into a user cache (`~/.cache/swarmstorm-depgraph/`). The viewer's page loads two libraries from the jsDelivr CDN, each at a pinned version and only when a document needs it: mermaid for diagrams, shiki for code. Its other few dependencies are bundled into each release, it's MIT-licensed and readable, and it changes only when you update it.
+**A bench built for your need is your code, in your repository**, with nothing extra to install and nothing loaded from the internet. Swarmstorm's tools come from one npm package, `swarmstorm`, which `npx` fetches on first use at the plugin's major (`npx -y swarmstorm@2`); nothing is installed globally. Beyond it, one tool installs something: on its first run, the `dependency-graph` skill installs `dependency-cruiser`, with the TypeScript version your project uses, into a user cache (`~/.cache/swarmstorm-depgraph/`). The viewer's page loads two libraries from the jsDelivr CDN, each at a pinned version and only when a document needs it: mermaid for diagrams, shiki for code. The skills pin the major, not the exact version, so a plugin a release behind still runs a CLI that knows its commands: within a major the CLI only adds verbs, flags and fields, and a release gate checks that. Each release is built and published by GitHub Actions through npm trusted publishing, with provenance you can check on npmjs.com. The package declares no dependencies of its own (its few are bundled into it), it's MIT-licensed and readable, and the plugin carries prompts only.
 
 ## Security at a glance
 
@@ -89,8 +102,8 @@ What Swarmstorm does and does not do on your machine; the threat model and how t
 |---|---|
 | no MCP server | nothing is added to your agent's tools; the skills are files it reads |
 | no hooks, no settings writes | it acts only when one of its skills is in use, and never edits your harness's settings ([the allow rule](#the-allow-rule) is yours to add) |
-| no listener off your machine, no telemetry | its two servers, the viewer and the board, listen on `127.0.0.1` only; neither CLI contacts any host outside your machine; the viewer's page loads mermaid (diagrams) and shiki (code) from `cdn.jsdelivr.net`, at pinned versions, when a document needs them. Three skills call out when an agent runs their script: `dependency-graph` (npm, first run), `pr-review` and `recurring-review-findings` (GitHub, through your `gh`) |
-| bundles you can verify | `node scripts/release-check.mjs --dist` rebuilds them from source and compares; each release tag's bundles are attested (`gh attestation verify <file> --repo <owner>/<repo>`) |
+| no listener off your machine, no telemetry | `npx` reaches the npm registry for the package `swarmstorm` on first use; its two servers, the viewer and the board, listen on `127.0.0.1` only; neither CLI contacts any host outside your machine; the viewer's page loads mermaid (diagrams) and shiki (code) from `cdn.jsdelivr.net`, at pinned versions, when a document needs them. Three skills call out when an agent runs their script: `dependency-graph` (npm, first run), `pr-review` and `recurring-review-findings` (GitHub, through your `gh`) |
+| a package you can verify | published from this repository's release workflow with npm provenance (`npm audit signatures`); `node ci/release-check.mjs --dist` builds it from source |
 
 ## Live plans, prototypes and docs your team can review
 
@@ -139,22 +152,24 @@ Cost was not the goal. Fourteen Opus seats is far more than a README needs; I th
 
 It met both. The README meets its goals, every claim is backed by the code, and the writer, given a persona and a list of Claude's usual writing patterns to avoid, no longer sounds like Claude.
 
-The full run is available for reference: [the dossier](docs/readme-run/dossier.md) and [the record](docs/readme-run/record.md).
+The protocols it ran on, and how to start one, are in the [orchestrate skill](skills/orchestrate/SKILL.md).
 
 ### Example: build-verify
 
-Workers build the code, then verifiers test the merged result in the running app and report what fails. Their findings become the next build's tasks, and the loop repeats. Verification is work a person still does in most setups, after every change. Handing it to agents is what makes the biggest difference to the accuracy and quality of the outcome.
+Workers build the code, then verifiers test the merged result in the running app and report what fails. Their findings become the next build's tasks, and the loop repeats.
 
 The loop repeats by design, so it needs a way to end: either a cap on the number of iterations, or a reachable stop goal. With 3 workers and 1 verifier it stays low cost, depending on the model and effort you choose for each.
 
 ## Install in Claude Code, Codex or Cursor
 
-With Node 22.5 or later, install the plugin in Claude Code:
+With Node 22.5 or later, install the plugin in Claude Code. Nothing else: its tools come from the npm package `swarmstorm`, which the skills run through `npx -y swarmstorm@2`.
 
 ```
 /plugin marketplace add Ovich/swarmstorm
 /plugin install swarmstorm@swarmstorm
 ```
+
+The edition in Anthropic's plugin directory leaves out five skills to stay within its size limit: complexity-rework, screaming-architecture-rework, simplify-rework, recurring-review-findings and whiteboard-defense. The marketplace above installs all of them.
 
 Then ask for real work, for example *run a swarm on the CSV export and the missing API tests*. The agent proposes the swarm, starts it on your yes, and gives you a link to watch it live. One branch comes back for your pull request or merge, and your own branch is left as it is.
 
@@ -181,13 +196,13 @@ Star the repo, and send it to whoever on your team runs coding agents in paralle
 
 ### The allow rule
 
-A worker can't answer a permission prompt. In a session that prompts before shell commands, or in auto mode, its calls to the board wait until you add this rule to your own `settings.json`, project or user. The plugin never writes it for you.
+A worker can't answer a permission prompt. In a session that prompts before shell commands, or in auto mode, its calls to the board wait until you add these rules to your own `settings.json`, project or user. The plugin never writes them for you.
 
 ```json
-{ "permissions": { "allow": ["Bash(node ~/.claude/plugins/cache/swarmstorm/swarmstorm/<version>/skills/companions/swarm-board/swarm.mjs:*)"] } }
+{ "permissions": { "allow": ["Bash(npx -y swarmstorm@2 *)", "Bash(npx -y swarmstorm@2.*)"] } }
 ```
 
-It grants one command, the board's CLI, `swarm.mjs`, with any arguments, and nothing else: every member posts, waits and merges through it, so without it each call stops on a prompt no worker can answer. The path contains the plugin's version, so the rule needs rewriting after each update.
+They grant one command, the package `swarmstorm` at the plugin's major (the board, the viewer and the skills' tools), with any arguments, and nothing else: every member posts, waits and merges through it, so without it each call stops on a prompt no worker can answer. They name the major only, so they hold across updates.
 
 <details>
 <summary><b>Codex and Cursor</b></summary>
@@ -197,7 +212,7 @@ All three harnesses need Node 22.5 or later, and all three load the same skills 
 - **Codex** installs the skills, not the agent definitions: a Codex plugin has no place for them, so the orchestrator's briefs name each member's role instead. Codex needs `agents.max_depth` at 2 or more in its config before the orchestrator can spawn workers. Update with `codex plugin marketplace upgrade swarmstorm`, then start a new session.
 - **Cursor** installs the skills and the agent definitions. It allows a single level of nesting, which means the orchestrator launches the members and they launch nothing. Update with `git -C ~/.cursor/plugins/local/swarmstorm pull`, then reload the window. The folder must be the clone itself: Cursor skips a symlink that points outside `~/.cursor/plugins/local`. On an Enterprise plan, an admin enables **Allow Local Plugin Imports** first; a team admin can instead add this repository to a team marketplace (**Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**).
 
-The allow rule above is Claude Code's. In Codex and Cursor, allow the same command in that harness's own approval settings, with the path of its install folder: `~/.codex/plugins/cache/swarmstorm/swarmstorm/<version>/` in Codex, `~/.cursor/plugins/local/swarmstorm/` in Cursor.
+The allow rule above is Claude Code's. In Codex and Cursor, allow the same command, `npx -y swarmstorm@2`, in that harness's own approval settings.
 
 </details>
 
@@ -318,6 +333,10 @@ Run these in Claude Code, then restart it. An update reaches only sessions start
 Swarmstorm used to be called Charrette. An install from before the rename keeps its data home, `~/charrette_appdata`, for as long as no `~/swarmstorm_appdata` exists, so nothing moves. `$CHARRETTE_HOME` is still read.
 
 </details>
+
+### For contributors
+
+The plugin is prompts only; the code lives in `packages/`, npm workspaces with one lock at the root (`npm ci` there installs everything). `packages/cli` is the published npm package `swarmstorm`; swarm-board, aiview and tools are private workspaces bundled into it. Releasing, the version and the npm publish are in [RELEASING.md](RELEASING.md); the conventions in [AGENTS.md](AGENTS.md).
 
 ### License
 

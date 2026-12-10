@@ -1,6 +1,6 @@
 ---
 name: cold-read
-description: Use when dispatched to cold-read a plan, as an agent that was not in the conversation that wrote it, to say whether it can be carried out from the document alone. Produces what the reader would build, its questions, and a verdict, ready or not ready, repeated as the writer fixes the plan. Not for judging the design (interview, pr-review), not for the mechanical checks (aiview plan check, tracker check), and not for writing the plan (write-plan).
+description: "Use when dispatched to read a plan cold, without the conversation that wrote it, and say whether it can be built from the document alone. Produces what would be built, the questions, and a verdict."
 ---
 
 # Cold read

@@ -1,6 +1,6 @@
 ---
 name: sketch
-description: "Use whenever a visual would discuss an idea better than words: choices to weigh, a change to show, a structure or a flow to follow, an idea to picture, a question the person answers better by pointing than by typing; and the moment you catch yourself writing in chat a long comparison, a dense table, or a question with several options. In any work, inside another skill's flow too (an interview, a brainstorm, a plan, a review), on your own decision, never asking first. Produces a sketch through the aiview skill: one self-contained page for one question, filed in the viewer's Sketches. Not for a product screen to be built (design-prototype), a tool reused across sessions (workbench), or a diagram inside a document (write-diagrams)."
+description: "Use, without asking, when a picture would settle a question faster than words: options to compare, a flow, a change, a long table forming in chat. Produces one small page in aiview for that one question."
 ---
 
 # Sketch

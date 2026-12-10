@@ -1,19 +1,26 @@
-# Verifies every push and pull request on Ubuntu and Windows (trust-adaptations#D14).
+# Verifies every pull request and every push to main on Ubuntu and Windows (trust-adaptations#D14).
 #
 # tests:   both companions' tests and typecheck, aiview's app tests, the skill scripts' tests,
-#          on bundles built from the source in this job.
-# bundles: node scripts/release-check.mjs --dist, so a committed bundle that the source does
-#          not build, on either OS, fails here before it can be tagged (trust-adaptations#D12).
+#          on packages built from the source in this job.
+# build:   node ci/release-check.mjs --dist, so a source that does not build, on either OS,
+#          fails here before it can be tagged (trust-adaptations#D12).
 #
 # Every action is pinned by commit sha; the comment names the release it is.
 # Each test step has a timeout-minutes, and the companions' npm test a --test-timeout of 10 min (on Node 22
 # it bounds each test file, the log then naming the file and the tests it finished), so a hang fails.
 
-name: verify
+name: verify (tests)
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# one run per pull request or main: a pull request's newer push cancels its older run; main's runs queue,
+# so every commit on main is verified
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -53,41 +60,40 @@ jobs:
           echo "SWARM_START_TIMEOUT_MS=30000" >> "$GITHUB_ENV"
           echo "SWARM_TEST_WAKE_BOUND_MS=1000" >> "$GITHUB_ENV"
 
-      - name: swarm-board — install and build
-        working-directory: skills/companions/swarm-board
-        run: npm ci && npm run build
-      - name: aiview — install and build
-        working-directory: skills/companions/aiview
-        run: npm ci && npm run build
+      - name: install (npm workspaces, one lock at the root)
+        run: npm ci
+      - name: swarm-board — build
+        working-directory: packages/swarm-board
+        run: npm run build
+      - name: aiview — build
+        working-directory: packages/aiview
+        run: npm run build
 
       - name: swarm-board — tests
         timeout-minutes: 25
-        working-directory: skills/companions/swarm-board
+        working-directory: packages/swarm-board
         run: npm test
       - name: swarm-board — typecheck
         timeout-minutes: 5
-        working-directory: skills/companions/swarm-board
+        working-directory: packages/swarm-board
         run: npm run typecheck
       - name: aiview — tests
         timeout-minutes: 15
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm test
       - name: aiview — typecheck
         timeout-minutes: 5
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm run typecheck
       - name: aiview — app tests
         timeout-minutes: 10
-        working-directory: skills/companions/aiview
+        working-directory: packages/aiview
         run: npm run test:app
 
       - name: skill scripts — tests
         timeout-minutes: 5
-        run: |
-          node --test skills/plan/write-plan/scripts/decisions.test.mjs
-          node --test skills/review/pr-review/scripts/scope.test.mjs
-          node --test skills/project/write-conventions/scripts/rules.test.mjs
-          node --test scripts/skill-checklists.test.mjs
+        working-directory: packages/tools
+        run: npm test
 
   bundles:
     strategy:
@@ -100,5 +106,9 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
-      - name: The committed bundles are what the source builds
-        run: node scripts/release-check.mjs --dist
+      - name: Every package builds
+        run: node ci/release-check.mjs --dist
+      - name: Skill descriptions fit the skill list
+        run: node ci/description-check.mjs
+      - name: Skills end on their completion checklist
+        run: node --test ci/skill-checklists.test.mjs

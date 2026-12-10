@@ -30,7 +30,7 @@ A workbench is one registered page and one unregistered folder beside it, the si
 
 ## The writer: `scripts/data-folder.mjs`
 
-Copied into the bench skill's `scripts/`; `feed.mjs` imports it. Only the feed calls it.
+Written into the bench skill's `scripts/` by `$T workbench-data-folder --copy-to <its scripts/>`; `feed.mjs` imports it. Only the feed calls it.
 
 ```js
 writeDerived(page, { keepRuns?, shared?, tabs: { [tab]: [{ name, stopped?, run, files? }] } }) -> { written, kept, pruned }
@@ -88,7 +88,7 @@ A bench made before this shape (its data in a `data block` inside the page, writ
 its own skill's copy of the old data-block script, no longer shipped here) opens and feeds as it did; it is reworked when it is next worked on,
 never by a mechanism:
 
-1. `node scripts/page.mjs <path> --label "<label>" --replace` makes the page fresh at the same
+1. `$T workbench-page <path> --label "<label>" --replace` makes the page fresh at the same
    path: aiview id and link kept, the bench's code between `<!-- bench-code -->` and
    `<!-- /bench-code -->` kept verbatim. It refuses a page without those markers.
 2. The bench's views are rewritten to load through `bench`, and put on the page by its

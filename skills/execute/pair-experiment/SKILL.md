@@ -1,6 +1,6 @@
 ---
 name: pair-experiment
-description: "Use when the right approach to a problem is not known and has to be found by trying (a prompt, a flow, a fix, a pipeline, any work): on the agent's own judgment that the problem is that hard, or on the person's ask. The agent and one subagent work it as a pair, with no board: each experiment agreed before it runs, each result read apart, each decision taken together. Produces the experiments' log and the approach chosen, or shown not to hold. Not for a change whose answer is already known, not for several seats on a topic (brainswarm), and not for judging a delivery (a project's verify skill)."
+description: "Use when the right approach is unknown and must be found by trying: the agent and one helper agent run agreed experiments and decide together. Produces the experiment log and the approach chosen."
 ---
 
 # Pair experiment

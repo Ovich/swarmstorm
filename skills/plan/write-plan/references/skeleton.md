@@ -26,7 +26,7 @@ it is.
 The nine sections of the `orchestrate` skill's `references/design.md`, read before writing the
 first: why and why not, before and after, the modules after (deep modules), the flows as
 pseudo-code, state and its writers, failure modes, what ran, the decisions, the guides. The
-status line names the `agent default` rows the person confirmed; `aiview plan check <plan>`
+status line names the `agent default` rows the person confirmed; `$T aiview plan check <plan>`
 warns on an approved plan whose defaults it does not name.
 
 # Execution

@@ -1,10 +1,6 @@
 # dependencies (aiview)
 node_modules/
 
-# aiview build output is COMMITTED, not ignored: a plugin update lands as a fresh
-# copy under ~/.claude/plugins/cache/, so anything not in git means every user
-# re-runs a 347 MB npm install to rebuild it. See RELEASING.md.
-
 # Per-machine state now lives in the data home (~/swarmstorm_appdata), not here.
 # These are only left by pre-appdata installs; ignored so an old checkout stays clean.
 skills/companions/aiview/aiview.sqlite
@@ -15,3 +11,13 @@ skills/companions/aiview/aiview.port
 .playwright-mcp/
 
 *.stackdump
+
+# packages/cli lays out its dist/ at build, for npm pack only; the plugin never reads it.
+packages/cli/dist/
+packages/cli/LICENSE
+
+# Build output of the packages: built, never committed (the npm package carries it).
+packages/swarm-board/dist-cli/
+packages/aiview/dist/
+packages/aiview/dist-cli/
+packages/tools/dist/

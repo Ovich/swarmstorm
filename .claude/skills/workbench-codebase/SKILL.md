@@ -42,7 +42,7 @@ A scope is a folder, a file, a package name, or `all` (the default). `--head <re
 - **Every call after the first takes about a second**: parsed facts are cached by file content in the tool's own cache folder (derived, safe to delete).
 - **At the start of a session, run `$C open` once**, so the person's page in aiview is live before your first verb. After that, every verb also keeps this checkout's page up and on the current code, without waiting for it; the person follows your calls there.
 - **Your calls are recorded by themselves** (`~/.codebase-bench/<repo>/traces/<run>.jsonl`); the person follows them on the page. Nothing else is stored.
-- **No configuration.** `.claude/`, `node_modules/` and committed bundles (`dist/`, `dist-cli/`) are not read. Units, layers and every norm (outlier files, fat units, hotspots) are inferred from the repository itself, so a finding means "unusual here", not "over a number someone chose".
+- **No configuration.** `.claude/`, `node_modules/` and build output (`dist/`, `dist-cli/`) are not read. Units, layers and every norm (outlier files, fat units, hotspots) are inferred from the repository itself, so a finding means "unusual here", not "over a number someone chose".
 - **A regression is fixed in the code**, never by a wider norm or an exception: the tool has no place to write one.
 
 ## Adding a verb or a measure

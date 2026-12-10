@@ -1,6 +1,6 @@
 ---
 name: validate-delivery
-description: "Use when the person and the agent go over what was just delivered together, live: on execute-plan's recommendation at a plan's close, or whenever the person asks to walk or rework a delivery with the agent. Runs the project's verify skill with the person guiding it, judging and deciding, the agent proposing what to check. Not for the agent's quality pass alone (the project's verify skill)."
+description: "Use when the person and the agent go over a delivery together, live: at a plan's close or when the person asks. Runs the project's verify skill with the person guiding and deciding."
 ---
 
 # Validate a delivery

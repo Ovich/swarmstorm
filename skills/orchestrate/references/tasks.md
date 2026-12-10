@@ -7,7 +7,7 @@ and from what the run left (its merges, the agreements and findings on the threa
 
 ## The post
 
-`$S post --task --file <path> --as <group>/orchestrator`, one task per post, to one worker (the one
+`$T swarm post --task --file <path> --as <group>/orchestrator`, one task per post, to one worker (the one
 seat it mentions; `--after <seats>` implies `--task` and wakes it on those seats' merges or dones),
 open until that seat's next `done` or a later task to it, its id the
 run's next `T<n>`, in short headed parts (the `swarm-board` skill's thread):

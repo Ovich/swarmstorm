@@ -59,6 +59,6 @@ plan's. Medium when the tasks leave the worker much to shape around them and nam
 **`tests:`** when the tests the plan names get written. The testing prompt each answer puts in
 the brief: `references/tests.md`.
 
-1. **at the plan end** (recommended): tasks write no tests; a last phase, `· the tests`, one task per seat, writes them all. `aiview tracker check` refuses this answer until the tracker carries that phase.
+1. **at the plan end** (recommended): tasks write no tests; a last phase, `· the tests`, one task per seat, writes them all. `$T aiview tracker check` refuses this answer until the tracker carries that phase.
 2. **at the task end**: each task writes its own tests after its code.
 3. **none**: no tests written in this plan.

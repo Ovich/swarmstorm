@@ -1,9 +1,11 @@
 ---
 name: design-prototype
-description: Use before building or changing any screen (a new page, dialog, panel, or a visual rework), to design it first as a prototype in the project's own design language, which the skill extracts from the codebase and writes down once. Not for implementing the screen and not for reviewing its code.
+description: "Use before building or changing any screen (page, dialog, panel, visual rework) to design it first as a prototype in the project's own design language. Not for implementing the screen or reviewing its code."
 ---
 
 # Design a prototype
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **Learn the project's design language, propose prototypes in that language, iterate live, hand off to implementation.**
 

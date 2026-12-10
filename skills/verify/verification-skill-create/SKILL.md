@@ -1,9 +1,11 @@
 ---
 name: verification-skill-create
-description: "Use when a project has no verifier for a focus (what is judged, through what) and an agent should from now on judge, alone, the product quality of what is delivered (done as specified, usable, finished): on request, or from the mandate questions of orchestrate-plan when the person says yes. Produces the project's `verify-<app>-<focus>` skill, proven by one quality pass. Not for a focus that has one (its verify skill adapts itself), running a pass (the project's verify skill), tests, code quality or review."
+description: "Use when a project has no verifier for an area and an agent should from now on judge delivered work alone (done as asked, usable, finished). Produces the project's verify skill, proven by one pass."
 ---
 
 # Create a verification skill
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **One thing is produced, and a later agent works from it alone**: the project's verifier for one focus, `verify-<app>-<focus>` (plain `verify-<app>` while the project has one only). A project keeps as many as it has focuses, whatever they are; for example: the app judged end to end in its browser, the API judged by its requests, whatever a project's workbench shows judged on it. The skill is short, as a proven project skill is: an agent arriving cold reads it in a minute and works.
 

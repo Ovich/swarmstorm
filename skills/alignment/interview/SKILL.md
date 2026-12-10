@@ -1,9 +1,11 @@
 ---
 name: interview
-description: Use when a person says "interview me" or asks to be interviewed about an idea or an existing design document (a board, a plan, a change) until it is understood the same way by them and the agent, or when another skill needs open decisions resolved one by one; also its walkthrough, when a person asks to have a document awaiting their approval explained ("walk me through", "explain it before I approve") or a caller offers it, one part at a time, the person answering understood, need more or disagree. Runs in chat and leaves the resolved decisions there (a walkthrough, its entries and the disagreements, questions and missing facts it found), for the caller to write where they belong. Keeping the discussion as a document is brainstorm's, turning it into a plan is write-plan's.
+description: "Use when a person says \"interview me\", wants an idea or design questioned until both sides agree, or asks to be walked through a document before approving it. Resolves the open decisions in chat."
 ---
 
 # Interview
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **The interview ends at shared understanding**: the person and the agent would describe
 the object the same way, and every decision is agreed or deferred. Until then, keep going.

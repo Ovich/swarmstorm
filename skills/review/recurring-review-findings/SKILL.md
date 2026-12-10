@@ -1,15 +1,17 @@
 ---
 name: recurring-review-findings
-description: "Use when the same remark keeps being made in a repository's pull request reviews, or when someone asks what the reviews keep catching and how to stop catching it. Groups the comment history into recurring findings and decides, for each, the rung that removes it: a design that makes it impossible, a lint or type rule, a test in CI, a convention, a fix to the skill that produced the code. Produces a report in aiview with a recommendation per finding, applied on a yes. Not for reviewing one pull request (pr-review) and not for writing a rule already decided (write-conventions)."
+description: "Use when the same remarks keep coming back in pull request reviews. Groups them and picks, for each, what stops it: a design, a lint rule, a test, a convention. Produces a report in aiview."
 ---
 
 # Recurring review findings
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **A review comment made twice is a finding about the process**: something upstream, a design, a tool, a test, a rule, a brief, let it reach a human. Find the rung where it stops.
 
 ## Read the history
 
-1. **Run `scripts/comments.mjs <owner/repo>`** for the thread openers: every review comment by a person, bots excluded, replies excluded, with its pull request, path, date and body. `--since <ISO>` after an earlier run, `--json` to parse.
+1. **Run `$T comments <owner/repo>`** for the thread openers: every review comment by a person, bots excluded, replies excluded, with its pull request, path, date and body. `--since <ISO>` after an earlier run, `--json` to parse.
 2. **The person's own words are the signal.** A bot's comment counts as a second source, never as the finding. A reply that says "done" and cites a commit is the evidence of what the fix was: read it for the shape the person accepted.
 3. **Read the reports of `pr-review`** in aiview (`list --kind report`) for the findings the agent raised itself, and the conventions file for the rules that already exist: a finding a rule already covers is a finding about the rule, its wording, its cost line, or its enforcement.
 

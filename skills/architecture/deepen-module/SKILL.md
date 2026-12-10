@@ -1,6 +1,6 @@
 ---
 name: deepen-module
-description: Use when a person asks to design a new module's interface or to rework an existing module so that it hides much behind little, in any tier (backend, frontend, test support, tooling), or says a module's callers know too much about it. Produces a module document in aiview, how a caller uses it, its one public entry point as signatures, what stays outside and the gap from today, discussed with the person until agreed. Not for writing the task that carries the rework out (orchestrate's tasks) and not for the rework itself.
+description: "Use when a person wants to design a module's interface or rework one whose callers know too much about it. Produces a module document in aiview: how callers use it, its entry point, the gap from today."
 ---
 
 # Deepen a module

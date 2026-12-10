@@ -127,12 +127,12 @@ the file is the current one.
 ## The pending card
 
 **One aiview card on each walked document for the whole walk**, opened before the first
-unit, `$A` as the `aiview` skill sets it:
+unit, `$T aiview` as the `aiview` skill sets it:
 
 ```sh
-ID=$($A pending add "<document>" --label "walkthrough" --note "<N> units, one at a time" --json)
+ID=$($T aiview pending add "<document>" --label "walkthrough" --note "<N> units, one at a time" --json)
 # the walk
-$A pending done "#<id from the json above>"
+$T aiview pending done "#<id from the json above>"
 ```
 
 No verb updates a card, so the progress ("part 2 of 5") is said in chat. **Close it on

@@ -1,9 +1,11 @@
 ---
 name: orchestrate-plan
-description: "Use whenever execute-plan runs, as the plan's orchestrator: settling the mandate, running the plan phase by phase on the swarm board, dispatching the plan's workers once, posting each phase's tasks to them, watching the board, verifying merges, and handling the branch and pull request. Not for keeping the tracker or deciding when to pause (execute-plan), and not for doing a task (the swarm-worker agent)."
+description: "Use whenever execute-plan runs, as the plan's orchestrator: running it phase by phase on the swarm board, dispatching workers, posting tasks, verifying merges, handling the branch and pull request."
 ---
 
 # Orchestrate a plan
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **Load the `orchestrate` skill and the `swarm-board` skill's orchestrator side with this one.** The first holds the charter protocol, dispatch, briefs and findings; the second everything said on the board, and replaces the `orchestrate` skill's *Watching*. Here the charter is the plan's *Mandate*; a member is a seat's worker for the whole run, given one task per phase. The phases, seats and roles are the plan's; the cut is the `write-plan` skill's `references/phases.md`.
 

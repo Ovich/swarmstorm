@@ -38,7 +38,7 @@ The page works on these as the project produces them, never on a translation.
 **[Derived | Log].** [Derived: `node .claude/skills/workbench-[bench]/scripts/feed.mjs [--watch]`
 rebuilds the runs from the sources. | Log: `node .claude/skills/workbench-[bench]/scripts/feed.mjs <verb>`
 appends one entry and never rewrites one; the page is the only record of the walk.]
-Only the feed writes the sidecar, through `scripts/data-folder.mjs`; views read it through the page's loader, `bench`.
+Only the feed writes the sidecar, through `scripts/data-folder.mjs` (written there by `$T workbench-data-folder --copy-to scripts`); views read it through the page's loader, `bench`.
 
 ## Iterating
 

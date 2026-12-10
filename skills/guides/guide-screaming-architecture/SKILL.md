@@ -1,9 +1,11 @@
 ---
 name: guide-screaming-architecture
-description: "Use when code is added, moved or named in a product's code, in any tier: a new screen, verb, command or concept, a new file or folder, an identifier the user would read. Produces the code placed under its product feature's folder and named in the product's words, and the bar it must meet at merge. Not for a library or a tiny tool with no product surface, and not for reworking a codebase not yet aligned (screaming-architecture-rework)."
+description: "Use when adding, moving or naming code in a product: a new screen, command, concept, file or folder. Places it under its feature's folder, named in the product's words. Not for libraries."
 ---
 
 # Guide: screaming architecture
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 **Applies** to any code a product's user reaches, through a screen, a command or an agent's verb: where its files live and what their names say. The folder tree reads like the product.
 
@@ -30,7 +32,7 @@ description: "Use when code is added, moved or named in a product's code, in any
 - No hidden concept: every feature folder is named in the map, or listed horizontal.
 - No word drift: no retired word in a new path or identifier.
 - No cross-feature import added from one feature's folder into another's.
-- `node <skill-dir>/scripts/check.mjs` exits 0 (`--base <ref>` for the change's base; `--all --scope <path>` for every violation in an area). Its lines name each fix; a symptom read for the person: `references/symptoms.md`.
+- `$T screaming-architecture-check` exits 0 (`--base <ref>` for the change's base; `--all --scope <path>` for every violation in an area). Its lines name each fix; a symptom read for the person: `references/symptoms.md`.
 
 ## When not to apply
 

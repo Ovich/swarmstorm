@@ -1,7 +1,7 @@
 # The tracker
 
 The **tracker** is the plan's phasing diagram and the single record of where the work stands.
-Run `aiview tracker check <plan>` after every edit, and look at the tracker in aiview: a block
+Run `$T aiview tracker check <plan>` after every edit, and look at the tracker in aiview: a block
 that fails to parse shows `mermaid failed` there. A new tracker starts from `references/tracker-skeleton.md`.
 
 ## Markers
@@ -61,7 +61,7 @@ under the diagram, `mandate: seats 4 · phases 3 · …`, or `mandate: not asked
 - **One column**, `flowchart TB`; only gates and a phase's seats go sideways. Short `<br/>` lines.
 - **Dotted edge is a debt, solid a dependency.** A node a dotted edge leaves labels its solid one too (`then`).
 - **No `direction` in a subgraph that is itself an edge endpoint.**
-- **`aiview tracker sync <plan>` writes the `class` lines from the glyphs**; never by hand. Colours are eight-digit hex, never `rgba()`.
+- **`$T aiview tracker sync <plan>` writes the `class` lines from the glyphs**; never by hand. Colours are eight-digit hex, never `rgba()`.
 
 ## Slots
 

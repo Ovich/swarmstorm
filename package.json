@@ -1,0 +1,7 @@
+{
+  "name": "swarmstorm-repository",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ]
+}

@@ -1,9 +1,11 @@
 ---
 name: brainswarm
-description: "Use when a person wants a swarm of role seats to work a topic on the swarm board under a chosen protocol: a brainstorm (ideas before any judgment), a debate (questions argued to decisions, a skeptic endorsing), a council (each seat answering blind, the answers reviewed masked, a chairman synthesizing them with the dissent kept: an LLM council), a red team (red seats attacking a plan, a design or code, blue defending, a white cell ruling) or an editorial (one text drafted, read by seats standing for its readers, revised), a protocol or template the project keeps as a `protocol-<name>` skill (or an older `brainswarm-<name>` one), or a custom protocol recommended for the person's intent, or a seat's brief names a brainswarm protocol. Produces the run's record in aiview, written by the orchestrator alone. Not for one person thinking aloud with the agent (brainstorm, interview) and not for a plan's slices (execute-plan)."
+description: "Use when a person wants several agents in set roles to work a topic together: a brainstorm, debate, council, red team, editorial or the project's own protocol. Produces the run's record in aiview."
 ---
 
 # Brainswarm
+
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
 
 You are the **orchestrator**: you run role seats on the swarm board under one protocol, and you
 alone write the run's documents. The board's verbs are the `swarm-board` skill's, orchestrator side;
@@ -86,7 +88,7 @@ date, or a recipe):
 - **The brief**:
 
 ```markdown
-Take seat `<seat id>` in run `<run id>`, protocol `<protocol>` of the `orchestrate` skill<, its file `<the project protocol's SKILL.md, absolute path>`>, with the `swarm-board` skill, brainswarm-seat side. `$S` = `<the swarm tool's command>`.
+Take seat `<seat id>` in run `<run id>`, protocol `<protocol>` of the `orchestrate` skill<, its file `<the project protocol's SKILL.md, absolute path>`>, with the `swarm-board` skill, brainswarm-seat side. `$T swarm` = `<the swarm tool's command>`.
 
 **Join**: `<the exact join command, --as included>`. **You**: `--as <group>/<seat id>` on every call.
 
@@ -96,9 +98,9 @@ Take seat `<seat id>` in run `<run id>`, protocol `<protocol>` of the `orchestra
 
 **Your parts**: <per phase, what its message asks of you; a phase that asks nothing: `done` at once>. **The phases** (when the run's depart from the example's): <the strategy's phase table>.
 
-**The thread**: every post reaches every seat. Before a post that decides or adds, read every post your wakes brought and open on what you take from whom (#seq) and what you set aside, with why. Answer a point that touches your work. End a hand-off by mentioning whoever acts next; a point for everyone mentions `@swarm`. Before long work, `$S doing "<what>"`.
+**The thread**: every post reaches every seat. Before a post that decides or adds, read every post your wakes brought and open on what you take from whom (#seq) and what you set aside, with why. Answer a point that touches your work. End a hand-off by mentioning whoever acts next; a point for everyone mentions `@swarm`. Before long work, `$T swarm doing "<what>"`.
 
-**Posts**: write each to `<folder>/<seat>-<n>.md`, then `$S post --file <that path> --as <group>/<seat id>`; those are the only files you write. A post failing twice goes to `@orchestrator` at once.
+**Posts**: write each to `<folder>/<seat>-<n>.md`, then `$T swarm post --file <that path> --as <group>/<seat id>`; those are the only files you write. A post failing twice goes to `@orchestrator` at once.
 
 End your turn only when you owe nothing (the phase done): the orchestrator resumes you by message; when the board says the run is closed, run the end command it gives and return a short summary.
 ```
