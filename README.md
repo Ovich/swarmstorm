@@ -169,8 +169,6 @@ With Node 22.5 or later, install the plugin in Claude Code. Nothing else: its to
 /plugin install swarmstorm@swarmstorm
 ```
 
-The edition in Anthropic's plugin directory leaves out five skills to stay within its size limit: complexity-rework, screaming-architecture-rework, simplify-rework, recurring-review-findings and whiteboard-defense. The marketplace above installs all of them.
-
 Then ask for real work, for example *run a swarm on the CSV export and the missing API tests*. The agent proposes the swarm, starts it on your yes, and gives you a link to watch it live. One branch comes back for your pull request or merge, and your own branch is left as it is.
 
 In Codex, from a terminal:

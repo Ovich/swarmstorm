@@ -3,23 +3,11 @@
 # `swarmstorm`, run through npx): the skills, the agents, the Claude manifest and its icon,
 # LICENSE, and a short README of its own (the full one carries install commands the directory's
 # scan flags). ci/directory-gate.mjs then checks it holds only prompts and the icon.
-# FULL_ONLY: skills left out to stay under the directory's 500 KiB of text for an organization
-# that is not Verified; they ship in the full plugin (our own marketplace).
-# The plugin directory's validation times out on the whole repository; it validates this.
-# Usage: ci/directory-tree.sh <out>   (run from the repository root)
 set -euo pipefail
-FULL_ONLY=(
-  skills/check/complexity-rework
-  skills/check/screaming-architecture-rework
-  skills/check/simplify-rework
-  skills/check/recurring-review-findings
-  skills/align/whiteboard-defense
-)
 out=${1:?usage: directory-tree.sh <out>}
 mkdir -p "$out"
 git archive HEAD skills agents .claude-plugin/plugin.json .claude-plugin/icon.png LICENSE | tar -x -C "$out"
 cd "$out"
-rm -rf "${FULL_ONLY[@]}"
 cat > README.md <<'EOF'
 # Swarmstorm
 
@@ -38,19 +26,9 @@ on your own subscription. The full guide is at https://github.com/Ovich/swarmsto
   nothing read there leaves your machine.
 - aiview's page loads two libraries from cdn.jsdelivr.net, at pinned versions, when a document
   needs them: mermaid for diagrams, shiki for code.
-- Two skills reach the network when an agent runs their script: dependency-graph (npm, first
-  run) and pr-review (GitHub, through gh).
+- Three skills reach the network when an agent runs their script: dependency-graph (npm, first
+  run), pr-review and recurring-review-findings (GitHub, through gh).
 - No hooks, no event handlers, no change to your settings.
-
-## The full plugin
-
-This directory edition leaves out five skills to stay within the directory's size limit:
-complexity-rework, screaming-architecture-rework, simplify-rework, recurring-review-findings and
-whiteboard-defense. A skill that names one of them works without it. To get all of them, install
-from the project's own marketplace:
-
-    /plugin marketplace add Ovich/swarmstorm
-    /plugin install swarmstorm@swarmstorm
 
 MIT licensed. Source, tests and build: https://github.com/Ovich/swarmstorm
 EOF
