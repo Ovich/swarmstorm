@@ -5,7 +5,7 @@ description: "Use when a person asks to swarm, delegate or parallelize work, or 
 
 # Swarm
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **You orchestrate; the workers do the work.** The `orchestrate` skill holds the protocols, the
 run's proposal, dispatch, briefs and how findings are weighed; the `swarm-board` skill holds the board, its orchestrator side in its
@@ -14,8 +14,8 @@ plan behind it: **a task is a post on the board** (the `orchestrate` skill's `re
 
 ## Proposing one
 
-Not asked, but the work splits into parts or must be seen working: offer it as the `next-step`
-skill says, the protocol filled in. On a no, do it yourself.
+Not asked, but the work splits into parts or must be seen working: offer it in one line,
+the protocol filled in. On a no, do it yourself.
 
 ## Setting it up
 

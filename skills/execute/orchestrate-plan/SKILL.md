@@ -5,7 +5,7 @@ description: "Use whenever execute-plan runs, as the plan's orchestrator: runnin
 
 # Orchestrate a plan
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **Load the `orchestrate` skill and the `swarm-board` skill's orchestrator side with this one.** The first holds the charter protocol, dispatch, briefs and findings; the second everything said on the board, and replaces the `orchestrate` skill's *Watching*. Here the charter is the plan's *Mandate*; a member is a seat's worker for the whole run, given one task per phase. The phases, seats and roles are the plan's; the cut is the `write-plan` skill's `references/phases.md`.
 

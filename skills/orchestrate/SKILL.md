@@ -5,7 +5,7 @@ description: "Use when an agent directs other agents on any work (plan, task swa
 
 # Orchestrate
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **This session holds the kind's document, its charter, the briefs and the decisions; members do the work.** A member never edits the kind's document or its charter.
 

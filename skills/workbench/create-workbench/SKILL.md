@@ -5,7 +5,7 @@ description: "Use when a page fed with the project's real data would help work o
 
 # Create a workbench
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **Some work is done with the person in the loop, and time goes into aligning on how to do
 it.** That alignment is kept as a skill, so the next session does not explain it all again;

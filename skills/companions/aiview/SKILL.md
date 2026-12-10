@@ -5,7 +5,7 @@ description: "Use when a document is made for the person to read and react to as
 
 # aiview: the contract
 
-**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `T="npx -y swarmstorm@2"`, then `$T aiview <verb>` (the `help` skill's setup says what it needs: Node 22.5 or later, nothing else). **`$T aiview --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
+**aiview** is the local viewer and index for the documents an agent writes for a person to read. The tool is `T="npx -y swarmstorm@2"`, then `$T aiview <verb>` (Node 22.5 or later, nothing else). **`$T aiview --help` lists every verb with its flags; every verb takes `--json`, preferred when parsing.**
 
 ## The checkout and the data home
 

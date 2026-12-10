@@ -94,8 +94,10 @@ the first rung that answers.**
    recorded data read, the formula) and the section it belongs to.
 
 **Every item names the `W<n>` it came from.** The caller writes the rows and the facts,
-opens the approval on the disagreements, and asks once where to keep the questions; for
-a plan, the `write-plan` skill's step 9 and the `next-step` skill say how.
+opens the approval on the disagreements, and asks once where to keep the questions: one
+question for the whole list, the options an existing document, a new one (the `technical-writing`
+skill), the plan's own sections, or nowhere, the recommendation marked; for a plan, the
+`write-plan` skill's step 9.
 
 ## The table
 

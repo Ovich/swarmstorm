@@ -5,7 +5,7 @@ description: "Use when something non-trivial is to be built or reworked and need
 
 # Write a plan
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **One document holds the design and the plan.** What the interview settles is written
 once, there, and each task points into it, narrowed to its scope.

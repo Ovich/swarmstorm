@@ -5,7 +5,7 @@ description: "Use when a person wants several agents in set roles to work a topi
 
 # Brainswarm
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 You are the **orchestrator**: you run role seats on the swarm board under one protocol, and you
 alone write the run's documents. The board's verbs are the `swarm-board` skill's, orchestrator side;

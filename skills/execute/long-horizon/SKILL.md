@@ -5,7 +5,7 @@ description: "Use when work on one subject runs over many sessions and must be s
 
 # Long horizon
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **The document is the only thing a resuming session reads.** It holds the work, never the
 sessions: no log, no phases, no design. A design or a plan the work rests on is linked from

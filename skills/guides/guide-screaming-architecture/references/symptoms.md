@@ -9,6 +9,6 @@ Each symptom the checker counts is a place where the code and the product disagr
 | Word drift: a retired word in a path or an identifier | M3 | The code speaks an older or other language than the user; a reader looks for a thing under a name the product does not use | Which word does the user say, and is the old one still heard anywhere (a doc, an answer)? |
 | A cross-feature import: one feature's folder importing another's | M4 | Two features the user sees as separate are welded; one cannot change alone | Do they share a concept the product should name, or should the shared part go to the shared layer? |
 
-**Alignment**, the share of files under the feature layers that sit under a home, measures the whole: low, and the tree does not read like the product; the rework is the `screaming-architecture-rework` skill.
+**Alignment**, the share of files under the feature layers that sit under a home, measures the whole: low, and the tree does not read like the product; regrouping it is a task of its own.
 
 **Ask, never apply**: a product change a symptom suggests (two verbs merged, a concept renamed, a screen split) is a finding for the person. The code follows the product; it never changes the product to quiet the checker.

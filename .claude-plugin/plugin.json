@@ -39,7 +39,6 @@
     "./skills/workbench",
     "./skills/review",
     "./skills/companions",
-    "./skills/help",
     "./skills/alignment",
     "./skills/guides"
   ]

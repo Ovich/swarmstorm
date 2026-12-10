@@ -11,7 +11,8 @@ there that the run contradicts is a pause to the person, the rule and the change
 **The person can turn it on mid-run**: a charter amendment (`references/charter.md`); in a run
 whose work arrives as it goes, a new piece of work that matches the trigger list below is the
 moment to propose it. Left at `none` without the person declining it, the stale documents the
-reports named are offered at the close, as the `next-step` skill says.
+reports named are offered once, before the close, in one line: "Bring `<the documents>` in line
+before closing? One task per document. Or close now."
 
 ## Proposing it
 
@@ -52,7 +53,7 @@ names its phases places it the same way.
    vendored files and the conventions files left out. Posted to you as one table: document,
    section, what is stale, the change that made it so.
 2. **Choose**: you judge the rows. A row that would need a new document is not a task: it is kept
-   for the close, where the `next-step` skill offers the `technical-writing` skill.
+   for the close, offered there once through the `technical-writing` skill.
 3. **Update**: **one task per document**, to the builder who knows that area, as
    `references/tasks.md` says; its files are that document alone, never code. Tasks on different
    documents run at once; two tasks never share a document. The done-when is read-only: each

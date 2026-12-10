@@ -4,7 +4,7 @@ The map lists the product's features as its user names them, each with the surfa
 
 ## Where it lives
 
-In the project guide `guide-product-map`, at `<repo>/.claude/skills/guide-product-map/SKILL.md`, a fixed path the checker reads. Write it through the `guide-create` skill: its `paths` the product's code files, its shaping step "find the row, put the code under its home", then the sections below. No map: the checker says so in one line and exits 0.
+In the project guide `guide-product-map`, at `<repo>/.claude/skills/guide-product-map/SKILL.md`, a fixed path the checker reads. Write it through the `guide-create` skill: its `paths` the product's code files, its first step "find the row, put the code under its home", then the sections below. No map: the checker says so in one line and exits 0.
 
 ## Finding the map, per kind of product
 

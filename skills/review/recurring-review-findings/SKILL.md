@@ -5,7 +5,7 @@ description: "Use when the same remarks keep coming back in pull request reviews
 
 # Recurring review findings
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **A review comment made twice is a finding about the process**: something upstream, a design, a tool, a test, a rule, a brief, let it reach a human. Find the rung where it stops.
 

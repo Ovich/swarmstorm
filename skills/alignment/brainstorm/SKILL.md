@@ -3,30 +3,20 @@ name: brainstorm
 description: "Use when a person wants to think an idea through with the agent and keep the discussion. Produces a board in aiview with the decisions, diagrams and findings. Not for several agents (brainswarm) or a plan."
 ---
 
-# Brainstorm
+**The discussion lives in one board from the first question, never in chat**: `YYYY-MM-DD-<topic>.brainstorm.md` through the `aiview` skill, kind `brainstorm`, tag and group the topic. A resuming session reads the board before asking anything again.
 
-**The discussion lives in one Markdown file from the first question, never in chat.**
-`YYYY-MM-DD-<topic>.brainstorm.md`, through the `aiview` skill: kind `brainstorm`, tags = topic, group = the topic. With a
-roadmap, the slot's slug is a tag. A resuming
-session reads the board before asking anything again.
+**Show, then ask**: an option, a flow or a change is drawn before it is described, a diagram through the `write-diagrams` skill or a sketch through the `sketch` skill; the person validates a picture faster than a paragraph. Text carries only what a picture cannot.
 
-**Run the `interview` skill** and write each
-answer into the board as it lands.
+**Run the `interview` skill**, writing each answer into the board as it lands. A swarm of seats on it is the `brainswarm` skill, on this board.
 
-**The person asks for a swarm of seats to brainstorm or debate it**: the `brainswarm` skill
-runs it on this board.
+**The board, in this order:**
 
-The board, in this order:
-
-- **Human part**, written as the `aiview` skill's `references/human-part.md` says, refreshed at each settled decision.
+- **Human part**, as the `aiview` skill's `references/human-part.md` says, refreshed at each settled decision.
 - **Strategy**, a brainswarm only.
-- **Decisions table**: the row core of the `interview` skill's `references/decisions.md`, plus `Log` (the entry `Q7`). The interview's `experiments` option is its first row.
+- **Decisions**: the rows of the `interview` skill's `references/decisions.md`, plus `Log` (the entry, `Q7`); the `experiments` option is its first row.
 - **Context being built on.**
-- **Diagrams**, through the `write-diagrams` skill, drawn during the questions.
-- **Sketches**, through the `sketch` skill: a link beside the decision each one served.
+- **Diagrams and sketches**, drawn during the questions, each beside the decision it served.
 - **What ran**: the recipes the experiments hand back.
-- **Interview log**, or a brainswarm's log, last: per question, verbatim, the options and the recommendation, then the answer as given.
+- **Interview log**, last: per question, verbatim, the options, the recommendation, the answer as given.
 
-**No code in the repository for the thing being discussed.**
-
-**Close** by saying what is agreed and what is open.
+**No code in the repository for the thing discussed.** **Close** on what is agreed and what is open.

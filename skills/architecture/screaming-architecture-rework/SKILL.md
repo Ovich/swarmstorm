@@ -5,7 +5,7 @@ description: "Use when a codebase is split by technical layer instead of by what
 
 # Screaming architecture rework
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs (the `help` skill's setup).
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T <tool> …`; `$T <tool> --help` lists its verbs; Node 22.5 or later.
 
 **Moves, never logic.** A regrouping that also edits behaviour cannot be reviewed: the diff is
 thousands of lines of paths with a change hidden among them. The map says where each file goes,

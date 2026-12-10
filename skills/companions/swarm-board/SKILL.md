@@ -13,8 +13,8 @@ work only as the orchestrator tells it, and nothing of aiview.
 
 ## The tool
 
-`T="npx -y swarmstorm@2"`, then `$T swarm <verb>` (the `help` skill's setup says what it needs: Node 22.5 or
-later, nothing else). **`$T swarm --help` lists the core verbs with their flags, `$T swarm --help
+`T="npx -y swarmstorm@2"`, then `$T swarm <verb>` (Node 22.5 or later, nothing
+else). **`$T swarm --help` lists the core verbs with their flags, `$T swarm --help
 code` the verbs of a code run; every verb takes `--json`, preferred when parsing.** The store
 lives in the data home, never in a repository.
 
