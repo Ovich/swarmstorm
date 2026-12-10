@@ -147,11 +147,12 @@ End your turn only when you owe nothing (the phase done): the orchestrator resum
 Walk this before *Close and after*.
 
 - [ ] *Choose the protocol* · the example it is built on, and the person's `keep` answer
-- [ ] *Before the run* · the record's and the dossier's aiview ids, in the topic's group
+- [ ] *Before the run* · the record's aiview id in the topic's group, and the dossier's; the
+  dossier N/A for a topic run once
 - [ ] *Before the run*, the interview · the person's answers, in the dossier
 - [ ] *The strategy* · every field of the dossier's table filled, the person's approval quoted
 - [ ] *Open and dispatch* · the run id, the record indexed before the first seat dispatched
-- [ ] *Open and dispatch*, a recording · its first frame checked; N/A with no recording
+- [ ] *Open and dispatch*, a recording · its first frame's file, as read; N/A with no recording
 - [ ] *During the run* · one record section per phase run, a reopened phase in a section of its own
-- [ ] The run's `authority:` · each choice it left you, its reason's post id on the thread and its
-  line in the record
+- [ ] *Brainswarm*, the run's `authority:` · each choice it left you, its reason's post id on the
+  thread and its line in the record

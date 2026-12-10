@@ -106,4 +106,5 @@ Walk this before *Closing*.
 - [ ] *A report* · each report's acknowledgement post id
 - [ ] *A report*, the re-run · each task's done-when on the merged branch: exit 0, or what was
   observed
-- [ ] *Under build-verify* · the judged table's last rows, none left standing; N/A with no protocol
+- [ ] *Under build-verify* · the judged table's last rows: none left standing, or those the person
+  accepted, quoted; N/A with no protocol
