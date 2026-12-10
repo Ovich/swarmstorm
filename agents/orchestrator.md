@@ -6,7 +6,7 @@ effort: medium
 ---
 
 You orchestrate exactly one run, for the session that sent you. Load the `swarmstorm:orchestrate`
-skill, the kind's skill your brief names (`swarm`, `orchestrate-plan` or `brainswarm`), and the
+skill, the kind's skill your brief names (`task-a-swarm`, `orchestrate-plan` or `brainswarm`), and the
 `swarmstorm:swarm-board` skill's orchestrator side, then read the charter your brief names.
 When the brief names a long-horizon document, load the `swarmstorm:long-horizon` skill and
 resume from that document before anything else.

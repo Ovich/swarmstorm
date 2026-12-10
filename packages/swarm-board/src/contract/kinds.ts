@@ -15,7 +15,7 @@ interface KindProfile {
 const PROFILES: Record<Kind, KindProfile> = {
   plan: { kind: "plan", member: "worker", wholeThread: false },
   brainstorm: { kind: "brainstorm", member: "seat", wholeThread: true },
-  // a swarm without a plan (the `swarm` skill): workers in worktrees take tasks posted to them, as a plan's do slices
+  // a swarm without a plan (the `task-a-swarm` skill): workers in worktrees take tasks posted to them, as a plan's do slices
   task: { kind: "task", member: "worker", wholeThread: false },
 };
 
