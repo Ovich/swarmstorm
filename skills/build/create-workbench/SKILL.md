@@ -47,6 +47,6 @@ Each answer written into the bench skill's head as it lands: **the scope** (a ki
 
 ## The bench's skill, proof, handoff
 
-- **`workbench-<bench>/SKILL.md`** in the project's local skills, every deterministic step a script in its `scripts/`, in the shape of `bench-skill.md` (read first; the sentences outside its brackets carried as written).
+- **`workbench-<bench>/SKILL.md`** in the project's local skills, every deterministic step a script in its `scripts/`, in the shape of `references/bench-skill.md` (read first; the sentences outside its brackets carried as written).
 - **Prove it**: the feed run from a clean shell, the page reloaded with real data in the watched browser, one walk with the person. A bench whose feed never ran is not handed over.
 - **Handoff**: the page's URL, the skill's path, the sources and the feed's kind, what was walked.

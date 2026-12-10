@@ -4,7 +4,7 @@ description: "For agents: use when a document could carry a diagram, or a design
 user-invocable: false
 ---
 
-**A diagram makes a boundary, an ordering or a dependency visible early enough to argue about cheaply**, and stays as compressed context for the next reader. **`diagrams.md` maps each open question to the diagram that answers it**: read it before drawing. No open question, no diagram; two questions, two diagrams.
+**A diagram makes a boundary, an ordering or a dependency visible early enough to argue about cheaply**, and stays as compressed context for the next reader. **`references/diagrams.md` maps each open question to the diagram that answers it**: read it before drawing. No open question, no diagram; two questions, two diagrams.
 
 - **Draw while the question is open**, not only in the final document: the `?` on the contested arrow, then "which of these two?".
 - **One diagram per question**; one that restates a paragraph is deleted, and a boundary only described in prose is one nobody checked.

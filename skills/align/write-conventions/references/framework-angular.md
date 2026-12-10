@@ -13,7 +13,7 @@
 - Using this catalogue
 
 The questions Angular forces inside the frontend tier, one level below
-this skill's `decision-points.md`. Same contract: a catalogue of **questions, not rules**. A
+this skill's `references/decision-points.md`. Same contract: a catalogue of **questions, not rules**. A
 project's answers go in that project's conventions file, in Angular's own vocabulary.
 
 Each entry gives the question, why an unanswered version costs, **the tell** (what the
