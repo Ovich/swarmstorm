@@ -42,6 +42,8 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
   - **Name it by its kind**, one word the same each time it recurs (`build`, `verify`, `simplify`, `reflect`, any word the work needs), anything after free (`verify-3`): the board counts a loop's passes by it.
   - **It wakes every member and heads all they read**; each runs `$T swarm done <name>` when its part is in, and `all-done` comes once all members still in the run are.
   - **`--for <seat>[,<seat>]`** when only some seats have a part: only they are woken and owe `done`.
+  - **A message longer than one line goes in a file**, `--file <path>`: on Windows a newline ends the command line, and what follows it, `--as` included, is lost.
+  - **`all-done` closes the phase's count**: a task posted after it is owed under a new phase, whose `all-done` counts it.
   - **When to open which**: the run's protocol (the `orchestrate` skill's protocols), or the plan's phases (the `orchestrate-plan` skill).
 
 ## Interrupt
