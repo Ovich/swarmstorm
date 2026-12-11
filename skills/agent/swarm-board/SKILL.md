@@ -15,7 +15,7 @@ user-invocable: false
 | a worker or a verifier | `references/worker.md` |
 | a brainswarm seat | `references/brainswarm-seat.md` |
 | the orchestrator | `references/orchestrator.md` |
-| anyone about to start, stop or sign in to something that outlives your call (a server, a browser, a database, an account) | `references/machine.md` |
+| anyone about to start, stop or sign in to something that outlives your call (a server, a browser, a database, an account, a worktree) | `references/machine.md` |
 
 ## Talking on the board
 

@@ -23,7 +23,7 @@ On the `verifier` agent; the brief gives only this run.
 ```markdown
 **Plan**: `<file name>`, aiview id `#<id>`. **Board**: run `<run id>` on `<repository>`, protocol build-verify, seat `<v1>`, ports `<range>` for your own instance<, one instance only: lock `app:<name>`>; what the phases before left is on the board's page.
 
-**Workspace**: a detached worktree of `<branch>`. **Prepare**: `<the command>`.
+**Workspace**: your check, `$T swarm checkout <sha>` at each verify phase's sha. **Prepare**: `<the command>`.
 
 **Source**: <the `verify-<app>-<focus>` skill | instructed: each verify phase's message gives your steps>. <What the person added to watch, verbatim from the *Mandate*, or nothing>.
 ```
