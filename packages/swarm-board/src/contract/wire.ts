@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { serverLogFile, serverStartLock, serverStateFile } from "../host/home.ts";
 import { isAlive } from "../host/proc.ts";
+import { compareReleases } from "../host/release.ts";
+export { compareReleases };
 
 /** The Board methods a verb calls over the wire: all but onChange, close, livenessTick, recordActivity,
  *  memberStates, upkeepIfDue, prune and archiveIdle, which only the server's own process runs; board.ts checks them against Board. */
@@ -174,21 +176,6 @@ export function boardVersion(entry?: string): BoardVersion {
   return v;
 }
 
-/** -1, 0 or 1 as release `a` is older, the same or newer than `b`: numeric parts, a prerelease before its release. */
-export function compareReleases(a: string, b: string): number {
-  const [coreA, preA = ""] = a.split("-", 2);
-  const [coreB, preB = ""] = b.split("-", 2);
-  const partsA = coreA.split(".").map(Number);
-  const partsB = coreB.split(".").map(Number);
-  for (let i = 0; i < Math.max(partsA.length, partsB.length); i++) {
-    const d = (partsA[i] || 0) - (partsB[i] || 0);
-    if (d) return Math.sign(d);
-  }
-  if (preA === preB) return 0;
-  if (!preA || !preB) return preA ? -1 : 1;
-  return preA < preB ? -1 : 1;
-}
-
 /** T15: how a server of `server` meets a client of `client`. A server of before T15 (its version a hash, no
  *  `<major>/<release>`) is older, so the first client of T15 replaces it once; such a client is another contract. */
 export function meet(server: BoardVersion, client: BoardVersion): VersionMeeting {
@@ -201,11 +188,20 @@ export function meet(server: BoardVersion, client: BoardVersion): VersionMeeting
   return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }
 
-/** T15: a server serves a client of its own contract and release or an older release of it; a newer client replaces it. */
-export const serves = (server: BoardVersion, client: BoardVersion): boolean => {
-  const meeting = meet(server, client);
-  return meeting === "same" || meeting === "server newer";
-};
+/** T15: a server serves a client of its own contract and release only; a newer client replaces it, an older one is
+ *  refused (BoardServerNewer) and never stops it, so the newest release running is the one server. */
+export const serves = (server: BoardVersion, client: BoardVersion): boolean => meet(server, client) === "same";
+
+/** A server of a newer release than this client: the client never stops it; the CLI words the update to ask for. */
+export class BoardServerNewer extends Error {
+  readonly serverVersion: BoardVersion;
+  readonly clientVersion: BoardVersion;
+  constructor(serverVersion: BoardVersion, clientVersion: BoardVersion) {
+    super(`swarm: the board server runs ${serverVersion}, newer than this swarm ${clientVersion}`);
+    this.serverVersion = serverVersion;
+    this.clientVersion = clientVersion;
+  }
+}
 
 /** A server of another wire contract: neither side can serve the other; the CLI words what to do. */
 export class BoardContractMismatch extends Error {

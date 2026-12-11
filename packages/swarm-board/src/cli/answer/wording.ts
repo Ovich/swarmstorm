@@ -50,6 +50,11 @@ export const WORDING = {
   /** T15: a board server of another wire contract: both versions, and the two ways out. */
   otherBoardContract: (serverVersion: string, clientVersion: string, cli: Command) =>
     `swarm: the board server runs ${serverVersion} and this swarm ${clientVersion} (<wire contract>/<release>): another contract, so neither serves the other. Run the same release as the server, or once no run needs it stop it with ${cli} serve stop; the next call starts one of this version`,
+  /** One server, the newest release running: an older client is refused, never stops it; the agent asks the person to update. */
+  olderThanBoardServer: (serverVersion: string, clientVersion: string) => {
+    const release = (v: string) => v.split("/").pop() ?? v;
+    return `swarm: the board server runs swarmstorm ${release(serverVersion)}, newer than this one (${release(clientVersion)}); an older swarmstorm never stops a newer server, so this call did nothing. Tell the person this session runs an old swarmstorm and ask them to update it: claude plugin marketplace update swarmstorm, then update the plugin and start a new session. A command pinned to a release (swarmstorm@${release(clientVersion)}) is run as swarmstorm@${release(clientVersion).split(".")[0]} instead, the newest. Logged in the board's server log`;
+  },
   /** V-48, council condition 3: a verb or flag this version does not know, for every caller: the skills that wrote it
    *  are newer than the CLI npm serves; then the verbs it knows */
   unknownVerb: (word: string, cli: Command, verbs: readonly string[]) =>
