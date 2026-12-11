@@ -2,7 +2,7 @@
 
 **The board needs only the plugin and Node 22.5 or later**; `npx` fetches the package on first use. A run starts two kinds of `$T swarm` process:
 
-- **the board's server**, `serve`, one per data home, started detached by the first verb that finds none (or another version running); its errors land in `swarm-server.log` in the data home;
+- **the board's server**, `serve`, one per data home, started detached by the first verb that finds none or an older release running; **a newer release running refuses an older swarmstorm's every call** (aiview's too), never stopped by it: tell the person this session's swarmstorm is old and ask them to update it, as the refusal says. Its errors and refusals land in `swarm-server.log` in the data home;
 - **one link per member**, from `join`'s (or `open`'s) line, as the agent's background task; a verb that finds none spawns one detached.
 
 ## When a check fails
