@@ -8,7 +8,7 @@ The machine is shared by your run's other members, by other runs and by the pers
 2. **Never act as the person**: not their account, browser, profile or live data. Work on a copy of the data, with a profile and an account of your own.
 3. **Use a port, a running app, a database or a browser profile only as your brief gives it**: your own range, instance, profile. Ask on the board before using one another member may use.
 4. **Stop what you started before you report**, unless the task says to keep it up.
-5. **A worktree you make yourself goes under the repository's `.claude/worktrees/<run>-<seat>`** (one outside a run: `.claude/worktrees/<topic>`), never beside the repository or in a temp folder; `git worktree remove` it before you report, as rule 4 says. The board's own, from your join, are under `.git/swarm/worktrees` and removed by `end`. When `git status` lists `.claude/worktrees/`, add that line to `.git/info/exclude`, never to `.gitignore`.
+5. **On a run, every worktree is the board's**: a builder's comes from its join; a commit to check (a verifier's walk, the orchestrator re-running a done-when) gets your check, `$T swarm checkout <sha|branch>`, run again for a later commit. Both sit under `.git/swarm/worktrees`, removed by `end` and the run's close; never `git worktree add` on a run. **Off any run, one you make yourself goes under the repository's `.claude/worktrees/<topic>`**, never beside the repository or in a temp folder, and `git worktree remove` it before you report; when `git status` lists `.claude/worktrees/`, add that line to `.git/info/exclude`, never to `.gitignore`.
 
 ## A watched browser
 

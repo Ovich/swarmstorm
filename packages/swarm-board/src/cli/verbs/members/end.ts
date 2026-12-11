@@ -5,6 +5,7 @@ import { CODE_WORDING, shellWord, WORDING } from "../../answer/index.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
 import { stateLine } from "../../lines.ts";
+import { fwd } from "../../paths.ts";
 
 export async function endVerb(ctx: VerbContext, asker: Participant): Promise<void> {
   // its run closed: the close ended it; end answers what the closed line promised, the summary to return
@@ -44,6 +45,9 @@ export async function endVerb(ctx: VerbContext, asker: Participant): Promise<voi
   }
   // break-flow V-29: the orchestrator ending a seat is told the state its member was in, and what it is told now
   const before = endedSeat === undefined ? null : ((await ctx.board.roster(p.repo)).find((r) => r.name === p.name) ?? null);
+  // its check goes first, whatever it holds: no work is ever in one (a member with none, or off a code run, gets null)
+  const check = (await ctx.board.packCall(p, "checkout", { drop: true })) as { worktree?: string; removed?: boolean; why?: string | null } | null;
+  const dropped = check && typeof check.worktree === "string" ? { worktree: fwd(check.worktree), why: check.why ?? null } : null;
   await ctx.board.end(p);
   // ended: no link to start
   ctx.linkToStart = null;
@@ -51,11 +55,12 @@ export async function endVerb(ctx: VerbContext, asker: Participant): Promise<voi
   const after = ((await ctx.board.packCall(p, "afterEnd", {})) ?? {}) as { worktree?: string; removed?: boolean; why?: string | null };
   const mine = after.worktree ?? null;
   const removal = after.why ?? null;
-  ctx.emit({ member: p.name, ended: true, ...(mine ? { worktree: mine, removed: removal === null } : {}) }, () => {
+  ctx.emit({ member: p.name, ended: true, ...(mine ? { worktree: mine, removed: removal === null } : {}), ...(dropped ? { check: dropped.worktree, checkRemoved: dropped.why === null } : {}) }, () => {
     // V-41: a lost member's activity is from before its link died: its state is lost, with why
     const was = before?.badge?.name === "lost" ? WORDING.wasLost(before.badge.reason) : before ? stateLine(before) : "";
     console.log(before ? WORDING.seatEnded(p.name, was, WORDING.endedMember(p.run)) : `${p.name} ended`);
     if (mine) console.log(removal === null ? `worktree ${mine} removed (branch kept)` : `worktree ${mine} kept: ${removal}; the orchestrator's close sweeps it`);
+    if (dropped) console.log(dropped.why === null ? CODE_WORDING.checkRemoved(dropped.worktree) : CODE_WORDING.checkKept(dropped.worktree, dropped.why));
     if (unmergedKept) console.log(CODE_WORDING.endedSeatUnmerged(p.name, CODE_WORDING.unmergedFact(unmergedKept.branch, unmergedKept.left)));
   });
 }

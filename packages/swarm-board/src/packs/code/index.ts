@@ -57,7 +57,9 @@ const CLAIM_WRITES: Record<string, PackWrite> = {
 
 export const codePack: Pack = {
   name: "code",
-  verbs: ["join", "merge-lock", "merged", "flag", "conflicts", "guides"].map((name) => ({ name })),
+  verbs: ["join", "merge-lock", "merged", "flag", "conflicts", "guides", "checkout"].map((name) => ({ name })),
+  // a check's worktree is any seat's of a code run, a verifier's included, whose own pack is none
+  everyMember: ["checkout"],
   // from any run, an agreement or endorsement about a path the member holds is for it too (D26, plan D2)
   alsoFor: (member, message, ctx) =>
     (message.kind === "agreement" || message.kind === "endorsement") && message.about != null && tablesOf(ctx).holderNames(member.repo, message.about).includes(member.name),
@@ -101,13 +103,25 @@ export const codePack: Pack = {
       // the merge lock the member holds, read for merged's replay (D33, D36); never counted
       case "held-merge-lock":
         return member && ctx ? tablesOf(ctx).heldMergeLock(member) : null;
+      // a check: the seat's folder detached at the commit it checks, or removed (`drop`, at its end)
+      case "checkout": {
+        if (!member || !ctx) return null;
+        try {
+          return input.drop ? worktrees(ctx.repo).dropCheckout(ctx.run, member.seat) : worktrees(ctx.repo).checkout(ctx.run, member.seat, String(input.ref));
+        } catch (e) {
+          return { refused: { reason: "git", verb, detail: (e as Error).message } };
+        }
+      }
       // the worktrees members joined from, of the run given or every run
       case "worktrees":
         return tables.seatWorktrees(typeof input.run === "number" ? input.run : undefined);
       // a run's close: its worktrees go once clean and merged, each seat's link stopped first
       case "close": {
         const trees = tables.seatWorktrees(Number(input.run)).filter((w) => worktrees(w.repo).owns(w.worktree) && fs.existsSync(w.worktree));
-        return trees.map((w) => ({ worktree: slashed(w.worktree), member: w.member, ...worktrees(w.repo).release({ run: w.run, member: w.member, worktree: w.worktree }, w.base) }));
+        const released = trees.map((w) => ({ worktree: slashed(w.worktree), member: w.member, ...worktrees(w.repo).release({ run: w.run, member: w.member, worktree: w.worktree }, w.base) }));
+        // the run's checks go whatever they hold: no work is ever in one
+        const checks = ctx ? worktrees(ctx.repo).dropRunCheckouts(Number(input.run)).map((c) => ({ ...c, worktree: slashed(c.worktree), member: `${ctx.group}/${path.basename(c.worktree)}` })) : [];
+        return [...released, ...checks];
       }
       // `worktree prune`: every worktree folder of each repository the board knows, judged by its latest record
       case "prune": {

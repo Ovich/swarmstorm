@@ -11,7 +11,7 @@ user-invocable: false
 ## The run
 
 - **One board run for the plan, every phase on it**, whatever its width: `--kind task`, the plan's branch as `--onto`, the plan's URL as `--link`, `--protocol build-verify` when `verify:` is on; one row per seat, builders `w1` … `w<N>` with their areas, then the verifiers. Running a phase off the board, or merging a seat's work yourself, changes the mandate.
-- **The plan's branch checked out nowhere** while the run is open; re-run each done-when in a detached worktree of your own, placed as the `swarm-board` skill's `references/machine.md` says.
+- **The plan's branch checked out nowhere** while the run is open; re-run each done-when in your check, `$T swarm checkout <sha>`.
 - **Every seat dispatched once, at the open**, all at once, with the briefs of `references/brief.md`; a worker whose context runs long is replaced in the same seat.
 
 ## A phase
