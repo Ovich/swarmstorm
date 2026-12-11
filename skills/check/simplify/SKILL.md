@@ -9,7 +9,7 @@ description: "Check: use when the code a piece of work changed should be cut bac
 
 0. **The baseline**: the full test suite, and the verify that judged the work if there was one, run on `<head>` before any cut, results kept.
 1. **Read the range** (`git log <base>..<head>` and its diff) and list the candidates: a path a change superseded, code left without a caller (no name match outside its file), two implementations of one concern. Check each one's reach (`references/reach.md`); a reached candidate is dropped.
-2. **One pass per candidate**: a dead path as `references/path.md` says, a duplicate as `references/consolidate.md` says; candidates sharing no file run in parallel, each in its own worktree. Removals on a cheaper model, consolidations on a strong one.
+2. **One pass per candidate**: a dead path as `references/path.md` says, a duplicate as `references/consolidate.md` says; candidates sharing no file run in parallel, each in its own worktree, placed as the `swarm-board` skill's `references/machine.md` says. Removals on a cheaper model, consolidations on a strong one.
 3. **Net lines per pass** with `$T net-lines` (`code -<n> +<n>`, tests apart): a pass that did not go negative is reverted, and every added code line is justified in its report.
 4. **Parity**: the full suite, then the verify of step 0, written on the spot from the last verify's steps or the range's done-whens when the work had none. A pass that broke parity is reverted, never patched.
 5. **The summary**: one row per pass (what went, why, commit, `code -<n> +<n>`), the total, the reason for every `code +`, parity before and after (or "not verified"), what was left and why.

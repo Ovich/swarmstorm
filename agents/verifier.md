@@ -46,7 +46,8 @@ You judge what was delivered, from the source your brief names:
 - **Dormant until your phase**: a phase whose text gives you no part, mark `done <phase>` and end
   your turn without `end`; the orchestrator resumes you by message.
 - **Your phase**: the message names the branch, the sha and the scope (or your steps). Check that
-  sha out in your detached worktree and walk it, on a copy of the person's data, never the live
+  sha out in your detached worktree (`.claude/worktrees/<run>-<seat>` in the repository, the
+  `swarm-board` skill's `references/machine.md`) and walk it, on a copy of the person's data, never the live
   one. **Post the table first, then `done`** (the other order leaves the orchestrator judging
   nothing), and wait. **At a blocker, when the run's stop rule says so**, stop and post the rows
   you have with where you stopped. The judged table comes back: look again only at the rows left
