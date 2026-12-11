@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import type { Board } from "../board/board.ts";
 import type { RunId } from "../contract/board.ts";
-import { RPC_METHODS, BoardContractMismatch, boardVersion, decode, encode, liveStartLockHolder, meet, readServerState, serves, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
+import { RPC_METHODS, BoardContractMismatch, BoardServerNewer, boardVersion, decode, encode, liveStartLockHolder, meet, readServerState, serves, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
 import { serverLogFile } from "../host/home.ts";
 import { linkPipe } from "../link/link.ts";
 import type { Binding } from "../link/shell.ts";
@@ -63,6 +63,14 @@ export async function ensureServer(dataRoot: string, swarmEntry: string = entry(
   // T15: a server of another contract serves its own clients still; replacing it would cut them off
   if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "other contract") {
     throw new BoardContractMismatch(found.version, boardVersion(swarmEntry));
+  }
+  // a newer release running: this older client never stops it; the refusal is logged where the person reads the server's
+  if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "server newer") {
+    try {
+      fs.mkdirSync(dataRoot, { recursive: true });
+      fs.appendFileSync(serverLogFile(dataRoot), `--- ${new Date().toISOString()} pid ${process.pid} of ${boardVersion(swarmEntry)} refused: the server runs ${found.version}, newer; an older client never stops it\n`);
+    } catch {}
+    throw new BoardServerNewer(found.version, boardVersion(swarmEntry));
   }
   // an older release still running: stopped, then replaced by this newer one (D28, T15)
   if (found && found.pid !== process.pid && isAlive(found.pid)) {

@@ -67,9 +67,9 @@ test("T15: how a server meets a client: same, newer, older, or another contract"
   assert.equal(meet("1/2.4.74", "0123456789abcdef"), "other contract", "a client of before T15 is refused");
 });
 
-test("T15: a server serves its release and older ones of its contract, never a newer one or another contract", () => {
+test("a server serves its own release only: never an older client (refused, it never stops the server), a newer one (which replaces it) or another contract", () => {
   assert.ok(serves("1/2.4.74", "1/2.4.74"));
-  assert.ok(serves("1/2.5.0", "1/2.4.74"));
+  assert.ok(!serves("1/2.5.0", "1/2.4.74"), "an older client is refused");
   assert.ok(!serves("1/2.4.74", "1/2.5.0"));
   assert.ok(!serves("2/3.0.0", "1/2.4.74"));
 });
