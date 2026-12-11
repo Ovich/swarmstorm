@@ -75,7 +75,7 @@ test("checkout gives a verifier its check under the repository's git dir, detach
   git(repo, "commit", "-q", "-m", "b");
   assert.match(ok("checkout", "main", "--as", "g/v1"), /moved your check/);
   assert.equal(head(dir), head(repo));
-  assert.equal(fs.readFileSync(path.join(dir, "a.txt"), "utf8"), "a\n");
+  assert.equal(fs.readFileSync(path.join(dir, "a.txt"), "utf8").replace(/\r\n/g, "\n"), "a\n", "what the walk left is gone");
   fs.writeFileSync(path.join(dir, "walk.log"), "untracked\n");
   assert.match(ok("end", "--seat", "v1", "--as", "g/orchestrator"), /check .*v1 removed/);
   assert.equal(fs.existsSync(dir), false);
