@@ -36,11 +36,23 @@ export const CODE_VERB_USAGE = {
     ],
     example: (as) => `merged 1a2b3c4 --report "what I did" --as ${as}`,
   },
+  checkout: {
+    lines: () => [
+      "  checkout <sha|branch> [--as <member>]                           # a check: your seat's own worktree, detached at the commit you check, made or moved there, its path printed; any seat of a code run, a verifier's or the orchestrator's included; holds no work: end and the run's close remove it whatever it holds",
+    ],
+    example: (as) => `checkout 1a2b3c4 --as ${as}`,
+  },
   // product-shape#D28 (P-4): worktree prune is the code pack's, so its line is in --help code, no longer the core help
   worktree: { lines: () => ["  worktree prune                                                  # removes the board's worktrees of closed runs that are clean and merged; names the others and why"], example: () => "worktree prune" },
 } satisfies Record<string, VerbUsage>;
 
 export const CODE_WORDING = {
+  // ── a check: a seat's worktree detached at the commit it checks ──
+  checkoutWhich: "checkout: which commit? checkout <sha|branch>",
+  checkedOut: (worktree: string, sha: string, made: boolean) =>
+    `${made ? "made" : "moved"} your check: ${worktree} at ${sha.slice(0, 8)}, detached; build and run it there, never in another folder; to check a later commit run checkout again; end removes it, whatever it holds`,
+  checkRemoved: (worktree: string) => `check ${worktree} removed`,
+  checkKept: (worktree: string, why: string) => `check ${worktree} kept: ${why}; stop what still runs from it, the run's close removes it`,
   // board-fixes#D6: a code run's close: its members finish by merging, the closing table names each merge
   closeFinish: "merged, reported, done",
   closeColumns: "| task | seat | state | merge sha |",

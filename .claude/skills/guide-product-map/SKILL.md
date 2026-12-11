@@ -30,7 +30,7 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 | members, member, liveness, guides | join, end, roster, doing, link | packages/swarm-board/src/board/members, packages/swarm-board/src/cli/verbs/members, packages/aiview/app/board/members | runner |
 | conversation, mention, mentions, talk, messages, delivery | post, agree, endorse, read, thread, wait | packages/swarm-board/src/board/conversation, packages/swarm-board/src/cli/verbs/conversation, packages/aiview/app/board/conversation | |
 | phases, owing, all-done | phase, done | packages/swarm-board/src/board/phases, packages/swarm-board/src/cli/verbs/phases | |
-| code, claim, claims, conflicts, overlap, worktrees | merge-lock, merged, worktree | packages/swarm-board/src/packs/code, packages/swarm-board/src/cli/verbs/code, packages/aiview/app/board/code | |
+| code, claim, claims, conflicts, overlap, worktrees, check | merge-lock, merged, worktree, checkout | packages/swarm-board/src/packs/code, packages/swarm-board/src/cli/verbs/code, packages/aiview/app/board/code | |
 | board | board, Board | packages/swarm-board/src/board, packages/aiview/src/board, packages/aiview/app/board | |
 | documents, document | add, open, update, list, remove, move, path, Documents, Sketches, Pinned | packages/aiview/src/documents, packages/aiview/app/documents | |
 | projects, project | project | packages/aiview/src/projects | |

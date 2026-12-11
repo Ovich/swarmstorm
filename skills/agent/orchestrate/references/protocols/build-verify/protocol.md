@@ -12,7 +12,7 @@ and on a plan with `verify:` on, opened as the `orchestrate-plan` skill says, wi
 | Seat | Who | build | verify |
 |---|---|---|---|
 | `w1` … `w<n>` | builders, `swarm-worker`, each in its own worktree | the task posted to it, merged onto the run's branch | on call; `done verify` at once |
-| `v1` … `v<m>` | verifiers, `verifier`, only the detached checkout they check | `done build` at once | the steps its message gives, on **its own instance** (its port range, data copy and browser profile, the swarm-board skill's `references/machine.md`), started on the merged sha, stopped by its PID before it posts (the shakedown's seat keeps its up until the close, `references/shakedown-phase.md`); one findings table |
+| `v1` … `v<m>` | verifiers, `verifier`, only their check (`swarm checkout <sha>`) | `done build` at once | the steps its message gives, on **its own instance** (its port range, data copy and browser profile, the swarm-board skill's `references/machine.md`), started on the merged sha, stopped by its PID before it posts (the shakedown's seat keeps its up until the close, `references/shakedown-phase.md`); one findings table |
 
 **One instance only** (the product cannot run twice): steps still disjoint; open the walks one at
 a time, `phase verify --for <vN>`.
