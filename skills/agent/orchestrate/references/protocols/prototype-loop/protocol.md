@@ -21,7 +21,7 @@ the frame's questions. Their answer is the yes.
 | **Layouts, prototype** | no | yes | yes |
 | **Critics** | one fresh visitor; the design critic too when a layout is challenged | one fresh visitor, then another on the fixes | a fresh visitor and the design critic, each round |
 | **Ends on** | the judged list, then the offer of a `small` | the person's go | the person's go |
-| **Rough cost** | one agent, about 10 minutes | about an hour | two to three hours |
+| **Rough cost** | one agent, about 10 minutes | about an hour, a baseline included | three hours or more, half an hour of it the baseline |
 
 **The prototyper is about three quarters of the tokens**, the critics the rest: one data-heavy
 redesign of nine screens took 0.6 million tokens of output and 70 million read from the cache for the
@@ -44,8 +44,13 @@ Then, yourself:
 
 - **The real sizes**: empty, usual, largest; counted in the product's own data on the person's yes,
   else asked. Before any layout is argued.
-- **What exists today**: a baseline prototype matched to it, and an inventory of what it shows. A
-  project with no design language yet: the questions of the `design-prototype` skill's
+- **What exists today**: a baseline, a prototype proven to match what ships, and the inventory of all
+  it shows, made while you frame (`baseline.md`, beside this file, read when the screen exists). The
+  redesign starts from a copy of it.
+- **Research**, in `full`, or when the kind of screen is new to the project: one read-only agent, at the
+  same time, on how good products of this kind answer the frame's questions, and what the page's code
+  and data could already show; sourced, with what it would not borrow and why.
+- **A project with no design language yet**: the questions of the `design-prototype` skill's
   `references/greenfield.md` share that one message and its five; what does not fit is proposed.
 - **How critics will look**: a watched window when the person wants to follow (`$T watched-browser
   --app <link>`, in a project with Playwright); else the browser tool at hand, or Playwright
