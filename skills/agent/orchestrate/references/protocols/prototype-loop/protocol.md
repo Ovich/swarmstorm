@@ -39,8 +39,9 @@ can wait is asked on it. Nothing waits: no answer, the work starts on what you p
   today: ideas are welcome, few and named as such, unless the person asked for something precise.
 - **Who arrives**, what just happened to them, what they already know, at which width.
 - **What the page must achieve**, for them and for its owner.
-- **The questions it must answer**, 3 to 8 per screen, which of them at a glance; one or two
-  **journeys** across screens.
+- **The questions it must answer**, 3 to 8 per screen, which of them at a glance. Several screens in
+  scope: one or two **journeys** across them. One screen: what the visitor understands there and where
+  they choose to go, nothing after.
 - **What the person already likes**, here or elsewhere, and what it must never feel like.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
@@ -60,15 +61,30 @@ Then, yourself:
   something unchecked, run before any layout.
 - **A project with no design language yet**: the questions of the `design-prototype` skill's
   `references/greenfield.md` join the same message; what does not change what is drawn is proposed.
-- **How critics will look**: a watched window when the person wants to follow (`$T watched-browser
-  --app <link>`, in a project with Playwright); else the browser tool at hand, or Playwright
-  headless. With none, you take the screenshots by any means the machine has and the critics judge
-  those images, the list saying what could not be clicked; no image at all, no critique: say so and stop.
+
+## The window
+
+**Everyone who draws or judges works in a browser, looking at what they make**, never from code and a
+screenshot taken at the end: a layout nobody looks at stays the one first imagined. The person follows
+in the same window, and remarks while it is being made.
+
+- **Opened first, before any agent is sent**: a watched browser (`$T watched-browser --app <link>`, in a
+  project with Playwright), on today's page, or the record when there is none. Still answering and
+  showing something before each step; closed by the person, it is theirs to have back: ask.
+- **A tab each, named for what it shows** (a direction's idea, the prototype, a critic). Whoever draws
+  opens theirs on the first rough shape, within minutes, reloads it after each change, and **looks
+  there, as a visitor would, before the next one**.
+- **The directions side by side** in one more tab, yours, as they grow.
+- **Other widths, the other theme, are headless**: the window's size is never changed under the person.
+- **No Playwright**: the browser tool at hand, or Playwright headless, each agent still looking at its
+  own work as it goes, the person at the aiview link. No browser at all: you take the screenshots by
+  any means the machine has, the list saying what could not be clicked; no image, no critique: say so
+  and stop.
 
 ## The design mandate
 
-**How far the design may go, the person's to say, once they have today's page in front of them** (the
-baseline, else its screenshots) and before any research or drawing: one question, the three levels,
+**How far the design may go and where it stops, the person's to say** ("rework, the home page only"), once they
+have today's page in front of them (the baseline, else its screenshots) and before any research or drawing: one question, the three levels,
 your recommendation first. Written in the record, and in every brief. A screen that does not exist yet
 is a `rethink`.
 
@@ -81,6 +97,9 @@ is a `rethink`.
 - **Unanswered, `rework`**, said so: what is too bold is dropped in a word, what is too timid is
   drawn again.
 - **The person moves the level at any time**; "not ambitious enough" is one level up, and back to step 1.
+- **Ambition goes deeper into the screen, never wider into the product.** An idea about another part
+  of it (found by the premise's attack, the research or a critic) is not drawn: it goes on a list
+  apart, *Beyond this screen*, in the record, given to the person with the go.
 
 **Research, in a `rework` or a `rethink`**, one read-only agent, its report its return: it looks for
 what would make the page bolder, not for what its neighbours do.
@@ -150,7 +169,7 @@ a new layout, accept as listed, or drop it.
 
 ## The person's go
 
-The prototype; when a page is replaced, before and after, screen by screen, and what left or moved,
+The prototype; *Beyond this screen*, the ideas about the rest of the product; when a page is replaced, before and after, screen by screen, and what left or moved,
 with why (from the inventory, else from the old page as you read it, said so); each value the screens need that the product does not give today, drawn, and checked in its code. Say the visitors
 were simulated.
 
@@ -182,6 +201,8 @@ Draw one idea of <the screen>, for <who arrives>, <their moment>. When they leav
 
 Forget how such pages usually look and what may be hard to build: what would the best page of its kind do here, the one its user would tell a friend about? Use the product's name, words and look (<tokens file>), and nothing of its present page, which you have not seen.
 
+Work in the browser: <the window's address and rules>, your own tab, open on the first rough shape, reloaded after each change; look at it as the visitor would before the next one.
+
 One HTML file, self-contained, the screen at <width> with its phone beside it, real words, believable content, the one interaction that carries the idea working. Rough is fine, vague is not. Path: <path>.
 
 Return, in five lines: the idea, what the visitor meets first, what it dares that others would not, what it gives up, what would have to be true for it to work.
@@ -196,7 +217,7 @@ Read first: the record <path>, the person's words above all; <the baseline and i
 
 The direction is <the one picked, its file <path> and why they picked it: keep what makes it bold | yours to find: two that are not rearrangements of each other, before you build the bolder that holds | the person's own layout: keep it>. The limits: <…>. Sample data follows the product's own rules, at <the usual and the largest sizes>.
 
-Round <k>: <the frame, or the judged list, the worst first>. A list says what went wrong; how to answer it is yours. Look at your own screenshots before you return. Return the link, what changed, what the limits cost the idea, what is rough, what you doubt.
+Round <k>: <the frame, or the judged list, the worst first>. A list says what went wrong; how to answer it is yours. Work in the browser: <the window's address and rules>, your own tab, reloaded after each change, looked at as the visitor would before the next; other widths and the other theme headless, their screenshots looked at too. Return the link, what changed, what the limits cost the idea, what is rough, what you doubt.
 ```
 
 **The fresh visitor's brief**:

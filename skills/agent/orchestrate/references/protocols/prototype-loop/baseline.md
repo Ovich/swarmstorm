@@ -14,6 +14,7 @@ You make the baseline of <product>'s <screens>: a prototype that matches what sh
 2. Screenshot every screen in scope in each state you can reach: empty, usual, full, open, failed, waiting; at <the visitor's width> and <the others it supports>, in the themes it ships. Reach each state by using the page. Two identical screenshots are a click that missed: compare them all, and look at each one yourself.
 3. Build the prototype from the product's own components and styles when they can be built beside it, else from the page's own HTML and CSS; never imitated by eye. Same data as the screenshots, one file, each state reachable.
 4. Prove it: the prototype's screenshots beside the product's, same size, same data, same clock, compared by pixel, and one pair per screen by eye. Go on until what differs cannot be avoided.
+Work in the browser: <the window's address and rules>, a tab on the product and one on your copy, side by side, as you go.
 5. The inventory: per screen, each piece of information and each action, with the file it comes from.
 
 Return the prototype's path, the inventory's, what differs and by how much, the states you could not reach, and at most 8 places where the page is crowded or confusing, as facts, without a remedy.

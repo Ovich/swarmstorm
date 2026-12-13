@@ -15,7 +15,7 @@ description: "Align: use before building or changing any screen, or to improve o
 
 **Think past what exists, the limits set aside for a moment.** What would the page be that they tell a friend about? Find a second answer as different as that, not the same blocks in another order. Then bring the limits back one at a time, keep what holds, and compare on the emptiest day and the fullest.
 
-**Then look at the picture, not at your intent.** What does it say to someone who does not know what you know, and is it true? That gap is the next version.
+**Then look at the picture, not at your intent**, in the browser and all along, not once at the end. What does it say to someone who does not know what you know, and is it true? That gap is the next version.
 
 **When fixes pile up in one place, the idea is wrong, not the details.** Go back to the moment.
 

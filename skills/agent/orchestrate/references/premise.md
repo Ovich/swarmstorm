@@ -21,4 +21,5 @@ Return as your message, at most 900 words: the two or three attacks that hold, e
 - **Check its facts** before the person hears them.
 - **Tell the person the attacks that hold, the ideas with their cost, and what survives**, and the one
   choice it opens. Their word settles it. No answer: the work goes on as asked, the ideas beside it.
-- **An idea kept stays an idea**, named as beyond the request wherever it is drawn or planned.
+- **Sort the ideas**: those about the thing asked can be drawn or planned; those about the rest of the
+  product go on a list apart for the person, never into this work.
