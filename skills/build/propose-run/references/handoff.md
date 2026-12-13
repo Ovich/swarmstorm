@@ -29,6 +29,8 @@ Never end your turn while the run is open.
 | **Cursor** | a subagent in the background (`is_background: true`, or asked to run in the background), clean context, the brief above; it needs the Task tool to launch its members (hooks or tool policies may block it). Cursor allows one level: the orchestrator launches the members, a member launches none. | the plugin's agents (`swarm-worker`, `verifier`, `brainswarm-seat`), which the Cursor plugin installs, launched by the orchestrator, each brief naming its skill side |
 | **Nesting refused** (Codex at `max_depth` 1, a Cursor policy blocking the Task tool, a harness whose subagents cannot spawn) | the orchestrator still holds the run, but asks this session for each dispatch on the board (`@main dispatch w1–w3: <briefs' document>`); this session dispatches them and answers with the ids | dispatched here, on the orchestrator's briefs |
 
+**Where an agent cannot be resumed**, a kept one (a prototyper, a design critic) is replaced by a fresh one given its own last report and the run's record.
+
 **Before the first handoff in a Codex session, check `max_depth`** (`~/.codex/config.toml` or the
 project's `.codex/config.toml`): below 2, say so to the person and offer to raise it, or run with
 this session dispatching.

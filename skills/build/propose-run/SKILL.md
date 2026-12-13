@@ -18,6 +18,7 @@ description: "Build: use when work should be done by several agents together: pi
 | council | a question answered blind by several viewpoints, synthesized, dissent kept | `council/protocol.md` |
 | red-team | a target to break before reality does | `red-team/protocol.md` |
 | editorial | a text for a given reader | `editorial/protocol.md` |
+| prototype-loop | a screen to design, improve or challenge, looked at by fresh eyes until it is understood; you run it yourself, no handoff | `prototype-loop/protocol.md` |
 
 | Optional phase | Propose it when | File under the `orchestrate` skill's `references/` |
 |---|---|---|
