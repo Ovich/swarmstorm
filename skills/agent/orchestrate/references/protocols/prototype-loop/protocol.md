@@ -164,7 +164,8 @@ visitors were simulated, and what no visitor has seen since it was changed.
   (its links, its limits); what the product does not know; the direction's one conviction, or for the
   prototyper the record, the direction picked and why, then each round's list; the file's path and group;
 - **the visitor**: who they are, what just happened, what they already know, consistent with the sample
-  data; the frozen copy; the width; the questions;
+  data, one thing of it unknown to the page: a claim that is only right by luck shows there; the frozen
+  copy; the width; the questions;
 - **the design critic**: the kind of product; the level; the frozen copy and the baseline; what the
   prototyper doubts.
 

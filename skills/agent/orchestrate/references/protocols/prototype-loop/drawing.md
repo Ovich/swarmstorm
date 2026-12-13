@@ -10,7 +10,8 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
   Back. An idea about the rest of the product is returned apart, never drawn.
 - **You work in the browser, looking at what you make** (`window.md`, beside this file).
 - **True things only**: what the product does not know (the brief says) is asked of the visitor, or not
-  shown. Sample data follows the product's own rules.
+  shown. Sample data follows the product's own rules, and shows its usual people and
+  content, the untidy ones too: never the maker's own trade, nor only what fits the layout.
 - **One HTML file**, self-contained, every screen in it, linked, nothing bound from a sibling; the
   visitor's width first, the others responsive; both themes; keyboard and visible focus; still under
   reduced motion. The situations are buttons written in the HTML, each with its
