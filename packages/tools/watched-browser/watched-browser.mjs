@@ -8,7 +8,10 @@
 // Run again while the window is open: it signs a fresh user into that window and exits. Ctrl+C, or a stop by its PID,
 // ends it. One window per verifier seat: a seat passes its own --port and --specs-port.
 import { execSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { answerCopyTo, answerHelp } from "../help.mjs";
 
 answerHelp(
@@ -37,11 +40,21 @@ const fail = (message) => {
   process.exit(1);
 };
 
-/** Playwright from the project, whichever package it installs. */
-const chromium = await import("playwright")
-  .catch(() => import("@playwright/test"))
-  .then((m) => m.chromium)
-  .catch(() => fail("Playwright is not installed in this project: install playwright (or @playwright/test) and its Chromium"));
+/** Playwright from the project this is run in, whichever package it installs: run through npx, this file sits in npm's
+ *  cache, where a bare import never sees the project. A copy kept in the project also finds it from its own place. */
+const playwrightChromium = async () => {
+  for (const base of [join(process.cwd(), "here.mjs"), fileURLToPath(import.meta.url)])
+    for (const name of ["playwright", "@playwright/test"]) {
+      try {
+        const module = await import(pathToFileURL(createRequire(base).resolve(name)).href);
+        return module.chromium ?? module.default.chromium;
+      } catch {
+        // not installed under that name there: the next one
+      }
+    }
+  return fail("Playwright is not installed in this project: install playwright (or @playwright/test) and its Chromium");
+};
+const chromium = await playwrightChromium();
 
 const answers = async (url) => {
   try {
