@@ -1,4 +1,4 @@
-# Prototype loop: the baseline
+# Prototype loop: the baseline (optional)
 
 **What ships today, as a prototype that matches it, and the list of everything it shows.** The
 redesign starts from a copy of it, the before and after is drawn from it, and nothing leaves the

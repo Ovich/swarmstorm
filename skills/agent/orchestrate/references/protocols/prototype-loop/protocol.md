@@ -2,7 +2,7 @@
 
 A prototype is made, looked at by someone new to it and by a design critic, judged, and made
 again, until a visitor finds what they came for and believes nothing untrue. Out: the accepted
-prototype, its before and after, what left or moved, and the record.
+prototype, the record, and when it replaces a page, its before and after and what left or moved.
 
 **The visitor** is whoever opens the page; **the person** is whoever you work for. They are rarely
 the same: a shop's owner sits at a desktop, its buyers hold phones.
@@ -17,11 +17,11 @@ the frame's questions. Their answer is the yes.
 | | `look` | `small` | `full` |
 |---|---|---|---|
 | **Fits** | "is this any good?", the person's own layout, a tight budget | one screen | a redesign, several screens |
-| **Baseline and inventory** | no: the page itself is looked at | when the screen exists | when the screens exist |
+| **Baseline** (optional) | no: the page itself is looked at | offered when the screen exists | offered when the screens exist |
 | **Layouts, prototype** | no | yes | yes |
 | **Critics** | one fresh visitor; the design critic too when a layout is challenged | one fresh visitor, then another on the fixes | a fresh visitor and the design critic, each round |
 | **Ends on** | the judged list, then the offer of a `small` | the person's go | the person's go |
-| **Rough cost** | one agent, about 10 minutes | about an hour, a baseline included | three hours or more, half an hour of it the baseline |
+| **Rough cost** | one agent, about 10 minutes | about an hour | two to three hours; a baseline, half an hour more |
 
 **The prototyper is about three quarters of the tokens**, the critics the rest: one data-heavy
 redesign of nine screens took 0.6 million tokens of output and 70 million read from the cache for the
@@ -44,9 +44,11 @@ Then, yourself:
 
 - **The real sizes**: empty, usual, largest; counted in the product's own data on the person's yes,
   else asked. Before any layout is argued.
-- **What exists today**: a baseline, a prototype proven to match what ships, and the inventory of all
-  it shows, made while you frame (`baseline.md`, beside this file, read when the screen exists). The
-  redesign starts from a copy of it.
+- **A baseline, optional**: a prototype proven to match what ships, and the inventory of all it shows,
+  made while you frame; the redesign starts from a copy of it. Offered with the size when the screens
+  exist and keeping what they do matters (`baseline.md`, beside this file, read on a yes). **Without
+  one** (no screen yet, a product that cannot run, a fresh start wanted), the loop runs the same: the
+  first prototype starts from the frame, and whatever exists is shown as screenshots.
 - **Research**, in `full`, or when the kind of screen is new to the project: one read-only agent, at the
   same time, on how good products of this kind answer the frame's questions, and what the page's code
   and data could already show; sourced, with what it would not borrow and why.
@@ -76,7 +78,7 @@ Then, yourself:
    stand go to the prototyper as one list, which starts `<k+1>`.
 
 **Goal**: a fresh visitor answers every question right, at a glance where the frame says so, and, in
-`full`, the design critic finds no screen worse than the one it replaces. Other findings never hold the
+`full`, the design critic finds no screen worse than the one it replaces, when there was one. Other findings never hold the
 loop. **Cap**: 3 critiques per screen; then the person decides: one more round on
 a new layout, accept as listed, or drop it.
 
@@ -104,8 +106,8 @@ a new layout, accept as listed, or drop it.
 
 ## The person's go
 
-The prototype; before and after, screen by screen; what left or moved, with why; each value the
-screens need that the product does not give today, drawn, and checked in its code. Say the visitors
+The prototype; when a page is replaced, before and after, screen by screen, and what left or moved,
+with why (from the inventory, else from the old page as you read it, said so); each value the screens need that the product does not give today, drawn, and checked in its code. Say the visitors
 were simulated.
 
 - **A small change asked here, you check yourself**; one that changes a layout gets a fresh visitor.
@@ -163,7 +165,7 @@ You are a senior designer of <this kind of product>. Open <the frozen copy><, be
 
 <From your second round on: first your own last findings: fixed, partly or not, measured as you measured them before, and anything that got worse.>
 
-Then: what would you remove, join or move? What does the eye meet first, and is it what the visitor came for? Does each mark say something true? Type, spacing, colour and contrast, in the themes and widths the product ships. Against the baseline, screen by screen: better, equal or worse.
+Then: what would you remove, join or move? What does the eye meet first, and is it what the visitor came for? Does each mark say something true? Type, spacing, colour and contrast, in the themes and widths the product ships. <With a baseline: against it, screen by screen: better, equal or worse.>
 
 Return at most 12 new findings, the worst first, each with its evidence. Then what must survive, and what you did not check.
 
