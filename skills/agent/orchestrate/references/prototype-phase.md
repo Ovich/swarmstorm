@@ -18,9 +18,9 @@
 
 `prototype loop:` `small` (the default, several screens included), `full` when the person asked for it, or `none`: you judge alone, against the work asked and the charter's scope. **Dispatch at once only the builders whose tasks need no new screen**, those tasks posted beside this phase; the others, and the verifiers, after the go, never to wait through it.
 
-1. **The frame is settled in the proposal**, with the person; you never ask them for it. You keep the loop's record, the person's words in it, and p1's brief names its path.
+1. **The mandate and the frame are settled in the proposal**, with the person; you never ask them for it. You keep the loop's record, the person's words in it, and p1's brief names its path.
 2. **Each round is a phase for p1 alone**, `phase prototype-<k> --for p1`: it builds, posts its link `@orchestrator`, `done prototype-<k>`, and is resumed for the next.
-3. **The critics hold no seat and join no board**, where a fresh visitor would read the others' posts: you dispatch them between two rounds, on the loop's briefs, and they return to you.
+3. **The critics hold no seat and join no board**, where a fresh visitor would read the others' posts: you dispatch them between two rounds, on the loop's own files for them, and they return to you.
 4. **The judged table goes on the board**, `@p1`, as the next round's opening.
 5. **The go**, with what the loop says it holds. The person present: the run paused on them (`pause --person`, routed as SKILL.md says). Away: the session's when their mandate names the prototype's go, which holding the `ui-ux-designer` role does not; else it waits for them, no pause, the tasks that need no new screen going on. When every task needs one, the run waits there: said to the person before they leave (`references/authority.md`, *Presence*).
 
