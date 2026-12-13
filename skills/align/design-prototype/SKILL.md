@@ -31,7 +31,7 @@ description: "Align: use before building or changing any screen, or to improve o
 
 ## Flow
 
-**A redesign, several screens, or a screen to improve or challenge: offer the prototype loop first**, where a fresh visitor and a design critic look at each version (the `orchestrate` skill's `references/protocols/prototype-loop/protocol.md`, which says its sizes and their cost). Dispatched by that loop, you are already in it: go on.
+**A screen to design, improve or challenge: offer the prototype loop first**, unless the change is tiny, where a fresh visitor and a design critic look at each version (the `orchestrate` skill's `references/protocols/prototype-loop/protocol.md`, which says its sizes and their cost, and what to settle when the person is leaving). **Dispatched by that loop, you ask the person nothing**: the frame is given, a doubt goes in your return, and the behaviour works from the first round, since a visitor will click.
 
 1. **The design language**: read `design-language.reference.md` (data home, kind `reference`, tag `design`) when younger than the last change to the token and UI files; else extract it as `references/extract.md` says into `references/design-language-template.md`'s shape, and ask once "does this match how you see the product?". No language yet: `references/greenfield.md`.
 2. **Frame the screen**, one question at a time, only what changes the layout: who uses it, the primary action, the data, the states, its place in navigation. Use the project's names; a new screen name is added to its vocabulary.
@@ -41,7 +41,7 @@ description: "Align: use before building or changing any screen, or to improve o
 
 ## The file
 
-- **One screen per file**, its variants inside it.
+- **One screen per file**, its variants inside it; a prototype loop keeps its screens in one file.
 - **Self-contained**: inline `<style>` and `<script>`, no CDN, nothing to build to open it (made from the product's own components when they can be built beside it in the data home, the output still this one file); the `<style>` opens with the design tokens as `:root` properties plus dark overrides under `prefers-color-scheme`, and uses only those; a new token is flagged in the handoff.
 - **Each region annotated `data-component="<Name>"`**, real copy and real-looking data, never lorem.
 - **A component drawn once is bound by the other prototypes that need it**, variants declared as buttons the viewer mirrors: `references/binding.md`, from the second prototype on.
