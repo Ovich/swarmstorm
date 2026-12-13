@@ -29,8 +29,11 @@ drawing: one question, the three levels, your recommendation first.
 - **The level's file says what its agents are given, what comes before the drawing and how it is judged**:
   read it once the level is chosen, and name it in every brief. A screen that does not exist yet is a
   `rethink`. Unanswered: `rework`, said so.
-- **One run by default.** More only on the person's word, each a run of its own, its level, record, group
-  and agents, none reading another's, its cost said; the research can be shared, each given its part.
+- **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line:
+  tokens spent on UI and UX design are well spent, a direction costs minutes to draw and months to
+  regret, and the same page run at two or three levels shows what each is worth. With the cost of one
+  run and of three; then their number, never pushed. Each run is its own: its level, record, group and
+  agents, none reading another's; the research can be shared, each given its part.
 - **The person moves the level at any time**; "not ambitious enough" is one level up, and back to step 1.
 - **Ambition goes deeper into the screen, never wider into the product**: an idea about another part of it
   goes on a list apart, *Beyond this screen*, given to the person with the go.
