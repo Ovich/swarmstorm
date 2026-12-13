@@ -44,8 +44,6 @@ can wait is asked on it. Nothing waits: no answer, the work starts on what you p
 - **What the person already likes**, here or elsewhere, and what it must never feel like.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
-- **How far to go**: a better version of this page, or another idea of it. Unsaid, another idea: what
-  is too bold is dropped in a word, what is too timid is drawn again.
 - **The limits, written apart** (the look, the data, what must stay): they judge a direction, they
   never open it.
 
@@ -60,9 +58,6 @@ Then, yourself:
   same**: the first prototype starts from the frame, and whatever exists is shown as screenshots.
 - **An attack on the premise, opt-in** (`references/premise.md`): offered when the request rests on
   something unchecked, run before any layout.
-- **Research**, in `full`, or when the kind of screen is new to the project: one read-only agent, at the
-  same time, its report its return, on how good products of this kind answer the frame's questions, and what the page's code
-  and data could already show; sourced, with what it would not borrow and why.
 - **A project with no design language yet**: the questions of the `design-prototype` skill's
   `references/greenfield.md` join the same message; what does not change what is drawn is proposed.
 - **How critics will look**: a watched window when the person wants to follow (`$T watched-browser
@@ -70,14 +65,41 @@ Then, yourself:
   headless. With none, you take the screenshots by any means the machine has and the critics judge
   those images, the list saying what could not be clicked; no image at all, no critique: say so and stop.
 
+## The design mandate
+
+**How far the design may go, the person's to say, once they have today's page in front of them** (the
+baseline, else its screenshots) and before any research or drawing: one question, the three levels,
+your recommendation first. Written in the record, and in every brief. A screen that does not exist yet
+is a `rethink`.
+
+| Level | Open | Stays | Before the drawing |
+|---|---|---|---|
+| `refresh` | order, words, look, missing states | the page and its layout | no directions: the prototyper starts |
+| `rework` | the layout, from scratch; how each thing is shown and done | what the page is for | research, then three layouts that share no structure |
+| `rethink` | what the page is, and whether it should be | the visitor, and what it must achieve for them | an attack on the premise offered, research, then three directions |
+
+- **Unanswered, `rework`**, said so: what is too bold is dropped in a word, what is too timid is
+  drawn again.
+- **The person moves the level at any time**; "not ambitious enough" is one level up, and back to step 1.
+
+**Research, in a `rework` or a `rethink`**, one read-only agent, its report its return: it looks for
+what would make the page bolder, not for what its neighbours do.
+
+- **Modern and striking answers to the visitor's moment, from any field** (games, health, maps,
+  messaging, music, banking, public services, art), recent first, each seen in its source: what it
+  does, why it works, and **the layout it would give here**, in two lines and a rough sketch in text.
+- **At least five, no two leading to the same structure**, one that seems too bold; then what the
+  product's own code and data already hold that nobody shows.
+- The three convictions of step 1 are chosen from it, and each goes into its direction's brief.
+
 ## The loop
 
 1. **Directions, before any layout is settled.** Three answers to *what should this be?*, not three
    arrangements of the same blocks: if each could be had by reordering another, there is one
    direction, not three.
    - **In `full`, three agents draw them, blind to each other** (*The agents*), each holding one
-     conviction about the page, the boldest idea of the premise's attack among them. They get the
-     visitor, their moment and what the page must achieve; **not today's layout, not the limits**. One
+     conviction about the page, from the research and the premise's attack, the boldest among them. They get the
+     visitor, their moment and what the page must achieve; **not today's layout, not the limits** (in a `rework`, also what the page holds, as a list). One
      rough screen each, its phone beside it, about ten minutes. In `small`, the prototyper draws two.
    - **The person picks, mixes or refuses, on the pictures side by side**, each called by what it
      shows, never by a name an agent coined. It is the one moment worth waiting for them; away, the
