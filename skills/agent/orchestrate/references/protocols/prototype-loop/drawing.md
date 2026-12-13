@@ -13,8 +13,9 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
   shown. Sample data follows the product's own rules.
 - **One HTML file**, self-contained, every screen in it, linked, nothing bound from a sibling; the
   visitor's width first, the others responsive; both themes; keyboard and visible focus; still under
-  reduced motion. The situations are static buttons in one small `PrototypeBar`, at the very bottom,
-  in plain words, plainly not part of the page.
+  reduced motion. The situations are buttons written in the HTML, each with its
+  `data-aiview-variant`, in one small `PrototypeBar` at the very bottom, in plain words, plainly not
+  part of the page.
 - **You never touch the product's code.**
 
 **A direction** is one idea, one conviction: the one your brief gives. Others draw others; you are not

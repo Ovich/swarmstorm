@@ -68,7 +68,11 @@ answer changes what is drawn. A list of questions goes unanswered; a prototype g
 waits: no answer, the work starts on what you proposed.
 
 - **The scope, first and in plain words: "only <the screen>; nothing behind it".**
-- **Who arrives**, what just happened to them, what they already know, at which width.
+- **Who arrives**, what just happened to them, what they already know, at which width; whether they do
+  it in one sitting or come back to it over weeks.
+- **What you assume of them, said as an assumption**, their mood above all: nobody told you they are
+  stressed, or in a hurry. A mood the person has not confirmed stays out of every brief, or each
+  agent designs for it and all the directions answer the same guess.
 - **What the page must achieve**, for them and for its owner.
 - **The questions it must answer**, 3 to 8 per screen, which of them at a glance. Several screens in
   scope: one or two **journeys** across them. One screen: what the visitor understands there and where
