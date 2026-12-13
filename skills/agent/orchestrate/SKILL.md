@@ -15,5 +15,6 @@ user-invocable: false
 - **Watch**: on the board, its member states and events. Off it, every few minutes, `$T watch-agents <subagents-dir> [--forbidden '<regex>']`, never a whole transcript; report only news (`stopped`, `lost`, `BREACH`).
 - **Steer only a drift from the brief**: one message naming the line it left; a second drift, stop and re-dispatch with the brief amended.
 - **Weigh every finding before anything acts on it**: findings travel as one table, your answer is the same table judged, and only the rows that stand reach a fix (`references/findings.md`).
+- **A request that rests on something nobody checked**: offer an attack on its premise (`references/premise.md`).
 - **A question that keeps coming back, costly to get wrong**: offer a light council (`references/protocols/council/light.md`).
 - **A member that stops on a finding is done**: fix the document, never re-brief it past what it found.

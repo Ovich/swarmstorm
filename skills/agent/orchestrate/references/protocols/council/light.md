@@ -13,7 +13,7 @@ asked, two cheap options are both tried.
   answer's weakest point and what would change it.
 - **The viewpoints**: who uses it, who knows the craft, who would remove things. A visual question:
   one of them draws its answer.
-- **The agents**: `general-purpose`, read-only, at `medium` effort, dispatched together, each writing
-  its answer to a file of its own and opening no other's.
+- **The agents**: `general-purpose`, read-only, at `medium` effort, dispatched together, each
+  returning its answer as its message (some harnesses refuse a subagent a report file).
 - **The merge** rests on claims you checked, keeps the disagreements beside it, in what the next
   reader gets and not in chat alone, and is input, never a spec.

@@ -3,7 +3,7 @@
 **What ships today, as a prototype that matches it, and the list of everything it shows.** The
 redesign starts from a copy of it, the before and after is drawn from it, and nothing leaves the
 page without being noticed. Made while you frame, by an agent of its own, at `medium` effort; about
-half an hour for a whole product, the screens in scope alone in a `small`.
+ten minutes for one page, half an hour for a whole product; the screens in scope alone.
 
 **Its brief**:
 

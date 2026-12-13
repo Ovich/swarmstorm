@@ -13,7 +13,7 @@ description: "Align: use before building or changing any screen, or to improve o
 
 **If only one thing could stay, what would it be?** Add the rest only where they would miss it. What exists today proves a need, never a shape.
 
-**Find a second answer you would defend**, one that changes what they meet first. Compare the two on the emptiest day and the fullest.
+**Think past what exists, the limits set aside for a moment.** What would the page be that they tell a friend about? Find a second answer as different as that, not the same blocks in another order. Then bring the limits back one at a time, keep what holds, and compare on the emptiest day and the fullest.
 
 **Then look at the picture, not at your intent.** What does it say to someone who does not know what you know, and is it true? That gap is the next version.
 

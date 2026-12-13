@@ -11,17 +11,18 @@ the same: a shop's owner sits at a desktop, its buyers hold phones.
 reach the prototyper at once; before a build, it runs before the build's run opens. A screen that
 comes up inside a run already going, or a run whose person is away: `references/prototype-phase.md`.
 
-**The offer and the frame are one message**: a line with the size, its agents and its rough cost, then
-the frame's questions. Their answer is the yes.
+**The offer and the frame are one short message**: what is drawn and what is not, the size with its
+agents and rough cost, then the frame. Their answer is the yes.
 
 | | `look` | `small` | `full` |
 |---|---|---|---|
 | **Fits** | "is this any good?", the person's own layout, a tight budget | one screen | a redesign, several screens |
-| **Baseline** (opt-in) | no: the page itself is looked at | only on the person's yes | only on the person's yes |
-| **Layouts, prototype** | no | yes | yes |
+| **Baseline** (opt-in) | no: the page itself is looked at | on the person's yes, about 10 minutes more | on the person's yes, half an hour more for a whole product |
+| **Directions** | no | two, by the prototyper | three, by three agents, the person picks |
+| **Prototype** | no | yes | yes |
 | **Critics** | one fresh visitor; the design critic too when a layout is challenged | one fresh visitor, then another on the fixes | a fresh visitor and the design critic, each round |
 | **Ends on** | the judged list, then the offer of a `small` | the person's go | the person's go |
-| **Rough cost** | one agent, about 10 minutes | about an hour | two to three hours; a baseline, half an hour more |
+| **Rough cost** | one agent, about 10 minutes | about an hour | two to three hours |
 
 **The prototyper is about three quarters of the tokens**, the critics the rest: one data-heavy
 redesign of nine screens took 0.6 million tokens of output and 70 million read from the cache for the
@@ -29,9 +30,13 @@ prototyper, 30 thousand and 5 million for each fresh visitor. Say that your figu
 
 ## Frame
 
-**Ask only what the person has not said, in one message of five questions at most**, the rest
-proposed for them to correct:
+**Propose it, in a few lines, for the person to correct; ask at most two questions**, those whose
+answer changes what is drawn. A list of questions goes unanswered; a prototype gets an answer, so what
+can wait is asked on it. Nothing waits: no answer, the work starts on what you proposed.
 
+- **The scope, first and in plain words: "only <the screen>; nothing behind it"**. A press that leaves
+  it shows one line, where it would go, and Back. Then how far it may go beyond what the product does
+  today: ideas are welcome, few and named as such, unless the person asked for something precise.
 - **Who arrives**, what just happened to them, what they already know, at which width.
 - **What the page must achieve**, for them and for its owner.
 - **The questions it must answer**, 3 to 8 per screen, which of them at a glance; one or two
@@ -39,6 +44,10 @@ proposed for them to correct:
 - **What the person already likes**, here or elsewhere, and what it must never feel like.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
+- **How far to go**: a better version of this page, or another idea of it. Unsaid, another idea: what
+  is too bold is dropped in a word, what is too timid is drawn again.
+- **The limits, written apart** (the look, the data, what must stay): they judge a direction, they
+  never open it.
 
 Then, yourself:
 
@@ -49,11 +58,13 @@ Then, yourself:
   and can be run, the offer names it in one line with its cost; never made unasked, however easy, and
   no answer is a no. On a yes, read `baseline.md`, beside this file. **Without one the loop runs the
   same**: the first prototype starts from the frame, and whatever exists is shown as screenshots.
+- **An attack on the premise, opt-in** (`references/premise.md`): offered when the request rests on
+  something unchecked, run before any layout.
 - **Research**, in `full`, or when the kind of screen is new to the project: one read-only agent, at the
-  same time, on how good products of this kind answer the frame's questions, and what the page's code
+  same time, its report its return, on how good products of this kind answer the frame's questions, and what the page's code
   and data could already show; sourced, with what it would not borrow and why.
 - **A project with no design language yet**: the questions of the `design-prototype` skill's
-  `references/greenfield.md` share that one message and its five; what does not fit is proposed.
+  `references/greenfield.md` join the same message; what does not change what is drawn is proposed.
 - **How critics will look**: a watched window when the person wants to follow (`$T watched-browser
   --app <link>`, in a project with Playwright); else the browser tool at hand, or Playwright
   headless. With none, you take the screenshots by any means the machine has and the critics judge
@@ -61,14 +72,23 @@ Then, yourself:
 
 ## The loop
 
-1. **Layouts, for each hard screen**: two or three rough ones that differ in what the visitor meets
-   first, tried at the largest size. The best is built; the person sees the others with why not,
-   and may overrule. Nothing waits. A question still open: offer a light council
-   (`references/protocols/council/light.md`).
+1. **Directions, before any layout is settled.** Three answers to *what should this be?*, not three
+   arrangements of the same blocks: if each could be had by reordering another, there is one
+   direction, not three.
+   - **In `full`, three agents draw them, blind to each other** (*The agents*), each holding one
+     conviction about the page, the boldest idea of the premise's attack among them. They get the
+     visitor, their moment and what the page must achieve; **not today's layout, not the limits**. One
+     rough screen each, its phone beside it, about ten minutes. In `small`, the prototyper draws two.
+   - **The person picks, mixes or refuses, on the pictures side by side**, each called by what it
+     shows, never by a name an agent coined. It is the one moment worth waiting for them; away, the
+     boldest that can live with the limits goes on.
+   - **Then the limits come back**, one at a time, the prototyper keeping what made the direction bold.
+   A question still open: offer a light council (`references/protocols/council/light.md`).
 2. **Prototype `<k>`**, the hardest screens first, through the `design-prototype` skill, its sample
    data following the product's own rules, the usual and the largest size there from the start. **The
    loop's screens are one file**, linked to each other, nothing bound from a sibling: a visitor walks
-   from one to the next, and a plain copy freezes it. The prototyper says what is rough and what it
+   from one to the next, and a plain copy freezes it. Its state bar names the screen's situations in
+   plain words, the layouts set aside apart, at the end. The prototyper says what is rough and what it
    doubts.
 3. **Critique `<k>`** on a **frozen copy** (the file copied beside it as `<name>.round-<k>.html`,
    opened as a file, unregistered, or from a
@@ -86,7 +106,7 @@ a new layout, accept as listed, or drop it.
   while it is read, a scene that moves.
 - **A misread is closed by the next fresh visitor answering that question right**, never by whoever
   fixed it. In `small`, that is one fresh visitor on those points alone.
-- **A problem that survives its fix questions the layout**: back to step 1 for that screen, never a
+- **A problem that survives its fix questions the direction**: back to step 1 for that screen, never a
   second patch.
 
 ## Judging
@@ -96,6 +116,8 @@ a new layout, accept as listed, or drop it.
 - **Check a claim about the product in its code** before it reaches the prototyper, yours included.
 - **Believing something untrue weighs most**: a page that misleads is a `blocker`.
 - **Pass on the problem and its screenshot, never a layout**: what someone believed, or could not do.
+- **Critics only ever make a page safer.** Each list opens on what makes the direction worth having;
+  a fix that would cost it is solved another way, or not at all.
 
 ## The person's remarks
 
@@ -127,19 +149,32 @@ subagents at all, you prototype yourself and say that no fresh eye looked.
 | Agent | Kept | Never told |
 |---|---|---|
 | prototyper: a fork of this session, which holds the person's words; else the `prototyper` agent, or any agent, on its brief | through the loop | a layout, unless it is the person's |
+| direction, three in `full`: `general-purpose` | no | today's layout, the limits, the other convictions |
 | fresh visitor: `general-purpose` | **new each round** | the record, the reasons, earlier findings, what you think |
 | design critic: `general-purpose` | through the loop | the other critic's report |
+
+**A direction's brief**:
+
+```markdown
+Draw one idea of <the screen>, for <who arrives>, <their moment>. When they leave it, <what the page must achieve>. Your conviction: <one sentence, such as "this page should need no reading" or "the page is the assistant, speaking first">. Others draw other ideas; make yours the strongest, not the safest.
+
+Forget how such pages usually look and what may be hard to build: what would the best page of its kind do here, the one its user would tell a friend about? Use the product's name, words and look (<tokens file>), and nothing of its present page, which you have not seen.
+
+One HTML file, self-contained, the screen at <width> with its phone beside it, real words, believable content, the one interaction that carries the idea working. Rough is fine, vague is not. Path: <path>.
+
+Return, in five lines: the idea, what the visitor meets first, what it dares that others would not, what it gives up, what would have to be true for it to work.
+```
 
 **The prototyper's brief**, a fork needing only its last paragraph:
 
 ```markdown
-You prototype <screens> of <product>, and never touch its code. Load the `design-prototype` skill and follow it, its *Thinking about a screen* first; one file holds every screen, linked, nothing bound from a sibling.
+You prototype <screens> of <product>, only those: a press that leaves them shows one line, where it would go, and Back. You never touch the product's code. Load the `design-prototype` skill and follow it, its *Thinking about a screen* first; one file holds every screen, linked, nothing bound from a sibling.
 
 Read first: the record <path>, the person's words above all; <the baseline and its inventory; or screenshots of the page as it is; or "no screen exists yet">; the code the screens land in.
 
-The layout is <yours to find: for <the hard screens>, two or three rough ones before you build the best | the person's: keep it>. Sample data follows the product's own rules, at <the usual and the largest sizes>.
+The direction is <the one picked, its file <path> and why they picked it: keep what makes it bold | yours to find: two that are not rearrangements of each other, before you build the bolder that holds | the person's own layout: keep it>. The limits: <…>. Sample data follows the product's own rules, at <the usual and the largest sizes>.
 
-Round <k>: <the frame, or the judged list, the worst first>. A list says what went wrong; how to answer it is yours. Look at your own screenshots before you return. Return the link, what changed, the layouts set aside with why not, what is rough, what you doubt.
+Round <k>: <the frame, or the judged list, the worst first>. A list says what went wrong; how to answer it is yours. Look at your own screenshots before you return. Return the link, what changed, what the limits cost the idea, what is rough, what you doubt.
 ```
 
 **The fresh visitor's brief**:
@@ -165,7 +200,7 @@ You are a senior designer of <this kind of product>. Open <the frozen copy><, be
 
 <From your second round on: first your own last findings: fixed, partly or not, measured as you measured them before, and anything that got worse.>
 
-Then: what would you remove, join or move? What does the eye meet first, and is it what the visitor came for? Does each mark say something true? Type, spacing, colour and contrast, in the themes and widths the product ships. <With a baseline: against it, screen by screen: better, equal or worse.>
+Then: where does it play safe, and what would it be if it did not? What would you remove, join or move? What does the eye meet first, and is it what the visitor came for? Does each mark say something true? Type, spacing, colour and contrast, in the themes and widths the product ships. <With a baseline: against it, screen by screen: better, equal or worse.>
 
 Return at most 12 new findings, the worst first, each with its evidence. Then what must survive, and what you did not check.
 
