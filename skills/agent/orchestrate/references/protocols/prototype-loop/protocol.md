@@ -17,7 +17,7 @@ the frame's questions. Their answer is the yes.
 | | `look` | `small` | `full` |
 |---|---|---|---|
 | **Fits** | "is this any good?", the person's own layout, a tight budget | one screen | a redesign, several screens |
-| **Baseline** (optional) | no: the page itself is looked at | offered when the screen exists | offered when the screens exist |
+| **Baseline** (opt-in) | no: the page itself is looked at | only on the person's yes | only on the person's yes |
 | **Layouts, prototype** | no | yes | yes |
 | **Critics** | one fresh visitor; the design critic too when a layout is challenged | one fresh visitor, then another on the fixes | a fresh visitor and the design critic, each round |
 | **Ends on** | the judged list, then the offer of a `small` | the person's go | the person's go |
@@ -44,11 +44,11 @@ Then, yourself:
 
 - **The real sizes**: empty, usual, largest; counted in the product's own data on the person's yes,
   else asked. Before any layout is argued.
-- **A baseline, optional**: a prototype proven to match what ships, and the inventory of all it shows,
-  made while you frame; the redesign starts from a copy of it. Offered with the size when the screens
-  exist and keeping what they do matters (`baseline.md`, beside this file, read on a yes). **Without
-  one** (no screen yet, a product that cannot run, a fresh start wanted), the loop runs the same: the
-  first prototype starts from the frame, and whatever exists is shown as screenshots.
+- **A baseline, only if the person opts in**: a prototype proven to match what ships, and the inventory
+  of all it shows, made while you frame; the redesign starts from a copy of it. When the screens exist
+  and can be run, the offer names it in one line with its cost; never made unasked, however easy, and
+  no answer is a no. On a yes, read `baseline.md`, beside this file. **Without one the loop runs the
+  same**: the first prototype starts from the frame, and whatever exists is shown as screenshots.
 - **Research**, in `full`, or when the kind of screen is new to the project: one read-only agent, at the
   same time, on how good products of this kind answer the frame's questions, and what the page's code
   and data could already show; sourced, with what it would not borrow and why.
@@ -135,7 +135,7 @@ subagents at all, you prototype yourself and say that no fresh eye looked.
 ```markdown
 You prototype <screens> of <product>, and never touch its code. Load the `design-prototype` skill and follow it, its *Thinking about a screen* first; one file holds every screen, linked, nothing bound from a sibling.
 
-Read first: the record <path>, the person's words above all; <the baseline and its inventory, or "no screen exists yet">; the code the screens land in.
+Read first: the record <path>, the person's words above all; <the baseline and its inventory; or screenshots of the page as it is; or "no screen exists yet">; the code the screens land in.
 
 The layout is <yours to find: for <the hard screens>, two or three rough ones before you build the best | the person's: keep it>. Sample data follows the product's own rules, at <the usual and the largest sizes>.
 
