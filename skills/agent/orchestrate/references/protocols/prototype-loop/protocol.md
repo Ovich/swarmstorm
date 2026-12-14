@@ -83,6 +83,9 @@ waits: no answer, the work starts on what you proposed.
 - **The questions it must answer**, 3 to 8 per screen, which of them at a glance. Several screens in
   scope: one or two **journeys** across them. One screen: what the visitor understands there and where
   they choose to go, nothing after.
+- **What the product believes, and what it refuses to be**: in its documents or in the person's words,
+  never guessed. It goes into every brief, a rethink's included: kept apart from the product's pages,
+  never from what it stands for.
 - **What the person already likes**, here or elsewhere, and what it must never feel like.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
@@ -170,7 +173,7 @@ visitors were simulated, and what no visitor has seen since it was changed.
 **A brief is short**: "Read `<the file's absolute path>` and follow it.", then only what this case adds:
 
 - **everyone who looks**: the window's address, the folder for screenshots, the scope;
-- **who draws**: the level; the visitor, their moment, what the page must achieve; what the level gives
+- **who draws**: the level; what the product believes; the visitor, their moment, what the page must achieve; what the level gives
   (its links, its limits); what the product does not know; the direction's one conviction, or for the
   prototyper the record, the direction picked and why, then each round's list; the file's path and group;
 - **the visitor**: who they are, what just happened, what they already know, consistent with the sample

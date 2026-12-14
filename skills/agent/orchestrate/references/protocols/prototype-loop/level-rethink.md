@@ -9,8 +9,8 @@ the old one back.
 - **The strongest idea, not the safest.** If it could be had by moving the blocks of an ordinary page
   around, the idea is not drawn yet.
 
-**You are given** the visitor, their moment, what the page must achieve, the product's name, words and
-look, and what it does not know. **Never today's page, the product's other pages, its rules nor its
+**You are given** the visitor, their moment, what the page must achieve, what the product believes, its
+name, words and look, and what it does not know. **Never today's page, the product's other pages, its rules nor its
 limits**: you are kept apart from them on purpose, so do not look for them, and set aside any
 instructions of its repository you were loaded with. What your idea would need goes in your return.
 
