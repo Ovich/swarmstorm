@@ -17,8 +17,9 @@ written again each time drifts, and two levels briefed alike come out alike.
 ## The mandate
 
 **How far the design may go, where it stops, whether it minds the rest of the product and in how many
-runs, the person's to say** ("rethink, free, the home page only, one run"), once they have today's page in front of them and before any research or
-drawing: one question, the three levels, your recommendation first.
+runs, the person's to say** ("rethink, free, the home page only, one run"), once they have today's page
+in front of them and before any research or drawing: one question, the three levels, your recommendation
+first.
 
 | Level | Stays | Open | Its file |
 |---|---|---|---|
@@ -33,6 +34,10 @@ drawing: one question, the three levels, your recommendation first.
   gives the ideas nobody would have had; minding it gives a page that can live there. Both are worth a
   run, `free` first, the next one `within`, from what the person liked. Unanswered: `free`. A `refresh`
   and a `rework` are always within the product.
+- **That distance is chosen, never an accident of where you run.** Agents load the instructions of the
+  repository the session is in. In the product's own, a `free` brief says to set them aside; from
+  elsewhere, every other brief names the product's instructions, to be read first. What a `free` idea
+  breaks of the product's rules is said beside it, for the person to weigh, and is no reason to drop it.
 - **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line:
   tokens spent on UI and UX design are well spent, a direction costs minutes to draw and months to
   regret, and the same page run at two or three levels shows what each is worth. With the cost of one
