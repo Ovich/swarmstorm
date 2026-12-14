@@ -8,7 +8,7 @@ at once, on a page they have never seen.
 - **Each thing today's page holds finds a better place, or a reason to go.**
 - **Not a refresh**: today's blocks in another order are no rework. **Not a rethink**: a page that
   would be strange beside the product's others has left the level.
-- **Started from a rethink's ideas**, they lead: what the person liked in each is kept, what it needs is
+- **Started from a rethink's idea**, that one leads: what the person liked in it is kept, what it needs is
   found in the product or said, and its shape is free to change until it belongs.
 
 **You are given** today's page and the list of all it holds; the product's instructions, read first, and

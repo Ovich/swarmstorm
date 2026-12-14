@@ -30,8 +30,9 @@ drawing: one question, the three levels, your recommendation first.
   read it once the level is chosen, and name it in every brief. A screen that does not exist yet is a
   `rethink`. Unanswered: `rework`, said so.
 - **A rethink is drawn in isolation, then brought home.** Away from the product come ideas nobody inside
-  it would have had; some will not fit. One idea picked: the prototyper brings the product back to it.
-  Several liked: a `rework` that starts from them.
+  it would have had; some will not fit. The prototyper brings the product back to the one picked.
+- **One idea per page.** Several liked: the person says which leads, or each gets its own run. A page asked
+  to hold them all gives a compromise of each, and no idea.
 - **Isolation is chosen, never an accident of where you run.** Agents load the instructions of the
   repository the session is in: in the product's own, a rethink's brief says to set them aside; from
   elsewhere, a refresh's and a rework's name the product's, to be read first.
@@ -104,7 +105,9 @@ saying what could not be clicked; no image, no critique: say so and stop.
 
 ## The loop
 
-1. **Directions**, as the level's file says, the research first. Three answers, not three arrangements of
+1. **Directions**, as the level's file says, the research first (`research.md`: award-winning work, and why
+   it won). **The person sees its concepts, with a picture of each, and picks those that intrigue them**,
+   one per designer; away, the three furthest apart go on. Three answers, not three arrangements of
    the same blocks; each agent holds one conviction, the boldest among them, and is blind to the others.
    **They reach the person in one document, yours**: a picture of each, today's page first, then grouped
    by run, the newest on top, earlier runs kept; a press opens the design alive in its place. Never a
