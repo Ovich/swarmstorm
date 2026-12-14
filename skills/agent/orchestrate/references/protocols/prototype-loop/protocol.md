@@ -16,8 +16,8 @@ written again each time drifts, and two levels briefed alike come out alike.
 
 ## The mandate
 
-**How far the design may go, where it stops and in how many runs, the person's to say** ("rework, the
-home page only, one run"), once they have today's page in front of them and before any research or
+**How far the design may go, where it stops, whether it minds the rest of the product and in how many
+runs, the person's to say** ("rethink, free, the home page only, one run"), once they have today's page in front of them and before any research or
 drawing: one question, the three levels, your recommendation first.
 
 | Level | Stays | Open | Its file |
@@ -29,6 +29,10 @@ drawing: one question, the three levels, your recommendation first.
 - **The level's file says what its agents are given, what comes before the drawing and how it is judged**:
   read it once the level is chosen, and name it in every brief. A screen that does not exist yet is a
   `rethink`. Unanswered: `rework`, said so.
+- **`free` or `within`, for a `rethink`**: the rest of the product set aside, or minded. Not minding it
+  gives the ideas nobody would have had; minding it gives a page that can live there. Both are worth a
+  run, `free` first, the next one `within`, from what the person liked. Unanswered: `free`. A `refresh`
+  and a `rework` are always within the product.
 - **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line:
   tokens spent on UI and UX design are well spent, a direction costs minutes to draw and months to
   regret, and the same page run at two or three levels shows what each is worth. With the cost of one
@@ -80,6 +84,8 @@ waits: no answer, the work starts on what you proposed.
 - **What the person already likes**, here or elsewhere, and what it must never feel like.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
+- **The product around it**: its other pages, one line each, what is done there and what no page does
+  yet; given to whoever draws `within` it.
 - **What the product does not know**, so that nothing untrue is drawn; **the real sizes**, empty, usual
   and largest, counted in its data on the person's yes, else asked.
 - **No design language yet**: the questions of the `design-prototype` skill's `references/greenfield.md`
@@ -95,10 +101,12 @@ saying what could not be clicked; no image, no critique: say so and stop.
 
 1. **Directions**, as the level's file says, the research first. Three answers, not three arrangements of
    the same blocks; each agent holds one conviction, the boldest among them, and is blind to the others.
-   Side by side in one tab, yours, as they grow. **The person picks, mixes or refuses on the pictures**,
-   each called by what it shows, never by a name an agent coined: the one moment worth waiting for them;
-   away, the boldest that can live with the limits goes on. A question still open: offer a light council
-   (`references/protocols/council/light.md`).
+   **They reach the person in one document, yours**: a picture of each, today's page first, then grouped
+   by run, the newest on top, earlier runs kept; a press opens the design alive in its place. Never a
+   link per design: the viewer holds a connection per tab, and the browser refuses the seventh. **The
+   person picks, mixes or refuses on the pictures**, each called by what it shows, never by a name an
+   agent coined: the one moment worth waiting for them; away, the boldest that can live with the limits
+   goes on. A question still open: offer a light council (`references/protocols/council/light.md`).
 2. **Prototype `<k>`**, the hardest screens first.
 3. **Critique `<k>`** on a **frozen copy** (`<name>.round-<k>.html` beside it, opened as a file,
    unregistered, or from a small static server of your own): the live one changes at every save. The

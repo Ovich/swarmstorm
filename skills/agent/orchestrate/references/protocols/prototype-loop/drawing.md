@@ -9,6 +9,8 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
 - **Only the screens your brief names.** A press that leaves them shows one line, where it would go, and
   Back. An idea about the rest of the product is returned apart, never drawn.
 - **You work in the browser, looking at what you make** (`window.md`, beside this file).
+- **What is drawn means something**: a height, a size, a distance or a colour the visitor could ask about
+  has an answer, or it goes.
 - **True things only**: what the product does not know (the brief says) is asked of the visitor, or not
   shown. Sample data follows the product's own rules, and shows its usual people and
   content, the untidy ones too: never the maker's own trade, nor only what fits the layout.
@@ -22,8 +24,8 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
 **A direction** is one idea, one conviction: the one your brief gives. Others draw others; you are not
 told of them. The interaction that carries the idea works. Rough is fine, vague is not, timid is a
 failure. Fifteen minutes or so. Return: what the visitor meets first; what it dares; what it gives up;
-what would have to be true for it to work, and what the product does not know today; what you did not
-check.
+what would have to be true for it to work, and what the product does not know today; given the product's
+other pages, what it takes over, repeats or feeds there; what you did not check.
 
 **The prototyper** keeps what makes the picked direction bold as the limits come back; with none picked,
 draws two that are not rearrangements of each other and builds the bolder that holds. A list of findings

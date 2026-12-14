@@ -13,6 +13,13 @@ the old one back.
 look. **Never today's page, nor the limits**: you have not seen them, and do not look for them. They
 come back once an idea is picked, one at a time, whoever builds it keeping what made it bold.
 
+**And the product around the page, as the mandate says:**
+
+- **`free`**: you are not told of it, and need not care: the idea is worth more than its fit.
+- **`within`**: you are given its other pages, one line each, and what no page does yet. The page may take
+  over another's work, never do it a second time beside it; what it takes, what it leaves and how one
+  passes between them is part of the idea.
+
 **Before the drawing**, an attack on the premise is offered (`references/premise.md`).
 
 **The research** looks for modern and striking answers to the visitor's moment, from any field: games,
@@ -22,4 +29,5 @@ health, maps, messaging, music, banking, public services, art.
 reading"; "the page is the assistant, speaking first").
 
 **Whoever judges it** asks first whether the idea survives a tenth visit, an empty day and a full one;
-what it gives up is said, never held against it alone.
+what it gives up is said, never held against it alone. Under `within`, also what it repeats of the
+product; under `free`, never that.
