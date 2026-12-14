@@ -66,6 +66,10 @@ visitor. Say that your figure is a guess.
 - **A baseline** (`baseline.md`), when the screens exist and can be run: a prototype proven to match what
   ships, and the inventory of all it shows; ten minutes for a page, half an hour for a product. Without
   one, whatever exists is shown as screenshots.
+- **A moonshot** (`moonshot.md`), for a `rework` or a `rethink` whose person wants to be surprised: the
+  ideas come from the most daring award-winning design of any field, and the person picks among them
+  before anything is drawn. Say it plainly: expect the craziest pages, some that will never be built;
+  about ten minutes more.
 - **An attack on the premise** (`references/premise.md`), when the request rests on something unchecked.
 
 ## The frame
@@ -105,9 +109,7 @@ saying what could not be clicked; no image, no critique: say so and stop.
 
 ## The loop
 
-1. **Directions**, as the level's file says, the research first (`research.md`: award-winning work, and why
-   it won). **The person sees its concepts, with a picture of each, and picks those that intrigue them**,
-   one per designer; away, the three furthest apart go on. Three answers, not three arrangements of
+1. **Directions**, as the level's file says, the research first. Three answers, not three arrangements of
    the same blocks; each agent holds one conviction, the boldest among them, and is blind to the others.
    **They reach the person in one document, yours**: a picture of each, today's page first, then grouped
    by run, the newest on top, earlier runs kept; a press opens the design alive in its place. Never a
