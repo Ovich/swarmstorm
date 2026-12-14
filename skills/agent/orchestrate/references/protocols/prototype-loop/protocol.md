@@ -16,28 +16,25 @@ written again each time drifts, and two levels briefed alike come out alike.
 
 ## The mandate
 
-**How far the design may go, where it stops, whether it minds the rest of the product and in how many
-runs, the person's to say** ("rethink, free, the home page only, one run"), once they have today's page
-in front of them and before any research or drawing: one question, the three levels, your recommendation
-first.
+**How far the design may go, where it stops and in how many runs, the person's to say** ("rework, the
+home page only, one run"), once they have today's page in front of them and before any research or
+drawing: one question, the three levels, your recommendation first.
 
-| Level | Stays | Open | Its file |
-|---|---|---|---|
-| `refresh` | the page and its layout | order, words, look, missing states | `level-refresh.md` |
-| `rework` | what the page is for, the product's ways of doing | the layout, from scratch | `level-rework.md` |
-| `rethink` | the visitor, and what it must achieve for them | what the page is, and whether it should be | `level-rethink.md` |
+| Level | Stays | Open | Drawn knowing | Its file |
+|---|---|---|---|---|
+| `refresh` | the page and its layout | order, words, look, missing states | the page | `level-refresh.md` |
+| `rework` | what the page is for, the product's ways of doing | the layout, from scratch | the whole product | `level-rework.md` |
+| `rethink` | the visitor, and what it must achieve for them | what the page is, and whether it should be | neither, on purpose | `level-rethink.md` |
 
 - **The level's file says what its agents are given, what comes before the drawing and how it is judged**:
   read it once the level is chosen, and name it in every brief. A screen that does not exist yet is a
   `rethink`. Unanswered: `rework`, said so.
-- **`free` or `within`, for a `rethink`**: the rest of the product set aside, or minded. Not minding it
-  gives the ideas nobody would have had; minding it gives a page that can live there. Both are worth a
-  run, `free` first, the next one `within`, from what the person liked. Unanswered: `free`. A `refresh`
-  and a `rework` are always within the product.
-- **That distance is chosen, never an accident of where you run.** Agents load the instructions of the
-  repository the session is in. In the product's own, a `free` brief says to set them aside; from
-  elsewhere, every other brief names the product's instructions, to be read first. What a `free` idea
-  breaks of the product's rules is said beside it, for the person to weigh, and is no reason to drop it.
+- **A rethink is drawn in isolation, then brought home.** Away from the product come ideas nobody inside
+  it would have had; some will not fit. One idea picked: the prototyper brings the product back to it.
+  Several liked: a `rework` that starts from them.
+- **Isolation is chosen, never an accident of where you run.** Agents load the instructions of the
+  repository the session is in: in the product's own, a rethink's brief says to set them aside; from
+  elsewhere, a refresh's and a rework's name the product's, to be read first.
 - **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line:
   tokens spent on UI and UX design are well spent, a direction costs minutes to draw and months to
   regret, and the same page run at two or three levels shows what each is worth. With the cost of one
@@ -90,7 +87,7 @@ waits: no answer, the work starts on what you proposed.
 - **Is the layout open, or theirs?** Theirs is critiqued as it stands, and findings reach them as
   questions.
 - **The product around it**: its other pages, one line each, what is done there and what no page does
-  yet; given to whoever draws `within` it.
+  yet; given for a `refresh` or a `rework`, and to whoever brings a rethink's idea home.
 - **What the product does not know**, so that nothing untrue is drawn; **the real sizes**, empty, usual
   and largest, counted in its data on the person's yes, else asked.
 - **No design language yet**: the questions of the `design-prototype` skill's `references/greenfield.md`

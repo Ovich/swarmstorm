@@ -24,8 +24,8 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
 **A direction** is one idea, one conviction: the one your brief gives. Others draw others; you are not
 told of them. The interaction that carries the idea works. Rough is fine, vague is not, timid is a
 failure. Fifteen minutes or so. Return: what the visitor meets first; what it dares; what it gives up;
-what would have to be true for it to work, and what the product does not know today; given the product's
-other pages, what it takes over, repeats or feeds there; what you did not check.
+what would have to be true for it to work, and what the product does not know today; in a rework, what
+it takes over from the product's other pages, repeats or feeds; what you did not check.
 
 **The prototyper** keeps what makes the picked direction bold as the limits come back; with none picked,
 draws two that are not rearrangements of each other and builds the bolder that holds. A list of findings
