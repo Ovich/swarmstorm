@@ -21,11 +21,8 @@ description: "Build: use when something non-trivial is to be built or reworked a
 
 ## Completion checklist
 
-- [ ] Step 1 · the plan's aiview id, kind `plan`, tagged with its topic (and the slot's slug, with a roadmap)
 - [ ] Step 2 · the *Intent* line as the person confirmed it; every decision left unasked a row with source `agent default`
 - [ ] Step 3 · a line in *Guides* for each guide that applies
-- [ ] Step 5 · the person's answers to `phases:`, `seats:` and `verify:`, written in the plan
-- [ ] Step 6 · tracker check ran on the last edit, exit 0; `$T decisions` ran on the last edit, exit 0
+- [ ] Step 6 · tracker check and `$T decisions` ran on the last edit, each exit 0
 - [ ] Steps 7 and 8 · the cold reader's `ready` on the plan as it now stands, after the mandate
-- [ ] Step 8 · the *Mandate* section and the line under the tracker, each question of the mandate answered
 - [ ] Step 9 · the approval in the status line, with the defaults it confirmed; plan check's warnings: none, or each one answered

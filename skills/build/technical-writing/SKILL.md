@@ -41,12 +41,8 @@ description: "Build: use when writing a document that stays in the repository fo
 
 ## Completion checklist
 
-- [ ] *Flow*, step 1 · the reader, their question and the document type, named in the document's
-  opening
-- [ ] *Mindset*, the structure drawn · the diagram's kind from the catalog; N/A with the reason
-- [ ] *Flow*, step 2 · the document's path in the repository, and its rendered view read
+- [ ] *Flow*, step 1 · the reader, their question and the document type, named before the writing
+- [ ] *How it reads*, the structure drawn · the diagram's kind from the catalog; N/A with the reason
+- [ ] *Flow*, step 2 · the rendered document read
 - [ ] *Flow*, step 3 · each actionable claim's check and its result; each one unverified,
   qualified or removed
-- [ ] *Flow*, the same commit · the commit holding the change and the document; N/A with no system
-  change
-- [ ] *Core test* · "yes", with no question a cold reader would still have to ask

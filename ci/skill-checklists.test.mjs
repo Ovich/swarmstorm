@@ -1,5 +1,5 @@
 // node --test ci/skill-checklists.test.mjs   (from the repository root)
-// The skills of AGENTS.md rule 17 end on a completion checklist in its grammar (completion-checklist#D9).
+// The skills of AGENTS.md rule 19 end on a completion checklist in its grammar (completion-checklist#D9).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The skills rule 17 covers: a skill joins this list in the change that gives it a checklist. */
+/** The skills rule 19 covers: a skill joins this list in the change that gives it a checklist. */
 const skillsWithChecklist = [
   "skills/build/write-plan/SKILL.md",
   "skills/align/roadmap/SKILL.md",
@@ -22,7 +22,7 @@ const skillsWithChecklist = [
 const CHECKLIST_HEADING = "## Completion checklist";
 const ITEM_START = "- [ ] ";
 const STEP_EVIDENCE_SEPARATOR = " · ";
-const MAX_ITEMS = 8;
+const MAX_ITEMS = 6;
 
 /** The line indexes of the `## ` headings outside fenced code blocks. */
 function sectionHeadingLines(lines) {
@@ -38,9 +38,11 @@ function sectionHeadingLines(lines) {
 
 /**
  * Reads a skill's text against the checklist grammar (completion-checklist#D9): its last `## `
- * heading is `## Completion checklist`; under it at most one lead-in line, then 1–8 items, each
+ * heading is `## Completion checklist`; under it at most one lead-in line, then 1–6 items, each
  * starting `- [ ] ` and holding ` · ` on its first line, wrapping onto lines indented two spaces;
- * nothing but blank lines after the last item. Returns the problems found, none when it holds.
+ * nothing but blank lines after the last item. A section an item opens on, in italics, is still a
+ * `## ` heading or a bold label of the skill, so a renamed section breaks the test. Returns the
+ * problems found, none when it holds.
  */
 export function checklistProblems(skillText) {
   const lines = skillText.split(/\r?\n/);
@@ -51,6 +53,9 @@ export function checklistProblems(skillText) {
     return [`"${CHECKLIST_HEADING}" is not the last section: "${lines[headings.at(-1)]}" follows it`];
   }
 
+  const body = lines.slice(0, checklistAt);
+  const inSkill = (section) => body.some((line) => line.startsWith(`## ${section}`) || line.includes(`**${section}`));
+
   const problems = [];
   let items = 0;
   let leadIns = 0;
@@ -60,6 +65,8 @@ export function checklistProblems(skillText) {
     if (line.startsWith(ITEM_START)) {
       items += 1;
       if (!line.includes(STEP_EVIDENCE_SEPARATOR)) problems.push(`${where}: an item without " · " between its step and its evidence`);
+      const section = /^\*([^*]+)\*/.exec(line.slice(ITEM_START.length))?.[1];
+      if (section && !inSkill(section)) problems.push(`${where}: no section or label "${section}" in the skill`);
     } else if (items > 0 && /^ {2}\S/.test(line)) {
       continue;
     } else if (items === 0 && leadIns === 0 && !line.startsWith("-")) {
@@ -98,15 +105,24 @@ test("a checklist that is not the last section fails", () => {
   assert.match(problems[0], /is not the last section: "## The close" follows it/);
 });
 
-test("a checklist of nine items fails", () => {
-  const nine = Array.from({ length: 9 }, (_, index) => goodItem(index + 1));
-  assert.deepEqual(checklistProblems(skillOpening + "\n" + checklistOf(...nine)), ["the checklist has 9 items, at most 8"]);
+test("a checklist of seven items fails", () => {
+  const seven = Array.from({ length: 7 }, (_, index) => goodItem(index + 1));
+  assert.deepEqual(checklistProblems(skillOpening + "\n" + checklistOf(...seven)), ["the checklist has 7 items, at most 6"]);
 });
 
 test("an item without the step-evidence separator fails", () => {
   const problems = checklistProblems(skillOpening + "\n" + checklistOf(goodItem(1), "- [ ] Step 2, the check ran"));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /an item without " · "/);
+});
+
+test("an item naming a section the skill no longer has fails", () => {
+  const holds = checklistOf("- [ ] *Steps*, step 1 · the file");
+  const renamed = checklistOf("- [ ] *Stages*, step 1 · the file");
+  assert.deepEqual(checklistProblems(skillOpening + "\n" + holds), []);
+  const problems = checklistProblems(skillOpening + "\n" + renamed);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /no section or label "Stages"/);
 });
 
 test("a second lead-in line, a ticked item and text after the items each fail", () => {

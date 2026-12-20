@@ -35,18 +35,10 @@ description: "Align: use before building or changing any screen (page, dialog, p
 
 ## Completion checklist
 
-- [ ] Flow 1 · `design-language.reference.md` read, or written and registered with the
-  person's answer to "does this match how you see the product?"
-- [ ] Flow 2 · the new screen's name, its row in the product map (N/A when the screen reuses a
-  name)
-- [ ] Flow 3 · the sibling screen named and the ASCII wireframe shown, before the HTML
-- [ ] *HARD-GATE* · the person's approval of the prototype, quoted, before any component
-  code, route or CSS
-- [ ] Flow 4 · the URL the `aiview` skill printed, given to the person; every variant seen at
-  the three viewport presets
-- [ ] *Prototypes* · a flagged line "new token: needs a name in the theme" for each token the
-  design language lacks, or none needed
-- [ ] *Shared between prototypes* · `aiview check` ran, exit 0, on each prototype that binds
-  (N/A when it binds nothing)
-- [ ] Flow 5 · the implementation note at the bottom of the file, its acceptance list
-  (variants times viewports) included
+- [ ] *Flow*, step 1 · `design-language.reference.md` read, or written with the person's answer to
+  "does this match how you see the product?"
+- [ ] *Flow*, step 3 · the sibling screen named and the ASCII wireframe shown, before the HTML
+- [ ] *Flow*, step 4 · every variant seen at the three viewport presets
+- [ ] *No component code* · the person's approval of the prototype, quoted, before any of it
+- [ ] *Flow*, step 5 · the handoff comment at the bottom of the file, its acceptance list
+  (variants × viewports) and each new token in it

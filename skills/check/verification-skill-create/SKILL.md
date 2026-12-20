@@ -27,15 +27,9 @@ description: "Check: use when a project has no verifier for an area and an agent
 
 ## Completion checklist
 
-- [ ] *Before writing* · the person's answer to each of the four decisions: the focus, the
-  inputs and their defaults, the experts, the feature to prove it on
-- [ ] *Before writing* · no verifier with that focus among the project's local skills
-- [ ] *Before writing* · each input a pass depends on, with its default, in the skill's
-  *Scope and inputs*
-- [ ] *Before writing* · an existing skill that runs the app named in *Run the app*, none of it
-  restated (N/A when the project has none)
-- [ ] *The skill* · `verify-<app>-<focus>/SKILL.md` in the template's shape, opening on its role
-  prompt
+- [ ] *Before writing*, the four decisions · the person's answer to each
+- [ ] *Before writing*, the focus · no verifier with that focus among the project's local skills
+- [ ] *Before writing*, the inputs · each input a pass depends on, with its default, in the
+  skill's *Scope and inputs*
 - [ ] *Prove it* · the pass by a fresh `swarmstorm:verifier` agent: its report with a verdict and
   its findings table, every part of the scope reached
-- [ ] *Handoff* · the skill's path, its focus and the pass's report, in the reply

@@ -40,10 +40,8 @@ When a slot lands, a plan finishes, a board opens for a slot, or the picture cha
 
 ## Completion checklist
 
-- [ ] *The two documents* · the roadmap's and the foundation's aiview ids, in the product's group, their URLs given to the person
+- [ ] *The two documents* · the tracker looked at in aiview after the last edit, no `mermaid failed`
 - [ ] *Slots and their state* · each slot's documents carrying its slug as a tag; each slot's state the one its tag finds
-- [ ] *The diagram* · looked at in aiview after the last edit, no `mermaid failed`
-- [ ] Declare, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed
-- [ ] Declare, step 5 · the state node naming the first slot and its next step, said in chat
+- [ ] *Declare*, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed
 - [ ] *Redraw* · each landed slot with the person's evidence; what changed and why in the redraw log; the landed slot's groups retired
-- [ ] *Redraw* · the slot the work reached split into its pieces of work, each a group; the foundation rows the next slot needs asked, none of them open
+- [ ] *Redraw*, the next slot · its pieces of work named; its foundation rows closed, or the slot held
