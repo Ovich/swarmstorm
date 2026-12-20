@@ -1,4 +1,4 @@
-// A task swarm (kind `task`, the `swarm` skill): workers join a run with no plan, a task is a post to one of them,
+// A task swarm (kind `task`, the `task-swarm` skill): workers join a run with no plan, a task is a post to one of them,
 // and the worker it names receives it in full; claims and the merge lock work as in a plan.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";

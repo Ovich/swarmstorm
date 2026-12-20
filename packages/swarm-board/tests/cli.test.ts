@@ -922,7 +922,7 @@ test("phase opens a phase: prints its seq, then the listener and the next phase 
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /only the orchestrator opens a phase/);
   const help = run("--help").stdout;
-  assert.match(help, /^ {2}phase {3}<name> <text> \[--for <seat>,…\] \[--watch <seat>,…\] \[--confirm\] \[--as <member>\] +# without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it/m);
+  assert.match(help, /^ {2}phase {3}<name> <text> \| --file <path> \[--for <seat>,…\] \[--watch <seat>,…\] \[--confirm\] \[--as <member>\] +# without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it/m);
   assert.match(help, /^ {2}done {4}<phase> \[--as <member>\]/m);
   assert.doesNotMatch(help, /phase end /);
 });

@@ -2,10 +2,12 @@
 // serves, and starting, reusing or replacing it.
 import { spawnSync } from "node:child_process"; // AGENTS EXCEPTION (D39): the raw starter of the line marked so
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { hiddenSpawn, hiddenSpawnSync, isAlive } from "swarm-board/src/host/proc.ts";
+import { compareReleases } from "swarm-board/src/host/release.ts";
 import { TOOL_ROOT, type Index } from "../store/index-db.ts";
-import { defaultPort, firstFreePort } from "../host/home.ts";
+import { DATA_ROOT, defaultPort, firstFreePort } from "../host/home.ts";
 import { readServerStatus, readServerToken, PID_FILE, PORT_FILE, type ServerStatus } from "../host/serverstate.ts";
 import { TOKEN_HEADER } from "../server/guard.ts";
 import { collectionVersion } from "../host/collectionversion.ts";
@@ -93,7 +95,9 @@ function spawnDetachedServer(port: number): number {
   const child = hiddenSpawn(process.execPath, [process.argv[1], "serve", "--port", String(port)], {
     detached: true,
     stdio: "ignore",
-    cwd: TOOL_ROOT,
+    // never inside the package: on Windows a process's cwd cannot be renamed, so npm could not update the package while
+    // the server ran (EBUSY), and every session stayed on the release the server started from
+    cwd: os.tmpdir(),
   });
   child.unref();
   const t0 = Date.now();
@@ -126,9 +130,11 @@ function stopServerProcess(pid: number): void {
 }
 
 /** The port of a server running the installed collection: the running one when its
- *  version is the installed one, else a fresh one. A running server of another version,
- *  or with none recorded, is stopped and replaced on its own port. With no installed
- *  version to compare against, any running server is reused. `asked` is the `--port` flag. */
+ *  version is the installed one, else a fresh one. A running server of an older version,
+ *  or with none recorded, is stopped and replaced on its own port; one of a newer version is
+ *  never stopped: this older CLI is refused, the refusal logged in the data home, so the newest
+ *  release running stays the one server. With no installed version to compare against, any
+ *  running server is reused. `asked` is the `--port` flag. */
 export function portOfInstalledServer(asked: string | undefined): number {
   const wanted = asked ?? process.env.AIVIEW_PORT;
   const st: ServerStatus = readServerStatus();
@@ -136,9 +142,22 @@ export function portOfInstalledServer(asked: string | undefined): number {
   if (!st.running || st.port === null || st.pid === null) return spawnDetachedServer(wanted !== undefined ? Number(wanted) : firstFreePort(defaultPort()));
   const installed = collectionVersion(TOOL_ROOT);
   if (installed === null || st.version === installed) return st.port;
+  if (st.version && compareReleases(st.version, installed) > 0) {
+    try {
+      fs.appendFileSync(REFUSALS_LOG, `${new Date().toISOString()} pid ${process.pid} of ${installed} refused: the server (pid ${st.pid}) runs ${st.version}, newer; an older aiview never stops it\n`);
+    } catch {}
+    fail(newerServerLine(st.version, installed));
+  }
   stopServerProcess(st.pid);
   return spawnDetachedServer(st.port);
 }
+
+/** Where an older CLI's refusal is kept, beside the server's own files, for the person to read later. */
+const REFUSALS_LOG = path.join(DATA_ROOT, "aiview-version-refusals.log");
+
+/** What an older CLI reads when a newer server runs: it never stops it; the agent asks the person to update. */
+export const newerServerLine = (server: string, mine: string): string =>
+  `aiview: the server runs swarmstorm ${server}, newer than this one (${mine}); an older swarmstorm never stops a newer server, so this call did nothing. Tell the person this session runs an old swarmstorm and ask them to update it: claude plugin marketplace update swarmstorm, then update the plugin and start a new session. A command pinned to a release (swarmstorm@${mine}) is run as swarmstorm@${mine.split(".")[0]} instead, the newest. Logged in ${REFUSALS_LOG.split("\\").join("/")}`;
 
 /** What the agent reads of a move sent to its project's tabs (D41); a browser the server may not open says why
  *  (trust-adaptations v1-F5). */

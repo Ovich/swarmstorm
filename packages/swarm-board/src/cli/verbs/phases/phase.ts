@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import type { Participant } from "../../../contract/board.ts";
 import { seqLine } from "../../format.ts";
 import { shellWord, WORDING } from "../../answer/index.ts";
@@ -9,7 +10,9 @@ export async function phaseVerb(ctx: VerbContext, p: Participant): Promise<void>
   const [name, ...said] = ctx.args.positional;
   if (!name) fail(`phase: which phase?\n${ctx.verbHelp()}`);
   if (!rules.phaseKind(name)) fail(WORDING.phaseNoKind(name));
-  const text = said.join(" ") || fail(`phase ${name}: what does it ask?`);
+  // --file: a long or multi-line message read from a file; on Windows, npx.cmd cuts a command line at its first newline
+  const file = ctx.args.flag("--file");
+  const text = (file ? fs.readFileSync(file, "utf8").trim() : said.join(" ")) || fail(`phase ${name}: what does it ask?`);
   // --watch: the members whose done wakes the orchestrator the moment it lands (idea 2, §3)
   const watch = ctx.args.list("--watch");
   // --for: only these seats are woken and owe their done; a seat with nothing to do is not woken (tokens)
@@ -18,8 +21,8 @@ export async function phaseVerb(ctx: VerbContext, p: Participant): Promise<void>
   if (ctx.args.has("--for") && !only.length) fail(WORDING.phaseForEmpty(name));
   // two steps by the answer alone, as close: the first names the opt-ins to weigh and the confirming call
   if (!ctx.args.has("--confirm") && p.seat === "orchestrator") {
-    const flags = (only.length ? ` --for ${only.join(",")}` : "") + (watch.length ? ` --watch ${watch.join(",")}` : "");
-    fail(rules.phaseStep(name, WORDING.phaseConfirm(ctx.cli, shellWord(name), shellWord(text), flags, shellWord(p.name))));
+    const flags = (file ? ` --file ${shellWord(file)}` : "") + (only.length ? ` --for ${only.join(",")}` : "") + (watch.length ? ` --watch ${watch.join(",")}` : "");
+    fail(rules.phaseStep(name, WORDING.phaseConfirm(ctx.cli, shellWord(name), file ? "" : shellWord(text), flags, shellWord(p.name))));
   }
   const previous = (await ctx.board.currentPhase(p.run))?.name ?? null;
   const m = await ctx.board.phase(p, name, text, watch.length || only.length ? { ...(watch.length ? { watch } : {}), ...(only.length ? { for: only } : {}) } : undefined);

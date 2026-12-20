@@ -1,18 +1,15 @@
 ---
 name: guide-complexity
-description: "Use when writing or changing code that branches heavily: if/else or switch chains, type checks, flag parameters, deep nesting. Shapes the branching before it lands. Not for reworking old code."
+description: "For agents: use when writing or changing code that branches: condition chains, a dispatch on a kind, a flag changing what a function does, deep nesting. Shapes the branching before it lands."
+user-invocable: false
 ---
 
-# Guide: complexity
+## While writing
 
-**Applies** to any code that adds or grows branching: a chain of conditions, a dispatch on a kind, a flag that changes what a function does, nesting past two levels.
-
-## Shaping step
-
-1. Before writing the branch, name what varies: the kinds, the cases.
-2. Put each case behind one shape: a table, a map of handlers, a type per kind, one function per flag value.
-3. Keep each function one level of decision; extract the rest.
-4. The branching already exists and is to be reworked: run the `complexity-rework` skill.
+1. **Name what varies first**: the kinds, the cases.
+2. **Choose the simplest representation that makes the variation explicit**: a conditional, lookup table, handler map, type per kind, or separate functions.
+3. **One level of decision per function**; extract the rest.
+4. **Branching already in place is left as it is**: reworking it is a task of its own, not part of this change.
 
 ## Ok at merge
 

@@ -12,6 +12,7 @@ import { linkVerb } from "./members/link.ts";
 import { logLevelVerb } from "./log-level.ts";
 import { mergeLockVerb } from "./code/merge-lock.ts";
 import { mergedVerb } from "./code/merged.ts";
+import { checkoutVerb } from "./code/checkout.ts";
 import { openVerb } from "./run/open.ts";
 import { pauseVerb } from "./run/pause.ts";
 import { phaseVerb } from "./phases/phase.ts";
@@ -49,6 +50,7 @@ export const VERBS: readonly Verb[] = [
   { names: ["status"], server: "board", help: "core", who: "anyone", run: statusVerb },
   { names: ["merge-lock"], server: "board", help: "code", who: "member", refusedPaused: true, run: mergeLockVerb },
   { names: ["merged"], server: "board", help: "code", who: "member", run: mergedVerb },
+  { names: ["checkout"], server: "board", help: "code", who: "member", run: checkoutVerb },
   { names: ["worktree"], server: "board", help: "code", who: "anyone", run: worktreeVerb },
   { names: ["serve"], server: "self", help: "hidden", who: "anyone", run: serveVerb },
   { names: ["link"], server: "self", help: "hidden", who: "anyone", run: linkVerb },

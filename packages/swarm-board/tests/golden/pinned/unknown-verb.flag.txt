@@ -1,3 +1,3 @@
 exit 1
 swarmstorm (a checkout) does not know flag: a typo, or a verb newer than this CLI (the release may not be on npm yet)
-the verbs it knows: open, seat, phase, pause, resume, done, close, reopen, join, doing, post, agree, endorse, wait, roster, phases, thread, read, end, log-level, status, merge-lock, merged, worktree (node <cli> --help, node <cli> --help code)
+the verbs it knows: open, seat, phase, pause, resume, done, close, reopen, join, doing, post, agree, endorse, wait, roster, phases, thread, read, end, log-level, status, merge-lock, merged, checkout, worktree (node <cli> --help, node <cli> --help code)

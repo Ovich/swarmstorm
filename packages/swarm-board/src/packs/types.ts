@@ -73,6 +73,8 @@ export interface Pack {
   /** The registry's name of it; "code" in this plan. */
   name: string;
   verbs: VerbSpec[];
+  /** The verbs every member of a run of this pack's kind may call, its own pack or none (a verifier's): answered here. */
+  everyMember?: readonly string[];
   /** Opens the pack's tables, once per board. */
   openTables?(deps: PackTablesDeps): PackTables;
   /** The server side of a pack verb, called before the core's transaction (D19): the facts it gives the CLI, or a

@@ -1,0 +1,10 @@
+# What the person sees
+
+- **Left, the sidebar**: the tab's project's documents, newest activity first, with a search field, kind chips (one colour per kind, click to filter), tag chips (multi-select, twelve shown, the rest behind "+ n more"), groups as collapsible containers, missing files struck through. The selector at the top switches this tab's project only; a project with news carries a dot.
+- **Right, the document**: title, local path (click to copy), kind, started, tags, updated, then the rendered document (Markdown with mermaid, an HTML prototype in a sandboxed frame, a PDF), re-rendered at every save; above it, one live card per unit of work it still waits on (`pending`).
+- **A prototype's toolbar**: *Viewport* (mobile 390, tablet 820, laptop 1280, full); *View*, Rendered or Composition, which outlines regions bound from another prototype in indigo ("pulled", a click opens their source) and the components it offers in green ("offered"), the page taking no mouse; *Variant*, the variants and actions its `PrototypeBar` declares (the `design-prototype` skill), the choice kept across reloads.
+- **A sketch's toolbar**: viewport, theme and its variants; no Composition. **A workbench's**: theme alone, at full width.
+- **Pointing** (`show`): one tab (the one on that project, else the last used) opens the prototype on the variant named, scrolls to the first component and outlines each by name, the rest dimmed; a toolbar chip names them. Its cross, or `show --done`, takes the tab back to what the person was reading, unless they have moved it. The address keeps the pointer (`#doc=12&show=Strip,Menu&variant=step-2`).
+- **Sketches**: the menu entry after Documents, the project's sketches alone; Documents never lists a sketch.
+- **The board**: first in the menu, `#board&project=<name>`: the project's swarm board, one tab per run with its phase strip, conversation and agents, the archive behind ☰, updating live; no second server.
+- **Bindings**: a prototype pulling components from siblings (`data-bind`) is composed when served, the file unchanged; opened as a plain file it shows a notice. Saving a source reloads every open host.

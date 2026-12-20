@@ -6,7 +6,7 @@ import { FOREGROUND_NOTE, type Command } from "./command.ts";
 const FIRST_PHASE_POINTER = "(its protocol.md's phase table names them)";
 
 export const PHASES_WORDING = {
-  phaseConfirm: (cli: Command, name: string, text: string, flags: string, as: string): Command => `${cli} phase ${name} ${text}${flags} --confirm --as ${as}`,
+  phaseConfirm: (cli: Command, name: string, text: string, flags: string, as: string): Command => `${cli} phase ${name}${text ? ` ${text}` : ""}${flags} --confirm --as ${as}`,
   /** The opt-in phases, fixed, each with why it would come now: the orchestrator weighs them before every phase opens. */
   phaseOptIns: [
     "prototype: the work adds or changes a screen or a user story; a working prototype first, then the person's go",

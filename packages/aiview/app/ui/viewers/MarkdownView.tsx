@@ -56,10 +56,35 @@ const documentImages = (docId: number): Components => ({
   ),
 });
 
+/** A leading YAML frontmatter block (a skill's name and description), split off as key/value pairs.
+ *  Only flat `key: value` lines; a value in quotes is unquoted. */
+export function splitFrontmatter(content: string): { fields: [string, string][]; body: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(content);
+  if (!m) return { fields: [], body: content };
+  const fields: [string, string][] = [];
+  for (const line of m[1].split(/\r?\n/)) {
+    const kv = /^([\w-]+):\s*(.*)$/.exec(line);
+    if (kv) {
+      const raw = kv[2].trim();
+      const value = /^"(.*)"$/.test(raw) ? raw.slice(1, -1).replace(/\\(["\\])/g, "$1") : /^'(.*)'$/.test(raw) ? raw.slice(1, -1).replace(/''/g, "'") : raw;
+      fields.push([kv[1], value]);
+    } else if (fields.length && line.trim()) fields[fields.length - 1][1] += ` ${line.trim()}`;
+  }
+  return { fields, body: content.slice(m[0].length) };
+}
+
 export function MarkdownView({ content, docId }: { content: string; docId: number }) {
+  const { fields, body } = splitFrontmatter(content);
   return (
     <article className="md" data-component="MarkdownView">
-      <RenderedMarkdown source={content} components={documentImages(docId)} />
+      {fields.length > 0 && (
+        <dl className="md-frontmatter" data-component="Frontmatter">
+          {fields.map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+        </dl>
+      )}
+      <RenderedMarkdown source={body} components={documentImages(docId)} />
     </article>
   );
 }

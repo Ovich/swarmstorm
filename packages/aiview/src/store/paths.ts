@@ -45,7 +45,7 @@ export function titleOf(text: string, file: string): string {
   if (isSwarm(file)) return path.basename(file);
   const m = isHtml(file)
     ? (text.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? text.match(/<h1[^>]*>([^<]+)<\/h1>/i)?.[1])
-    : text.match(/^#\s+(.+)$/m)?.[1];
+    : (text.match(/^#\s+(.+)$/m)?.[1] ?? text.match(/^---\r?\n[\s\S]*?^name:\s*["']?([^"'\r\n]+)/m)?.[1]);
   return (m ?? path.basename(file)).trim();
 }
 

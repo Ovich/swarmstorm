@@ -42,8 +42,10 @@ export function makeCalls(store: Store, rows: Rows, packs: PackBridge) {
       }
       // whose pack answers: the member's own; a seat not joined yet, its seat's row; a run's call, its kind's; else every pack
       const runId = member ? member.run : typeof input.run === "number" ? input.run : null;
+      // a verb the run's kind offers every member (a check's worktree) is its kind pack's, whatever the member's own
+      const kindPack = member ? registry.packNamed(kindPackOf(String(runRow(member.run).kind ?? "plan"))) : null;
       const packs = member
-        ? [registry.packNamed(member.pack)]
+        ? [kindPack?.everyMember?.includes(verb) ? kindPack : registry.packNamed(member.pack)]
         : runId !== null && typeof input.seat === "string"
           ? [registry.forMember(String(runRow(runId).kind ?? "plan"), (db.prepare("SELECT role FROM seats WHERE run = ? AND id = ?").get(runId, input.seat) as Row | undefined)?.role as string | null ?? null).pack]
           : runId !== null

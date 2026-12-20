@@ -10,17 +10,13 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The skills rule 17 covers: a skill joins this list in the change that gives it a checklist. */
 const skillsWithChecklist = [
-  "skills/plan/write-plan/SKILL.md",
-  "skills/project/roadmap/SKILL.md",
-  "skills/execute/execute-plan/SKILL.md",
-  "skills/execute/orchestrate-plan/SKILL.md",
-  "skills/swarm/SKILL.md",
-  "skills/alignment/brainswarm/SKILL.md",
-  "skills/review/pr-review/SKILL.md",
-  "skills/ui/design-prototype/SKILL.md",
-  "skills/workbench/create-workbench/SKILL.md",
-  "skills/verify/verification-skill-create/SKILL.md",
-  "skills/project/technical-writing/SKILL.md",
+  "skills/build/write-plan/SKILL.md",
+  "skills/align/roadmap/SKILL.md",
+  "skills/check/pr-review/SKILL.md",
+  "skills/align/design-prototype/SKILL.md",
+  "skills/build/create-workbench/SKILL.md",
+  "skills/check/verification-skill-create/SKILL.md",
+  "skills/build/technical-writing/SKILL.md",
 ];
 
 const CHECKLIST_HEADING = "## Completion checklist";

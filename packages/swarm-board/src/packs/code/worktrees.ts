@@ -1,6 +1,8 @@
 // The worktrees the board makes for a code run's members (kind profile `worktree`): one per seat under
 // `<repo's git common dir>/swarm/worktrees/<run>/<seat>`, beside the repository's own git data, never in its tree, on branch `swarm/<run>-<group>/<seat>` from the run's base.
 // Removed once clean and merged, the branch kept; what is not removed is said, with why.
+// A seat that builds nothing (a verifier, the orchestrator re-running a done-when) gets a check: the same folder, detached
+// at the commit it checks, holding no work, removed by its end or its run's close whatever it holds.
 // One entry (board-split#D13, widened by #D37): `worktrees(repo)` and the sweeps; paths, branch names, git hidden.
 import { hiddenSpawnSync } from "../../host/proc.ts";
 import fs from "node:fs";
@@ -100,6 +102,39 @@ function removeWorktree(wt: string, repo: string): string | null {
   return r.ok ? null : r.err || "git worktree remove failed";
 }
 
+/** True when the worktree has no branch checked out: a check, which holds no work. */
+const isDetached = (wt: string): boolean => git(wt, "symbolic-ref", "-q", "HEAD") === null;
+
+/** The seat's check: its folder detached at `ref`, made or moved there. Refused when the folder holds a branch (a
+ *  builder's worktree, its work kept) or is no worktree; `ref` a commit, branch or tag of the repository. */
+function checkoutAt(repo: string, runId: number, seat: string, ref: string): { path: string; sha: string; made: boolean } {
+  const at = worktreeDir(repo, runId, seat);
+  const sha = git(repo, "rev-parse", "--verify", "-q", "--end-of-options", `${ref}^{commit}`);
+  if (!sha) throw new Error(`${ref} is no commit of this repository`);
+  const top = fs.existsSync(at) ? git(at, "rev-parse", "--show-toplevel") : null;
+  if (top && same(top, at)) {
+    if (!isDetached(at)) throw new Error(`${at} holds branch ${git(at, "rev-parse", "--abbrev-ref", "HEAD")}: a builder's worktree, never a check`);
+    // a check holds no work: what the last walk left in it goes
+    const moved = run(at, "checkout", "-q", "--force", "--detach", sha);
+    if (!moved.ok) throw new Error(`git checkout --detach ${sha.slice(0, 8)} failed: ${moved.err}`);
+    return { path: at, sha, made: false };
+  }
+  if (fs.existsSync(at) && fs.readdirSync(at).length) throw new Error(`${at} exists and is not a worktree: remove it, then check out again`);
+  run(repo, "worktree", "prune");
+  fs.mkdirSync(path.dirname(at), { recursive: true });
+  const made = run(repo, "worktree", "add", "-q", "--detach", "--end-of-options", at, sha);
+  if (!made.ok) throw new Error(`git worktree add --detach ${sha.slice(0, 8)} failed: ${made.err}`);
+  return { path: at, sha, made: true };
+}
+
+/** Removes a check whatever it holds; a folder holding a branch is a builder's, left to its own sweep (null). */
+function dropCheck(repo: string, at: string): { worktree: string; removed: boolean; why: string | null } | null {
+  if (!fs.existsSync(at) || !same(git(at, "rev-parse", "--show-toplevel") ?? "", at) || !isDetached(at)) return null;
+  const r = run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "remove", "--force", at);
+  run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "prune");
+  return { worktree: at, removed: r.ok, why: r.ok ? null : r.err || "git worktree remove failed" };
+}
+
 /** Removes `wt` when clean and merged into `into`; otherwise says why it stays. */
 function sweep(wt: string, repo: string, into: string | null): { removed: boolean; why: string | null } {
   const why = leftover(wt, into) ?? removeWorktree(wt, repo);
@@ -136,6 +171,21 @@ export function worktrees(repo: string) {
     /** Why the seat's worktree cannot go yet (uncommitted changes, commits not in `into`); null when it can. */
     unmerged(wt: string, into: string | null): string | null {
       return leftover(wt, into);
+    },
+    /** The seat's check at `ref`, detached, made or moved there; throws when its folder holds a branch. */
+    checkout(run: number, seat: string, ref: string): { path: string; sha: string; made: boolean } {
+      return checkoutAt(repo, run, seat, ref);
+    },
+    /** The seat's check removed, whatever it holds; null when it has none. */
+    dropCheckout(run: number, seat: string): { worktree: string; removed: boolean; why: string | null } | null {
+      return dropCheck(repo, worktreeDir(repo, run, seat));
+    },
+    /** Every check of the run removed, at its close; the builders' worktrees are left to their own sweep. */
+    dropRunCheckouts(run: number): { worktree: string; removed: boolean; why: string | null }[] {
+      return worktreeDirs([repo])
+        .filter((d) => same(path.dirname(d), path.join(worktreesRoot(repo), String(run))))
+        .map((d) => dropCheck(repo, d))
+        .filter((o): o is NonNullable<typeof o> => o !== null);
     },
     /** Stops the seat's link (Windows refuses to remove a folder a live process is in), then removes the worktree once
      *  clean and merged into `into`; otherwise says why it stays. */

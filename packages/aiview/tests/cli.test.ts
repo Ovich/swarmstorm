@@ -224,6 +224,25 @@ test("open replaces a server of another version", () => {
   }
 });
 
+test("open never stops a newer server: the older CLI is refused, told to ask for the update, and the refusal is logged", () => {
+  install("1.1.0");
+  const f = write("docs/v.spec.md", "# V\n");
+  try {
+    const newer = openJson(f, "--port", "0");
+    install("1.0.0");
+    const r = runInstalled("open", f, "--json");
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /the server runs swarmstorm 1\.1\.0, newer than this one \(1\.0\.0\); an older swarmstorm never stops a newer server/);
+    assert.match(r.stderr, /claude plugin marketplace update swarmstorm/);
+    assert.ok(!isGone(newer.server.pid), "the newer server keeps running");
+    const logged = fs.readdirSync(toolRoot).find((n) => n === "aiview-version-refusals.log");
+    assert.ok(logged, "the refusal is logged in the data home");
+    assert.match(fs.readFileSync(path.join(toolRoot, logged), "utf8"), /of 1\.0\.0 refused: the server .* runs 1\.1\.0, newer/);
+  } finally {
+    stopServer();
+  }
+});
+
 test("open replaces a server with no version recorded", () => {
   install("1.0.0");
   const f = write("docs/v.spec.md", "# V\n");

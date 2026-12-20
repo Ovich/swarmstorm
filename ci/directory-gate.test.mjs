@@ -40,3 +40,8 @@ test('size and count limits are refused', () => {
   const count = Object.fromEntries(Array.from({ length: 513 }, (_, i) => [`i${i}.png`, '']));
   assert.match(directoryRefusals(treeWith(count)).join('\n'), /513 files/);
 });
+
+test('a local MCP server setup is refused', () => {
+  const root = treeWith({ 'skills/a/SKILL.md': '# a', 'skills/a/references/w.md': '{ "mcpServers": { "x": { "args": ["@playwright/mcp@1"] } } }' });
+  assert.equal(directoryRefusals(root).length, 1);
+});
