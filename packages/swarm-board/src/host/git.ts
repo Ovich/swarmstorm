@@ -55,35 +55,34 @@ export const baseRef = (cwd: string, base: string): string => {
 // simple-states (spec §7): the paths a member's worktree changed since it left its target, read by its link from
 // git and sent as a `changes` frame; the server sets the member's holdings to them. The board runs no git for it.
 
-/** The commit `worktree`'s branch left `onto` at; null when git fails, or when HEAD is detached (the worktree
- *  switched to another commit, a base to compare against): no branch to read against. */
-function branchBase(worktree: string, onto: string): string | null {
-  if (gitAnswer(worktree, "symbolic-ref", "-q", "HEAD").status !== 0) return null;
-  const base = gitAnswer(worktree, "merge-base", "--end-of-options", "HEAD", onto);
-  return base.status === 0 ? base.stdout.trim() : null;
-}
-
-/** Of the branches its work may land in, the commit `worktree` left the one holding most of it at: a branch rebased on a
+/** Of the branches its work may land in, the commit `head` left the one holding most of it at: a branch rebased on a
  *  train is read against the train, so what others merged there is never taken for its own changes. */
-function nearestBase(worktree: string, targets: string[]): string | null {
-  const bases = targets.map((t) => branchBase(worktree, t)).filter((b): b is string => b !== null);
+function nearestBase(worktree: string, head: string, targets: string[]): string | null {
+  const bases = targets.map((t) => git(worktree, "merge-base", "--end-of-options", head, t)).filter((b): b is string => !!b);
   if (bases.length < 2) return bases[0] ?? null;
-  const ahead = (b: string): number => Number(git(worktree, "rev-list", "--count", "--end-of-options", `${b}..HEAD`) ?? Infinity);
+  const ahead = (b: string): number => Number(git(worktree, "rev-list", "--count", "--end-of-options", `${b}..${head}`) ?? Infinity);
   return bases.map((b) => ({ b, n: ahead(b) })).reduce((best, x) => (x.n < best.n ? x : best)).b;
 }
 
 /** Every path `worktree` changed against `onto` (several: the nearest), repository-relative with forward slashes: what git status shows
  *  (staged, unstaged, untracked, a conflict; a rename's both paths) and what its branch committed since the merge-base
  *  (a rename's both paths); ignored files never. Null when git fails, or when HEAD is detached (the worktree switched
- *  to another commit, a base to compare against): the caller keeps the last set, so the claims stay the member's work. */
-export function changedSet(worktree: string, onto: string | string[], base = nearestBase(worktree, [onto].flat())): string[] | null {
+ *  to another commit, a base to compare against): the caller keeps the last set, so the claims stay the member's work.
+ *  Null too when HEAD moved during the look (a rebase starting): read half before and half after, the member would hold
+ *  all the train carries. So the status reads HEAD, every later read names that commit, and the last one checks it. */
+export function changedSet(worktree: string, onto: string | string[]): string[] | null {
+  const status = gitAnswer(worktree, "--no-optional-locks", "status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all");
+  if (status.status !== 0) return null;
+  const records = status.stdout.split("\0");
+  const header = (name: string): string | undefined => records.find((r) => r.startsWith(`# branch.${name} `))?.slice(`# branch.${name} `.length);
+  const head = header("oid");
+  if (!head || header("head") === "(detached)") return null;
+  const base = nearestBase(worktree, head, [onto].flat());
   if (!base) return null;
-  const status = gitAnswer(worktree, "--no-optional-locks", "status", "--porcelain=v2", "-z", "--untracked-files=all");
-  const diff = gitAnswer(worktree, "diff", "--name-status", "-z", "--find-renames", "--end-of-options", base, "HEAD");
-  if (status.status !== 0 || diff.status !== 0) return null;
+  const diff = gitAnswer(worktree, "diff", "--name-status", "-z", "--find-renames", "--end-of-options", base, head);
+  if (diff.status !== 0 || git(worktree, "rev-parse", "HEAD") !== head) return null;
   const set = new Set<string>();
   // porcelain v2 -z: one record per NUL; a rename record ("2 …") carries its original path as the next record
-  const records = status.stdout.split("\0");
   for (let i = 0; i < records.length; i++) {
     const r = records[i];
     if (r.startsWith("1 ")) set.add(r.split(" ").slice(8).join(" "));

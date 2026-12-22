@@ -85,3 +85,31 @@ test("members rebased on the train hold their own files alone, and only the one 
   await untilHeld({ w2: ["both.txt", "w2.txt"], w3: ["both.txt", "w3.txt"] });
   assert.deepEqual(onBoard().flags, ["w3: both.txt"]);
 });
+
+test("a member rebasing on a train again and again never holds what others merged, whenever its link looks", async () => {
+  const shared = Array.from({ length: 300 }, (_, i) => `f${i}.txt`);
+  const [w1, w2, w3] = ["w1", "w2", "w3"].map(worktree);
+  // the train carries every shared file, merged through the board; w1 changes one of them, w2 only its own
+  commit(w3, shared);
+  swarm("merge-lock", "--onto", "train", "--as", "g/w3");
+  git(w1, "rebase", "-q", "train");
+  fs.writeFileSync(path.join(w1, shared[0]), "w1's own\n");
+  git(w2, "rebase", "-q", "train");
+  commit(w2, ["w2.txt"]);
+  git(w2, "branch", "before");
+  const held = { w1: [shared[0]], w2: ["w2.txt"] };
+  await untilHeld(held);
+  // the train moves on, every shared file changed again; w2 rebases on it and goes back, over and over
+  for (const f of shared) fs.writeFileSync(path.join(w3, f), "second\n");
+  git(w3, "commit", "-qam", "second");
+  swarm("merge-lock", "--onto", "train", "--as", "g/w3");
+  await untilHeld(held);
+  const flagsBefore = onBoard().flags;
+  for (const until = Date.now() + 16_000; Date.now() < until; ) {
+    git(w2, "rebase", "-q", "train");
+    git(w2, "reset", "-q", "--hard", "before");
+  }
+  await untilHeld(held);
+  assert.deepEqual(onBoard().flags.filter((f) => f.startsWith("w2")), []);
+  assert.deepEqual(onBoard().flags, flagsBefore);
+});
