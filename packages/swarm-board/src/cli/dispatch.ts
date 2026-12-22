@@ -1,12 +1,14 @@
 // One pipeline for every verb (codebase-rework#D11, plan §3.4): the helps first, then the verb's entry, the refs it
 // hands git, the board when it talks to one, who is calling and the gates before a member verb, the verb itself, and
 // the line and exit a failure maps to. An entry holds no text: its names key VERB_USAGE (D12).
+import path from "node:path";
 import type { Participant } from "../contract/board.ts";
 import { BoardContractMismatch } from "../contract/wire.ts";
 import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
+import { dueHourly } from "../host/hourly.ts";
 import { DATA_ROOT } from "../host/home.ts";
-import { closedConnectionHint, codeUsage, coreUsage, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
+import { closedConnectionHint, codeUsage, coreUsage, feedbackOffer, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
 import { unknownFlagIn } from "./args.ts";
 import { contextFor, EXIT, type VerbContext } from "./context.ts";
 import { CliError } from "./fail.ts";
@@ -49,6 +51,14 @@ async function runAsItsCaller(verb: Verb, ctx: VerbContext): Promise<void> {
   if (verb.who !== "caller" && (await ctx.answeredGate(p, verb.who === "listener"))) return;
   if (verb.refusedPaused && (await ctx.refusedPaused(p))) return;
   return verb.run(ctx, p);
+}
+
+/** A failed call is when a member knows what got in its way: the feedback offer under the error, once an hour a member,
+ *  and never where the answer already carries it (the close's first step). */
+function offerFeedback(ctx: VerbContext, said: string): void {
+  const member = ctx.args.flag("--as");
+  const offer = member ? feedbackOffer(ctx.cli, member.slice(member.lastIndexOf("/") + 1)) : [];
+  if (offer.length && !said.includes(offer[0]) && dueHourly(path.join(DATA_ROOT, "feedback-offered.json"), member!)) console.error(offer[0]);
 }
 
 export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<number> {
@@ -97,6 +107,7 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     const said = (e as Error).message;
     console.error(e instanceof CliError || said.startsWith("swarm: ") ? said : `swarm: ${said}`);
     if (said === SERVER_CLOSED_CONNECTION) console.error(closedConnectionHint(ctx.verb, ctx.cli));
+    offerFeedback(ctx, said);
     return EXIT.error;
   } finally {
     ctx.board?.close();

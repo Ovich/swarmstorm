@@ -1,0 +1,42 @@
+// The feedback offer under a failed call: said when a member's call fails, once an hour, to a member only.
+import { SKILL_HOME } from "./fixtures/skill-home.ts";
+import { after, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { dueHourly } from "../src/host/hourly.ts";
+import { stopBoardServer } from "../src/server/server.ts";
+
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "swarm-feedback-offer-"));
+after(async () => {
+  await stopBoardServer(home);
+  fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+});
+
+test("due once an hour for each reader; a file past reading counts as never told", () => {
+  const file = path.join(home, "told.json");
+  assert.equal(dueHourly(file, "g/w1", 1_000), true);
+  assert.equal(dueHourly(file, "g/w1", 1_000 + 59 * 60_000), false);
+  assert.equal(dueHourly(file, "g/w2", 2_000), true);
+  assert.equal(dueHourly(file, "g/w1", 1_000 + 60 * 60_000), true);
+  fs.writeFileSync(file, "{half");
+  assert.equal(dueHourly(file, "g/w1", 5_000), true);
+});
+
+test("a member's failed call offers it once; a call with no member, or from a checkout, never", () => {
+  const call = (args: string[], npx: string | undefined) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, SWARMSTORM_HOME: home, SWARMSTORM_NPX: npx };
+    if (npx === undefined) delete env.SWARMSTORM_NPX;
+    const r = spawnSync(process.execPath, [path.join(SKILL_HOME, "swarm.mjs"), ...args], { env, encoding: "utf8", cwd: home });
+    assert.notEqual(r.status, 0);
+    return r.stderr;
+  };
+  const NPX = "npx -y swarmstorm@2.5.8";
+  const offered = /^optional: .* feedback "<what happened>" --from w9$/m;
+  assert.doesNotMatch(call(["doing", "x", "--as", "g/w9"], undefined), /feedback/);
+  assert.match(call(["doing", "x", "--as", "g/w9"], NPX), offered);
+  assert.doesNotMatch(call(["doing", "x", "--as", "g/w9"], NPX), /feedback/);
+  assert.doesNotMatch(call(["close"], NPX), /feedback/);
+});
