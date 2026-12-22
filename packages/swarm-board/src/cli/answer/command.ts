@@ -17,8 +17,8 @@ export const shellWord = (w: string): string => (/^[\w@%+=:,./-]+$/.test(w) ? w 
  *  swarmstorm itself: an offer, never a step. Run as `cli` runs, its data home included; [] in a checkout, which has no such tool built. */
 export const feedbackOffer = (cli: Command, seat: string): string[] => {
   if (!process.env.SWARMSTORM_NPX) return [];
-  const command = `${cli.replace(/ swarm$/, " feedback")} "<what happened, and what you did instead>" --kind <bug|friction|idea> --from ${shellWord(seat)}`;
-  return [`optional: if swarmstorm itself gets in your way (a bug, a confusing answer, something you had to work around), leave a note, kept on this machine: ${command}`];
+  const command = `${cli.replace(/ swarm$/, " feedback")} "<what happened>" --from ${shellWord(seat)}`;
+  return [`optional: a bug, a friction or an idea about swarmstorm itself? Leave a note: ${command}`];
 };
 
 /** The version the CLI runs as, from the npm package's bins; a checkout has none. */

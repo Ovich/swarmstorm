@@ -12,7 +12,7 @@ test("from the npm package: npx -y swarmstorm@<exact> <companion>, and the versi
     assert.equal(companionCommand("swarm", "C:\\x\\swarm.mjs"), "npx -y swarmstorm@2.5.1 swarm");
     assert.equal(companionCommand("aiview", "/x/aiview.mjs"), "npx -y swarmstorm@2.5.1 aiview");
     assert.equal(cliVersion(), "2.5.1");
-    assert.match(feedbackOffer("SWARMSTORM_HOME=/x npx -y swarmstorm@2.5.1 swarm", "w3")[0], /^optional: .*: SWARMSTORM_HOME=\/x npx -y swarmstorm@2\.5\.1 feedback "<[^"]+>" --kind <bug\|friction\|idea> --from w3$/);
+    assert.match(feedbackOffer("SWARMSTORM_HOME=/x npx -y swarmstorm@2.5.1 swarm", "w3")[0], /^optional: .*: SWARMSTORM_HOME=\/x npx -y swarmstorm@2\.5\.1 feedback "<what happened>" --from w3$/);
   } finally {
     for (const [key, value] of [["SWARMSTORM_NPX", saved.npx], ["SWARMSTORM_VERSION", saved.version]] as const)
       if (value === undefined) delete process.env[key];
