@@ -106,7 +106,7 @@ async function listenOnPipe(pipe: string, onPipe: (s: net.Socket) => void): Prom
 
 /** Runs one member's link until it exits: its member's `end`, a `refused` (superseded, version, closed; never a
  *  shutdown, D56), no server for a minute
- *  after a drop, idle, or its agent finished (D15). Meanwhile it finds its member's transcript and
+ *  after a drop, idle, or its agent finished (D15; a member's, never the orchestrator's). Meanwhile it finds its member's transcript and
  *  sends the board what the agent is doing (D8, D10). Resolves with why it stopped, said on stderr
  *  (D42); rejects only when no server state file appears at start. */
 export async function runLink(opts: {
@@ -200,7 +200,8 @@ export async function runLink(opts: {
     }
     // S40 (board-split D31): a turn ended on a background task of its own is resumed by the harness when the task
     // ends: the link stays, so its member reads busy on that task, never lost
-    if (read.activity.finished && !read.activity.background) {
+    // an orchestrator ends a turn whenever its members work, and is resumed for the next: its link lasts as its run does
+    if (read.activity.finished && !read.activity.background && opts.binding.verb !== "open") {
       // the harness says the agent ended (E14): the last activity, then bye
       flushActivity(true);
       return exit({ why: "finished" }, "finished");

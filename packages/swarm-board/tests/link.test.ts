@@ -479,6 +479,28 @@ test("finished: true in the transcript's meta.json: a last activity, bye finishe
   assert.equal(frames.indexOf(last), frames.length - 2);
 });
 
+test("an orchestrator's link outlives its agent's turns: finished: true sends the activity, and the link stays until its run closes", async () => {
+  const server = await stubServer();
+  servers.push(server);
+  const { root, env } = sessionRoot();
+  const OPEN_COMMAND = `node C:/x/swarm.mjs link --run ${RUN} --as plan-x/orchestrator`;
+  writeSubagent(root, PROJECT, SESSION, "a1", [bashCall(OPEN_COMMAND)], {});
+  const home = dataHome(server.port);
+  let exited = false;
+  const done = runLink({ dataRoot: home, member: "plan-x/orchestrator", run: RUN, env, binding: { verb: "open", group: "plan-x", run: RUN }, timing: { ...FAST, watchEveryMs: 20, activityGapMs: 50 } }).then((stop) => {
+    exited = true;
+    return stop;
+  });
+  await until("a first activity", () => activities(server.frames()).length > 0);
+  writeSubagent(root, PROJECT, SESSION, "a1", [bashCall(OPEN_COMMAND), textLine("the run goes on", usage(7))], { finished: true });
+  await until("the turn's end is told", () => activities(server.frames()).at(-1)!.activity.finished === true);
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(exited, false, "the link stays");
+  assert.equal(server.frames().some((f) => f.type === "bye"), false);
+  await exitLink(server, { done });
+  assert.deepEqual(await done, { why: "closed" });
+});
+
 test("no transcript found (no session id, or another harness): the link sends no activity, and still relays calls", async () => {
   const server = await stubServer();
   servers.push(server);
