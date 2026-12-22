@@ -49,6 +49,11 @@ export const TOOLS = {
     entry: `${BUILT}/review/recurring-review-findings/scripts/comments.mjs`,
     summary: "the thread openers of a repository's pull request reviews, by people",
   },
+  feedback: {
+    source: "feedback/feedback.mjs",
+    entry: `${BUILT}/feedback/scripts/feedback.mjs`,
+    summary: "a note about swarmstorm itself (a bug, a friction, an idea), kept on this machine for the person",
+  },
   "watched-browser": {
     source: "watched-browser/watched-browser.mjs",
     entry: `${BUILT}/verify/verification-skill-create/scripts/watched-browser.mjs`,

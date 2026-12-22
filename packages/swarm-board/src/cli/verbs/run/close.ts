@@ -1,4 +1,4 @@
-import { CODE_WORDING, ORCHESTRATORS_GROUP, shellWord, WORDING } from "../../answer/index.ts";
+import { CODE_WORDING, feedbackOffer, ORCHESTRATORS_GROUP, shellWord, WORDING } from "../../answer/index.ts";
 import * as rules from "../../answer/rules.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
@@ -15,7 +15,7 @@ export async function closeVerb(ctx: VerbContext): Promise<void> {
   // board-fixes#D6: two steps by the answer alone, no state between them; the first lists who still owes, or the closing steps
   if (plan !== ORCHESTRATORS_GROUP && !ctx.args.has("--confirm")) {
     const confirm = WORDING.closeConfirm(ctx.cli, run, shellWord(ctx.args.flag("--as") ?? `${plan ?? "<group>"}/orchestrator`));
-    fail(rules.closeStep(await ctx.board.owingMembers(run), run, confirm, closing?.kindPack != null));
+    fail([rules.closeStep(await ctx.board.owingMembers(run), run, confirm, closing?.kindPack != null), ...feedbackOffer(ctx.cli, "orchestrator")].join("\n"));
   }
   const lockHolder = plan ? ((await mergeLocksHeld(ctx)).find((l) => l.holder.startsWith(`${plan}/`))?.holder ?? null) : null;
   await ctx.board.closeRun(run);

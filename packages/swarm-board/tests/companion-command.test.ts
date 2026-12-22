@@ -2,7 +2,7 @@
 // never a path; from a checkout, node and the launcher.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { companionCommand, cliVersion } from "../src/cli/answer/command.ts";
+import { companionCommand, cliVersion, feedbackOffer } from "../src/cli/answer/command.ts";
 
 test("from the npm package: npx -y swarmstorm@<exact> <companion>, and the version it names", () => {
   const saved = { npx: process.env.SWARMSTORM_NPX, version: process.env.SWARMSTORM_VERSION };
@@ -12,6 +12,7 @@ test("from the npm package: npx -y swarmstorm@<exact> <companion>, and the versi
     assert.equal(companionCommand("swarm", "C:\\x\\swarm.mjs"), "npx -y swarmstorm@2.5.1 swarm");
     assert.equal(companionCommand("aiview", "/x/aiview.mjs"), "npx -y swarmstorm@2.5.1 aiview");
     assert.equal(cliVersion(), "2.5.1");
+    assert.match(feedbackOffer("SWARMSTORM_HOME=/x npx -y swarmstorm@2.5.1 swarm", "w3")[0], /^optional: .*: SWARMSTORM_HOME=\/x npx -y swarmstorm@2\.5\.1 feedback "<[^"]+>" --kind <bug\|friction\|idea> --from w3$/);
   } finally {
     for (const [key, value] of [["SWARMSTORM_NPX", saved.npx], ["SWARMSTORM_VERSION", saved.version]] as const)
       if (value === undefined) delete process.env[key];
@@ -24,6 +25,7 @@ test("from a checkout: node and the launcher, forward slashes", () => {
   delete process.env.SWARMSTORM_NPX;
   try {
     assert.equal(companionCommand("swarm", "C:\\x y\\swarm.mjs"), 'node "C:/x y/swarm.mjs"');
+    assert.deepEqual(feedbackOffer("node swarm.mjs", "w3"), [], "a checkout has no such command to run");
   } finally {
     if (saved !== undefined) process.env.SWARMSTORM_NPX = saved;
   }

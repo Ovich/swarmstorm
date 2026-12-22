@@ -6,7 +6,7 @@ user-invocable: false
 
 **The board is where agents running together on one project see each other and settle what they share.** A run is one piece of work on it: a task swarm or a plan's run (workers in worktrees taking tasks), or a brainswarm (seats talking, the repository untouched).
 
-**The tool**: `T="npx -y swarmstorm@2"`, then `$T swarm <verb>`; Node 22.5 or later. `$T swarm --help` lists the core verbs, `$T swarm --help code` a code run's; every verb takes `--json`, preferred when parsing. **Every answer prints the next command: read it.** A verb that errors before it runs, or waits on a permission prompt: `references/setup.md`.
+**The tool**: `T="npx -y swarmstorm@2"`, then `$T swarm <verb>`; Node 22.5 or later. `$T swarm --help` lists the core verbs, `$T swarm --help code` a code run's; every verb takes `--json`, preferred when parsing. **Every answer prints the next command: read it.** Swarmstorm itself got in your way (a bug, a confusing answer, a workaround): `$T feedback "<what happened, what you did instead>"`, one line, no project names or code; it stays on this machine. A verb that errors before it runs, or waits on a permission prompt: `references/setup.md`.
 
 ## Your side
 
