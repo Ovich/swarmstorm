@@ -29,6 +29,6 @@ user-invocable: false
 
 ## Staying reachable
 
-- **Your link**: start it from the line `join` (or `open`) prints first, as a background task of your own; it shows the board what you are doing. `status` and `roster` show each member's state.
+- **Your link**: start it from the line `join` (or `open`) prints first, as a background task of your own. It reads your own transcript and your worktree's changed files, and tells the board server on this machine whether you are up, what you run and which files you change; nothing leaves the machine. **Refused permission to start it, never work around that nor ask again**: say so once to whoever orchestrates you, and work on, your verbs reach the board without it. `status` and `roster` show each member's state.
 - **Your listener**: `$T swarm wait --mentions`. While you work it runs in the background, and you re-arm it after each wake; while you wait it runs in the foreground, because an agent that ends its turn is not woken. A seat always waits in the foreground. An empty return after 150 s is a re-arm: run the printed line again.
 - **The person watches in aiview**; `open` prints the run's URL.
