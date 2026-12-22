@@ -11,7 +11,7 @@ import { changedSet } from "../host/git.ts";
 import { linkPidFile } from "../host/links.ts";
 import { isAlive } from "../host/proc.ts";
 import { HEARTBEAT_MS, boardVersion, decode, encode, readServerState, serves, type Activity, type Bye, type Call, type Refused, type Frame, type ServerState } from "../contract/wire.ts";
-import { locate, observe, type TranscriptCursor } from "./transcripts.ts";
+import { locate, newSearch, observe, type TranscriptCursor } from "./transcripts.ts";
 import type { Binding } from "./shell.ts";
 
 type RunId = number;
@@ -179,13 +179,14 @@ export async function runLink(opts: {
   const resendChanges = () => ((sentChanges = null), watchChanges());
 
   let transcript: string | null = null;
+  const search = newSearch();
   let cursor: TranscriptCursor | null = null;
   let lastSeen: string | null = null;
   const env = opts.env ?? process.env;
   /** one look: locate until found (D8), then read what was appended; a change queues an activity */
   const watchTranscript = () => {
     if (exiting) return;
-    transcript ??= locate(opts.binding, env);
+    transcript ??= locate(opts.binding, env, search);
     if (!transcript) return; // not found (yet), or a harness that keeps none: no activity
     const read = observe(transcript, cursor, opts.binding);
     cursor = read.cursor;

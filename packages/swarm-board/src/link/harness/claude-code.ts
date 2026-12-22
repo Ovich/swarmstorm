@@ -6,42 +6,79 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { TranscriptEvent } from "../activity.ts";
-import { runsBinding, type Binding } from "../shell.ts";
+import { runsBinding, startsLink, type Binding } from "../shell.ts";
+
+/** What a search for one binding has read, by transcript: the next unread byte and what the lines before it ran. The
+ *  link looks each second until it finds its own: each look reads only what was appended since the last. */
+type SearchedFile = { offset: number; ranBinding: boolean; startedLink: boolean };
+export type TranscriptSearch = Map<string, SearchedFile>;
 
 export interface Harness {
-  /** The transcript holding the tool call that ran this binding verb, newest first, a finished one skipped; null when not (yet) found. */
-  locate(b: Binding, env: NodeJS.ProcessEnv): string | null;
+  /** The newest transcript, a finished one skipped, whose agent started this binding's link, else ran its verb; null
+   *  when not (yet) found. `search`: the looks before this one, for the same binding. */
+  locate(b: Binding, env: NodeJS.ProcessEnv, search: TranscriptSearch): string | null;
   /** The harness's own word that the agent ended; null when it keeps none. */
   finished(t: string): boolean | null;
   /** One complete line of a transcript as events; `fallbackAt` dates a line that carries no time. */
   decode(line: string, fallbackAt: number): TranscriptEvent[];
 }
 
-/** Whether a transcript holds a shell tool_use (any tool whose input has a string `command`) that runs the binding verb. */
-function transcriptRunsBinding(file: string, binding: Binding): boolean {
-  let text: string;
+/** How much of a transcript the search holds in memory at once; a longer line grows it for that line. */
+const SEARCH_CHUNK_BYTES = 1024 * 1024;
+
+/** Runs `onLine` on each complete line of `file` from byte `from` on, a chunk at a time; the byte after the last one. */
+function eachLineFrom(file: string, from: number, onLine: (line: string) => void): number {
+  const fd = fs.openSync(file, "r");
   try {
-    text = fs.readFileSync(file, "utf8");
+    const size = fs.fstatSync(fd).size;
+    let offset = from;
+    let length = SEARCH_CHUNK_BYTES;
+    while (offset < size) {
+      const chunk = Buffer.alloc(Math.min(length, size - offset));
+      const read = fs.readSync(fd, chunk, 0, chunk.length, offset);
+      const end = chunk.subarray(0, read).lastIndexOf(0x0a);
+      if (end < 0) {
+        if (read === 0 || offset + read >= size) break; // the last line, still being written
+        length *= 2;
+        continue;
+      }
+      for (const line of chunk.toString("utf8", 0, end).split("\n")) onLine(line);
+      offset += end + 1;
+      length = SEARCH_CHUNK_BYTES;
+    }
+    return offset;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** Reads what was appended to `file` since the last look, and what its shell tool_uses (any tool whose input has a
+ *  string `command`) ran for `binding`, all looks together. An unreadable file keeps what it had. */
+function searchFile(file: string, binding: Binding, search: TranscriptSearch): SearchedFile {
+  let seen = search.get(file) ?? { offset: 0, ranBinding: false, startedLink: false };
+  try {
+    if (fs.statSync(file).size < seen.offset) seen = { offset: 0, ranBinding: false, startedLink: false };
+    seen.offset = eachLineFrom(file, seen.offset, (line) => {
+      // the cheap test before any parsing
+      if (!line.includes('"tool_use"') || !(line.includes(binding.verb) || line.includes("link"))) return;
+      let obj: { type?: string; message?: { content?: unknown } };
+      try {
+        obj = JSON.parse(line);
+      } catch {
+        return;
+      }
+      if (obj.type !== "assistant" || !Array.isArray(obj.message?.content)) return;
+      for (const part of obj.message.content as { type?: string; name?: string; input?: { command?: unknown } }[]) {
+        if (part?.type !== "tool_use" || typeof part.input?.command !== "string") continue;
+        seen.ranBinding ||= runsBinding(part.input.command, binding, part.name);
+        seen.startedLink ||= startsLink(part.input.command, binding, part.name);
+      }
+    });
   } catch {
-    return false; // unreadable: skipped
+    // unreadable: looked at again next time
   }
-  // The cheap test before any parsing: the verb and its distinguishing value appear somewhere.
-  const value = binding.verb === "join" ? binding.seat : binding.group;
-  if (!text.includes(binding.verb) || !text.includes(value) || !text.includes('"tool_use"')) return false;
-  for (const line of text.split("\n")) {
-    if (!line.includes('"tool_use"') || !line.includes(binding.verb)) continue;
-    let obj: { type?: string; message?: { content?: unknown } };
-    try {
-      obj = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (obj.type !== "assistant" || !Array.isArray(obj.message?.content)) continue;
-    for (const part of obj.message.content as { type?: string; name?: string; input?: { command?: unknown } }[]) {
-      if (part?.type === "tool_use" && typeof part.input?.command === "string" && runsBinding(part.input.command, binding, part.name)) return true;
-    }
-  }
-  return false;
+  search.set(file, seen);
+  return seen;
 }
 
 /** The metadata file the harness keeps beside a transcript. */
@@ -160,7 +197,7 @@ function userEvents(line: TranscriptLine, content: ContentPart[], at: number): T
 
 /** Claude Code: `<root>/<project>/<session>.jsonl` and `<root>/<project>/<session>/subagents/agent-*.jsonl`, each with its `.meta.json` beside. */
 export const claudeCode: Harness = {
-  locate(binding, env) {
+  locate(binding, env, search) {
     const session = env.CLAUDE_CODE_SESSION_ID;
     if (!session) return null;
     const root = env.SWARM_TRANSCRIPTS_ROOT || path.join(env.USERPROFILE || env.HOME || os.homedir(), ".claude", "projects");
@@ -184,11 +221,18 @@ export const claudeCode: Harness = {
       for (const n of names) if (/^agent-.*\.jsonl$/.test(n)) candidates.push(path.join(subagents, n));
     }
     const newestFirst = candidates.map((file) => ({ file, mtime: mtimeOf(file) })).sort((a, b) => b.mtime - a.mtime);
+    let ran: string | null = null;
     for (const { file } of newestFirst) {
       if (this.finished(file) === true) continue;
-      if (transcriptRunsBinding(file, binding)) return file;
+      const seen = searchFile(file, binding, search);
+      if (seen.startedLink) return file;
+      if (seen.ranBinding) {
+        ran ??= file;
+        // a member's binding is its join alone: nothing older can say more
+        if (binding.verb === "join") break;
+      }
     }
-    return null;
+    return ran;
   },
   finished(transcript) {
     let text: string;

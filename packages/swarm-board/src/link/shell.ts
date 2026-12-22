@@ -5,8 +5,9 @@
 import type { RunId } from "../contract/board.ts";
 import type { MemberActivity } from "../contract/wire.ts";
 
-/** The verb a member's CLI ran that the link stands for: a member's `join`, an orchestrator's `open`. */
-export type Binding = { verb: "join"; run: RunId; seat: string } | { verb: "open"; group: string };
+/** The verb a member's CLI ran that the link stands for: a member's `join`, an orchestrator's `open`; its `run`, for
+ *  the link an orchestrator that took the run over starts itself (startsLink). */
+export type Binding = { verb: "join"; run: RunId; seat: string } | { verb: "open"; group: string; run?: RunId };
 
 /** What one shell command does, as the board reads it. A board call `--as` another member does none of the first three. */
 export type CommandFacts = {
@@ -35,20 +36,34 @@ export function commandFacts(command: string, tool: string | undefined, binding?
 
 /** Whether `command`, run by the shell tool named `tool`, runs the binding verb, matched word by word, flags in any order. */
 export function runsBinding(command: string, binding: Binding, tool?: string): boolean {
+  return verbCalls(command, binding.verb, tool).some((args) =>
+    binding.verb === "join"
+      ? optionValue(args, ["--run"]) === String(binding.run) && optionValue(args, ["--seat"]) === binding.seat
+      : optionValue(args, ["--group", "--plan"]) === binding.group,
+  );
+}
+
+/** Whether `command` starts the link of the orchestrator `binding` stands for: the one call an orchestrator that took
+ *  the run over makes, having never run `open`. A member's binding is its `join` alone. */
+export function startsLink(command: string, binding: Binding, tool?: string): boolean {
+  if (binding.verb !== "open" || binding.run === undefined) return false;
+  const { group, run } = binding;
+  return verbCalls(command, "link", tool).some((args) => optionValue(args, ["--run"]) === String(run) && optionValue(args, ["--as"]) === `${group}/orchestrator`);
+}
+
+/** The words after `verb` of each call of it in `command`, one list per call. */
+function verbCalls(command: string, verb: string, tool: string | undefined): string[][] {
   const words = shellWords(command, toolEscapesBackslash(tool));
+  const found: string[][] = [];
   let start = 0;
   for (let i = 0; i <= words.length; i++) {
     if (i < words.length && !SEPARATORS.has(words[i])) continue;
     const segment = words.slice(start, i);
     start = i + 1;
-    const at = segment.indexOf(binding.verb);
-    if (at < 1 || !isSwarmTool(segment[at - 1])) continue;
-    const args = segment.slice(at + 1);
-    if (binding.verb === "join") {
-      if (optionValue(args, ["--run"]) === String(binding.run) && optionValue(args, ["--seat"]) === binding.seat) return true;
-    } else if (optionValue(args, ["--group", "--plan"]) === binding.group) return true;
+    const at = segment.indexOf(verb);
+    if (at >= 1 && isSwarmTool(segment[at - 1])) found.push(segment.slice(at + 1));
   }
-  return false;
+  return found;
 }
 
 // ── words: the binding and verb matcher's tokenizer ──

@@ -8,6 +8,9 @@ import { RPC_METHODS, encode, type Call, type Frame, type RpcMethod } from "../c
 
 /** A resent call is answered from this cache for this long (D4). */
 const RESULT_CACHE_MS = 10 * 60 * 1000;
+/** The whole-board reads: never kept for a resend. An answer is hundreds of KB, a page asks one at every commit, and
+ *  a read run again changes nothing. */
+const NEVER_KEPT: ReadonlySet<string> = new Set<RpcMethod>(["repos", "snapshot"]);
 /** A call answered this long after it came in is logged as slow (board-fixes#D1); a wait holds by design and is not. */
 const SLOW_CALL_MS = 10 * 1000;
 
@@ -51,9 +54,10 @@ export function makeCallTable(d: { board: Board; authority: Authority; log(l: st
     if (c.socket.readyState === c.socket.OPEN) c.socket.send(encode(f));
   };
 
-  const answer = (rec: CallRecord, text: string): void => {
-    rec.answer = text;
+  const answer = (key: string, rec: CallRecord, text: string): void => {
     rec.answeredAt = Date.now();
+    if (NEVER_KEPT.has(rec.method)) calls.delete(key);
+    else rec.answer = text;
     const took = rec.answeredAt - rec.startedAt;
     trace().event("call", { member: callerName(rec.caller), method: rec.method, startedAt: new Date(rec.startedAt).toISOString(), ms: took, ok: text.includes('"ok":true') });
     // board-fixes#D1: one line per call answered SLOW_CALL_MS or more after it came in
@@ -85,7 +89,7 @@ export function makeCallTable(d: { board: Board; authority: Authority; log(l: st
     }
     const rec: CallRecord = { caller: c, method: String(call.method), startedAt: c.readAt, answer: null, answeredAt: 0, cancelWait: null };
     calls.set(key, rec);
-    const fail = (error: string): void => answer(rec, encode({ type: "result", id: call.id, ok: false, error }));
+    const fail = (error: string): void => answer(key, rec, encode({ type: "result", id: call.id, ok: false, error }));
     if (!CALLABLE.has(call.method)) return fail(`unknown method ${String(call.method)}`);
     if (call.method === "wait") {
       rec.cancelWait = new AbortController();
@@ -101,7 +105,7 @@ export function makeCallTable(d: { board: Board; authority: Authority; log(l: st
       if (calls.get(key) !== rec) return; // cancelled meanwhile
       // D5: a successful openRun or join binds the unbound connection that made it, without presence
       c.bound = d.authority.boundAfter(c.bound, call.method, value);
-      answer(rec, encode({ type: "result", id: call.id, ok: true, value: value === undefined ? null : value }));
+      answer(key, rec, encode({ type: "result", id: call.id, ok: true, value: value === undefined ? null : value }));
       d.after[call.method]?.(args, value);
     };
     if (out instanceof Promise) out.then(settle, (e: Error) => calls.get(key) === rec && fail(e.message));

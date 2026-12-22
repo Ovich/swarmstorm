@@ -175,6 +175,22 @@ test("a resent call is answered from the cache: one post in the store, not two",
   }
 });
 
+test("a whole-board answer is never kept: the same call id asked again reads the board anew", async () => {
+  const run = await value(await welcomed(), "openRun", { repo: REPO, group: "g", title: "T", seats: SEATS });
+  const c = await welcomed();
+  const s1 = (await value(c, "join", { run: run.id, seat: "S1", doing: "x", files: [] })).member;
+  const reader = await welcomed();
+  const bodies = async (): Promise<string[]> => {
+    reader.send({ type: "call", id: "board", method: "snapshot", args: [REPO] });
+    const f = await reader.next();
+    assert.ok(f.type === "result" && f.ok);
+    return (f.value as { events: { body: string }[] }).events.map((e) => e.body);
+  };
+  assert.ok(!(await bodies()).includes("said since"));
+  await value(c, "post", s1, "said since");
+  assert.ok((await bodies()).includes("said since"));
+});
+
 test("a wait returns within 200 ms of a post on another connection", async () => {
   const run = await value(await welcomed(), "openRun", { repo: REPO, group: "g", title: "T", seats: SEATS });
   const a = await welcomed();

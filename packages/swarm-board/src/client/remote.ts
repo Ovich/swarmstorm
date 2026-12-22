@@ -121,7 +121,7 @@ export async function ensureServer(dataRoot: string, swarmEntry: string = entry(
 /** The binding a member's link watches for (D29): the orchestrator's `open`, a member's `join`. */
 export function bindingOf(member: BoardMember): Binding {
   const [group, id] = splitMember(member.name);
-  return id === "orchestrator" ? { verb: "open", group } : { verb: "join", run: member.run, seat: id };
+  return id === "orchestrator" ? { verb: "open", group, run: member.run } : { verb: "join", run: member.run, seat: id };
 }
 
 function splitMember(name: string): [string, string] {

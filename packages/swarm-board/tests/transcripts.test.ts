@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { locate, observe } from "../src/link/transcripts.ts";
+import { locate, newSearch, observe } from "../src/link/transcripts.ts";
 import { commandFacts } from "../src/link/shell.ts";
 import { claudeCode } from "../src/link/harness/claude-code.ts";
 import { bashCall, jsonl, prompt, textLine, toolCall, toolResult, writeMain, writeSubagent } from "./fixtures/transcripts.ts";
@@ -45,6 +45,41 @@ test("locate finds the subagent whose Bash ran join, flags in any order, quoted 
 test("locate finds the main transcript for open with that group", () => {
   const file = writeMain(root, PROJECT, SESSION, [bashCall(`node swarm.mjs open --group swarm-link --kind plan`)]);
   assert.equal(locate({ verb: "open", group: "swarm-link" }, env), file);
+});
+
+test("an orchestrator that took the run over, and never ran open, is found by the link it started; before the one that opened it", () => {
+  const orchestrator = { verb: "open" as const, group: "g", run: 68 };
+  const opener = writeMain(root, PROJECT, SESSION, [bashCall("swarm open --group g --kind task")]);
+  assert.equal(locate(orchestrator, env), opener);
+  writeSubagent(root, PROJECT, SESSION, "worker", [bashCall("swarm link --run 68 --as g/w1")], {});
+  writeSubagent(root, PROJECT, SESSION, "otherRun", [bashCall("swarm link --run 67 --as g/orchestrator")], {});
+  assert.equal(locate(orchestrator, env), opener);
+  const taker = writeSubagent(root, PROJECT, SESSION, "taker", [bashCall("node /p/swarmstorm.mjs swarm link --run 68 --as g/orchestrator")], {}, 1_700_000_000);
+  assert.equal(locate(orchestrator, env), taker);
+});
+
+test("a search that found nothing reads only what was appended since; a truncated file is read again", (t) => {
+  const file = writeSubagent(root, PROJECT, SESSION, "long", Array.from({ length: 200 }, (_, i) => textLine(`line ${i} é`)), {});
+  const search = newSearch();
+  let bytes = 0;
+  const readSync = fs.readSync;
+  t.mock.method(fs, "readSync", ((...args: Parameters<typeof fs.readSync>) => {
+    const n = readSync(...args);
+    bytes += n;
+    return n;
+  }) as typeof fs.readSync);
+  assert.equal(locate(join("S11"), env, search), null);
+  assert.equal(bytes, fs.statSync(file).size);
+  bytes = 0;
+  assert.equal(locate(join("S11"), env, search), null);
+  assert.equal(bytes, 0, "nothing appended: nothing read");
+  const added = jsonl([bashCall("swarm join --run 68 --seat S11")]);
+  fs.appendFileSync(file, added.slice(0, 40));
+  assert.equal(locate(join("S11"), env, search), null, "a line half written is not lost");
+  fs.appendFileSync(file, added.slice(40));
+  assert.equal(locate(join("S11"), env, search), file);
+  fs.writeFileSync(file, jsonl([textLine("anew")]));
+  assert.equal(locate(join("S11"), env, search), null);
 });
 
 test("locate returns null for a mention in text, another session, another seat or run, and S1 when S11 is asked", () => {

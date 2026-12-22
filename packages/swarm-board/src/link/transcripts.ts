@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import type { MemberActivity } from "../contract/wire.ts";
 import { activityOf, emptyActivity, fold, type ActivityState } from "./activity.ts";
-import { claudeCode, type Harness } from "./harness/claude-code.ts";
+import { claudeCode, type Harness, type TranscriptSearch } from "./harness/claude-code.ts";
 import type { Binding } from "./shell.ts";
 
 /** Every harness the link knows, tried in order. */
@@ -19,10 +19,14 @@ type Cursor = { offset: number; tokens: number; grewAt: number | null } & Activi
 
 const freshCursor = (): Cursor => ({ offset: 0, tokens: 0, grewAt: null, ...emptyActivity() });
 
-/** The first harness's transcript of the call that ran this binding; null when none holds it (yet): the link retries each second. */
-export function locate(binding: Binding, env: NodeJS.ProcessEnv): string | null {
+/** A search not begun; one per binding, handed to every `locate` for it. */
+export const newSearch = (): TranscriptSearch => new Map();
+
+/** The first harness's transcript of the call that ran this binding; null when none holds it (yet): the link retries
+ *  each second with the same `search`, reading only what is new. */
+export function locate(binding: Binding, env: NodeJS.ProcessEnv, search: TranscriptSearch = newSearch()): string | null {
   for (const h of HARNESSES) {
-    const found = h.locate(binding, env);
+    const found = h.locate(binding, env, search);
     if (found) return found;
   }
   return null;
