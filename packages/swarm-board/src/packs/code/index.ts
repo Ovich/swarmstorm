@@ -135,7 +135,7 @@ export const codePack: Pack = {
         return sweepAll(repos, recordOf).map((o) => ({ ...o, worktree: slashed(o.worktree) }));
       }
       // the branches the run merged into, its own included when merged into: what a link reads its changes against
-      case "merge-targets":
+      case "change-targets":
         return member && ctx ? tablesOf(ctx).mergeTargets(member.run) : [];
       // board-split D59, D63: the member's branch and what it holds not merged; null when all is merged
       case "unmerged": {

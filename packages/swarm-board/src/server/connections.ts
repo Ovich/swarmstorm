@@ -79,7 +79,7 @@ export function makeConnections(d: {
     const seat = s.member ? board.participant(s.member.name) : null;
     const against = seat ? board.runs().find((r) => r.id === seat.run)?.base : null;
     if (!seat?.place || !against) return null;
-    const also = ((board.packCall(seat, "merge-targets", {}) as string[] | null) ?? []).filter((b) => b !== against);
+    const also = ((board.packCall(seat, "change-targets", {}) as string[] | null) ?? []).filter((b) => b !== against);
     return { dir: seat.place, against, ...(also.length ? { also } : {}) };
   }
 
