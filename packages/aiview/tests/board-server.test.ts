@@ -10,6 +10,7 @@ import path from "node:path";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { openIndex, type Index } from "../src/store/index-db.ts";
+import { boardErrorLine } from "../src/board/routes.ts";
 import { startServer } from "../src/server/index.ts";
 import type { RemoteBoard } from "swarm-board/src/client/remote.ts";
 import type { BoardSnapshot } from "swarm-board/src/client/reader.ts";
@@ -96,6 +97,12 @@ function listen(until: (events: Event[]) => boolean, ms: number): Promise<Event[
     }, ms);
   });
 }
+
+test("a board server of a newer release: the page says which release it needs and the command; any other error stays its own", () => {
+  const newer = Object.assign(new Error("newer"), { serverVersion: "1/2.6.0", clientVersion: "1/2.5.9" });
+  assert.equal(boardErrorLine(newer), "This page runs swarmstorm 2.5.9 and the board moved to 2.6.0. Run: npx -y swarmstorm@2.6.0 aiview serve --detach, then reload this page.");
+  assert.equal(boardErrorLine(new Error("no project x")), "no project x");
+});
 
 test("answers only the repository asked: no fallback, and no run of another repository (board-split D41, Q1)", async () => {
   await writer.openRun({ repo: OTHER, group: "other", title: "Other", seats: [] });

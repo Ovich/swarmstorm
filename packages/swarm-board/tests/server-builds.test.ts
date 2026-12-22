@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { openBoardReader } from "../src/client/reader.ts";
 import { ensureServer } from "../src/client/remote.ts";
 import { stopBoardServer } from "../src/server/server.ts";
 import { BUILT_VERSION_FILE, BoardContractMismatch, BoardServerNewer, WIRE_MAJOR, boardVersion, readServerState } from "../src/contract/wire.ts";
@@ -50,6 +51,28 @@ test("U-F14, T15: a newer release replaces the server once; the log keeps both s
     assert.match(log, new RegExp(`^--- \\S+ pid ${process.pid} starts a server of ${boardVersion(older)} \\(found none\\)$`, "m"));
     assert.match(log, new RegExp(`^--- \\S+ pid ${process.pid} starts a server of ${boardVersion(newer)} \\(found ${first.version}, pid ${first.pid}\\)$`, "m"));
     assert.equal(log.match(/ starts a server of /g)?.length, 2);
+  }));
+
+test("a page's reader of an older release is answered at once when a newer server takes over, and does not flood the log", { timeout: 60_000 }, () =>
+  withHome("reader", async (home) => {
+    const [older, newer] = [buildCopy("reader-older", "2.4.74"), buildCopy("reader-newer", "2.5.0")];
+    await ensureServer(home, older);
+    const reader = await openBoardReader({ dataRoot: home, swarmEntry: older });
+    try {
+      assert.deepEqual(await reader.repos(), []);
+      await ensureServer(home, newer);
+      const isNewer = (e: unknown) => e instanceof BoardServerNewer && e.serverVersion === boardVersion(newer);
+      const failure = async () => reader.repos().then(() => null, (e: unknown) => e);
+      // the call cut off with the connection, or one asked while it reconnects: then every one names the newer release
+      let last: unknown = null;
+      for (const until = Date.now() + 5_000; !isNewer(last) && Date.now() < until; ) last = await failure();
+      assert.ok(isNewer(last), String(last));
+      await new Promise((r) => setTimeout(r, 1_500));
+      assert.ok(isNewer(await failure()));
+      assert.equal(fs.readFileSync(serverLogFile(home), "utf8").match(/ refused: the server runs /g)?.length, 1);
+    } finally {
+      reader.close();
+    }
   }));
 
 test("an older client never stops a newer server: refused, naming both releases, the refusal in the server log", { timeout: 60_000 }, () =>
