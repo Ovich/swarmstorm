@@ -175,8 +175,13 @@ export function makeMemberStates(store: Store, rows: Rows, messages: Messages, p
           // board-split D55: lost is an episode, opened once its predicate held BADGE_CONFIRM_MS, told once; never re-fired by a timer
           const lostStep = episodeStep(run, st.member, "lost", st.badge?.name === "lost", t);
           if (lostStep === "opened") {
-            insertMessage(orch, `lost ${orch.plan}/${st.member}: ${st.badge!.reason}`, null, "event", [orch.name], { event: EVENTS.lost.name });
-            postComposition(orch, st.member, "-", "lost");
+            // told once per drop of its link (or once since its join when it never had one): a wait it holds shows it alive
+            // for a while, and closes the episode, but the link is no less down
+            const drop = `lost ${presence(st.member).lostAt ?? "no link"}`;
+            if (Number(db.prepare("INSERT OR IGNORE INTO liveness_warned (run, member, cond) VALUES (?, ?, ?)").run(run, st.member, drop).changes) === 1) {
+              insertMessage(orch, `lost ${orch.plan}/${st.member}: ${st.badge!.reason}`, null, "event", [orch.name], { event: EVENTS.lost.name });
+              postComposition(orch, st.member, "-", "lost");
+            }
             const lostRow = db.prepare("SELECT id FROM participants WHERE run = ? AND seat = ? AND ended_at IS NULL").get(run, st.member) as Row | undefined;
             if (lostRow) {
               // board-split D59: what its pack holds that others wait on (the merge lock) is released at once, the
@@ -188,7 +193,7 @@ export function makeMemberStates(store: Store, rows: Rows, messages: Messages, p
             }
             moved = true;
           } else if (lostStep === "closed") {
-            postComposition(orch, st.member, "+", "back");
+            if (presence(st.member).connected) postComposition(orch, st.member, "+", "back");
             moved = true;
           }
         }
