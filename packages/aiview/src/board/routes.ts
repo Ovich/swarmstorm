@@ -14,15 +14,6 @@ import { canonicalPath, commonGitDir } from "swarm-board/src/host/place.ts";
 import { serverStateFile } from "swarm-board/src/host/home.ts";
 import type { SseHub } from "../server/sse.ts";
 
-/** What a board that cannot be read says on the page: a board server of a newer release than this page's server is
- *  read only by that release, so the line names the command that brings this server to it. */
-export function boardErrorLine(err: unknown): string {
-  const e = err as Error & { serverVersion?: string; clientVersion?: string };
-  if (!e.serverVersion || !e.clientVersion) return e.message;
-  const release = (v: string): string => v.split("/").at(-1)!;
-  return `This page runs swarmstorm ${release(e.clientVersion)} and the board moved to ${release(e.serverVersion)}. Run: npx -y swarmstorm@${release(e.serverVersion)} aiview serve --detach, then reload this page.`;
-}
-
 interface BoardRoutes {
   /** True when the request was a board route and has been answered (or is being). */
   handle(req: http.IncomingMessage, res: http.ServerResponse, url: URL): boolean;
@@ -146,7 +137,7 @@ export function mountBoard(
       if (req.method !== "GET" && req.method !== "HEAD") return false; // aiview's own 404 answers it
       openReader()
         .then((board) => answer(board, url, res))
-        .catch((err: unknown) => json(res, { error: boardErrorLine(err) }, 500));
+        .catch((err: unknown) => json(res, { error: (err as Error).message }, 500));
       return true;
     },
     close() {

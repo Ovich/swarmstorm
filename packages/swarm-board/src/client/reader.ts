@@ -22,7 +22,6 @@ export interface BoardReader {
   projects(): Promise<ProjectSummary[]>;
   /** Rejects "no project <key>", as Board.snapshot() throws. */
   snapshot(repo: string): Promise<BoardSnapshot>;
-  // both reject with BoardServerNewer (`serverVersion`, `clientVersion`) once a newer release took the server over
   /** The listener hears the repository of each commit, and every repository once after a reconnect. Returns the unsubscribe. */
   onChange(listener: (repo: string) => void): () => void;
   close(): void;
@@ -31,10 +30,6 @@ export interface BoardReader {
 /** How long the reader waits before it tries the server again, once the connection dropped. */
 const RECONNECT_MS = 200;
 
-/** How long it waits instead once the server is of a newer release: only a program of that release can read it, and each
- *  try is a line in the server's log. */
-const OUTDATED_RETRY_MS = 60_000;
-
 /** The calls a reader makes: reading only, never a write. */
 const READING: readonly RpcMethod[] = ["repos", "snapshot"];
 
@@ -42,19 +37,12 @@ const READING: readonly RpcMethod[] = ["repos", "snapshot"];
  *  does. `swarmEntry`: the swarm launcher the server is started and versioned from. */
 export async function openBoardReader(opts: { dataRoot: string; swarmEntry?: string }): Promise<BoardReader> {
   const { ensureServer, connectServer } = await import("./remote.ts");
-  const { BoardServerNewer } = await import("../contract/wire.ts");
   type Connection = Awaited<ReturnType<typeof connectServer>>;
 
   const listeners = new Set<(repo: string) => void>();
   const pending = new Map<string, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
   let next = 0;
   let closed = false;
-  /** Set while the server running is of a newer release than this reader: every call answers it, none waits. */
-  let outdated: Error | null = null;
-  /** The calls waiting for a connection, refused together when the server turns out newer. */
-  const waiting = new Set<(e: Error) => void>();
-  /** The repositories this reader answered about, told when it can no longer read them. */
-  const known = new Set<string>();
 
   const tell = (repo: string): void => {
     for (const l of [...listeners]) l(repo);
@@ -84,23 +72,15 @@ export async function openBoardReader(opts: { dataRoot: string; swarmEntry?: str
   };
   const reconnect = async (): Promise<Connection> => {
     for (;;) {
-      // a minute's wait never holds a process that is done
-      await new Promise((r) => (outdated ? setTimeout(r, OUTDATED_RETRY_MS).unref() : setTimeout(r, RECONNECT_MS)));
+      await new Promise((r) => setTimeout(r, RECONNECT_MS));
       if (closed) throw new Error("the reader is closed");
       try {
         const conn = await connect();
-        outdated = null;
         // what moved while the server was away is unknown: every repository is told once
         const repos = (await callOn<RepoSummary[]>(conn, "repos", [])).map((r) => r.repo);
         for (const repo of repos) tell(repo);
         return conn;
-      } catch (e) {
-        if (!(e instanceof BoardServerNewer) || outdated) continue;
-        outdated = e;
-        for (const refuse of waiting) refuse(e);
-        waiting.clear();
-        for (const repo of known) tell(repo);
-      }
+      } catch {}
     }
   };
   let connection: Promise<Connection> = connect();
@@ -119,18 +99,12 @@ export async function openBoardReader(opts: { dataRoot: string; swarmEntry?: str
       }
     });
   }
-  const call = <T>(method: RpcMethod, args: unknown[]): Promise<T> => {
-    if (outdated) return Promise.reject(outdated);
-    let refuse!: (e: Error) => void;
-    const refused = new Promise<never>((_, reject) => (refuse = reject));
-    waiting.add(refuse);
-    return Promise.race([connection, refused]).then((conn) => callOn<T>(conn, method, args)).finally(() => waiting.delete(refuse));
-  };
+  const call = <T>(method: RpcMethod, args: unknown[]): Promise<T> => connection.then((conn) => callOn<T>(conn, method, args));
 
   return {
     repos: () => call("repos", []),
     projects: () => call("repos", []),
-    snapshot: (repo) => (known.add(repo), call("snapshot", [repo])),
+    snapshot: (repo) => call("snapshot", [repo]),
     onChange(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);

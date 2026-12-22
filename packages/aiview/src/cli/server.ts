@@ -132,8 +132,8 @@ function stopServerProcess(pid: number): void {
 /** The port of a server running the installed collection: the running one when its
  *  version is the installed one, else a fresh one. A running server of an older version,
  *  or with none recorded, is stopped and replaced on its own port; one of a newer version is
- *  never stopped: this older CLI is refused, the refusal logged in the data home, so the newest
- *  release running stays the one server. With no installed version to compare against, any
+ *  never stopped: it serves this older CLI too within one major, and refuses it across majors, the refusal
+ *  logged in the data home, so the newest release running stays the one server. With no installed version to compare against, any
  *  running server is reused. `asked` is the `--port` flag. */
 export function portOfInstalledServer(asked: string | undefined): number {
   const wanted = asked ?? process.env.AIVIEW_PORT;
@@ -143,6 +143,7 @@ export function portOfInstalledServer(asked: string | undefined): number {
   const installed = collectionVersion(TOOL_ROOT);
   if (installed === null || st.version === installed) return st.port;
   if (st.version && compareReleases(st.version, installed) > 0) {
+    if (majorOf(st.version) === majorOf(installed)) return st.port;
     try {
       fs.appendFileSync(REFUSALS_LOG, `${new Date().toISOString()} pid ${process.pid} of ${installed} refused: the server (pid ${st.pid}) runs ${st.version}, newer; an older aiview never stops it\n`);
     } catch {}
@@ -152,12 +153,15 @@ export function portOfInstalledServer(asked: string | undefined): number {
   return spawnDetachedServer(st.port);
 }
 
+/** What a release must share for a newer server to serve an older CLI: the CLI and the server only gain within it (AGENTS rule 18). */
+const majorOf = (release: string): string => release.split(".")[0];
+
 /** Where an older CLI's refusal is kept, beside the server's own files, for the person to read later. */
 const REFUSALS_LOG = path.join(DATA_ROOT, "aiview-version-refusals.log");
 
-/** What an older CLI reads when a newer server runs: it never stops it; the agent asks the person to update. */
+/** What an older CLI reads when a server of a newer major runs: it never stops it; the agent asks the person to update. */
 export const newerServerLine = (server: string, mine: string): string =>
-  `aiview: the server runs swarmstorm ${server}, newer than this one (${mine}); an older swarmstorm never stops a newer server, so this call did nothing. Tell the person this session runs an old swarmstorm and ask them to update it: claude plugin marketplace update swarmstorm, then update the plugin and start a new session. A command pinned to a release (swarmstorm@${mine}) is run as swarmstorm@${mine.split(".")[0]} instead, the newest. Logged in ${REFUSALS_LOG.split("\\").join("/")}`;
+  `aiview: the server runs swarmstorm ${server}, newer than this one (${mine}); an older swarmstorm never stops a newer server, so this call did nothing. Tell the person this session runs an old swarmstorm and ask them to update it: claude plugin marketplace update swarmstorm, then update the plugin and start a new session. Logged in ${REFUSALS_LOG.split("\\").join("/")}`;
 
 /** What the agent reads of a move sent to its project's tabs (D41); a browser the server may not open says why
  *  (trust-adaptations v1-F5). */

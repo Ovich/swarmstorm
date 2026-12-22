@@ -135,8 +135,8 @@ export function decode(text: string): Frame {
   return f as Frame;
 }
 
-/** The wire contract's major (T15, council condition 5): bumped only when a frame or an RPC changes so that a client
- *  of the previous major cannot be served. build.mjs reads it from this line into dist-cli/version.json. */
+/** The wire contract's major (T15, council condition 5): bumped when, and only when, a frame or an RPC changes so that
+ *  a client of an older release cannot be served: a server serves every older release of its major (`serves`). build.mjs reads it from this line into dist-cli/version.json. */
 export const WIRE_MAJOR = 1;
 
 /** A board version, `<wire major>/<release>`, the release the collection's semver: `1/2.4.74`. A server and a client
@@ -192,20 +192,12 @@ export function meet(server: BoardVersion, client: BoardVersion): VersionMeeting
   return order === 0 ? "same" : order > 0 ? "server newer" : "server older";
 }
 
-/** T15: a server serves a client of its own contract and release only; a newer client replaces it, an older one is
- *  refused (BoardServerNewer) and never stops it, so the newest release running is the one server. */
-export const serves = (server: BoardVersion, client: BoardVersion): boolean => meet(server, client) === "same";
-
-/** A server of a newer release than this client: the client never stops it; the CLI words the update to ask for. */
-export class BoardServerNewer extends Error {
-  readonly serverVersion: BoardVersion;
-  readonly clientVersion: BoardVersion;
-  constructor(serverVersion: BoardVersion, clientVersion: BoardVersion) {
-    super(`swarm: the board server runs ${serverVersion}, newer than this swarm ${clientVersion}`);
-    this.serverVersion = serverVersion;
-    this.clientVersion = clientVersion;
-  }
-}
+/** T15: a server serves a client of its own contract, of its release or an older one: a release never cuts a run off.
+ *  A newer client replaces it; an older one never stops it, so the newest release running is the one server. */
+export const serves = (server: BoardVersion, client: BoardVersion): boolean => {
+  const meeting = meet(server, client);
+  return meeting === "same" || meeting === "server newer";
+};
 
 /** A server of another wire contract: neither side can serve the other; the CLI words what to do. */
 export class BoardContractMismatch extends Error {
