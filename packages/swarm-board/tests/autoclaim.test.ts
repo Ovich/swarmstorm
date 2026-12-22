@@ -67,6 +67,26 @@ test("changedSet: a worktree switched to another commit (a base to compare again
   assert.deepEqual(changedSet(repo, "main"), ["a.ts"]);
 });
 
+test("changedSet: rebased on a train, the work others merged there is never the member's own; a branch that is gone is passed over", () => {
+  const repo = path.join(dir, "repo");
+  fs.mkdirSync(repo);
+  git(repo, "init", "-q", "-b", "main");
+  const commit = (file: string) => {
+    fs.writeFileSync(path.join(repo, file), `${file}\n`);
+    git(repo, "add", ".");
+    git(repo, "commit", "-qm", file);
+  };
+  commit("a.ts");
+  git(repo, "checkout", "-qb", "train");
+  commit("others.ts");
+  git(repo, "checkout", "-qb", "work");
+  commit("mine.ts");
+  assert.deepEqual(changedSet(repo, "main"), ["mine.ts", "others.ts"]);
+  assert.deepEqual(changedSet(repo, ["main", "train", "gone"]), ["mine.ts"]);
+  git(repo, "branch", "-f", "train", "work");
+  assert.deepEqual(changedSet(repo, ["main", "train"]), [], "merged into the train: nothing held");
+});
+
 test("the board sets holdings to the set, releases what left it, and posts an overlap once, to the member whose change came second, never when they agreed", async () => {
   board = await openBoard(path.join(dir, "swarm.sqlite"));
   try {

@@ -106,17 +106,21 @@ export type Bye = { type: "bye"; reason: "ended" | "closed" | "finished" | "idle
 /** a reader (aiview) asks to hear every commit as `changed` (swarm-relay D23) */
 type Subscribe = { type: "subscribe" };
 // down: the server to a link or a CLI
-/** `watched`: the member's folder and the branch it is read against, for its link's changes (spec §7); absent for none */
-type Welcome = { type: "welcome"; version: string; watched?: { dir: string; against: string } };
+/** `watched`: the member's folder and the branch it is read against, for its link's changes (spec §7); absent for none.
+ *  `also`: the other branches its run merges into (a train), absent for none */
+export type Watched = { dir: string; against: string; also?: string[] };
+type Welcome = { type: "welcome"; version: string; watched?: Watched };
+/** the run merges into a branch the link was not told of: its last `changes` was set aside, to be read again against these */
+type Watch = { type: "watch"; watched: Watched };
 export type Result = { type: "result"; id: string; ok: true; value: unknown } | { type: "result"; id: string; ok: false; error: string };
 /** `member`: the Hello names a member that run does not have (trust-adaptations#D5). */
 export type Refused = { type: "refused"; reason: "ticket" | "version" | "superseded" | "shutdown" | "closed" | "member" };
 /** to a reader that called subscribe, after each commit */
 type Changed = { type: "changed"; repo: string };
 
-export type Frame = Hello | Call | Cancel | Activity | Changes | Beat | Bye | Subscribe | Welcome | Result | Refused | Changed;
+export type Frame = Hello | Call | Cancel | Activity | Changes | Beat | Bye | Subscribe | Welcome | Watch | Result | Refused | Changed;
 
-const FRAME_TYPES: ReadonlySet<string> = new Set<Frame["type"]>(["hello", "call", "cancel", "activity", "changes", "beat", "bye", "subscribe", "welcome", "result", "refused", "changed"]);
+const FRAME_TYPES: ReadonlySet<string> = new Set<Frame["type"]>(["hello", "call", "cancel", "activity", "changes", "beat", "bye", "subscribe", "welcome", "watch", "result", "refused", "changed"]);
 
 /** One JSON text. */
 export function encode(f: Frame): string {

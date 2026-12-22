@@ -37,8 +37,8 @@ function makeWorktree(verb: string, member: Participant, input: PackVerbInput, c
 /** The code pack's tables, as the board hands them in the run's context (D20). */
 const tablesOf = (ctx: PackCtx): Claims => ctx.tables;
 
-/** Where the member's work may have landed: the branches it merged into (a train), then the run's own. */
-const targetsOf = (member: Participant, ctx: PackCtx): (string | null)[] => [...tablesOf(ctx).mergeTargets(member).filter((b) => b !== ctx.base), ctx.base];
+/** Where the member's work may have landed: the branches its run merged into (a train), then the run's own. */
+const targetsOf = (member: Participant, ctx: PackCtx): (string | null)[] => [...tablesOf(ctx).mergeTargets(member.run).filter((b) => b !== ctx.base), ctx.base];
 
 /** A member's verb on the claims tables, its input as the CLI sends it; the call is counted under `countedAs`. */
 const tableWrite = (countedAs: string | null, apply: (claims: Claims, member: Participant, input: PackVerbInput) => unknown, progress = false): PackWrite => ({
@@ -134,6 +134,9 @@ export const codePack: Pack = {
         const recordOf = (dir: string): WorktreeRecord | null => known.filter((k) => fold(k.worktree) === fold(dir)).at(-1) ?? null;
         return sweepAll(repos, recordOf).map((o) => ({ ...o, worktree: slashed(o.worktree) }));
       }
+      // the branches the run merged into, its own included when merged into: what a link reads its changes against
+      case "merge-targets":
+        return member && ctx ? tablesOf(ctx).mergeTargets(member.run) : [];
       // board-split D59, D63: the member's branch and what it holds not merged; null when all is merged
       case "unmerged": {
         if (!member || !ctx) return null;

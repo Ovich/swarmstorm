@@ -63,11 +63,20 @@ function branchBase(worktree: string, onto: string): string | null {
   return base.status === 0 ? base.stdout.trim() : null;
 }
 
-/** Every path `worktree` changed against `onto`, repository-relative with forward slashes: what git status shows
+/** Of the branches its work may land in, the commit `worktree` left the one holding most of it at: a branch rebased on a
+ *  train is read against the train, so what others merged there is never taken for its own changes. */
+function nearestBase(worktree: string, targets: string[]): string | null {
+  const bases = targets.map((t) => branchBase(worktree, t)).filter((b): b is string => b !== null);
+  if (bases.length < 2) return bases[0] ?? null;
+  const ahead = (b: string): number => Number(git(worktree, "rev-list", "--count", "--end-of-options", `${b}..HEAD`) ?? Infinity);
+  return bases.map((b) => ({ b, n: ahead(b) })).reduce((best, x) => (x.n < best.n ? x : best)).b;
+}
+
+/** Every path `worktree` changed against `onto` (several: the nearest), repository-relative with forward slashes: what git status shows
  *  (staged, unstaged, untracked, a conflict; a rename's both paths) and what its branch committed since the merge-base
  *  (a rename's both paths); ignored files never. Null when git fails, or when HEAD is detached (the worktree switched
  *  to another commit, a base to compare against): the caller keeps the last set, so the claims stay the member's work. */
-export function changedSet(worktree: string, onto: string, base = branchBase(worktree, onto)): string[] | null {
+export function changedSet(worktree: string, onto: string | string[], base = nearestBase(worktree, [onto].flat())): string[] | null {
   if (!base) return null;
   const status = gitAnswer(worktree, "--no-optional-locks", "status", "--porcelain=v2", "-z", "--untracked-files=all");
   const diff = gitAnswer(worktree, "diff", "--name-status", "-z", "--find-renames", "--end-of-options", base, "HEAD");

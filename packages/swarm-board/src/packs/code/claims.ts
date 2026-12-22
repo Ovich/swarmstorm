@@ -39,8 +39,8 @@ export interface Claims {
   merged(p: Participant, sha: string, files: string[], conflicts?: Conflicts): Sharer[];
   /** At a join or re-join: its record of merging starts fresh (D66). */
   seated(p: Participant): void;
-  /** The branches `p` merged into in its run, the latest first: a run that merges through a train lands there before its own branch. */
-  mergeTargets(p: Participant): string[];
+  /** The branches `run`'s members merged into, the latest first: a run that merges through a train lands there before its own branch. */
+  mergeTargets(run: RunId): string[];
   /** `p` called `merged` since it joined (D66). */
   mergedSinceJoin(participant: number): boolean;
   /** At `p`'s end and at closeRun: every claim and the merge lock of `participant` go. */
@@ -336,9 +336,11 @@ export function claimsOf(deps: ClaimsDeps): Claims {
       return sharers;
     },
 
-    mergeTargets(p) {
-      const rows = db.prepare("SELECT meta FROM messages WHERE run = ? AND author = ? AND event = ? ORDER BY seq DESC").all(p.run, p.id, CODE_EVENTS.merged.name) as Row[];
-      return [...new Set(rows.map((r) => (JSON.parse(String(r.meta ?? "{}")) as Partial<MergedMeta>).onto).filter((b): b is string => !!b))];
+    mergeTargets(run) {
+      const rows = db.prepare("SELECT body, meta FROM messages WHERE run = ? AND event = ? ORDER BY seq DESC").all(run, CODE_EVENTS.merged.name) as Row[];
+      // a merge recorded before its meta named the branch says it in its first line
+      const ontoOf = (r: Row) => (JSON.parse(String(r.meta ?? "{}")) as Partial<MergedMeta>).onto ?? /^merged \S+ into (\S+): /.exec(String(r.body))?.[1];
+      return [...new Set(rows.map(ontoOf).filter((b): b is string => !!b))];
     },
 
     seatWorktrees(run) {

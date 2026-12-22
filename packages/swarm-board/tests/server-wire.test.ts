@@ -71,6 +71,26 @@ test("a member's link is welcomed with the worktree it watches and the branch it
   assert.deepEqual((await hello()).reply, { type: "welcome", version: state().version });
 });
 
+test("once the run merges into a train, a link that did not know of it reads its changes again before any is held, and a new link is told at once", async () => {
+  server = await startBoardServer({ dataRoot: dir });
+  const cli = await hello();
+  const run = await value(cli, "openRun", { repo: REPO, group: "p", title: "T", seats: SEATS, base: "main" });
+  const place = path.resolve("/worktrees/s1");
+  const s1 = (await value(cli, "join", { run: run.id, seat: "S1", doing: "x", files: [], place })).member;
+  const link = await hello({ member: { name: s1.name, run: run.id } });
+  await value(cli, "packCall", s1, "lock-merge", { onto: "train" });
+  await value(cli, "packCall", s1, "merged", { sha: "abc1234", files: [] });
+  const watched = { dir: place, against: "main", also: ["train"] };
+  const held = async () => (await value(cli, "snapshot", REPO)).files.map((f: { path: string }) => f.path);
+  link.send({ type: "changes", files: ["others.ts", "mine.ts"] });
+  assert.deepEqual(await link.next(), { type: "watch", watched });
+  assert.deepEqual(await held(), [], "set aside");
+  link.send({ type: "changes", files: ["mine.ts"] });
+  await value(link, "currentPhase", run.id);
+  assert.deepEqual(await held(), ["mine.ts"]);
+  assert.deepEqual((await hello({ member: { name: s1.name, run: run.id } })).reply, { type: "welcome", version: state().version, watched });
+});
+
 test("the link of a member that has ended is refused as closed", async () => {
   server = await startBoardServer({ dataRoot: dir });
   const cli = await hello();

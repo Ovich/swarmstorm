@@ -10,7 +10,7 @@ import { serverLogFile } from "../host/home.ts";
 import { changedSet } from "../host/git.ts";
 import { linkPidFile } from "../host/links.ts";
 import { isAlive } from "../host/proc.ts";
-import { HEARTBEAT_MS, boardVersion, decode, encode, readServerState, serves, type Activity, type Bye, type Call, type Refused, type Frame, type ServerState } from "../contract/wire.ts";
+import { HEARTBEAT_MS, boardVersion, decode, encode, readServerState, serves, type Activity, type Bye, type Call, type Refused, type Frame, type ServerState, type Watched } from "../contract/wire.ts";
 import { locate, newSearch, observe, type TranscriptCursor } from "./transcripts.ts";
 import type { Binding } from "./shell.ts";
 
@@ -163,13 +163,13 @@ export async function runLink(opts: {
   };
 
   /** spec §7: the member's folder and the branch it is read against, from the welcome; the set last sent, as one key */
-  let watched: { dir: string; against: string } | null = null;
+  let watched: Watched | null = null;
   let sentChanges: string | null = null;
   /** one look at the worktree: its changed set, sent when it differs from the last sent; a git error sends nothing.
    *  git runs synchronously, so a tick never starts while the previous look runs: a slow look delays the next. */
   const watchChanges = () => {
     if (exiting || !watched || !welcomed) return;
-    const files = changedSet(watched.dir, watched.against);
+    const files = changedSet(watched.dir, [watched.against, ...(watched.also ?? [])]);
     if (!files) return;
     const key = JSON.stringify(files);
     if (key === sentChanges) return;
@@ -232,6 +232,9 @@ export async function runLink(opts: {
       resendChanges();
       for (const { call } of unanswered.values()) sendUp(call); // D4: resent, answered from the cache
       flushActivity();
+    } else if (f.type === "watch") {
+      watched = f.watched;
+      resendChanges();
     } else if (f.type === "refused") {
       // U-F14: refused for its version, the link re-reads the state file and tries once more: a server replaced between
       // its read and its hello is met again; a second refusal, or a state of another version, ends it

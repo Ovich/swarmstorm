@@ -7,7 +7,7 @@ import type { Authority } from "./authority.ts";
 import { callerName, type Caller, type CallTable } from "./calls.ts";
 import type { PresenceLedger } from "./presence.ts";
 import { guarded } from "./guarded.ts";
-import { decode, encode, serves, type Frame, type Hello } from "../contract/wire.ts";
+import { decode, encode, serves, type Frame, type Hello, type Watched } from "../contract/wire.ts";
 
 /** The ping that keeps a link's socket honest (D10). */
 export const PING_EVERY_MS = 10 * 1000;
@@ -30,7 +30,7 @@ type ClosedForLog = "ping timeout" | "link ended" | "run closed" | `error: ${str
  *  `changed` after each commit (D23). `dropCause`: why its socket closes, the link's stored drop cause (board-split
  *  D55), set through dropAs; `logCause`: the finer cause swarm-server.log gives instead, when there is one
  *  (board-fixes#D1). `lastPong`: when it was last heard from, any frame or pong (board-fixes#D1). */
-type Speaker = Caller & { member: Hello["member"] | null; lastPong: number; subscribed: boolean; dropCause?: LinkDropCause; endedPending?: boolean; logCause?: ClosedForLog };
+type Speaker = Caller & { member: Hello["member"] | null; lastPong: number; subscribed: boolean; toldWatch?: string; dropCause?: LinkDropCause; endedPending?: boolean; logCause?: ClosedForLog };
 /** A welcomed connection's frames, by type; a member's own frames do nothing on a connection of no member. */
 type FrameOf<T extends Frame["type"]> = Extract<Frame, { type: T }>;
 type FrameTable = { [T in Frame["type"]]?: (s: Speaker, f: FrameOf<T>) => void };
@@ -74,6 +74,15 @@ export function makeConnections(d: {
   /** Whether another welcomed link of the same member lives. */
   const otherLinkOf = (m: { name: string; run: number }): boolean => [...speakers].some((o) => o.member?.run === m.run && o.member.name === m.name);
 
+  /** What the link of `s`'s member reads its changes from: its folder, its run's branch, and the others the run merged into. */
+  function watchedOf(s: Speaker): Watched | null {
+    const seat = s.member ? board.participant(s.member.name) : null;
+    const against = seat ? board.runs().find((r) => r.id === seat.run)?.base : null;
+    if (!seat?.place || !against) return null;
+    const also = ((board.packCall(seat, "merge-targets", {}) as string[] | null) ?? []).filter((b) => b !== against);
+    return { dir: seat.place, against, ...(also.length ? { also } : {}) };
+  }
+
   /** The hello: refused, or welcomed with what a member's link watches. */
   function greet(s: Speaker, f: Frame): boolean {
     if (f.type !== "hello") {
@@ -110,9 +119,9 @@ export function makeConnections(d: {
     }
     speakers.add(s);
     // spec §7: a member's link reads its worktree's changes against the branch its run merges into
-    const seat = s.member ? board.participant(s.member.name) : null;
-    const against = seat ? board.runs().find((r) => r.id === seat.run)?.base : null;
-    send(s, { type: "welcome", version: d.version, ...(seat?.place && against ? { watched: { dir: seat.place, against } } : {}) });
+    const watched = watchedOf(s);
+    s.toldWatch = JSON.stringify(watched);
+    send(s, { type: "welcome", version: d.version, ...(watched ? { watched } : {}) });
     return true;
   }
   const refused = (s: Speaker, reason: FrameOf<"refused">["reason"]): false => {
@@ -132,7 +141,15 @@ export function makeConnections(d: {
     changes: (s, f) => {
       // spec §7: the member's holdings become its worktree's changed set; an overlap is posted to both
       const seat = s.member ? board.participant(s.member.name) : null;
-      if (seat) guarded("changes", () => board.packCall(seat, "changes", { files: f.files }));
+      if (!seat) return;
+      // read before its link knew of a train: set aside once, the link reads again and sends it afresh
+      const watched = watchedOf(s);
+      if (watched && JSON.stringify(watched) !== s.toldWatch) {
+        s.toldWatch = JSON.stringify(watched);
+        send(s, { type: "watch", watched });
+        return;
+      }
+      guarded("changes", () => board.packCall(seat, "changes", { files: f.files }));
     },
     subscribe: (s) => {
       s.subscribed = true;
