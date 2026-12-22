@@ -165,18 +165,16 @@ export async function runLink(opts: {
   /** spec §7: the member's folder and the branch it is read against, from the welcome; the set last sent, as one key */
   let watched: Watched | null = null;
   let sentChanges: string | null = null;
-  let lastSeenChanges: string | null = null;
-  /** one look at the worktree: its changed set, sent when two looks in a row read it (a checkout under way shows files
-   *  half written, never the member's own) and it differs from the last sent; a git error sends nothing.
+  const readChanges = (w: Watched): string[] | null => changedSet(w.dir, [w.against, ...(w.also ?? [])]);
+  /** one look at the worktree: its changed set, sent when it differs from the last sent and a second look, taken at once,
+   *  reads the same (a checkout under way shows files half written, never the member's own); a git error sends nothing.
    *  git runs synchronously, so a tick never starts while the previous look runs: a slow look delays the next. */
   const watchChanges = () => {
     if (exiting || !watched || !welcomed) return;
-    const files = changedSet(watched.dir, [watched.against, ...(watched.also ?? [])]);
+    const files = readChanges(watched);
     if (!files) return;
     const key = JSON.stringify(files);
-    const settled = key === lastSeenChanges;
-    lastSeenChanges = key;
-    if (!settled || key === sentChanges) return;
+    if (key === sentChanges || JSON.stringify(readChanges(watched)) !== key) return;
     sentChanges = key;
     sendUp({ type: "changes", files });
   };
