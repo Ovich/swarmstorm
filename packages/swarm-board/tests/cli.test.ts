@@ -541,6 +541,19 @@ test("a foreground wait supersedes the background listener in another process; t
   assert.equal(third.out(), "superseded by a newer wait\n");
 });
 
+test("end --seat spares a fresh agent that took the seat back minutes ago, unless confirmed; the seat's first member ends at once", () => {
+  const id = String(openRun());
+  const as = ["--as", "review-tool/orchestrator"];
+  const join = () => assert.equal(run("join", "--run", id, "--seat", "S3", "--doing", "x").status, 0);
+  join();
+  assert.equal(run("end", "--seat", "S3", ...as).status, 0);
+  join();
+  const late = run("end", "--seat", "S3", ...as);
+  assert.equal(late.status, 1);
+  assert.match(late.stderr, /review-tool\/S3 is not ended: an agent took the seat again \d+ s ago\. To end that one too: .* end --seat S3 --confirm --as review-tool\/orchestrator/);
+  assert.equal(run("end", "--seat", "S3", "--confirm", ...as).status, 0);
+});
+
 test("end releases a member's pending wait in another process", async () => {
   const id = String(openRun());
   run("join", "--run", id, "--seat", "S5", "--doing", "y");
@@ -899,22 +912,18 @@ test("phase opens a phase: prints its seq, then the listener and the next phase 
   const id = Number(run("open", "--kind", "brainstorm", "--group", "idea", "--title", "An idea", "--seats", seats).stdout.split("\n")[0]);
   const first = JSON.parse(SEATS)[0].id as string;
   assert.equal(run("join", "--run", String(id), "--seat", first, "--doing", "x").status, 0);
-  // the first call opens nothing: confirm the next phase, the fixed opt-ins weighed first, then the confirming call
-  const ask = run("phase", "diverge", "every idea", "--watch", first, "--as", "idea/orchestrator");
-  assert.equal(ask.status, 1);
-  assert.match(ask.stderr, /phase diverge: confirm the next phase/);
-  for (const optIn of ["prototype:", "architecture:", "verify:", "reflect:", "simplify:", "the person:"]) assert.match(ask.stderr, new RegExp(`- ${optIn}`));
-  assert.match(ask.stderr, new RegExp(`phase diverge "every idea" --watch ${first} --confirm --as idea/orchestrator`));
-  assert.equal(run("status").stdout.includes("phase diverge"), false);
-  const r = run("phase", "--confirm", "diverge", "every", "idea", "--as", "idea/orchestrator");
+  // one call opens it; the phases to weigh for the next one come after, never asked before
+  const r = run("phase", "diverge", "every", "idea", "--as", "idea/orchestrator");
   assert.equal(r.status, 0, r.stderr);
-  const [seq, brief, next] = r.stdout.trim().split("\n");
+  const [seq, brief, optIns, next] = r.stdout.trim().split("\n");
+  assert.match(optIns, /^for the next one, weigh: prototype .*architecture .*verify .*reflect .*simplify /);
   assert.match(seq, /^#\d+$/);
   // the person hears of every phase in the session they talk to (rule 10)
   assert.equal(brief, "brief the person: the list of what is done since the session began, one short phrase each, then what comes next");
   assert.match(next, /wait --mentions --as idea\/orchestrator.*open the next phase: .* phase <name> "<text>" --as idea\/orchestrator/);
   assert.match(next, new RegExp(`close --run ${id}`));
   assert.doesNotMatch(next, /end(s|ing)? (a|the|one) phase/);
+  // --confirm, an earlier release's second step, is still accepted
   const named = run("phase", "--confirm", "end", "the board is written", "--as", "idea/orchestrator");
   assert.equal(named.status, 0, named.stderr);
   assert.match(named.stdout, /phase end is open/);
@@ -922,7 +931,7 @@ test("phase opens a phase: prints its seq, then the listener and the next phase 
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /only the orchestrator opens a phase/);
   const help = run("--help").stdout;
-  assert.match(help, /^ {2}phase {3}<name> <text> \| --file <path> \[--for <seat>,…\] \[--watch <seat>,…\] \[--confirm\] \[--as <member>\] +# without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it/m);
+  assert.match(help, /^ {2}phase {3}<name> <text> \| --file <path> \[--for <seat>,…\] \[--watch <seat>,…\] \[--as <member>\] +# opens phase <name>; the current phase ends with it/m);
   assert.match(help, /^ {2}done {4}<phase> \[--as <member>\]/m);
   assert.doesNotMatch(help, /phase end /);
 });

@@ -201,7 +201,8 @@ export function contextFor(argv: string[]): VerbContext {
     /** The link line, printed once per answer wherever it first fits (v1-F6), then forgotten. */
     tellLinkToStart(print) {
       if (!ctx.linkToStart) return;
-      print(ctx.startLinkLine(ctx.linkToStart));
+      const { name, run } = ctx.linkToStart;
+      print(name.endsWith("/orchestrator") ? WORDING.orchestratorLinkDown([cli, ...linkVerbArgs({ name, run }).map(shellWord)].join(" ")) : ctx.startLinkLine({ name, run }));
       ctx.linkToStart = null;
     },
     /** An open run by id; null when closed or unknown. */

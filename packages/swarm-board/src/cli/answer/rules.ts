@@ -9,7 +9,7 @@ import { shellWord, WORDING as W } from "./wording.ts";
 
 // product-shape#D20: the rules one feature alone reads sit in its file, read through here as before
 export { lostMentionLines, mentionReaches, taskHintLines, unreachedMentionLines } from "./conversation.ts";
-export { circlingLine, firstPhaseLine, phaseKind, phaseStep } from "./phases.ts";
+export { circlingLine, firstPhaseLine, phaseKind } from "./phases.ts";
 
 /** The member's wait command: a background listener holds until something comes, a foreground wait carries its hold. */
 export const waitCommand = (s: Situation, foreground = false): string => W.wait(s.cli, s.as, foreground ? FOREGROUND_WAIT_MS : undefined);

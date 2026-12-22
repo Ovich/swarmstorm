@@ -50,7 +50,7 @@ export async function openBoard(dbPath: string = SQLITE_PATH): Promise<Board> {
     ...makeMembers(store, rows, messages, packs, owing, view, delivery),
     ...makePhases(store, rows, messages, owing, delivery, allDoneOnce),
     ...makePause(store, rows, messages, delivery),
-    ...makeTalk(store, rows, messages, packs),
+    ...makeTalk(store, rows, messages, packs, owing),
     ...makeMemberStates(store, rows, messages, packs, owing, view, allDoneOnce),
     ...makeRetention(store, packs, delivery),
     ...makeSnapshot(store, rows, paths, packs, owing, view, delivery),

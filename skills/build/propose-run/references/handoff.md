@@ -40,6 +40,9 @@ this session dispatching.
 - **One line per escalation to the person**, naming the run, its question and your
   recommendation; their answer goes back to that orchestrator verbatim. When the person is afk, you
   answer it yourself within the afk mandate, as the `orchestrate` skill's `references/authority.md` says.
+- **Stages agreed after the handoff** ("fixes, then a check, then the release") go to the orchestrator as a list, one line
+  each: the phase's name, who has a part in it, what ends it. In prose they stay in the message, and the board shows
+  the person one phase that never moves.
 - **The person may talk to a run on its board or through you**; either way its orchestrator acts.
 - **An orchestrator that ends** (context spent, an error) is replaced by a fresh one from the same
   brief: the board and the documents hold where the run stands.

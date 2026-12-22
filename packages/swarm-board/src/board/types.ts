@@ -103,6 +103,8 @@ export interface RosterEntry {
   /** board-fixes#D5: when its doing text was set, ms epoch; `doingStale` once it merged, or an event to it came, since. */
   doingAt: number;
   doingStale: boolean;
+  /** When a fresh agent took the seat back, ms epoch; absent for the seat's first member. */
+  backAt?: number;
 }
 /** One opening of a phase (a phase opened again is a second opening): its event's seq, its posts (not events) and
  *  urgent posts counted up to the next opening; `done` the members done with it, for the latest opening of its name. */
@@ -226,8 +228,9 @@ export interface Board {
   /** The orchestrator opens phase `name` with `text`, the current one ending with it: a `phase` event in its run,
    *  body `phase <name>: <text>`, mentioning `<group>/*` so every member of the run wakes; sets the run's
    *  current phase and clears its done marks. Refused to anyone else and on a closed run, whatever the kind.
-   *  `stillOwed`: the members that owed the phase it replaces, not done (board-split D62, V-6). */
-  phase(p: Participant, name: string, text: string, opts?: { watch?: string[]; for?: string[] }): Message & { stillOwed: string[]; earlier: string[] };
+   *  `stillOwed`: the members that owed the phase it replaces, not done (board-split D62, V-6). `owing`: the members,
+   *  none lost, whose done this one waits for. */
+  phase(p: Participant, name: string, text: string, opts?: { watch?: string[]; for?: string[] }): Message & { stillOwed: string[]; earlier: string[]; owing: string[] };
   /** True when `p`, a member, has nothing to do: its last two `wait --mentions` in a row returned empty on their hold,
    *  and it owes no phase part and holds no claim (an unread mention would have ended the wait). */
   idle(p: Participant): boolean;
@@ -312,8 +315,9 @@ export interface Board {
   /** `task` (board-split D50): the orchestrator's task to the one member it mentions, recorded as that member's task
    *  for the open phase; a post without it never becomes a task. */
   /** board-fixes#D13: `task`, the orchestrator's task to the one seat it mentions, open until that seat's next `done` or a
-   *  later task to it; `after` (implies `task`): the seats whose merged, done or leaving wake the task's seat (D4). */
-  post(p: Participant, body: string, opts?: { about?: string; kind?: MessageKind; with?: string[]; task?: boolean; after?: string[] }): Message;
+   *  later task to it; `after` (implies `task`): the seats whose merged, done or leaving wake the task's seat (D4).
+   *  `outsidePhase`: the open phase, when the task goes to a member with no part left in it; once per opening. */
+  post(p: Participant, body: string, opts?: { about?: string; kind?: MessageKind; with?: string[]; task?: boolean; after?: string[] }): Message & { outsidePhase?: string };
   /** An agreement backed; throws on a message that is not an agreement, or on one's own. */
   endorse(p: Participant, seq: number): Message;
   /** The first delivery, or empty on timeout or once `p` has ended (D49): only a message to `p` (a mention, its group's

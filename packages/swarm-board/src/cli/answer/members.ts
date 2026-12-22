@@ -5,6 +5,8 @@ import { FOREGROUND_NOTE, type Command } from "./command.ts";
 export const MEMBERS_WORDING = {
 
   // ── the link and the listener ──
+  /** An orchestrator whose own link is down: the first line of every answer, since the last one was read past. */
+  orchestratorLinkDown: (link: Command) => `YOUR link, the orchestrator's, is down: the board shows you as gone. Start it first, in the background (your harness's background task): ${link}`,
   linkStart: (link: Command) => `start your link now, in the background (your harness's background task): ${link}`,
   /** break-flow V-29: `end --seat`, to the orchestrator: the state its member was in, and the line it reads now */
   seatEnded: (member: string, was: string, told: string) => `${member} ended; it was ${was}; its next call answers: ${told}`,
@@ -31,6 +33,10 @@ export const MEMBERS_WORDING = {
   /** board-split D30, D38: a member's own end while its run is open */
   endRefused: (run: number, wait: Command) =>
     `end: refused, run ${run} is open: a member never ends itself; your seat stays, wait in the foreground for your next task (${FOREGROUND_NOTE}): ${wait}`,
+  /** `end --seat` run late (a check left in the background) would end the fresh agent that took the seat meanwhile */
+  endSeatJustBack: (member: string, secondsAgo: number, confirm: Command) =>
+    `end --seat: ${member} is not ended: an agent took the seat again ${secondsAgo} s ago. To end that one too: ${confirm}`,
+  endSeatConfirm: (cli: Command, seat: string, as: string): Command => `${cli} end --seat ${seat} --confirm --as ${as}`,
   swarmStopped: (cli: Command, as: string) => `no member is moving: read the board (its page, status), then post the next task, open the next phase (${cli} phase <name> "<text>" --as ${as}) or resume the members by message`,
   allJoined: (cli: Command, as: string) => `every declared seat has joined: post the tasks, or open the first phase (${cli} phase <name> "<text>" --as ${as})`,
   allJoinedTasked: (cli: Command, as: string) => `every declared seat has joined, its tasks already posted: open the first phase if the run has one (${cli} phase <name> "<text>" --as ${as})`,

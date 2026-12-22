@@ -6,18 +6,15 @@ import { FOREGROUND_NOTE, type Command } from "./command.ts";
 const FIRST_PHASE_POINTER = "(its protocol.md's phase table names them)";
 
 export const PHASES_WORDING = {
-  phaseConfirm: (cli: Command, name: string, text: string, flags: string, as: string): Command => `${cli} phase ${name}${text ? ` ${text}` : ""}${flags} --confirm --as ${as}`,
-  /** The opt-in phases, fixed, each with why it would come now: the orchestrator weighs them before every phase opens. */
-  phaseOptIns: [
-    "prototype: the work adds or changes a screen or a user story; a working prototype first, then the person's go",
-    "architecture: a new module, an interface that changes, or a shape still unclear; the system defined first, then the person's go",
-    "verify: the result must be seen working; verifiers who built none of it walk the running product",
-    "reflect: the same kind of fault keeps coming back; the work paused, every member asked once",
-    "simplify: the run nears its close and replaced old code; cut it back, parity verified",
-    "the person: a decision outside your authority; pause --person, the decision as its reason",
-  ] as readonly string[],
-  phaseConfirmStep: (name: string, optIns: readonly string[], confirm: Command) =>
-    `phase ${name}: confirm the next phase. Does the run need one of these first?\n${optIns.map((o) => `- ${o}`).join("\n")}\n- or a phase in your own words.\nAs planned, open it: ${confirm}`,
+  /** The opt-in phases, fixed, each with when it comes: weighed for the phase after this one, never asked before one opens. */
+  phaseOptIns:
+    "for the next one, weigh: prototype (a screen changes), architecture (a new module or a changed interface), verify (the result must be seen working), reflect (the same fault keeps coming back), simplify (old code was replaced, the close is near), or a phase in your own words",
+  /** A phase open for every member: who holds its all-done, so a member with no part in it is seen at once. */
+  phaseOwedByAll: (name: string, owing: readonly string[], cli: Command, as: string) =>
+    `it ends when each of these runs done: ${owing.join(", ")}. Only some have a part in it? Open it again for them alone, else the others hold it: ${cli} phase ${name} "<text>" --for <seat>,<seat> --as ${as}`,
+  /** A task to a member with no part left in the open phase: said once per phase. */
+  taskOutsidePhase: (phase: string, open: Command) =>
+    `the task is posted, outside phase ${phase}: its member has no part left there. When it starts new work (a round of fixes after a verify), give that work its own phase: ${open}`,
 
   // ── the phase ──
   phaseWhole: (name: string, text: string) => `phase ${name}: ${text}`,
@@ -79,10 +76,6 @@ export const PHASES_WORDING = {
   firstPhaseNoProtocol: (phase: Command) =>
     `next: no protocol, so the workers take tasks on call with no phases; if the approved proposal names a protocol, open its first phase before any task ${FIRST_PHASE_POINTER}: ${phase}`,
 } as const;
-
-/** The first `phase`'s answer: confirm the next phase, the fixed opt-ins weighed first, ending on the confirming call;
- *  two steps by the answer alone, no state between them, as `close`. */
-export const phaseStep = (name: string, confirm: string): string => PHASES_WORDING.phaseConfirmStep(name, PHASES_WORDING.phaseOptIns, confirm);
 
 /** A phase's kind: the word its name opens with, lowercased (`verify-38`, `verify1`, `build-desk`); null when the name
  *  opens on no letter, which the phase verb refuses. Any word is a kind: the list is never fixed. */

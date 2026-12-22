@@ -11,8 +11,8 @@ and on a plan with `verify:` on, opened as the `orchestrate-plan` skill says, wi
 
 | Seat | Who | build | verify |
 |---|---|---|---|
-| `w1` … `w<n>` | builders, `swarm-worker`, each in its own worktree | the task posted to it, merged onto the run's branch | on call; `done verify` at once |
-| `v1` … `v<m>` | verifiers, `verifier`, only their check (`swarm checkout <sha>`) | `done build` at once | the steps its message gives, on **its own instance** (its port range, data copy and browser profile, the swarm-board skill's `references/machine.md`), started on the merged sha, stopped by its PID before it posts (the shakedown's seat keeps its up until the close, `references/shakedown-phase.md`); one findings table |
+| `w1` … `w<n>` | builders, `swarm-worker`, each in its own worktree | the task posted to it, merged onto the run's branch | on call, owing nothing |
+| `v1` … `v<m>` | verifiers, `verifier`, only their check (`swarm checkout <sha>`) | on call, owing nothing | the steps its message gives, on **its own instance** (its port range, data copy and browser profile, the swarm-board skill's `references/machine.md`), started on the merged sha, stopped by its PID before it posts (the shakedown's seat keeps its up until the close, `references/shakedown-phase.md`); one findings table |
 
 **One instance only** (the product cannot run twice): steps still disjoint; open the walks one at
 a time, `phase verify --for <vN>`.
@@ -45,10 +45,12 @@ standing. **Cap**: 5 iterations.
 
 ## Phases
 
+**Each phase is opened `--for` the seats with a part in it**; the others are on call, not woken, and owe no `done`.
+
 | Phase | Builders | Verifiers | You, after |
 |---|---|---|---|
-| **build `<k>`** | each its task: change, test, merge onto the branch, report to `@orchestrator`, `done build` | `done build` at once | re-run each task's done-when on the merged branch; `all-done` then open verify |
-| **verify `<k>`** | on call: answer a verifier's question on the thread, change nothing; `done verify` | each its own steps on its own instance, one findings table to `@orchestrator`, `done verify` | the judged table (below), then the goal's state, then build `<k+1>` or the close |
+| **build `<k>`** | each its task: change, test, merge onto the branch, report to `@orchestrator`, `done build` | on call | re-run each task's done-when on the merged branch; `all-done` then open verify |
+| **verify `<k>`** | on call: answer a verifier's question on the thread, change nothing | each its own steps on its own instance, one findings table to `@orchestrator`, `done verify` | the judged table (below), then the goal's state, then build `<k+1>` or the close |
 
 - **Build 1 is the work asked**; every later build is the judged table's rows that stand.
 - **A shakedown** (charter `shakedown:`) runs between a build and its verify: `references/shakedown-phase.md`.
@@ -61,6 +63,14 @@ standing. **Cap**: 5 iterations.
   verifier's port reads a copy (for aiview and swarm, a `SWARMSTORM_HOME` copied into a temp
   folder), so a write a walk triggers never lands on what the person uses.
 
+## A round of fixes
+
+- **Grouped by cause, not by row**: findings sharing a cause are one task, fixed at the cause.
+- **A failing test first**, where the fault can be tested; the fix is what it takes to pass it, nothing beside it.
+- **A fix that breaks something else is reverted**, then thought again; never patched on top.
+- **What passed once is walked again**: the verify after a round takes the rows that round closed, and what its fixes touched.
+- **The count goes on the board each round**, in the judged table's post: `round 2: 21 → 6 majors, 0 regressions`. Not falling, it is circling (`references/reflect-phase.md`).
+
 ## Your duties
 
 - **Tasks** as the `orchestrate` skill's `references/tasks.md` says, one per builder per post,
@@ -71,7 +81,7 @@ standing. **Cap**: 5 iterations.
   `instructed` verifier gets every step; a skill's verifier, the scope and the inputs that differ
   from its defaults.
 - **One verify message per verifier**, steps disjoint, split by estimated minutes, not by count,
-  its port range named; open the phase with `phase verify … --watch v1,v2,…` so each table wakes you.
+  its port range named; open the phase with `phase verify-<k> … --for v1,v2,… --watch v1,v2,…`, so each table wakes you and no builder holds its end.
 - **A verifier `stopped` or `lost`**: its unwalked steps to another verifier, or a fresh one
   dispatched into its seat; judge the tables in hand, the phase does not wait on it.
 - **The judged table**: the verifiers' tables merged into one, judged as the `orchestrate` skill's
@@ -83,5 +93,5 @@ standing. **Cap**: 5 iterations.
 
 | phase | text |
 |---|---|
-| build | `build <k> of <cap>: <the tasks' ids and owners>. Builders: your task is posted to you; merge, report @orchestrator, then done build. Verifiers: done build now.` |
-| verify | `verify <k> of <cap> on <branch> @ <sha>. Each verifier: your steps are posted to you; start your own instance on your ports, locked first, stop it before you post. Builders: on call, change nothing, done verify. Every verifier: one findings table to @orchestrator, ids prefixed by your seat and kept from the last table, then done verify.` |
+| build | `build <k> of <cap>: <the tasks' ids and owners>. Builders: your task is posted to you; merge, report @orchestrator, then done build.`, opened `--for` the builders with a task |
+| verify | `verify <k> of <cap> on <branch> @ <sha>. Each verifier: your steps are posted to you; start your own instance on your ports, locked first, stop it before you post. Builders: on call, change nothing. Every verifier: one findings table to @orchestrator, ids prefixed by your seat and kept from the last table, then done verify.` |

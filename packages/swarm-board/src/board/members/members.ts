@@ -195,6 +195,7 @@ ${freed.note}` : said, null, "event", freed?.mentions, ended);
         task: openTaskOf(Number(r.run), `${r.plan}/${r.seat}`, Number(r.id)),
         doingAt: Date.parse(String(r.doing_at ?? seatedAtOf(r))),
         doingStale: doingStaleOf(r),
+        ...(r.seated_at == null ? {} : { backAt: Date.parse(String(r.seated_at)) }),
         ...factEntry(toParticipant(r)),
       }));
     },

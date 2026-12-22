@@ -129,6 +129,15 @@ test("in a harness session with no link started, the verb answers within 10 s th
   assert.equal(linkLines(posted.stdout), 1, posted.stdout);
 });
 
+test("in a harness session, the orchestrator's own link down is the first line of its answer, never the last", () => {
+  const h = joinedInHarness();
+  const r = spawnSync(process.execPath, [CLI, "post", "hello", "--as", "harness-plan/orchestrator"], { cwd: h.r.repo, encoding: "utf8", env: h.env, timeout: 30000 });
+  assert.equal(r.status, 0, r.stderr);
+  const lines = r.stdout.trimEnd().split(/\r?\n/);
+  assert.match(lines[0], new RegExp(`^YOUR link, the orchestrator's, is down: .* link --run ${h.run} --as harness-plan/orchestrator$`));
+  assert.equal(lines.filter((l) => / link --run /.test(l)).length, 1, r.stdout);
+});
+
 test("in a harness session, on a closed run, no verb prints the link line: end prints the summary prompt the closed line promised (S62, validation 2)", () => {
   const h = joinedInHarness();
   h.r.cli(h.r.repo, "close", "--run", String(h.run), "--confirm", "--as", "harness-plan/orchestrator");

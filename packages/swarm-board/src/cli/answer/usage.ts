@@ -25,7 +25,7 @@ const CORE_VERB_USAGE = {
   },
   phase: {
     lines: () => [
-      "  phase   <name> <text> | --file <path> [--for <seat>,…] [--watch <seat>,…] [--confirm] [--as <member>]   # without --confirm: the opt-in phases to weigh and the confirming call; with it, opens phase <name>; the current phase ends with it: a separator on the thread that wakes every member of the run (orchestrator)",
+      "  phase   <name> <text> | --file <path> [--for <seat>,…] [--watch <seat>,…] [--as <member>]   # opens phase <name>; the current phase ends with it: a separator on the thread that wakes every member of the run (orchestrator)",
       "          # --file: a long or multi-line message read from a file, never through the shell (a newline ends a command line on Windows)",
       "          # --for: only those seats are woken and owe done (all-done counts them alone); the others read the phase as their next header",
     ],
@@ -73,7 +73,7 @@ const CORE_VERB_USAGE = {
   end: {
     lines: () => [
       "  end     [--as <member>]                                         # once your run is closed; refused to a member while it is open (a member never ends itself)",
-      "  end     --seat <id> [--as <member>]                              # ends a seat's member while the run is open, its context spent, before a fresh agent joins it (orchestrator)",
+      "  end     --seat <id> [--confirm] [--as <member>]                  # ends a seat's member while the run is open, its context spent, before a fresh agent joins it; --confirm: also one that took the seat back minutes ago (orchestrator)",
     ],
   },
   "log-level": { lines: () => ["  log-level [off|info|debug|debug-extended]                       # info (default): the swarm's health as logfmt lines in <data home>/swarm-server.log; debug: every event too, in <data home>/logs/<day>/events.jsonl; debug-extended: each post's text too; 30 days kept"] },

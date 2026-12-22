@@ -45,6 +45,7 @@ async function runAsItsCaller(verb: Verb, ctx: VerbContext): Promise<void> {
     return verb.run(ctx, p);
   }
   const p = await ctx.caller();
+  if (p.seat === "orchestrator") ctx.tellLinkToStart(ctx.asJson ? console.error : console.log);
   if (verb.who !== "caller" && (await ctx.answeredGate(p, verb.who === "listener"))) return;
   if (verb.refusedPaused && (await ctx.refusedPaused(p))) return;
   return verb.run(ctx, p);

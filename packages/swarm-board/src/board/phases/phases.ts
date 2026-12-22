@@ -77,7 +77,10 @@ export function makePhases(store: Store, rows: Rows, messages: Messages, owing: 
         // D41: its all-done told once per opening
         db.prepare("DELETE FROM liveness_warned WHERE run = ? AND member = ? AND cond = ?").run(fresh.run, ORCHESTRATOR, `all-done ${name}`);
         const woken = only.length ? only.map((s) => `${fresh.plan}/${s}`) : [`${fresh.plan}/*`];
-        return { ...insertMessage(fresh, `phase ${name}: ${said}`, null, "event", woken, { event: EVENTS.phase.name, meta: { phase: name } }), stillOwed, earlier };
+        const opened = insertMessage(fresh, `phase ${name}: ${said}`, null, "event", woken, { event: EVENTS.phase.name, meta: { phase: name } });
+        const scope = phaseScopeOf(runRow(fresh.run), name);
+        const owing = phaseMembersOf(fresh.run, name).filter((m) => owesPhase(m, scope) && !m.lost).map((m) => m.member);
+        return { ...opened, stillOwed, earlier, owing };
       });
     },
 

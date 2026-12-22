@@ -40,6 +40,27 @@ const run = () => {
   return { r, orchestrator, architect, skeptic };
 };
 
+test("phase names the members its all-done waits for: every one without --for, only its seats with it", () => {
+  const { orchestrator, architect } = run();
+  assert.deepEqual(board.phase(orchestrator, "draft", "write it").owing, ["idea/architect", "idea/skeptic"]);
+  board.done(architect, "draft");
+  assert.deepEqual(board.phase(orchestrator, "draft", "write it", { for: ["idea/skeptic"] }).owing, ["idea/skeptic"]);
+});
+
+test("a task to a member with no part left in the open phase names that phase, once per opening", () => {
+  const { orchestrator, architect } = run();
+  const task = (body: string) => board.post(orchestrator, body, { task: true }).outsidePhase;
+  assert.equal(task("@architect before any phase"), undefined);
+  board.phase(orchestrator, "verify-1", "walk it", { for: ["idea/skeptic"] });
+  assert.equal(task("@skeptic your steps"), undefined, "its part of the phase");
+  assert.equal(task("@architect fix F1"), "verify-1");
+  assert.equal(task("@architect fix F2"), undefined, "said once");
+  board.phase(orchestrator, "build-2", "fix F1 and F2");
+  assert.equal(task("@architect fix F3"), undefined, "it owes the build");
+  board.done(architect, "build-2");
+  assert.equal(task("@architect fix F4"), "build-2");
+});
+
 test("phase --for wakes only its seats; only they owe done, and all-done counts them alone", async () => {
   const { r, orchestrator, architect, skeptic } = run();
   const woken = (await another()).wait(skeptic, { mentionsOnly: true, timeoutMs: 5000 });

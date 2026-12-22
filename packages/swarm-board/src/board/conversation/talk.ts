@@ -2,16 +2,27 @@
 import { parseMentions } from "./mentions.ts";
 import { ORCHESTRATOR, type Row, type Rows } from "../rows.ts";
 import type { Messages } from "./messages.ts";
+import type { PhaseReads } from "../phases/phase-reads.ts";
 import type { PackBridge } from "../pack-bridge.ts";
 import type { Board } from "../types.ts";
 import type { Store } from "../../store/store.ts";
 
-export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: PackBridge) {
+export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: PackBridge, owing: PhaseReads) {
   const { db } = store;
   const transaction = store.tx;
-  const { participantById, openPlans, activeNames, live } = rows;
+  const { participantById, openPlans, activeNames, live, runRow } = rows;
   const { insertMessage } = messages;
   const { packOf, packCtxOf } = packs;
+  /** The open phase when `seat`, a member not ended, owes it nothing: a task to it then is work the phase does not
+   *  count, a fix posted into a verify. Null otherwise, and once told for this opening. */
+  const outsidePhaseOnce = (run: number, seat: string): string | null => {
+    const r = runRow(run);
+    if (r.phase == null) return null;
+    const member = db.prepare("SELECT * FROM participants WHERE run = ? AND seat = ? AND ended_at IS NULL").get(run, seat) as Row | undefined;
+    if (!member || owing.owedNameOf(member, r) != null) return null;
+    const told = db.prepare("INSERT OR IGNORE INTO liveness_warned (run, member, cond) VALUES (?, ?, ?)").run(run, ORCHESTRATOR, `task outside #${owing.phaseOpenedSeqOf(run)}`);
+    return Number(told.changes) === 1 ? String(r.phase) : null;
+  };
   const verbs: Pick<Board, "post" | "endorse"> = {
     post(p, body, opts = {}) {
       const fresh = live(p);
@@ -41,8 +52,11 @@ export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: Pa
       }
       return transaction(() => {
         const message = insertMessage(fresh, body, opts.about ?? null, opts.kind ?? "msg", undefined, named ? { parties: named } : {});
-        if (task) db.prepare("UPDATE messages SET task = 1, after = ? WHERE seq = ?").run(after.length ? JSON.stringify(after) : null, message.seq);
-        return message;
+        if (!task) return message;
+        db.prepare("UPDATE messages SET task = 1, after = ? WHERE seq = ?").run(after.length ? JSON.stringify(after) : null, message.seq);
+        const target = message.mentions![0];
+        const outsidePhase = outsidePhaseOnce(fresh.run, target.slice(target.lastIndexOf("/") + 1));
+        return outsidePhase ? { ...message, outsidePhase } : message;
       });
     },
 

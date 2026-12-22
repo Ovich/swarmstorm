@@ -7,6 +7,9 @@ import { fail } from "../../fail.ts";
 import { stateLine } from "../../lines.ts";
 import { fwd } from "../../paths.ts";
 
+/** A seat taken back this recently is ended only on --confirm: the end was likely meant for the agent before. */
+const JUST_BACK_MS = 5 * 60 * 1000;
+
 export async function endVerb(ctx: VerbContext, asker: Participant): Promise<void> {
   // its run closed: the close ended it; end answers what the closed line promised, the summary to return
   if ((await ctx.board.runs()).every((r) => r.id !== asker.run)) {
@@ -26,6 +29,10 @@ export async function endVerb(ctx: VerbContext, asker: Participant): Promise<voi
   const p = endedSeat === undefined ? asker : ((await ctx.board.participant(`${asker.plan}/${endedSeat}`)) ?? fail(`end --seat: no member in seat ${endedSeat} of run ${asker.run}`));
   // a member already ended: nothing to do, nothing to say
   if (p.ended) return;
+  const seated = endedSeat === undefined ? null : ((await ctx.board.roster(p.repo)).find((r) => r.name === p.name) ?? null);
+  const backMs = seated?.backAt === undefined ? Infinity : Date.now() - seated.backAt;
+  if (backMs < JUST_BACK_MS && seated!.badge?.name !== "lost" && !ctx.args.has("--confirm"))
+    fail(WORDING.endSeatJustBack(p.name, Math.round(backMs / 1000), WORDING.endSeatConfirm(ctx.cli, shellWord(p.seat), shellWord(asker.name))));
   // a mention landed since its last look: it reads it before it ends (the orchestrator ending a seat reads for it)
   const unread = endedSeat === undefined ? await ctx.board.unreadMentions(p) : 0;
   if (unread > 0) fail(WORDING.unreadBeforeEnd(unread, WORDING.wait(ctx.cli, shellWord(p.name))));

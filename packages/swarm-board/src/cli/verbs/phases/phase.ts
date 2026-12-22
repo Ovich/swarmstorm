@@ -19,11 +19,8 @@ export async function phaseVerb(ctx: VerbContext, p: Participant): Promise<void>
   const only = ctx.args.list("--for");
   // V-44: an empty --for is refused, never read as a phase for every member
   if (ctx.args.has("--for") && !only.length) fail(WORDING.phaseForEmpty(name));
-  // two steps by the answer alone, as close: the first names the opt-ins to weigh and the confirming call
-  if (!ctx.args.has("--confirm") && p.seat === "orchestrator") {
-    const flags = (file ? ` --file ${shellWord(file)}` : "") + (only.length ? ` --for ${only.join(",")}` : "") + (watch.length ? ` --watch ${watch.join(",")}` : "");
-    fail(rules.phaseStep(name, WORDING.phaseConfirm(ctx.cli, shellWord(name), file ? "" : shellWord(text), flags, shellWord(p.name))));
-  }
+  // --confirm, asked by an earlier release's two steps, is accepted and changes nothing (rule 18)
+  ctx.args.has("--confirm");
   const previous = (await ctx.board.currentPhase(p.run))?.name ?? null;
   const m = await ctx.board.phase(p, name, text, watch.length || only.length ? { ...(watch.length ? { watch } : {}), ...(only.length ? { for: only } : {}) } : undefined);
   // V-6 (D62): the members that still owed the phase this one replaces, named once
@@ -43,14 +40,17 @@ export async function phaseVerb(ctx: VerbContext, p: Participant): Promise<void>
   const lostLines = (opened?.gone ?? []).map((member) => WORDING.phaseLostMember(member, WORDING.lostMove(cli, shellWord(seatOf(member)), shellWord(p.name))));
   const pausedLine = pausedNow ? WORDING.phaseOpenedPaused(name, m.run) : null;
   const circling = rules.circlingLine(m.earlier, name);
-  ctx.emit({ seq: m.seq, run: m.run, phase: name, brief, idleEnded, stillOwed: m.stillOwed, lost: lostLines, next, ...(circling ? { circling } : {}), ...(pausedLine ? { paused: pausedLine } : {}) }, () => {
+  const owedByAll = !only.length && (m.owing ?? []).length > 1 ? WORDING.phaseOwedByAll(name, m.owing, cli, shellWord(p.name)) : null;
+  ctx.emit({ seq: m.seq, run: m.run, phase: name, brief, idleEnded, stillOwed: m.stillOwed, owing: m.owing ?? [], lost: lostLines, next, ...(circling ? { circling } : {}), ...(pausedLine ? { paused: pausedLine } : {}) }, () => {
     console.log(seqLine(m));
     if (pausedLine) console.log(pausedLine);
     if (stillOwed) console.log(stillOwed);
+    if (owedByAll) console.log(owedByAll);
     for (const line of lostLines) console.log(line);
     for (const line of idleEnded) console.log(line);
     console.log(brief);
     if (circling) console.log(circling);
+    console.log(WORDING.phaseOptIns);
     console.log(next);
   });
 }

@@ -37,12 +37,13 @@ export async function postVerb(ctx: VerbContext, p: Participant): Promise<void> 
   const unreached = rules.unreachedMentionLines(named);
   const lostNamed = named.filter((r) => r.badge?.name === "lost" && !(unreached.length && r.state === "lost")).map((r) => r.name);
   const lostMentioned = [...lostMentionLines(lostNamed, ctx.cli, shellWord(p.name)), ...unreached];
-  const json = { seq: m.seq, mentions: m.mentions, run: m.run, ...(unmatched.length ? { unmatched } : {}), ...(lostMentioned.length ? { lost: lostMentioned } : {}) };
+  const json = { seq: m.seq, mentions: m.mentions, run: m.run, ...(unmatched.length ? { unmatched } : {}), ...(lostMentioned.length ? { lost: lostMentioned } : {}), ...(m.outsidePhase ? { outsidePhase: m.outsidePhase } : {}) };
   const human = [
     seqLine(m),
     // posting is claiming (D7)
     ...unmatched,
     ...lostMentioned,
+    ...(m.outsidePhase ? [WORDING.taskOutsidePhase(m.outsidePhase, WORDING.phaseCommand(ctx.cli, shellWord(p.name)))] : []),
     ...(ctx.verb === "agree" && m.mentions?.length ? [WORDING.agreeParties(p.name, m.mentions)] : []),
     ...rules.taskHintLines({ orchestrator: p.seat === "orchestrator", plain: ctx.verb === "post" && !urgent, task, mentions: m.mentions ?? [], group: p.plan }),
   ];

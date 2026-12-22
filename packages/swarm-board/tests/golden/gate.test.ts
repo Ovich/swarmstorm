@@ -50,7 +50,7 @@ test("golden V-15: a re-join posts one `<seat> back` line, never another joined"
     const seat = worker.split("/")[1];
     const run = JSON.parse(s.must("roster", "--json")).roster.find((r: { name: string }) => r.name === worker).run;
     s.must("join", "--run", String(run), "--seat", seat, "--doing", "again", "--as", worker);
-    s.must("end", "--seat", seat, "--as", s.me);
+    s.must("end", "--seat", seat, "--confirm", "--as", s.me);
     s.must("join", "--run", String(run), "--seat", seat, "--doing", "back", "--as", worker);
     const raw = openRawStore(path.join(s.home, "swarm.sqlite"), { readOnly: true });
     try {
