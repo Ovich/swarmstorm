@@ -1,5 +1,5 @@
 import type { Phase } from "swarm-board/src/client/reader.ts";
-import { phaseCountText, type PauseChip, type PhaseCount } from "./runs.ts";
+import { type PauseChip } from "./runs.ts";
 
 /** A run tab's head (plan D31): its pause, its phases (`swarm phase`) and the open phase's done count; none before
  *  the first phase and while it runs unpaused. */
@@ -39,7 +39,6 @@ export function RunViewSwitch({
   phase = null,
   phases = [],
   pause = null,
-  progress = null,
   onPhase,
 }: {
   phase?: Phase | null;
@@ -49,8 +48,6 @@ export function RunViewSwitch({
   onPhase?: (seq: number) => void;
   /** The run's pause (`On you` or `Paused`, its reason), null when it runs: shown in the head (D57). */
   pause?: PauseChip | null;
-  /** The open phase's one done count (board-split D62), the lost named on hover; null before the first phase. */
-  progress?: PhaseCount | null;
 }) {
   const labels = phaseLabels(phases);
   // the conversation's head holds the pause and the phases alone: neither, no head
@@ -76,13 +73,12 @@ export function RunViewSwitch({
           {phases.slice(-PHASES_SHOWN).map((p, k, shownPhases) => {
             const now = k === shownPhases.length - 1;
             const label = labels[phases.length - shownPhases.length + k];
-            const tip = p.text ? `${label}: ${p.text}` : label;
+            const tip = `${label}${now ? "" : " (done)"}${p.text ? `: ${p.text}` : ""}`;
             if (p.seq === undefined || !onPhase)
               return (
                 <span key={`${k}-${p.name}`} className={now ? "pseg now" : "pseg done"} data-phase={p.name} title={tip}>
                   <span className="name">{label}</span>
                   {now && p.text && <span className="said">{p.text}</span>}
-                  {!now && <span className="ok" aria-label="done">✓</span>}
                 </span>
               );
             const seq = p.seq;
@@ -97,7 +93,6 @@ export function RunViewSwitch({
               >
                 <span className="name">{label}</span>
                 {now && p.text && <span className="said">{p.text}</span>}
-                {!now && <span className="ok" aria-label="done">✓</span>}
               </button>
             );
           })}
@@ -108,18 +103,6 @@ export function RunViewSwitch({
           {phase.text && <span className="said" title={phase.text}>{phase.text}</span>}
         </span>
       )}
-      {progress && <PhaseCountChip progress={progress} />}
     </div>
-  );
-}
-
-/** The open phase's done count beside its chip (board-split D62): `2/7 done`, the lost members named on hover. */
-function PhaseCountChip({ progress }: { progress: PhaseCount }) {
-  const lost = (progress.gone ?? []).map((m) => m.slice(m.lastIndexOf("/") + 1));
-  const tip = `phase ${progress.phase}: ${phaseCountText(progress)}${lost.length ? " (lost members are out of the count)" : ""}`;
-  return (
-    <span className="runcount" data-component="PhaseCount" title={tip}>
-      {progress.done}/{progress.of} done{lost.length ? `, ${lost.length} lost` : ""}
-    </span>
   );
 }

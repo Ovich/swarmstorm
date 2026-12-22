@@ -311,7 +311,6 @@
 .board .runhead .runphase { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; padding-left: 10px; border-left: 1px solid var(--border); }
 .board .runhead .runphase .name { flex: none; white-space: nowrap; font-weight: 600; color: var(--foreground); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .board .runhead .runphase .said { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
-.board .runhead .runcount { flex: none; white-space: nowrap; font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 /* ── The Swarmstorm identity over the board: sentence case, sans for prose and times,
    monospace for paths only, the signal blue on the open tab, no card around the page. ── */
 .board { height: calc(100vh - 48px); border: 0; border-radius: 0; background: var(--background); }
@@ -368,8 +367,7 @@
 
 /* the phase bar: the current phase the one bold shape, the run line after it, the view switch at the end */
 .board .runhead { gap: 12px; height: auto; min-height: 48px; padding: 10px 20px; }
-.board .runhead .runphase { flex: 1 1 auto; min-width: 0; height: 28px; align-items: center; padding: 0 10px; border: 0; border-radius: var(--radius-sm);
-  background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+.board .runhead .runphase { flex: 1 1 auto; min-width: 0; height: 28px; align-items: center; padding: 0; border: 0; }
 .board .runhead .runphase .name { font-size: 13px; font-weight: 600; color: var(--foreground); }
 .board .runhead .runphase .said { color: var(--muted-foreground); }
 .board .runhead .runline { margin-left: auto; font-size: 12px; color: var(--muted-foreground); }
@@ -434,29 +432,23 @@
   .board .side { border-left: 0; border-top: 1px solid var(--border); }
 }
 
-/* the phase strip: every phase the run opened, the done ones green and narrow, the current one blue and wide */
-.board .runhead { flex-wrap: wrap; row-gap: 8px; }
-.board .runhead .phases { flex: 1 1 100%; min-width: 0; display: flex; gap: 6px; }
-.board .pseg { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; padding: 0 10px; border-radius: var(--radius-sm); white-space: nowrap; overflow: hidden; }
-.board button.pseg { border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.board button.pseg:hover { filter: brightness(0.96); }
-.board button.pseg:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.board .pseg .name { font-size: 13px; font-weight: 600; color: var(--foreground); overflow: hidden; text-overflow: ellipsis; }
-.board .pseg .said { font-size: 12.5px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
-.board .pseg.done { flex: 0 1 auto; background: var(--ok-soft); box-shadow: inset 3px 0 0 var(--ok); max-width: 220px; }
-.board .pseg.earlier { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--ok); cursor: help; }
-.board .pseg.earlier .name { color: var(--muted-foreground); }
-.board .pseg.done .name { font-weight: 500; }
-.board .pseg.done .ok { color: var(--ok); font-size: 12px; }
-.board .pseg.now { flex: 1 1 auto; background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px var(--accent); }
+/* the phase line, text alone: the done phases quiet, the current one in full weight with what it asks beside it */
+.board .runhead .phases { min-width: 0; display: flex; align-items: baseline; }
+.board .pseg { display: flex; align-items: baseline; min-width: 0; padding: 0; font-size: 13px; line-height: 28px; white-space: nowrap; }
+.board .pseg + .pseg::before { content: "/"; flex: none; margin: 0 10px; color: var(--faint-foreground); opacity: .6; }
+.board button.pseg { border: 0; background: none; font: inherit; font-size: 13px; line-height: 28px; color: inherit; text-align: left; cursor: pointer; }
+.board button.pseg:hover .name { color: var(--accent); }
+.board button.pseg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.board .pseg.done { flex: 0 0 auto; }
+.board .pseg.done .name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; color: var(--muted-foreground); }
+.board .pseg.earlier { cursor: help; }
+.board .pseg.now { flex: 1 1 auto; min-width: 140px; }
+.board .pseg.now .name, .board .runhead .runphase .name { flex: none; font-size: 13px; font-weight: 600; letter-spacing: normal; text-transform: none; color: var(--foreground); }
+.board .pseg .said, .board .runhead .runphase .said { min-width: 0; margin-left: 10px; font-size: 13px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the phase row: phases take the row */
 .board .runhead { flex-wrap: nowrap; }
 .board .runhead .phases { flex: 1 1 auto; }
 .board .runhead .runphase { flex: 1 1 auto; }
-.board .pseg.done { flex-shrink: 0; }
-.board .pseg.now { min-width: 140px; }
-.board .pseg .name { flex-shrink: 0; }
-.board .pseg .said { min-width: 0; }
 /* Archive, a tab at the row's start like a menu entry; its drawer opens inside the board, never under the menu */
 .board .run.menu { gap: 6px; color: var(--muted-foreground); }
 .board .run.menu svg { width: 14px; height: 14px; }
@@ -525,7 +517,6 @@
 @media (max-width: 480px) {
   .board .content { padding: 10px; }
   .board .run { padding: 8px 9px 7px; font-size: 12.5px; }
-  .board .pseg { padding: 0 8px; }
   .board .pseg .said { display: none; }
   .board .pseg.now { min-width: 0; }
   .board .agent-strip { max-height: 26vh; }

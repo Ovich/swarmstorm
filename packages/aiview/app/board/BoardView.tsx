@@ -150,7 +150,7 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
             </p>
           ) : (
             <>
-              {selectedRun && <RunViewSwitch pause={pauseChip(selectedRun)} phase={selectedRun.phase ?? null} progress={selectedRun.progress ?? null} phases={phases} onPhase={toPhase} />}
+              {selectedRun && <RunViewSwitch pause={pauseChip(selectedRun)} phase={selectedRun.phase ?? null} phases={phases} onPhase={toPhase} />}
               {/* the roster sits left of the conversation, under a run tab only: All has none */}
               <div className={selectedRun && members.length > 0 ? (rosterOpen ? "run-body with-roster" : "run-body with-roster roster-folded") : "run-body"}>
                 {selectedRun && members.length > 0 && (
