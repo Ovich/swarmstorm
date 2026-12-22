@@ -37,6 +37,9 @@ function makeWorktree(verb: string, member: Participant, input: PackVerbInput, c
 /** The code pack's tables, as the board hands them in the run's context (D20). */
 const tablesOf = (ctx: PackCtx): Claims => ctx.tables;
 
+/** Where the member's work may have landed: the branches it merged into (a train), then the run's own. */
+const targetsOf = (member: Participant, ctx: PackCtx): (string | null)[] => [...tablesOf(ctx).mergeTargets(member).filter((b) => b !== ctx.base), ctx.base];
+
 /** A member's verb on the claims tables, its input as the CLI sends it; the call is counted under `countedAs`. */
 const tableWrite = (countedAs: string | null, apply: (claims: Claims, member: Participant, input: PackVerbInput) => unknown, progress = false): PackWrite => ({
   countedAs,
@@ -118,7 +121,7 @@ export const codePack: Pack = {
       // a run's close: its worktrees go once clean and merged, each seat's link stopped first
       case "close": {
         const trees = tables.seatWorktrees(Number(input.run)).filter((w) => worktrees(w.repo).owns(w.worktree) && fs.existsSync(w.worktree));
-        const released = trees.map((w) => ({ worktree: slashed(w.worktree), member: w.member, ...worktrees(w.repo).release({ run: w.run, member: w.member, worktree: w.worktree }, w.base) }));
+        const released = trees.map((w) => ({ worktree: slashed(w.worktree), member: w.member, ...worktrees(w.repo).release({ run: w.run, member: w.member, worktree: w.worktree }, [w.base]) }));
         // the run's checks go whatever they hold: no work is ever in one
         const checks = ctx ? worktrees(ctx.repo).dropRunCheckouts(Number(input.run)).map((c) => ({ ...c, worktree: slashed(c.worktree), member: `${ctx.group}/${path.basename(c.worktree)}` })) : [];
         return [...released, ...checks];
@@ -135,8 +138,9 @@ export const codePack: Pack = {
       case "unmerged": {
         if (!member || !ctx) return null;
         const mine = ownWorktree(member);
-        const left = mine ? worktrees(member.repo).unmerged(mine, ctx.base) : null;
-        return mine && left ? { branch: worktrees(member.repo).branchOf(mine), left, onto: ctx.base } : null;
+        const targets = targetsOf(member, ctx);
+        const left = mine ? worktrees(member.repo).unmerged(mine, targets) : null;
+        return mine && left ? { branch: worktrees(member.repo).branchOf(mine), left, onto: targets[0] } : null;
       }
       default:
         return null;
@@ -145,8 +149,9 @@ export const codePack: Pack = {
 
   beforeEnd(member, ctx) {
     const mine = ownWorktree(member);
-    const left = mine ? worktrees(member.repo).unmerged(mine, ctx.base) : null;
-    return mine && left ? { reason: "unmerged", worktree: mine, left, base: ctx.base } : null;
+    const targets = targetsOf(member, ctx);
+    const left = mine ? worktrees(member.repo).unmerged(mine, targets) : null;
+    return mine && left ? { reason: "unmerged", worktree: mine, left, base: targets[0] } : null;
   },
 
   onJoin(member, ctx, declared) {
@@ -176,7 +181,7 @@ export const codePack: Pack = {
     const mine = ownWorktree(member);
     if (!mine) return {};
     // its link goes first, inside release: Windows holds a folder a live process is in
-    const why = worktrees(member.repo).release({ run: member.run, member: member.name, worktree: mine }, ctx.base).why;
+    const why = worktrees(member.repo).release({ run: member.run, member: member.name, worktree: mine }, targetsOf(member, ctx)).why;
     return { worktree: mine, removed: why === null, why };
   },
 };

@@ -153,6 +153,26 @@ export const LINK_DOWN_WAIT_MS = 1_000;
 export const linkDownMarker = (dataRoot: string, member: BoardMember): string =>
   path.join(dataRoot, "link-down", `${member.run}-${member.name.replace(/[^A-Za-z0-9_-]/g, "_")}`);
 
+/** A down link is said this many times in a row, then once per `LINK_TOLD_AGAIN_MS`: a line that cannot be acted on is
+ *  read past, and an agent that lost its context still meets it. */
+const LINK_TOLD_TIMES = 3;
+const LINK_TOLD_AGAIN_MS = 30 * 60_000;
+
+/** Whether to say now that `member`'s link is down, counting it when so; the count goes when the link answers. */
+export function sayLinkDown(dataRoot: string, member: BoardMember, at: number = Date.now()): boolean {
+  const file = `${linkDownMarker(dataRoot, member)}.told`;
+  let told = { times: 0, at: 0 };
+  try {
+    told = JSON.parse(fs.readFileSync(file, "utf8")) as typeof told;
+  } catch {}
+  if (told.times >= LINK_TOLD_TIMES && at - told.at < LINK_TOLD_AGAIN_MS) return false;
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({ times: told.times + 1, at }));
+  } catch {}
+  return true;
+}
+
 /** Inside a harness session: the agent runs its link as its own background task, so nothing here spawns one (D39). */
 export const inHarnessSession = (sessionId: string | undefined = process.env.CLAUDE_CODE_SESSION_ID): boolean => !!sessionId;
 
@@ -165,6 +185,7 @@ export async function openLinkPipe(dataRoot: string, member: BoardMember, harnes
   const answered = (s: net.Socket): net.Socket => {
     try {
       fs.rmSync(marker, { force: true });
+      fs.rmSync(`${marker}.told`, { force: true });
     } catch {}
     return s;
   };

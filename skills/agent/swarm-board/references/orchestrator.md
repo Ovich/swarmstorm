@@ -15,7 +15,7 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
    - **`--authority <roles>`**, the roles the person handed you (the `orchestrate` skill's `references/authority.md`);
    - **`--onto <branch>` for a run that builds code**, the branch its work merges into and its worktrees start from; without it, the checkout's branch. `--plan <slug>` is an alias of `--kind plan --group <slug>`.
 3. **Its answer ends on the line registering the run on the orchestrators board** (the `orchestrate` skill's `references/orchestrators-board.md`): run it with `--protocol <name>`, or `--protocol none` for a run with no phases on purpose. Give the run's aiview link it prints (`#board&repo=<project>&run=<id>`) to the session, for the person, and run its last line.
-4. **You hold a link of your own**, like every member: started from the line `open` prints, and again whenever an answer opens on `YOUR link … is down` (after a context reset, or when you took the run over). Without it the board shows you as gone while you work.
+4. **You hold a link of your own**, like every member: started from the line `open` prints, and again whenever an answer opens on `YOUR link … is down` (after a context reset, or when you took the run over). Without it the board shows you as gone while you work; where no background task can stay up, carry on without one.
 5. **You register nothing else for liveness**: `--stall-ms <ms>` sets how long a member's tokens may stay still before it reads `stopped`; default and floor 10 min.
 
 ## Dispatch

@@ -74,6 +74,6 @@ test("V8: a worktree branched from a base only on origin is clean and merged aga
   git(dir, "clone", "-q", origin, clone);
   const wt = path.join(dir, "seat");
   git(clone, "worktree", "add", "-q", "-b", "seat", wt, "refs/remotes/origin/feat");
-  assert.equal(worktrees(path.resolve(clone, ".git")).unmerged(wt, "feat"), null);
+  assert.equal(worktrees(path.resolve(clone, ".git")).unmerged(wt, ["feat"]), null);
 });
 

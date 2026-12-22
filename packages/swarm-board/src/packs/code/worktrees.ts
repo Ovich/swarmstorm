@@ -135,9 +135,17 @@ function dropCheck(repo: string, at: string): { worktree: string; removed: boole
   return { worktree: at, removed: r.ok, why: r.ok ? null : r.err || "git worktree remove failed" };
 }
 
-/** Removes `wt` when clean and merged into `into`; otherwise says why it stays. */
-function sweep(wt: string, repo: string, into: string | null): { removed: boolean; why: string | null } {
-  const why = leftover(wt, into) ?? removeWorktree(wt, repo);
+/** As `leftover`, for work that may land in any of several branches: null once one holds it, else why, said of the first. */
+function leftoverOfAll(wt: string, targets: (string | null)[]): string | null {
+  // a target since deleted holds nothing, and is never the one named
+  const there = targets.filter((t, i) => i === targets.length - 1 || (t !== null && git(wt, "rev-parse", "--verify", "-q", "--end-of-options", baseRef(wt, t)) !== null));
+  const whys = there.map((t) => leftover(wt, t));
+  return whys.includes(null) ? null : whys[0];
+}
+
+/** Removes `wt` when clean and merged into one of `targets`; otherwise says why it stays. */
+function sweep(wt: string, repo: string, targets: (string | null)[]): { removed: boolean; why: string | null } {
+  const why = leftoverOfAll(wt, targets) ?? removeWorktree(wt, repo);
   return { removed: why === null, why };
 }
 
@@ -168,9 +176,9 @@ export function worktrees(repo: string) {
     branchOf(wt: string): string {
       return git(wt, "rev-parse", "--abbrev-ref", "HEAD") ?? "HEAD";
     },
-    /** Why the seat's worktree cannot go yet (uncommitted changes, commits not in `into`); null when it can. */
-    unmerged(wt: string, into: string | null): string | null {
-      return leftover(wt, into);
+    /** Why the seat's worktree cannot go yet (uncommitted changes, commits in none of `targets`, the run's branch last); null when it can. */
+    unmerged(wt: string, targets: (string | null)[]): string | null {
+      return leftoverOfAll(wt, targets);
     },
     /** The seat's check at `ref`, detached, made or moved there; throws when its folder holds a branch. */
     checkout(run: number, seat: string, ref: string): { path: string; sha: string; made: boolean } {
@@ -188,10 +196,10 @@ export function worktrees(repo: string) {
         .filter((o): o is NonNullable<typeof o> => o !== null);
     },
     /** Stops the seat's link (Windows refuses to remove a folder a live process is in), then removes the worktree once
-     *  clean and merged into `into`; otherwise says why it stays. */
-    release(seat: SeatRef, into: string | null): { removed: boolean; why: string | null } {
+     *  clean and merged into one of `targets`; otherwise says why it stays. */
+    release(seat: SeatRef, targets: (string | null)[]): { removed: boolean; why: string | null } {
       stopLinks(seat.run, [seat.member]);
-      return sweep(seat.worktree, repo, into);
+      return sweep(seat.worktree, repo, targets);
     },
   };
 }
@@ -203,7 +211,7 @@ export function sweepAll(repos: Iterable<string>, recordOf: (dir: string) => Wor
     const w = recordOf(dir);
     if (!w) return { worktree: dir, removed: false, why: "no member of any run joined from it" };
     if (w.open) return { worktree: dir, removed: false, why: `run ${w.run} is open` };
-    return { worktree: dir, ...sweep(dir, w.repo, w.base) };
+    return { worktree: dir, ...sweep(dir, w.repo, [w.base]) };
   });
 }
 

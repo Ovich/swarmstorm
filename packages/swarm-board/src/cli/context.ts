@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Participant } from "../contract/board.ts";
 import { HOME_OVERRIDE } from "../store/home.ts";
-import { connectBoard, connectDirectBoard, linkVerbArgs, type BoardMember, type ConnectedBoard } from "../client/remote.ts";
+import { connectBoard, connectDirectBoard, linkVerbArgs, sayLinkDown, type BoardMember, type ConnectedBoard } from "../client/remote.ts";
 import { DATA_ROOT } from "../host/home.ts";
 import { repoOf as placeRepoOf, worktreeOf } from "../host/place.ts";
 import { pausedMergingStep } from "./answer/code.ts";
@@ -202,7 +202,8 @@ export function contextFor(argv: string[]): VerbContext {
     tellLinkToStart(print) {
       if (!ctx.linkToStart) return;
       const { name, run } = ctx.linkToStart;
-      print(name.endsWith("/orchestrator") ? WORDING.orchestratorLinkDown([cli, ...linkVerbArgs({ name, run }).map(shellWord)].join(" ")) : ctx.startLinkLine({ name, run }));
+      if (!name.endsWith("/orchestrator")) print(ctx.startLinkLine({ name, run }));
+      else if (sayLinkDown(DATA_ROOT, { name, run })) print(WORDING.orchestratorLinkDown([cli, ...linkVerbArgs({ name, run }).map(shellWord)].join(" ")));
       ctx.linkToStart = null;
     },
     /** An open run by id; null when closed or unknown. */

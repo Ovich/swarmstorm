@@ -67,6 +67,8 @@ standing. **Cap**: 5 iterations.
 
 - **Grouped by cause, not by row**: findings sharing a cause are one task, fixed at the cause.
 - **A failing test first**, where the fault can be tested; the fix is what it takes to pass it, nothing beside it.
+- **A fix runs its own tests, the round runs the rest once**: each builder runs the tests of what it touched; once the
+  round's fixes are in, the full check (suite, end-to-end, gates, the regressions so far) runs one time over them all, before the verify.
 - **A fix that breaks something else is reverted**, then thought again; never patched on top.
 - **What passed once is walked again**: the verify after a round takes the rows that round closed, and what its fixes touched.
 - **The count goes on the board each round**, in the judged table's post: `round 2: 21 → 6 majors, 0 regressions`. Not falling, it is circling (`references/reflect-phase.md`).

@@ -26,7 +26,8 @@ export type Flag = { path: string; holder: string; seq: number };
  *  of a conflicted path only once the conflicts are known (D5). */
 /** `free` (V-49): the members refused the merge lock, told it is free by this merge, as its body says. */
 /** `files`: the paths the merge changed, as its body's `files:` line says; absent from an event of an older store. */
-export type MergedMeta = { rebase: string[]; tell: string[]; free?: string[]; files?: string[] };
+/** `onto`: the branch the merge landed in, when its lock named one. */
+export type MergedMeta = { rebase: string[]; tell: string[]; free?: string[]; files?: string[]; onto?: string };
 /** An overlap's two members: `holder` held the path, `writer`'s change came second. The event mentions the writer
  *  alone, who settles it; the holder hears through the agreement. */
 type FlagMeta = { holder: string; writer: string };

@@ -200,6 +200,25 @@ test("golden V-7 (D63): done with commits not merged is accepted, naming the bra
   assert.ok(closed.includes(`(g/w1): branch swarm/${run}-g/w1 has 1 commit not merged into main`), closed);
 });
 
+test("work merged through a train counts as merged: done is clean, the seat ends, and new work is pointed at the train, never past it", () => {
+  const run = open("task", "g", ["w1"]);
+  join(run, "g", "w1");
+  git(repo, "branch", "train");
+  ok("phase", "build", "go", "--as", "g/orchestrator");
+  commitOnly(wt(run, "w1"), "c.txt");
+  ok("merge-lock", "--onto", "train", "--as", "g/w1");
+  assert.doesNotMatch(ok("done", "build", "--as", "g/w1"), /not merged/);
+  commitOnly(wt(run, "w1"), "d.txt");
+  ok("phase", "build-2", "go on", "--as", "g/orchestrator");
+  const more = ok("done", "build-2", "--as", "g/w1");
+  assert.match(more, /has 1 commit not merged into train/);
+  assert.match(more, /merge-lock --onto train --as g\/w1/);
+  assert.equal(swarm("end", "--seat", "w1", "--as", "g/orchestrator").status, 1);
+  git(wt(run, "w1"), "push", "-q", ".", "HEAD:train");
+  assert.match(ok("end", "--seat", "w1", "--as", "g/orchestrator"), /removed \(branch kept\)/);
+  assert.ok(hasBranch(`swarm/${run}-g/w1`));
+});
+
 // the lost half of V-2 (accepted, branch kept) needs a link down LOST_MS (60 s, no override): not reachable from here
 test("golden V-2 (D59): the orchestrator ending a live member's seat with work not merged is refused", () => {
   const run = open("task", "g", ["w1"]);

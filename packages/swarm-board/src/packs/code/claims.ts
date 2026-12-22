@@ -39,6 +39,8 @@ export interface Claims {
   merged(p: Participant, sha: string, files: string[], conflicts?: Conflicts): Sharer[];
   /** At a join or re-join: its record of merging starts fresh (D66). */
   seated(p: Participant): void;
+  /** The branches `p` merged into in its run, the latest first: a run that merges through a train lands there before its own branch. */
+  mergeTargets(p: Participant): string[];
   /** `p` called `merged` since it joined (D66). */
   mergedSinceJoin(participant: number): boolean;
   /** At `p`'s end and at closeRun: every claim and the merge lock of `participant` go. */
@@ -325,13 +327,18 @@ export function claimsOf(deps: ClaimsDeps): Claims {
           ids.delete(me.id);
           for (const id of ids) sharers.push({ path: rel, member: participantById(id).name });
         }
-        const meta: MergedMeta = { rebase: [...told], tell: [...new Set(sharers.map((o) => o.member))], ...(waiters.length ? { free: waiters } : {}), files: rels };
+        const meta: MergedMeta = { rebase: [...told], tell: [...new Set(sharers.map((o) => o.member))], ...(waiters.length ? { free: waiters } : {}), files: rels, ...(onto ? { onto } : {}) };
         const mentioned = [...new Set([...told, ...agreed, ...waiters])];
         insertMessage(me, lines.join("\n"), null, "event", mentioned, { event: CODE_EVENTS.merged.name, meta });
         // what merged is no longer a change of its worktree; its link's next look says the same
         for (const rel of rels) db.prepare("DELETE FROM claims WHERE repo = ? AND path = ? AND participant = ?").run(me.repo, rel, me.id);
       });
       return sharers;
+    },
+
+    mergeTargets(p) {
+      const rows = db.prepare("SELECT meta FROM messages WHERE run = ? AND author = ? AND event = ? ORDER BY seq DESC").all(p.run, p.id, CODE_EVENTS.merged.name) as Row[];
+      return [...new Set(rows.map((r) => (JSON.parse(String(r.meta ?? "{}")) as Partial<MergedMeta>).onto).filter((b): b is string => !!b))];
     },
 
     seatWorktrees(run) {
