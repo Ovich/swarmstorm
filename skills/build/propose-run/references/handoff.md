@@ -29,6 +29,8 @@ Never end your turn while the run is open.
 | **Cursor** | a subagent in the background (`is_background: true`, or asked to run in the background), clean context, the brief above; it needs the Task tool to launch its members (hooks or tool policies may block it). Cursor allows one level: the orchestrator launches the members, a member launches none. | the plugin's agents (`swarm-worker`, `verifier`, `brainswarm-seat`), which the Cursor plugin installs, launched by the orchestrator, each brief naming its skill side |
 | **Nesting refused** (Codex at `max_depth` 1, a Cursor policy blocking the Task tool, a harness whose subagents cannot spawn) | the orchestrator still holds the run, but asks this session for each dispatch on the board (`@main dispatch w1–w3: <briefs' document>`); this session dispatches them and answers with the ids | dispatched here, on the orchestrator's briefs |
 
+**Where an agent cannot be resumed**, a kept one (a prototyper, a design critic) is replaced by a fresh one given its own last report and the run's record.
+
 **Before the first handoff in a Codex session, check `max_depth`** (`~/.codex/config.toml` or the
 project's `.codex/config.toml`): below 2, say so to the person and offer to raise it, or run with
 this session dispatching.
@@ -38,6 +40,9 @@ this session dispatching.
 - **One line per escalation to the person**, naming the run, its question and your
   recommendation; their answer goes back to that orchestrator verbatim. When the person is afk, you
   answer it yourself within the afk mandate, as the `orchestrate` skill's `references/authority.md` says.
+- **Stages agreed after the handoff** ("fixes, then a check, then the release") go to the orchestrator as a list, one line
+  each: the phase's name, who has a part in it, what ends it. In prose they stay in the message, and the board shows
+  the person one phase that never moves.
 - **The person may talk to a run on its board or through you**; either way its orchestrator acts.
 - **An orchestrator that ends** (context spent, an error) is replaced by a fresh one from the same
   brief: the board and the documents hold where the run stands.

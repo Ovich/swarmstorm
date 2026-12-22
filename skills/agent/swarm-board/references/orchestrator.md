@@ -15,7 +15,8 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
    - **`--authority <roles>`**, the roles the person handed you (the `orchestrate` skill's `references/authority.md`);
    - **`--onto <branch>` for a run that builds code**, the branch its work merges into and its worktrees start from; without it, the checkout's branch. `--plan <slug>` is an alias of `--kind plan --group <slug>`.
 3. **Its answer ends on the line registering the run on the orchestrators board** (the `orchestrate` skill's `references/orchestrators-board.md`): run it with `--protocol <name>`, or `--protocol none` for a run with no phases on purpose. Give the run's aiview link it prints (`#board&repo=<project>&run=<id>`) to the session, for the person, and run its last line.
-4. **You register nothing for liveness**: `--stall-ms <ms>` sets how long a member's tokens may stay still before it reads `stopped`; default and floor 10 min.
+4. **You hold a link of your own**, like every member: started from the line `open` prints, and again whenever an answer opens on `YOUR link … is down` (after a context reset, or when you took the run over). Without it the board shows you as gone while you work; where no background task can stay up, carry on without one.
+5. **You register nothing else for liveness**: `--stall-ms <ms>` sets how long a member's tokens may stay still before it reads `stopped`; default and floor 10 min.
 
 ## Dispatch
 
@@ -38,13 +39,13 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
 - **A merge that had to land past the lock** (its holder died mid-merge) is yours alone: `$T swarm merged <sha> --report - --unlocked "<why>" --as <plan>/orchestrator`.
 - **No background notification in the harness** (`references/setup.md`): a foreground `$T swarm wait --mentions --as <plan>/orchestrator --timeout <ms>` between other work and when idle.
 - **Answer what is asked of you on the thread.** Two workers' agreement is theirs; one changing a decision the plan took is recorded in the plan. A brainstorm's agreements, escalations and new questions go as its protocol says.
-- **Phases**: `$T swarm phase <name> "<what it asks>" --as <group>/orchestrator`, then the confirming call it prints; the current phase ends with it.
+- **Phases**: `$T swarm phase <name> "<what it asks>" --as <group>/orchestrator` opens it at once, no one's approval needed; the current phase ends with it.
   - **Name it by its kind**, one word the same each time it recurs (`build`, `verify`, `simplify`, `reflect`, any word the work needs), anything after free (`verify-3`): the board counts a loop's passes by it.
   - **It wakes every member and heads all they read**; each runs `$T swarm done <name>` when its part is in, and `all-done` comes once all members still in the run are.
-  - **`--for <seat>[,<seat>]`** when only some seats have a part: only they are woken and owe `done`.
+  - **`--for <seat>[,<seat>]`** whenever only some seats have a part: only they are woken and owe `done`. Without it every member owes one, and a seat kept for later work holds `all-done` for good.
   - **A message longer than one line goes in a file**, `--file <path>`: on Windows a newline ends the command line, and what follows it, `--as` included, is lost.
   - **`all-done` closes the phase's count**: a task posted after it is owed under a new phase, whose `all-done` counts it.
-  - **When to open which**: the run's protocol (the `orchestrate` skill's protocols), or the plan's phases (the `orchestrate-plan` skill).
+  - **When to open which**: the run's protocol (the `orchestrate` skill's protocols), the plan's phases (the `orchestrate-plan` skill), or the stages the run gained on the way (the `orchestrate` skill, *Phases follow the work*).
 
 ## Interrupt
 

@@ -7,7 +7,9 @@ and at the close which viewpoint wrote which.
 
 **Runs on** a brainswarm (the `brainswarm` skill). **Fits** a question with an answer to judge (a
 decision, a diagnosis, an estimate, a verdict) where herding is the risk; questions to argue out,
-a skeptic endorsing, are a debate's.
+a skeptic endorsing, are a debate's. Ideas wanted on
+one question while other work goes on, the answer an input and not the decision: `light.md`, beside
+this file, and nothing below.
 
 **The loop**: after the first `review`, cycle `revise` → `review`; goal (recommended) a `revise`
 in which no answer changes, which goes straight to `synthesis`; cap 0 (answer, review, synthesis),

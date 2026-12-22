@@ -30,7 +30,7 @@
 
 **The person is `present` or `afk`**, the charter's `presence:`, `present` by default; present, escalations reach them and they answer. **Going afk needs a mandate first**, settled before they leave ("going to sleep", "I'm off for the day"), so the work never stops while they are gone:
 
-1. **Draw the afk mandate** (a sketch) and confirm it in one message: what the session will decide on their behalf (the roles and kinds of decision, widest first); what it reserves (by default an action that leaves the machine and does not undo cheaply: a production deploy, a migration on shared data, publishing, spending money); what it does when blocked on a reserved one (parks it, goes on with the rest); where they will find the result.
+1. **Draw the afk mandate** (a sketch) and confirm it in one message: what the session will decide on their behalf (the roles and kinds of decision, widest first); what it reserves (by default an action that leaves the machine and does not undo cheaply: a production deploy, a migration on shared data, publishing, spending money; and the go on a prototype, which the session would be giving to its own work); what it does when blocked on a reserved one (parks it, goes on with the rest), **and what will then wait for them**: when nothing can go on without it, they hear it now and delegate it or accept the wait; where they will find the result.
 2. **On their yes**, `presence: afk` and the mandate's id in the charter; a later change of mandate is a new one, confirmed the same way.
 
 **While afk**:

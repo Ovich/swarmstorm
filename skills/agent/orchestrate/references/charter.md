@@ -9,7 +9,7 @@
 | `protocol:` | the base it is built on, and its changes, each with its reason | |
 | `run:` | the run table, as approved | |
 | `loop:` | when the protocol has a cycle: `until <goal> · cap <n>`, `<n>`, or `unbounded` | |
-| `prototype:` | `none` (the default), `p1` (a prototyper seat; `p2`… for more) or `orchestrator`; with it, `prototype scope:` (the screens, user stories and components) | `references/prototype-phase.md` |
+| `prototype:` | `none` (the default), the link of a prototype accepted before the run, `p1` (a prototyper seat; `p2`… for more) or `orchestrator`; with the last two, `prototype scope:` (the screens, user stories and components), `prototype loop:` (`small` by default, `full`, `none`) and the loop's mandate (`refresh`, `rework` or `rethink`) and frame | `references/prototype-phase.md` |
 | `architecture:` | `none` (the default), `a1` (an architect seat; `a2`… for more) or `orchestrator`; with it, `architecture scope:` | `references/architecture-phase.md` |
 | `shakedown:` | `none` (the default), `before-verify` or `first` | `references/shakedown-phase.md` |
 | `simplify:` | `none` (the default), `after-verify` or `end` | `references/simplify-phase.md` |
