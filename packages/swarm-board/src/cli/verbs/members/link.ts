@@ -26,6 +26,8 @@ export async function linkVerb(ctx: VerbContext): Promise<void> {
     if (stop.why === "pipe taken") console.log(WORDING.linkRunning(member.name));
     // break-flow V-30: a link that met its run closed (or its member ended) says the closed line, then exits 0
     if (stop.why === "closed") console.log(WORDING.closed(member.run, WORDING.end(ctx.cli, shellWord(member.name))));
+    // its seat ended in an open run: the run is no one's to end
+    if (stop.why === "ended") console.log(WORDING.linkEnded(member.name));
     process.exit(0);
   } catch (e) {
     console.error(`swarm link: ${(e as Error).message}`);

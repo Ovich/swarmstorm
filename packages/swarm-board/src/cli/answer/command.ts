@@ -21,6 +21,10 @@ export const feedbackOffer = (cli: Command, seat: string): string[] => {
   return [`optional: a bug, a friction or an idea about swarmstorm itself? Leave a note: ${command}`];
 };
 
+/** `swarm feedback`: the tool is the package's own, beside swarm; null in a checkout, which has none. */
+export const feedbackElsewhere = (cli: Command): string | null =>
+  process.env.SWARMSTORM_NPX ? `feedback is not a swarm verb but a tool of its own: ${cli.replace(/ swarm$/, " feedback")} "<what happened>"` : null;
+
 /** The version the CLI runs as, from the npm package's bins; a checkout has none. */
 export const cliVersion = (): string => process.env.SWARMSTORM_VERSION ?? "(a checkout)";
 

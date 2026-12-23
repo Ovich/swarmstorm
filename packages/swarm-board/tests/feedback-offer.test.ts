@@ -39,4 +39,6 @@ test("a member's failed call offers it once; a call with no member, or from a ch
   assert.match(call(["doing", "x", "--as", "g/w9"], NPX), offered);
   assert.doesNotMatch(call(["doing", "x", "--as", "g/w9"], NPX), /feedback/);
   assert.doesNotMatch(call(["close"], NPX), /feedback/);
+  // asked for as a swarm verb: the answer gives the command it is
+  assert.match(call(["feedback", "x"], NPX), /not a swarm verb but a tool of its own: \S*\s?npx -y swarmstorm@2\.5\.8 feedback "<what happened>"$/m);
 });

@@ -114,7 +114,8 @@ type Welcome = { type: "welcome"; version: string; watched?: Watched };
 type Watch = { type: "watch"; watched: Watched };
 export type Result = { type: "result"; id: string; ok: true; value: unknown } | { type: "result"; id: string; ok: false; error: string };
 /** `member`: the Hello names a member that run does not have (trust-adaptations#D5). */
-export type Refused = { type: "refused"; reason: "ticket" | "version" | "superseded" | "shutdown" | "closed" | "member" };
+/** `ended`, beside "closed": the member's seat ended while its run is open; an older link reads "closed" alone. */
+export type Refused = { type: "refused"; reason: "ticket" | "version" | "superseded" | "shutdown" | "closed" | "member"; ended?: true };
 /** to a reader that called subscribe, after each commit */
 type Changed = { type: "changed"; repo: string };
 

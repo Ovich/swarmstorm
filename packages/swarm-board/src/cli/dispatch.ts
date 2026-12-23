@@ -8,7 +8,7 @@ import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
 import { dueHourly } from "../host/hourly.ts";
 import { DATA_ROOT } from "../host/home.ts";
-import { closedConnectionHint, codeUsage, coreUsage, feedbackOffer, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
+import { closedConnectionHint, codeUsage, coreUsage, feedbackElsewhere, feedbackOffer, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
 import { unknownFlagIn } from "./args.ts";
 import { contextFor, EXIT, type VerbContext } from "./context.ts";
 import { CliError } from "./fail.ts";
@@ -80,7 +80,7 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
   const verb = verbs.find((v) => (v.names as readonly string[]).includes(ctx.verb));
   if (!verb) {
     // V-48: a word that is no verb names itself and where the verbs are, the same for every caller
-    console.error(WORDING.unknownVerb(ctx.verb, ctx.cli, KNOWN_VERBS));
+    console.error((ctx.verb === "feedback" && feedbackElsewhere(ctx.cli)) || WORDING.unknownVerb(ctx.verb, ctx.cli, KNOWN_VERBS));
     return EXIT.error;
   }
   const unknownFlag = unknownFlagIn(ctx.args.rest);

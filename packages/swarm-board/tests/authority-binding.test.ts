@@ -165,9 +165,9 @@ test("a presence:false hello writes no presence and is accepted for an ended mem
   await welcomed({ member: { name: members.B.member.name, run }, presence: false, supersede: true });
   await value(members.B.c, "end", members.B.member);
   const kicked = await link.next();
-  assert.deepEqual(kicked, { type: "refused", reason: "closed" }, "the link is closed by its member's end, not superseded");
+  assert.deepEqual(kicked, { type: "refused", reason: "closed", ended: true }, "the link is closed by its member's end, not superseded");
   // ended: its link is refused as closed, a direct connection is welcomed, and the board's own rules answer it
-  assert.deepEqual((await hello({ member: { name: members.B.member.name, run } })).reply, { type: "refused", reason: "closed" });
+  assert.deepEqual((await hello({ member: { name: members.B.member.name, run } })).reply, { type: "refused", reason: "closed", ended: true });
   const ended = await welcomed({ member: { name: members.B.member.name, run }, presence: false });
   await value(ended, "roster", REPO);
 });

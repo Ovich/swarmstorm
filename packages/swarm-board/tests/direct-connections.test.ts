@@ -109,7 +109,7 @@ test("the server welcomes a presence-false Hello of an ended member, where a lin
   local.end(local.participant(s1.name)!);
   local.close();
   assert.equal((await hello({ member: s1, presence: false })).reply.type, "welcome");
-  assert.deepEqual((await hello({ member: s1 })).reply, { type: "refused", reason: "closed" });
+  assert.deepEqual((await hello({ member: s1 })).reply, { type: "refused", reason: "closed", ended: true });
 });
 
 test("a presence-false Hello writes no presence and supersedes no link", async () => {

@@ -15,7 +15,7 @@ import { linkPipe, runLink, type LinkStop, type LinkTiming } from "../src/link/l
 import { linkPidFile } from "../src/host/links.ts";
 import { boardVersion, decode, encode, type Call, type Frame } from "../src/contract/wire.ts";
 import { serverLogFile, serverStateFile } from "../src/host/home.ts";
-import { bashCall, textLine, writeSubagent } from "./fixtures/transcripts.ts";
+import { bashCall, textLine, toolCall, writeSubagent } from "./fixtures/transcripts.ts";
 
 const MEMBER = "plan-x/S1";
 const RUN = 68;
@@ -477,6 +477,40 @@ test("finished: true in the transcript's meta.json: a last activity, bye finishe
   assert.equal(last.activity.finished, true);
   assert.deepEqual(frames.at(-1), { type: "bye", reason: "finished" });
   assert.equal(frames.indexOf(last), frames.length - 2);
+});
+
+test("a turn ended on the member's own listener is no end: the link stays, and exits at the turn that ends without one", async () => {
+  const server = await stubServer();
+  servers.push(server);
+  const { root, env } = sessionRoot();
+  const listen = toolCall("Bash", { command: `node C:/x/swarm.mjs wait --mentions --as ${MEMBER}`, run_in_background: true }, "toolu_listen", "2026-10-22T10:00:02.000Z");
+  const waiting = [bashCall(JOIN_COMMAND), listen, textLine("waiting for a task", usage(7))];
+  writeSubagent(root, PROJECT, SESSION, "a1", [bashCall(JOIN_COMMAND)], {});
+  const home = dataHome(server.port);
+  const link = runLinkWith(home, env, { ...FAST, watchEveryMs: 20, activityGapMs: 20 });
+  await until("a first activity", () => activities(server.frames()).length === 1);
+  writeSubagent(root, PROJECT, SESSION, "a1", waiting, { finished: true });
+  await until("the turn's end is told", () => activities(server.frames()).at(-1)!.activity.finished === true);
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(server.frames().some((f) => f.type === "bye"), false, "the link stays while the member listens");
+  // the listener's end resumes the agent, before the harness takes its word back: the old word counts no more
+  const notified = "<task-notification>\n<tool-use-id>toolu_listen</tool-use-id>\n<status>completed</status>\n</task-notification>";
+  const resumed = [...waiting, { type: "user", timestamp: "2026-10-22T10:01:00.000Z", message: { role: "user", content: notified } }];
+  const file = writeSubagent(root, PROJECT, SESSION, "a1", resumed, null, Date.now() / 1000 + 60);
+  await until("the resume is told", () => activities(server.frames()).at(-1)!.activity.finished === false);
+  assert.equal(server.frames().some((f) => f.type === "bye"), false, "the link stays through the resume");
+  writeSubagent(root, PROJECT, SESSION, "a1", [...resumed, textLine("done", usage(8))], { finished: true });
+  assert.ok(fs.existsSync(file));
+  assert.deepEqual(await link.done, { why: "finished" });
+});
+
+test("a member's seat ended in an open run: its link says so, never that the run closed", async () => {
+  const server = await stubServer((f, conn) => f.type === "hello" && conn.send({ type: "refused", reason: "closed", ended: true }));
+  servers.push(server);
+  await saysWhy(new RegExp(`^link ${MEMBER}: ended$`), true, async () => {
+    const home = dataHome(server.port);
+    return { home, stop: await startLink(home).done };
+  });
 });
 
 test("an orchestrator's link outlives its agent's turns: finished: true sends the activity, and the link stays until its run closes", async () => {

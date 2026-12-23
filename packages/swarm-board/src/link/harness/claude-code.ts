@@ -82,6 +82,8 @@ function searchFile(file: string, binding: Binding, search: TranscriptSearch): S
 }
 
 /** The metadata file the harness keeps beside a transcript. */
+/** how much later than the harness's word the agent's last line may be written, the two being one moment (659 agents: 0.1 s) */
+const FINISHED_WORD_LAG_MS = 2_000;
 const metaFileOf = (transcript: string): string => transcript.replace(/\.jsonl$/, ".meta.json");
 
 const mtimeOf = (file: string): number => {
@@ -236,6 +238,8 @@ export const claudeCode: Harness = {
   },
   finished(transcript) {
     let text: string;
+    // the word is written with the agent's last line: one older than the transcript is from a turn since resumed
+    if (mtimeOf(transcript) - mtimeOf(metaFileOf(transcript)) > FINISHED_WORD_LAG_MS) return fs.existsSync(metaFileOf(transcript)) ? false : null;
     try {
       text = fs.readFileSync(metaFileOf(transcript), "utf8");
     } catch {

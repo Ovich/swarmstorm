@@ -97,7 +97,7 @@ test("the link of a member that has ended is refused as closed", async () => {
   const run = await value(cli, "openRun", { repo: REPO, group: "p", title: "T", seats: SEATS });
   const s1 = (await value(cli, "join", { run: run.id, seat: "S1", doing: "x", files: [] })).member;
   await value(cli, "end", s1);
-  assert.deepEqual((await hello({ member: { name: s1.name, run: run.id } })).reply, { type: "refused", reason: "closed" });
+  assert.deepEqual((await hello({ member: { name: s1.name, run: run.id } })).reply, { type: "refused", reason: "closed", ended: true });
 });
 
 test("a start lock of a dead server under an abandoned breaker is replaced: the breaker cleared, the new server started", async () => {

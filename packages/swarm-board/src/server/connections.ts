@@ -63,8 +63,8 @@ export function makeConnections(d: {
   const send = (s: Speaker, f: Frame): void => {
     if (s.socket.readyState === s.socket.OPEN) s.socket.send(encode(f));
   };
-  const refuse = (s: Speaker, reason: FrameOf<"refused">["reason"]): void => {
-    send(s, { type: "refused", reason });
+  const refuse = (s: Speaker, reason: FrameOf<"refused">["reason"], ended = false): void => {
+    send(s, { type: "refused", reason, ...(ended ? { ended: true as const } : {}) });
     s.socket.close();
   };
   /** board-split D55: a take-over stays the drop's cause; a later cause of a superseded link's close does not replace it. */
@@ -102,7 +102,8 @@ export function makeConnections(d: {
     const isLink = f.presence !== false;
     // break-flow V-30: a link started for a closed run, or for a member that has ended, is told so at once
     const known = isLink && f.member ? board.participant(f.member.name) : null;
-    if (known && (known.ended || !board.runs().some((r) => r.id === known.run))) return refused(s, "closed");
+    if (known && !runOpen(known.run)) return refused(s, "closed");
+    if (known?.ended) return refused(s, "closed", true);
     const bound = d.authority.bind(f);
     if (bound === "unknown member") return refused(s, "member");
     s.bound = bound;
@@ -124,8 +125,9 @@ export function makeConnections(d: {
     send(s, { type: "welcome", version: d.version, ...(watched ? { watched } : {}) });
     return true;
   }
-  const refused = (s: Speaker, reason: FrameOf<"refused">["reason"]): false => {
-    refuse(s, reason);
+  const runOpen = (run: number): boolean => board.runs().some((r) => r.id === run);
+  const refused = (s: Speaker, reason: FrameOf<"refused">["reason"], ended = false): false => {
+    refuse(s, reason, ended);
     return false;
   };
 
@@ -176,7 +178,7 @@ export function makeConnections(d: {
     }
     s.endedPending = false;
     s.logCause = "link ended";
-    refuse(s, "closed");
+    refuse(s, "closed", s.member !== null && runOpen(s.member.run));
   }
 
   return {

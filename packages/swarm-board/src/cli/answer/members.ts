@@ -28,6 +28,7 @@ export const MEMBERS_WORDING = {
   contextShown: (context: { tokens: number; at: number } | null, ago: (at: number) => string) =>
     context ? `  context ${Math.round(context.tokens / 1000)}k (${ago(context.at)} ago)` : "  context unknown",
   /** break-flow V-46: a second link of one member: the first runs on */
+  linkEnded: (member: string) => `${member}'s seat ended, and this link with it: nothing to do`,
   linkRunning: (member: string) => `${member}'s link already runs: nothing to start`,
   unreadBeforeEnd: (unread: number, wait: Command) => `you have ${unread} unread mention${unread === 1 ? "" : "s"}: run \`${wait}\` first`,
   /** board-split D30, D38: a member's own end while its run is open */

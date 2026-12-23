@@ -202,8 +202,9 @@ export async function runLink(opts: {
     }
     // S40 (board-split D31): a turn ended on a background task of its own is resumed by the harness when the task
     // ends: the link stays, so its member reads busy on that task, never lost
+    // a turn ended on its own listener is resumed by the next mention: the link stays for it too
     // an orchestrator ends a turn whenever its members work, and is resumed for the next: its link lasts as its run does
-    if (read.activity.finished && !read.activity.background && opts.binding.verb !== "open") {
+    if (read.activity.finished && !read.activity.background && !read.activity.listener?.running && opts.binding.verb !== "open") {
       // the harness says the agent ended (E14): the last activity, then bye
       flushActivity(true);
       return exit({ why: "finished" }, "finished");
@@ -259,7 +260,7 @@ export async function runLink(opts: {
         socket?.close();
         return;
       }
-      exit(f.reason === "closed" ? { why: "closed" } : { why: "refused", reason: f.reason });
+      exit(f.reason === "closed" ? { why: f.ended ? "ended" : "closed" } : { why: "refused", reason: f.reason });
     } else if (f.type === "result") {
       const asked = unanswered.get(f.id);
       if (!asked) return; // already answered, or its pipe closed: never delivered twice
