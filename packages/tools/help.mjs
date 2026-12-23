@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-function isProgram(moduleUrl) {
+export function isProgram(moduleUrl) {
   const program = process.argv[1] && resolve(process.argv[1]).toLowerCase();
   return program === fileURLToPath(moduleUrl).toLowerCase();
 }

@@ -54,6 +54,11 @@ export const TOOLS = {
     entry: `${BUILT}/feedback/scripts/feedback.mjs`,
     summary: "a note about swarmstorm itself (a bug, a friction, an idea), kept on this machine for the person",
   },
+  install: {
+    source: "install/install.mjs",
+    entry: `${BUILT}/install/scripts/install.mjs`,
+    summary: "keeps swarmstorm in the data home, so commands run with node instead of npx; on the person's word",
+  },
   "watched-browser": {
     source: "watched-browser/watched-browser.mjs",
     entry: `${BUILT}/verify/verification-skill-create/scripts/watched-browser.mjs`,

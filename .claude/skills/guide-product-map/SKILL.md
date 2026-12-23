@@ -49,6 +49,7 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 | scope | scope | packages/tools/scope | |
 | comments | comments | packages/tools/comments | |
 | feedback | feedback | packages/tools/feedback | |
+| install | install | packages/tools/install | |
 | watched-browser | watched-browser | packages/tools/watched-browser | |
 
 `upkeep` (run) is not retired while `Board.upkeepIfDue` and `UPKEEP_EVERY_MS` hold the name (product-shape#D15); a new name says retention.
