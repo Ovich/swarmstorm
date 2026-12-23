@@ -22,6 +22,14 @@
 
 It covers every tool of the collection, link and listener included, across every release of the major.
 
+## Running without `npx`
+
+**Optional, on the person's word only**: `npx` keeps its own processes around every link and listener for as long as they run, which weighs on a machine with many members. `npx -y swarmstorm@2 install` keeps swarmstorm in the data home, and every command it prints from then on starts with `node` and one path that never changes.
+
+- **It prints two allow rules**: show them to the person, who adds them as above; without them a member may be refused the commands.
+- **A newer release** of the major, run once through `npx`, replaces the installed one by itself.
+- **`npx -y swarmstorm@2 install --remove`** goes back to `npx`. Not installed, nothing changes.
+
 ## When `npx` fails
 
 | What it prints | Cause | Fix |
