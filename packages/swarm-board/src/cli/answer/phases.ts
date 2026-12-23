@@ -6,9 +6,9 @@ import { FOREGROUND_NOTE, type Command } from "./command.ts";
 const FIRST_PHASE_POINTER = "(its protocol.md's phase table names them)";
 
 export const PHASES_WORDING = {
-  /** The opt-in phases, fixed, each with when it comes: weighed for the phase after this one, never asked before one opens. */
+  /** The next phase is free, named by the orchestrator; the examples each say when they help. Never asked before one opens. */
   phaseOptIns:
-    "for the next one, weigh: prototype (a screen changes), architecture (a new module or a changed interface), verify (the result must be seen working), reflect (the same fault keeps coming back), simplify (old code was replaced, the close is near), or a phase in your own words",
+    "the next one is whatever the person or the work asks for, under a name you choose; often useful: prototype (a screen changes), architecture (a new module or a changed interface), verify (the result must be seen working), reflect (the same fault keeps coming back), simplify (old code was replaced, the close is near)",
   /** A phase open for every member: who holds its all-done, so a member with no part in it is seen at once. */
   phaseOwedByAll: (name: string, owing: readonly string[], cli: Command, as: string) =>
     `it ends when each of these runs done: ${owing.join(", ")}. Only some have a part in it? Open it again for them alone, else the others hold it: ${cli} phase ${name} "<text>" --for <seat>,<seat> --as ${as}`,

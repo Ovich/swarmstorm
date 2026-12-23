@@ -916,7 +916,7 @@ test("phase opens a phase: prints its seq, then the listener and the next phase 
   const r = run("phase", "diverge", "every", "idea", "--as", "idea/orchestrator");
   assert.equal(r.status, 0, r.stderr);
   const [seq, brief, optIns, next] = r.stdout.trim().split("\n");
-  assert.match(optIns, /^for the next one, weigh: prototype .*architecture .*verify .*reflect .*simplify /);
+  assert.match(optIns, /^the next one is whatever the person or the work asks for, under a name you choose; often useful: prototype .*architecture .*verify .*reflect .*simplify /);
   assert.match(seq, /^#\d+$/);
   // the person hears of every phase in the session they talk to (rule 10)
   assert.equal(brief, "brief the person: the list of what is done since the session began, one short phrase each, then what comes next");
@@ -934,6 +934,10 @@ test("phase opens a phase: prints its seq, then the listener and the next phase 
   assert.match(help, /^ {2}phase {3}<name> <text> \| --file <path> \[--for <seat>,…\] \[--watch <seat>,…\] \[--as <member>\] +# opens phase <name>; the current phase ends with it/m);
   assert.match(help, /^ {2}done {4}<phase> \[--as <member>\]/m);
   assert.doesNotMatch(help, /phase end /);
+  // no list of phases is fixed: a name nobody declared opens like any other, and is listed in its turn
+  const free = run("phase", "tidy-export", "what the person asked for next", "--as", "idea/orchestrator");
+  assert.equal(free.status, 0, free.stderr);
+  assert.match(run("phases", "--run", String(id)).stdout, /diverge[\s\S]*tidy-export/);
 });
 
 test("done: a member's done is counted, roster and status show n/m done, the last done tells the orchestrator every member is done; the answer says it owes nothing: end the turn", () => {
