@@ -554,12 +554,12 @@ test("the person's pick wins: a board that changes later does not move the tab",
   expect(pressed()).toBe(tabOf("Audit log"));
 });
 
-test("the run's head shows its current phase, name and text; a run with no phase yet shows none", () => {
+test("the run's head shows its current phase by its name alone; a run with no phase yet shows none", () => {
   show([APP], BRAINSTORM.run, [PHASED]);
   const phase = document.querySelector('[data-component="RunPhase"]')!;
   expect(phase.getAttribute("data-phase")).toBe("diverge");
   expect(phase.querySelector(".name")?.textContent).toBe("diverge");
-  expect(phase.querySelector(".said")?.textContent).toBe("every name a run could carry, no judgment yet");
+  expect(phase.textContent).toBe("diverge");
   cleanup();
   show([APP], BRAINSTORM.run, [LIVE]);
   expect(document.querySelector('[data-component="RunViewSwitch"]')).toBeNull();
@@ -568,7 +568,7 @@ test("the run's head shows its current phase, name and text; a run with no phase
 
 test("a phase opened more than once reads its iteration: build 1, verify 1, build 2, verify 2; a phase opened once stays bare", async () => {
   const { phaseLabels, RunViewSwitch } = await import("./board/run/RunViewSwitch.tsx");
-  const loop = [{ name: "build", text: "" }, { name: "verify", text: "" }, { name: "build", text: "" }, { name: "verify", text: "walk again" }];
+  const loop = [{ name: "build" }, { name: "verify" }, { name: "build" }, { name: "verify" }];
   expect(phaseLabels(loop)).toEqual(["build 1", "verify 1", "build 2", "verify 2"]);
   expect(phaseLabels([{ name: "diverge" }, { name: "converge" }])).toEqual(["diverge", "converge"]);
   render(<RunViewSwitch phases={loop} />);
@@ -579,7 +579,7 @@ test("a phase opened more than once reads its iteration: build 1, verify 1, buil
 test("a phase segment clicked hands back its separator's seq, for the conversation to scroll to its start", async () => {
   const { RunViewSwitch } = await import("./board/run/RunViewSwitch.tsx");
   const picked: number[] = [];
-  render(<RunViewSwitch phases={[{ name: "build", text: "", seq: 3 }, { name: "verify", text: "walk", seq: 9 }]} onPhase={(s) => picked.push(s)} />);
+  render(<RunViewSwitch phases={[{ name: "build", seq: 3 }, { name: "verify", seq: 9 }]} onPhase={(s) => picked.push(s)} />);
   const segs = document.querySelectorAll<HTMLButtonElement>('[data-component="PhaseStrip"] button.pseg');
   fireEvent.click(segs[0]);
   fireEvent.click(segs[1]);

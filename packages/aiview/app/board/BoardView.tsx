@@ -96,7 +96,7 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
   const phases = useMemo(
     () =>
       snapshot && picked !== null
-        ? conversation(snapshot, { run: picked, follow: null }).flatMap((i) => (i.kind === "phase" ? [{ name: i.name, text: i.text, seq: i.seq }] : []))
+        ? conversation(snapshot, { run: picked, follow: null }).flatMap((i) => (i.kind === "phase" ? [{ name: i.name, seq: i.seq }] : []))
         : [],
     [snapshot, picked],
   );
