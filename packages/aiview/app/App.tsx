@@ -12,6 +12,8 @@ import { PendingCards } from "./pending/PendingCards.tsx";
 import { PrototypeFrame } from "./prototype/PrototypeFrame.tsx";
 import { PdfFrame } from "./ui/viewers/PdfFrame.tsx";
 import { BoardView } from "./board/BoardView.tsx";
+import { FeedbackPage, FEEDBACK_HASH } from "./feedback/FeedbackPage.tsx";
+import { useFeedback } from "./feedback/useFeedback.ts";
 import { readRunInHash } from "./board/hash.ts";
 
 /** The board page's older address, still read; the board's own is its hash, `#board&project=<name>` (board-split#D41, D47). */
@@ -83,9 +85,12 @@ export function App() {
   const [path, setPath] = useState(() => location.pathname);
   /** The board as the hash names it (D41): null when the hash does not open the board. */
   const [boardKey, setBoardKey] = useState(() => readBoardHash(location.hash));
+  const [onFeedback, setOnFeedback] = useState(() => location.hash === FEEDBACK_HASH);
+  const feedback = useFeedback(onFeedback);
   useEffect(() => {
     const onPop = () => {
       setPath(location.pathname);
+      setOnFeedback(location.hash === FEEDBACK_HASH);
       setBoardKey(readBoardHash(location.hash));
     };
     window.addEventListener("popstate", onPop);
@@ -135,13 +140,21 @@ export function App() {
     history.pushState(null, "", `/${boardHash(slug)}`);
     setPath("/");
     setBoardKey({ project: slug });
+    setOnFeedback(false);
   };
-  /** Off the board to `/` with `hash`, as a new history entry. */
-  const leaveBoard = (hash: string) => {
+  /** Off the board or the feedback to `/` with `hash`, as a new history entry. */
+  const leavePage = (hash: string) => {
     history.pushState(null, "", `/${hash}`);
     setPath("/");
     setBoardKey(null);
+    setOnFeedback(hash === FEEDBACK_HASH);
   };
+  const showFeedback = () => {
+    setDocumentsShown(false);
+    leavePage(FEEDBACK_HASH);
+  };
+  /** One of the pages that is no document. */
+  const onPage = onBoard || onFeedback;
   /** The Documents view: the list panel left of the open document. Opening a document from the
    *  panel keeps it; Board or a pinned item from the menu leaves it. Remembered for this tab. */
   /** Which list the panel holds: the documents, or the sketches (kept apart from them). */
@@ -176,13 +189,13 @@ export function App() {
       setCurrentId(null);
       setResponse(null);
       loadedId.current = null;
-      if (onBoard) leaveBoard("");
+      if (onPage) leavePage("");
       else history.replaceState(null, "", "/");
       setPath("/");
       setDocumentsShown(true, next);
       return;
     }
-    if (onBoard) leaveBoard(currentId !== null ? `#doc=${currentId}` : "");
+    if (onPage) leavePage(currentId !== null ? `#doc=${currentId}` : "");
     setPath("/");
     setDocumentsShown(true, next);
   };
@@ -199,7 +212,7 @@ export function App() {
     (id: number) => {
       returnTo.current = null; // the person chose where to be: nothing to go back to
       setCurrentId(id);
-      if (onBoard) leaveBoard(`#doc=${id}`);
+      if (onPage) leavePage(`#doc=${id}`);
       else location.hash = `doc=${id}`;
       // Opening a document outside the active project moves the mode to it (D9),
       // so the selector never disagrees with what is on screen.
@@ -207,7 +220,7 @@ export function App() {
       if (target && activeProject !== "" && target.project !== activeProject) pickProject(target.project);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [docs, activeProject, pickProject, onBoard],
+    [docs, activeProject, pickProject, onPage],
   );
 
   // The agent opened a document on this tab's project (`aiview open`, D41): the tab goes to it.
@@ -323,7 +336,7 @@ export function App() {
   // picking another project afterwards is not undone.
   const shownDoc = response?.document;
   useEffect(() => {
-    if (!onBoard && shownDoc && activeProject !== "" && shownDoc.project !== activeProject) pickProject(shownDoc.project);
+    if (!onPage && shownDoc && activeProject !== "" && shownDoc.project !== activeProject) pickProject(shownDoc.project);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownDoc?.id]);
 
@@ -347,17 +360,20 @@ export function App() {
         onPickProject={pickProject}
         onBoard={() => showBoard()}
         boardShown={onBoard}
-        documentsShown={!onBoard && documentsShown && section === "documents"}
-        sketchesShown={!onBoard && documentsShown && section === "sketches"}
+        documentsShown={!onPage && documentsShown && section === "documents"}
+        sketchesShown={!onPage && documentsShown && section === "sketches"}
         onDocuments={() => showDocuments("documents")}
         onSketches={() => showDocuments("sketches")}
+        feedbackNotes={feedback?.notes.length ?? 0}
+        feedbackShown={onFeedback}
+        onFeedback={showFeedback}
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <TopBar
-          doc={onBoard ? null : doc}
-          here={onBoard ? "Board" : undefined}
+          doc={onPage ? null : doc}
+          here={onBoard ? "Board" : onFeedback ? "Feedback" : undefined}
           groups={groups}
-          printable={!onBoard && format === "markdown"}
+          printable={!onPage && format === "markdown"}
           projects={projects}
           activeProject={activeProject}
           allDocs={docs}
@@ -368,18 +384,19 @@ export function App() {
           }}
         />
         <div className="flex min-w-0 flex-1 max-[860px]:flex-col">
-        {!onBoard && documentsShown && <DocumentsPanel docs={docs} groups={groups} activeProject={activeProject} currentId={currentId} onOpen={open} section={section} />}
+        {!onPage && documentsShown && <DocumentsPanel docs={docs} groups={groups} activeProject={activeProject} currentId={currentId} onOpen={open} section={section} />}
         <main
           className={
             // every document fills the right panel, markdown as html and pdf (decided 2026-08-27)
-            onBoard || doc?.kind === "workbench" ? "min-w-0 flex-1" : "min-w-0 flex-1 px-10 pb-20 pt-7 max-md:px-4 max-md:pt-5"
+            onBoard || (!onFeedback && doc?.kind === "workbench") ? "min-w-0 flex-1" : "min-w-0 flex-1 px-10 pb-20 pt-7 max-md:px-4 max-md:pt-5"
           }
         >
           {onBoard && <BoardPage repos={boardRepos} />}
-          {!onBoard && doc === null && !loading && (
+          {onFeedback && <FeedbackPage feedback={feedback} />}
+          {!onPage && doc === null && !loading && (
             <p className="text-muted-foreground">Pick a document on the left.</p>
           )}
-          {!onBoard && doc && (
+          {!onPage && doc && (
             <>
               {format === "markdown" && <DocHeader doc={doc} />}
               <PendingCards items={response!.pending ?? []} />

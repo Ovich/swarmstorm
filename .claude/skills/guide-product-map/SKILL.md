@@ -48,7 +48,7 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 | rules | rules | packages/tools/rules | |
 | scope | scope | packages/tools/scope | |
 | comments | comments | packages/tools/comments | |
-| feedback | feedback | packages/tools/feedback | |
+| feedback | feedback, Feedback | packages/tools/feedback, packages/aiview/src/feedback, packages/aiview/app/feedback | |
 | install | install | packages/tools/install | |
 | watched-browser | watched-browser | packages/tools/watched-browser | |
 

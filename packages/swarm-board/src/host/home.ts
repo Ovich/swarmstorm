@@ -22,6 +22,12 @@ export function serverLogFile(dataRoot: string): string {
   return path.join(dataRoot, "swarm-server.log");
 }
 
+/** The notes agents leave about swarmstorm itself, `<dataRoot>/feedback.jsonl`: one a line, `swarmstorm feedback`
+ *  adding to it, aiview's Feedback page reading it. */
+export function feedbackLogFile(dataRoot: string): string {
+  return path.join(dataRoot, "feedback.jsonl");
+}
+
 /** The lock a starting server takes beside its state file and holds while it runs, its pid inside
  *  (swarm-relay D40): one server per data home. */
 export function serverStartLock(dataRoot: string): string {

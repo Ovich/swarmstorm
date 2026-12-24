@@ -38,6 +38,25 @@ export interface DocumentResponse {
   bindings?: BindingsSummary;
 }
 
+/** One note about swarmstorm itself, a line of the feedback log. */
+export interface FeedbackNote {
+  at: string;
+  kind: string;
+  /** The seat or role that wrote it; null when it named none. */
+  from: string | null;
+  version: string;
+  platform: string;
+  node: string;
+  text: string;
+}
+
+export interface FeedbackResponse {
+  /** The log's path on this machine. */
+  file: string;
+  /** The latest first. */
+  notes: FeedbackNote[];
+}
+
 /** A workbench's sidecar data was committed; the page itself did not change. */
 export interface DataChangedEventPayload {
   type: "data-changed";

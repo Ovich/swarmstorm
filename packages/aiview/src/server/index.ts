@@ -8,6 +8,7 @@ import { TOOL_ROOT, type Document, type Index } from "../store/index-db.ts";
 import type {
   DocumentsResponse,
   DocumentResponse,
+  FeedbackResponse,
   PendingEventPayload,
   IndexEventPayload,
   DataChangedEventPayload,
@@ -24,6 +25,8 @@ import { clearServerFiles, writeServerFiles } from "../host/serverstate.ts";
 import { collectionVersion } from "../host/collectionversion.ts";
 import { DocWatcher, type DataChangedEvent } from "../documents/watcher.ts";
 import { mountBoard } from "../board/routes.ts";
+import { readFeedback } from "../feedback/notes.ts";
+import { DATA_ROOT } from "../host/home.ts";
 import { makeGuard, newServerToken, tokenCookie } from "./guard.ts";
 import { createSseHub } from "./sse.ts";
 
@@ -192,6 +195,7 @@ export function startServer(
     const p = url.pathname;
     // each tab declares the project it shows (D41), again at each reconnect after a switch
     if (p === "/events") return sse.add(res, url.searchParams.get("project") || null);
+    if (p === "/api/feedback") return json(res, readFeedback(boardDataRoot ?? DATA_ROOT) satisfies FeedbackResponse);
     if (p === "/api/documents")
       return json(res, {
         documents: index.all(),

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PanelLeftClose, PanelLeftOpen, Star } from "lucide-react";
+import { MessageSquareText, PanelLeftClose, PanelLeftOpen, Star } from "lucide-react";
 import { cn } from "../lib/utils.ts";
 import type { DocumentWithState } from "../lib/api.ts";
 import { type ConnectionState } from "../documents/useDocuments.ts";
@@ -119,6 +119,9 @@ export function Sidebar({
   onDocuments,
   sketchesShown = false,
   onSketches,
+  feedbackNotes = 0,
+  feedbackShown = false,
+  onFeedback,
 }: {
   docs: DocumentWithState[];
   groups?: Record<string, string>;
@@ -140,6 +143,11 @@ export function Sidebar({
   /** The Sketches list is what is shown. */
   sketchesShown?: boolean;
   onSketches?: () => void;
+  /** How many notes agents left about swarmstorm itself; the menu names the page once there is one. */
+  feedbackNotes?: number;
+  /** The Feedback page is what is shown. */
+  feedbackShown?: boolean;
+  onFeedback?: () => void;
 }) {
   // the tab's project alone (board-split#D41): there is no All projects
   const inScope = docs.filter((d) => d.project === activeProject);
@@ -253,8 +261,22 @@ export function Sidebar({
             title="Pages an agent made to align on one question, kept apart from the documents"
             onClick={go(() => onSketches?.())}
           />
-          <PinnedNav docs={inScope} currentId={documentsShown || sketchesShown || boardShown ? null : currentId} onOpen={(id) => go(() => onOpen(id))()} folded={!open} />
+          <PinnedNav docs={inScope} currentId={documentsShown || sketchesShown || boardShown || feedbackShown ? null : currentId} onOpen={(id) => go(() => onOpen(id))()} folded={!open} />
         </nav>
+        {/* about swarmstorm, not the project: apart from the menu's own entries */}
+        {(feedbackNotes > 0 || feedbackShown) && (
+          <div className="shrink-0 px-2 pb-2 max-md:p-0">
+            <NavItem
+              component="FeedbackNav"
+              icon={<MessageSquareText size={16} strokeWidth={1.5} className="shrink-0" />}
+              label="Feedback"
+              count={feedbackNotes}
+              active={feedbackShown}
+              title="What agents noted about swarmstorm itself"
+              onClick={go(() => onFeedback?.())}
+            />
+          </div>
+        )}
 
         <div data-component="SidebarFooter" className="flex h-10 shrink-0 items-center gap-1.5 border-t border-border px-4 text-[12px] max-md:border-t-0 max-md:px-3 text-muted-foreground">
           <span className="nav-text min-w-0 truncate">

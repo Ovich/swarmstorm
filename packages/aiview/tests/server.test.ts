@@ -12,7 +12,7 @@ import { startServer } from "../src/server/index.ts";
 const TOKEN = "test-token";
 const WRITE_HEADERS = { "content-type": "application/json", "x-aiview-token": TOKEN };
 import { collectionVersion } from "../src/host/collectionversion.ts";
-import type { DocumentsResponse, DocumentResponse, ShowResponse } from "../src/contract/api.ts";
+import type { DocumentsResponse, DocumentResponse, FeedbackResponse, ShowResponse } from "../src/contract/api.ts";
 
 let tmp: string;
 let root: string;
@@ -305,4 +305,14 @@ test("the version is the nearest plugin manifest's above the skill, at any depth
 
   const body = (await (await fetch(`${base}/api/documents`)).json()) as DocumentsResponse;
   assert.ok("version" in body, "GET /api/documents carries the version field");
+});
+
+test("/api/feedback: the notes of the log, the latest first; a line that is no note is passed over, no log is no note", async () => {
+  const ask = async () => (await (await fetch(`${base}/api/feedback`)).json()) as FeedbackResponse;
+  const file = path.join(tmp, "feedback.jsonl");
+  assert.deepEqual(await ask(), { file, notes: [] });
+  const note = (text: string) => ({ at: "2026-12-24T10:00:00.000Z", kind: "bug", from: "w3", version: "2.5.10", platform: "win32", node: "24", text });
+  fs.writeFileSync(file, `${JSON.stringify(note("first"))}\n{"at":"cut sh\nnull\n${JSON.stringify(note("second\nline"))}\n`);
+  assert.deepEqual((await ask()).notes, [note("second\nline"), note("first")]);
+  fs.rmSync(file);
 });

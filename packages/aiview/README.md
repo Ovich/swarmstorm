@@ -102,6 +102,8 @@ in collapsible containers (title + count, members oldest-first, container sorted
 latest member activity), ungrouped docs flat. Right: doc header (title, **absolute
 local path with click-to-copy**, kind, started, tags, updated) and the rendered
 document; live reload via SSE. `#doc=<id>` selects a doc. Dark mode follows the OS.
+`#feedback`, last in the menu once there is a note: what agents noted about swarmstorm itself
+(`swarmstorm feedback`), read from `feedback.jsonl` in the data home.
 
 `/events` carries three kinds: `changed` when a watched file is edited on disk,
 `index` when the document list itself moves (a document registered, moved, re-tagged or
