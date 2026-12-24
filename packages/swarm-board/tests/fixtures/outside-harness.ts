@@ -19,6 +19,8 @@ process.once("exit", () => fs.rmSync(emptyClaudeHome, { recursive: true, force: 
 process.env.SWARM_BADGE_CONFIRM_MS = "1";
 // and their runs open with stall windows of seconds, under the 5 min floor (gate G5), which its own test keeps
 process.env.SWARM_STALL_FLOOR_MS = "1";
+// the older scenes read an overlap at the change that makes it; how long one lasts first has its own tests (overlap-loop)
+process.env.SWARM_OVERLAP_SETTLE_MS ??= "0";
 
 // board-split#D39: a child a test starts opens no console window on the person's desktop. Every child_process
 // starter defaults to `windowsHide: true`; a caller's own option still wins. The options each starter was given

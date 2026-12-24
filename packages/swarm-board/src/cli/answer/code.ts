@@ -186,9 +186,11 @@ export function codeEventStep(m: Message, me: Participant, cli: string, event: E
   // spec §7: an overlap names the two members whose worktrees changed the path; the one it is posted to settles it
   // with the other (a row from before the meta: its mentions, the holder then the writer)
   const [holder, writer] = m.meta && "holder" in m.meta ? [m.meta.holder, m.meta.writer] : m.mentions;
-  if (!m.about || !holder || !writer || (me.name !== holder && me.name !== writer)) return null;
+  // several paths in one overlap: one agreement about the post settles them all
+  const about = m.about ?? (m.meta && "paths" in m.meta && m.meta.paths ? `#${m.seq}` : null);
+  if (!about || !holder || !writer || (me.name !== holder && me.name !== writer)) return null;
   const other = me.name === holder ? writer : holder;
-  return CODE_WORDING.overlapSettle(cli, shellWord(`${mentionFrom(me, other)} <who changes what>`), shellWord(other), shellWord(m.about), shellWord(me.name));
+  return CODE_WORDING.overlapSettle(cli, shellWord(`${mentionFrom(me, other)} <who changes what>`), shellWord(other), shellWord(about), shellWord(me.name));
 }
 
 /** codebase-rework#D13: an end refused over work not merged: uncommitted work is committed first, then merged. */

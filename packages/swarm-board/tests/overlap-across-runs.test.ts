@@ -36,6 +36,8 @@ test("an overlap across two runs is settled across them: flagged, agreed, and th
     const b = open("beta", "S5", r.wtB);
     // alpha/S3 changes src/a.ts first, beta/S5 second: the flag is beta/S5's
     await onTheBoard(r, (board, code) => {
+      fs.appendFileSync(path.join(r.wtA, "src/a.ts"), "S3's line\n");
+      fs.appendFileSync(path.join(r.wtB, "src/a.ts"), "S5's own line\n");
       code.changes(board.participant(a)!, ["src/a.ts"]);
       code.changes(board.participant(b)!, ["src/a.ts"]);
     });

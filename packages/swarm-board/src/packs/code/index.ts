@@ -52,6 +52,8 @@ const optional = <T>(v: unknown): T | undefined => (v === null || v === undefine
 const CLAIM_WRITES: Record<string, PackWrite> = {
   // spec §7: the member's link's changed set, not a call of its own
   changes: tableWrite(null, (c, m, i) => c.setHoldings(m, i.files as string[])),
+  // its link's heartbeat: an overlap that has lasted is told now, no change of the worktree needed
+  overlaps: tableWrite(null, (c, m) => c.tellOverlaps(m)),
   "lock-merge": tableWrite("lockMerge", (c, m, i) => c.lockMerge(m, optional<string>(i.onto), optional<number>(i.reflogMark), optional<string[]>(i.files))),
   // merge-lock, delivering: a merge that stopped short (a conflict, a refused rebase) gives the lock back, naming who waited
   "release-merge-lock": tableWrite(null, (c, m) => c.releaseLockOfLost(m)),

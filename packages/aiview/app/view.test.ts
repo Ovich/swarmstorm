@@ -134,7 +134,7 @@ describe("conversation: what an item is (D8, D16)", () => {
       item(1, "alpha/S1", "just talk"),
       item(1, "alpha/S1", "merged abc: rebase your branch onto it.", { kind: "event", event: "merged" }),
     ];
-    const items = conversation(board(RUNS, ROSTER, events), { run: null, follow: null });
+    const items = conversation(board(RUNS, ROSTER, events, [{ path: "a.ts", holders: ["beta/S2", "alpha/S1"] }]), { run: null, follow: null });
     expect(items.map((i) => (i.kind === "event" || i.kind === "phase" ? [i.kind, null, null] : [i.kind, i.tier, i.word]))).toEqual([
       ["urgent", "act", "! urgent"],
       ["flag", "act", "⚑ flag · open"],
@@ -249,7 +249,7 @@ describe("flags (D10)", () => {
   /** The flag a row raises, as the board's line reader reads it, or null. */
   const flagOf = (e: SnapshotEvent) => {
     const read = readEvent(e);
-    return read.kind === "flag" ? { writer: read.writer, path: read.path, holder: read.holder } : null;
+    return read.kind === "flag" ? { writer: read.writer, paths: read.paths, holder: read.holder } : null;
   };
   const P = "a.ts";
   const at = (s: number, kind: SnapshotEvent["kind"], from: string, body: string, about: string | null = P): SnapshotEvent => ({
@@ -269,26 +269,44 @@ describe("flags (D10)", () => {
   ];
 
   test("a flag is read from its body, as an old message or the flag event", () => {
-    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", path: P, holder: "p/S2" });
-    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", path: P, holder: "p/S2" });
+    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
     expect(flagOf(events[0])).toBeNull();
   });
 
   test("a flag event is read from its event name and mentions first, whatever its body (D11)", () => {
     const named: SnapshotEvent = { ...at(30, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S2", "p/S1"] };
-    expect(flagOf(named)).toEqual({ writer: "p/S1", path: P, holder: "p/S2" });
+    expect(flagOf(named)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
     expect(flagOf({ ...at(31, "event", "p/S1", "merged x: rebase your branch onto it."), event: "merged", mentions: [] })).toBeNull();
   });
 
   test("a flag posted to its writer alone names its two members in its meta", () => {
     const toWriter: SnapshotEvent = { ...at(32, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S1"], meta: { holder: "p/S2", writer: "p/S1" } };
-    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", path: P, holder: "p/S2" });
+    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
   });
 
   test("settled by an agreement, answered by a post, open otherwise", () => {
-    expect(flagAnswer(oldFlag, events)).toEqual({ state: "settled", seq: 13 });
-    expect(flagAnswer(oldFlag, events.filter((e) => e.kind !== "agreement"))).toEqual({ state: "answered", seq: 12 });
-    expect(flagAnswer(newFlag, events)).toEqual({ state: "open" });
+    const both = [{ path: P, holders: ["p/S2", "p/S1"] }];
+    expect(flagAnswer(oldFlag, events, both)).toEqual({ state: "settled", seq: 13 });
+    expect(flagAnswer(oldFlag, events.filter((e) => e.kind !== "agreement"), both)).toEqual({ state: "answered", seq: 12 });
+    expect(flagAnswer(newFlag, events, both)).toEqual({ state: "open" });
+  });
+
+  test("over once its two members no longer both change the file, nobody having to close it", () => {
+    expect(flagAnswer(newFlag, events, [{ path: P, holders: ["p/S2", "p/S9"] }])).toEqual({ state: "over" });
+    expect(flagAnswer(newFlag, events, [])).toEqual({ state: "over" });
+    expect(flagAnswer(oldFlag, events, []), "an agreement stays what settled it").toEqual({ state: "settled", seq: 13 });
+  });
+
+  test("one flag on several files: one agreement about the flag settles them all, else one on each of them", () => {
+    const many: SnapshotEvent = { ...at(40, "event", "p/S1", "overlap", null), event: "flag", mentions: ["p/S1"], meta: { holder: "p/S2", writer: "p/S1", paths: ["a.ts", "b.ts"] } };
+    const both = ["a.ts", "b.ts"].map((path) => ({ path, holders: ["p/S2", "p/S1"] }));
+    expect(flagAnswer(many, [many], both)).toEqual({ state: "open" });
+    expect(flagAnswer(many, [many, at(41, "agreement", "p/S1", "halves", "#40")], both)).toEqual({ state: "settled", seq: 41 });
+    const one = at(41, "agreement", "p/S1", "a.ts alone", "a.ts");
+    expect(flagAnswer(many, [many, one], both)).toEqual({ state: "answered", seq: 41 });
+    expect(flagAnswer(many, [many, one, at(42, "agreement", "p/S2", "and b.ts", "b.ts")], both)).toEqual({ state: "settled", seq: 42 });
+    expect(flagAnswer(many, [many, one], [both[0]]), "what is left is no longer shared").toEqual({ state: "over" });
   });
 });
 
@@ -393,7 +411,7 @@ describe("the view table: an event's word and tone", () => {
     ["a message", [post(1, "msg", "alpha/S1", "just talk")], 1, "message", null, "talk"],
   ];
   test.each(TABLE)("%s", (_what, events, seq, kind, word, tone) => {
-    const read = conversation(board(RUNS, lostRoster, events), { run: 1, follow: null }).find((i) => i.seq === seq)!;
+    const read = conversation(board(RUNS, lostRoster, events, [{ path: "a.ts", holders: ["beta/S2", "alpha/S1"] }]), { run: 1, follow: null }).find((i) => i.seq === seq)!;
     expect([read.kind, "word" in read ? read.word : null, "tone" in read ? read.tone : "tier" in read ? read.tier : null]).toEqual([kind, word, tone]);
   });
 });

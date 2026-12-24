@@ -9,7 +9,7 @@ index token_readings_by_run: CREATE INDEX token_readings_by_run ON token_reading
 table badge_episodes: CREATE TABLE badge_episodes(run INTEGER NOT NULL,member TEXT NOT NULL,badge TEXT NOT NULL,pending_at INTEGER NOT NULL,opened_at INTEGER,closed_at INTEGER,clearing_at INTEGER)
 table call_log: CREATE TABLE call_log(participant INTEGER NOT NULL,at TEXT NOT NULL,verb TEXT NOT NULL)
 table changes: CREATE TABLE changes(repo TEXT PRIMARY KEY,version INTEGER NOT NULL)
-table claims: CREATE TABLE claims(repo TEXT NOT NULL,path TEXT NOT NULL,participant INTEGER NOT NULL,kind TEXT NOT NULL DEFAULT 'inside',since_seq INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(repo,path,participant))
+table claims: CREATE TABLE claims(repo TEXT NOT NULL,path TEXT NOT NULL,participant INTEGER NOT NULL,kind TEXT NOT NULL DEFAULT 'inside',since_seq INTEGER NOT NULL DEFAULT 0,at TEXT,PRIMARY KEY(repo,path,participant))
 table deliveries: CREATE TABLE deliveries(participant INTEGER NOT NULL,seq INTEGER NOT NULL,at TEXT,PRIMARY KEY(participant,seq))
 table flag_posts: CREATE TABLE flag_posts(repo TEXT NOT NULL,path TEXT NOT NULL,participant INTEGER NOT NULL,holder INTEGER NOT NULL,PRIMARY KEY(repo,path,participant,holder))
 table liveness_warned: CREATE TABLE liveness_warned(run INTEGER NOT NULL,member TEXT NOT NULL,cond TEXT NOT NULL,PRIMARY KEY(run,member,cond))

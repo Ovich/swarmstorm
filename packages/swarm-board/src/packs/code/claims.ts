@@ -7,6 +7,14 @@ import type { MemberWorktree } from "./types.ts";
 import { CODE_EVENTS, type Flag, type HeldMergeLock, type MergedMeta, type PackMessageMeta } from "../../contract/code.ts";
 import type { EventName } from "../../contract/events.ts";
 import { trace } from "../../host/trace.ts";
+import { bothChangedReader, takingCodeIn } from "../../host/both-changed.ts";
+
+/** How long two members change a path before the overlap is told: a copy, a checkout or a stash under way is over by
+ *  then. SWARM_OVERLAP_SETTLE_MS: a test scene sets its own; read at each use. */
+const OVERLAP_SETTLE_MS = 10 * 1000;
+const overlapSettleMs = (): number => Number(process.env.SWARM_OVERLAP_SETTLE_MS ?? OVERLAP_SETTLE_MS);
+/** The paths an overlap's body names; the rest are counted, the event's meta naming all. */
+const PATHS_NAMED = 20;
 
 export interface ClaimsDeps {
   db: DatabaseSync;
@@ -24,9 +32,14 @@ export interface ClaimsDeps {
 
 export interface Claims {
   /** spec §7: `p`'s claims become `files`, its worktree's changed set as its link read it: a path that left the set is
-   *  released, a new one held. Each new path another live member holds is posted to `p`, unless they agreed on it: once
-   *  per pair and path for as long as someone changes the path, and again once nobody did in between. */
+   *  released, a new one held. Then the overlaps due are told (`tellOverlaps`). */
   setHoldings(p: Participant, files: string[]): Flag[];
+  /** The overlaps due to `p`, asked at its changes and at each heartbeat of its link: the paths it changes, another live
+   *  member changing them before it, both for OVERLAP_SETTLE_MS, each its own way (code one took from another member is no
+   *  change of its own), unless the two agreed. Nothing while `p` holds the merge lock, nor of a pair one of whom is in a rebase or a merge: asked again at the next heartbeat. One
+   *  post per other member, naming every path; once per pair and path for as long as someone changes the path, and again
+   *  once nobody did in between. */
+  tellOverlaps(p: Participant): Flag[];
   /** `onto`: the branch the merge lands in, recorded with the lock for the merged event (D9). `files`: the paths the
    *  holder's branch changed, read from git by its CLI: kept with the lock as the files of its merge, a later ask adding to them. */
   lockMerge(p: Participant, onto?: string, reflogMark?: number, files?: string[]): { granted: true } | { granted: false; holder: string };
@@ -70,13 +83,63 @@ export function claimsOf(deps: ClaimsDeps): Claims {
     (db.prepare("SELECT participant FROM claims WHERE repo = ? AND (path = ? OR substr(?, 1, length(path) + 1) = path || '/') ORDER BY rowid").all(repo, rel, rel) as Row[])
       .map((r) => Number(r.participant))
       .filter(isLive);
+  const bothChanged = bothChangedReader();
+  /** What an agreement or a post is about, folded: a path, or `#<seq>` of an overlap, every path that one named. */
+  const pathsOf = (about: string): string[] => {
+    const seq = /^#(\d+)$/.exec(about.trim())?.[1];
+    if (!seq) return [fold(slashes(about))];
+    const flag = db.prepare("SELECT about, meta FROM messages WHERE seq = ? AND event = ?").get(Number(seq), CODE_EVENTS.flag.name) as Row | undefined;
+    if (!flag) return [];
+    const { paths } = JSON.parse(String(flag.meta ?? "{}")) as { paths?: string[] };
+    return (paths ?? [String(flag.about ?? "")]).filter(Boolean).map((x) => fold(slashes(x)));
+  };
   /** An agreement about `rel` between `a` and `b`, made by either and naming the other. */
   const agreedOn = (a: Participant, b: Participant, rel: string): boolean =>
     (db.prepare("SELECT author, about, mentions FROM messages WHERE repo = ? AND kind = 'agreement' AND author IN (?, ?)").all(a.repo, a.id, b.id) as Row[]).some((r) => {
-      const about = r.about == null ? "" : fold(slashes(String(r.about)));
       const other = Number(r.author) === a.id ? b : a;
-      return about !== "" && (fold(rel) === about || fold(rel).endsWith(`/${about}`)) && (JSON.parse(String(r.mentions)) as string[]).includes(other.name);
+      if (r.about == null || !(JSON.parse(String(r.mentions)) as string[]).includes(other.name)) return false;
+      return pathsOf(String(r.about)).some((about) => about !== "" && (fold(rel) === about || fold(rel).endsWith(`/${about}`)));
     });
+  const tellOverlaps = (me: Participant): Flag[] => {
+    // a claim with no time is an older server's: long settled
+    const settled = new Date(Date.parse(now()) - overlapSettleMs()).toISOString();
+    const due = db
+      .prepare(
+        `SELECT c.path, o.participant AS holder FROM claims c JOIN claims o ON o.repo = c.repo AND o.path = c.path AND o.participant != c.participant AND o.rowid < c.rowid
+           WHERE c.participant = ? AND (c.at IS NULL OR c.at <= ?) AND (o.at IS NULL OR o.at <= ?)
+           AND NOT EXISTS (SELECT 1 FROM flag_posts f WHERE f.repo = c.repo AND f.path = c.path AND f.participant = c.participant AND f.holder = o.participant)
+         ORDER BY o.rowid`,
+      )
+      .all(me.id, settled, settled) as Row[];
+    const byHolder = new Map<number, string[]>();
+    for (const d of due) (byHolder.get(Number(d.holder)) ?? byHolder.set(Number(d.holder), []).get(Number(d.holder))!).push(String(d.path));
+    if (!byHolder.size || (me.place && takingCodeIn(me.place))) return [];
+    // it delivers: told once the lock is free, of what is still shared then; the others are told as ever
+    if (db.prepare("SELECT 1 FROM merge_locks WHERE repo = ? AND participant = ?").get(me.repo, me.id)) return [];
+    const told: Flag[] = [];
+    for (const [id, shared] of byHolder) {
+      if (!isLive(id)) continue;
+      const other = participantById(id);
+      if (other.place && takingCodeIn(other.place)) continue;
+      const posted = db.prepare("INSERT OR IGNORE INTO flag_posts (repo, path, participant, holder) VALUES (?, ?, ?, ?)");
+      // what only one of them changed is looked at again at the next heartbeat: the other may change it later
+      const others = [...new Set(shared.flatMap((rel) => holdersOf(me.repo, rel)))].filter((x) => x !== me.id && x !== id).map((x) => participantById(x).place).filter((x): x is string => !!x).sort();
+      const differing = me.place && other.place ? bothChanged(me.place, other.place, shared, others) : shared;
+      const paths = differing.filter((rel) => !agreedOn(me, other, rel));
+      // told now, or agreed on already: either way nothing more to tell of it
+      for (const rel of differing) posted.run(me.repo, rel, me.id, id);
+      if (!paths.length) continue;
+      const one = paths.length === 1;
+      const named = `${paths.slice(0, PATHS_NAMED).join(", ")}${paths.length > PATHS_NAMED ? ` and ${paths.length - PATHS_NAMED} more` : ""}`;
+      const body = one
+        ? `@${me.name} overlap: ${me.name} changes ${paths[0]}, which ${other.name} changes too. Settle it here.`
+        : `@${me.name} overlap: ${me.name} changes ${paths.length} files ${other.name} changes too: ${named}. Settle them here, in one agreement.`;
+      // posted to the member whose change came second, who settles it: the holder hears through the agreement
+      const m = insertMessage(me, body, one ? paths[0] : null, "event", [me.name], { event: CODE_EVENTS.flag.name, meta: { holder: other.name, writer: me.name, ...(one ? {} : { paths }) } });
+      for (const rel of paths) told.push({ path: rel, holder: other.name, seq: m.seq });
+    }
+    return told;
+  };
   /** The trace: members queued on the lock, and a release with how long it was held. */
   const lockQueue = (repo: string): number => Number((db.prepare("SELECT COUNT(*) AS n FROM lock_waiters WHERE repo = ?").get(repo) as Row).n);
   const traceRelease = (p: Participant, cause: string): void => {
@@ -118,6 +181,7 @@ export function claimsOf(deps: ClaimsDeps): Claims {
 
   return {
     releaseAll,
+    tellOverlaps,
 
     releaseLockOfLost(p) {
       const held = db.prepare("SELECT 1 FROM merge_locks WHERE repo = ? AND participant = ?").get(p.repo, p.id) !== undefined;
@@ -152,11 +216,11 @@ export function claimsOf(deps: ClaimsDeps): Claims {
     },
 
     holderNames(repo, about) {
-      const f = fold(relPath(repo, about) ?? slashes(about));
-      if (!f) return [];
+      const wanted = /^#\d+$/.test(about.trim()) ? pathsOf(about) : [fold(relPath(repo, about) ?? slashes(about))].filter(Boolean);
+      if (!wanted.length) return [];
       const rows = db.prepare("SELECT participant, path FROM claims WHERE repo = ?").all(repo) as Row[];
       return [...new Set(rows
-        .filter((r) => { const x = fold(String(r.path)); return x === f || x.endsWith(`/${f}`); })
+        .filter((r) => { const x = fold(String(r.path)); return wanted.some((f) => x === f || x.endsWith(`/${f}`)); })
         .map((r) => Number(r.participant)).filter(isLive).map((id) => participantById(id).name))];
     },
 
@@ -166,34 +230,17 @@ export function claimsOf(deps: ClaimsDeps): Claims {
 
     setHoldings(me, files) {
       return transaction(() => {
-        const now = new Set(files.map((f) => relPath(me.repo, f) ?? slashes(f)));
+        const changed = new Set(files.map((f) => relPath(me.repo, f) ?? slashes(f)));
         const held = (db.prepare("SELECT path FROM claims WHERE repo = ? AND participant = ?").all(me.repo, me.id) as Row[]).map((r) => String(r.path));
-        const left = held.filter((x) => !now.has(x));
+        const left = held.filter((x) => !changed.has(x));
         for (const x of left) db.prepare("DELETE FROM claims WHERE repo = ? AND path = ? AND participant = ?").run(me.repo, x, me.id);
-        const fresh = [...now].filter((x) => !held.includes(x));
-        for (const x of fresh) db.prepare("INSERT INTO claims (repo, path, participant, since_seq) VALUES (?, ?, ?, ?)").run(me.repo, x, me.id, lastSeq());
+        const fresh = [...changed].filter((x) => !held.includes(x));
+        for (const x of fresh) db.prepare("INSERT INTO claims (repo, path, participant, since_seq, at) VALUES (?, ?, ?, ?, ?)").run(me.repo, x, me.id, lastSeq(), now());
         if (left.length + fresh.length) bump(me.repo);
-        // once per path and pair (flag_posts) for as long as someone changes the path, one who left its changes and came
-        // back included; posted to the member whose change came second, who settles it: the holder hears through the
-        // agreement (its parties, and a path it holds)
-        const posted = db.prepare("INSERT OR IGNORE INTO flag_posts (repo, path, participant, holder) VALUES (?, ?, ?, ?)");
+        // nobody else changes it: who overlapped on it merged it, dropped it or ended, and a later overlap is a new one
         const forget = db.prepare("DELETE FROM flag_posts WHERE repo = ? AND path = ?");
-        const overlaps: Flag[] = [];
-        for (const rel of fresh) {
-          const others = holdersOf(me.repo, rel).filter((id) => id !== me.id);
-          // nobody else changes it: who overlapped on it merged it, dropped it or ended, and a later overlap is a new one
-          if (!others.length) forget.run(me.repo, rel);
-          for (const holder of others) {
-            const other = participantById(holder);
-            if (agreedOn(me, other, rel) || Number(posted.run(me.repo, rel, me.id, other.id).changes) === 0) continue;
-            const m = insertMessage(me, `@${me.name} overlap: ${me.name} changes ${rel}, which ${other.name} changes too. Settle it here.`, rel, "event", [me.name], {
-              event: CODE_EVENTS.flag.name,
-              meta: { holder: other.name, writer: me.name },
-            });
-            overlaps.push({ path: rel, holder: other.name, seq: m.seq });
-          }
-        }
-        return overlaps;
+        for (const rel of fresh) if (!holdersOf(me.repo, rel).some((id) => id !== me.id)) forget.run(me.repo, rel);
+        return tellOverlaps(me);
       });
     },
 
@@ -300,7 +347,7 @@ export function claimsOf(deps: ClaimsDeps): Claims {
         // of the same name (a seat's earlier run), never its own
         const joinedAt = new Map((db.prepare("SELECT p.since_seq, p.seat, r.plan FROM participants p JOIN runs r ON r.id = p.run WHERE r.repo = ? AND r.state = 'open' AND p.ended_at IS NULL").all(me.repo) as Row[]).map((o) => [`${o.plan}/${o.seat}`, Number(o.since_seq)]));
         for (const a of db.prepare("SELECT seq, author, about, mentions FROM messages WHERE repo = ? AND kind = 'agreement' AND about IS NOT NULL").all(me.repo) as Row[]) {
-          if (!foldedWanted.has(fold(slashes(String(a.about))))) continue;
+          if (!pathsOf(String(a.about)).some((x) => foldedWanted.has(x))) continue;
           const parties = [participantById(Number(a.author)).name, ...(JSON.parse(String(a.mentions)) as string[])];
           for (const n of parties) if (n !== me.name && (joinedAt.get(n) ?? Infinity) < Number(a.seq) && !told.has(n)) agreed.add(n);
         }

@@ -1,5 +1,5 @@
 // The one way to ask git: a command in a folder, its answer. Shared by the CLI's verbs, conflicts.ts and the
-// code pack's worktrees, and a link's changed set; the board never runs git.
+// code pack's worktrees, and a link's changed set; the board runs it only to tell an overlap (both-changed.ts).
 import { hiddenSpawnSync } from "./proc.ts";
 
 /** git's exit and output; `status` null when git could not be run at all. */

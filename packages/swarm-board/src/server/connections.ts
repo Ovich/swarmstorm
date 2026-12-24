@@ -138,7 +138,12 @@ export function makeConnections(d: {
       dropAs(s, "member-closed");
       s.socket.close();
     },
-    beat: (s) => s.member && presence.beat(s.member),
+    beat: (s) => {
+      if (!s.member) return;
+      presence.beat(s.member);
+      const seat = board.participant(s.member.name);
+      if (seat?.place) guarded("overlaps", () => board.packCall(seat, "overlaps", {}));
+    },
     activity: (s, f) => s.member && presence.activity(s.member, f.activity),
     changes: (s, f) => {
       // spec §7: the member's holdings become its worktree's changed set; an overlap is posted to both

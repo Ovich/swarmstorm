@@ -3,6 +3,8 @@
 // through the CLI.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { openBoard, type Board, type Participant } from "../src/board/board.ts";
 import { makeRepo, openTwoMembers, type Repo } from "./fixtures/worktrees.ts";
 import { stopServerOf } from "./fixtures/server.ts";
@@ -28,7 +30,11 @@ test("the overlap flag wakes its writer, with the agree step, and not the holder
   try {
     openTwoMembers(r, PLAN);
     // S3 holds src/a.ts; S5's worktree changes it too: the flag is posted in S5's name
-    await onTheBoard(r, (_board, _s3, s5, code) => code.changes(s5, ["src/a.ts"]));
+    await onTheBoard(r, (_board, _s3, s5, code) => {
+      fs.appendFileSync(path.join(r.wtA, "src/a.ts"), "S3's line\n");
+      fs.appendFileSync(path.join(r.wtB, "src/a.ts"), "S5's own line\n");
+      code.changes(s5, ["src/a.ts"]);
+    });
     const writer = waitIn(r, r.wtB);
     assert.match(writer, /overlap: .* changes src\/a\.ts/);
     assert.match(writer, /settle it: .*agree/);

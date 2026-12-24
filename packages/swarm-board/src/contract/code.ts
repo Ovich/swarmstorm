@@ -30,7 +30,7 @@ export type Flag = { path: string; holder: string; seq: number };
 export type MergedMeta = { rebase: string[]; tell: string[]; free?: string[]; files?: string[]; onto?: string };
 /** An overlap's two members: `holder` held the path, `writer`'s change came second. The event mentions the writer
  *  alone, who settles it; the holder hears through the agreement. */
-type FlagMeta = { holder: string; writer: string };
+type FlagMeta = { holder: string; writer: string; /** every path, when there are several (the event's `about` is then null) */ paths?: string[] };
 
 /** The data the code pack's events carry on a message, for the core's `MessageMeta`. */
 export type PackMessageMeta = MergedMeta | FlagMeta;

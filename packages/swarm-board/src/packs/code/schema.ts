@@ -56,6 +56,9 @@ export function migrateCodeTables(db: DatabaseSync): void {
   // core's members, added once
   const cols = (db.prepare("PRAGMA table_info(participants)").all() as { name: string }[]).map((c) => c.name);
   if (!cols.includes("merged")) db.exec("ALTER TABLE participants ADD COLUMN merged INTEGER NOT NULL DEFAULT 0");
+  // when the path entered the member's changes: an overlap is told once both have changed it for a while
+  const claimCols = (db.prepare("PRAGMA table_info(claims)").all() as { name: string }[]).map((c) => c.name);
+  if (!claimCols.includes("at")) db.exec("ALTER TABLE claims ADD COLUMN at TEXT");
 }
 
 /** Deletes a pruned member's code rows, of every table. */

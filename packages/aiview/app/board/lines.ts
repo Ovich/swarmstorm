@@ -6,8 +6,8 @@ import type { SnapshotEvent } from "swarm-board/src/client/reader.ts";
 /** How an event's word is coloured: done and joined go green, work under way blue, a refusal red, an end grey. */
 export type EventTone = "ok" | "work" | "act" | "end";
 
-/** A flag's parts: who wrote the path outside a claim, and who holds it. */
-type FlagLine = { writer: string; path: string; holder: string };
+/** A flag's parts: who changed the paths second, and who changed them first. */
+type FlagLine = { writer: string; paths: string[]; holder: string };
 
 /** A board event's line: the word that says what happened, its tone and the rest (`word`); the
  *  tag word it opens on (`tag`, a tip's key); the run it closes; the files a merge carried. */
@@ -53,12 +53,12 @@ const FLAG_BODY = /flag:\s*(\S+)\s+wrote\s+(\S+)\s+outside its claim;\s*(\S+)\s+
  *  the `flag` event share. */
 function flagOf(e: SnapshotEvent): FlagLine | null {
   // the board's own name for it (D11): its meta names the two; a row from before the meta: mentions, the holder then the writer
-  if (e.event === "flag" && e.about && e.meta && "holder" in e.meta) return { writer: e.meta.writer, path: e.about, holder: e.meta.holder };
-  if (e.event === "flag" && e.about && e.mentions && e.mentions.length >= 2) return { writer: e.mentions[1], path: e.about, holder: e.mentions[0] };
+  if (e.event === "flag" && e.meta && "holder" in e.meta && (e.about || e.meta.paths)) return { writer: e.meta.writer, paths: e.meta.paths ?? [e.about!], holder: e.meta.holder };
+  if (e.event === "flag" && e.about && e.mentions && e.mentions.length >= 2) return { writer: e.mentions[1], paths: [e.about], holder: e.mentions[0] };
   // a row from before D11: the body says it
   if (e.kind !== "event" && e.kind !== "msg") return null;
   const m = FLAG_BODY.exec(e.body);
-  return m ? { writer: m[1], path: e.about ?? m[2], holder: m[3] } : null;
+  return m ? { writer: m[1], paths: [e.about ?? m[2]], holder: m[3] } : null;
 }
 
 // ── the board server's alarms ───────────────────────────────────────────────────────
