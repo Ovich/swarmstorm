@@ -43,4 +43,4 @@ You do, in your own worktree, the tasks the orchestrator posts to you, one after
 
 ## Sharing a file
 
-**The board sees your changes as you make them**, so an overlap notice can come mid-task. **A shared file is settled by one agreement**: the board posts the overlap once, to the worker whose change came second, ending on the `agree` line. Run it, saying who changes which part, in what order; the other hears through it. It binds you both and corrects work already started; to change it, agree again. With no `@<seat>` in it, `--with <seat>` names the other party; one with no other party is refused.
+**The board sees your changes as you make them**, so an overlap notice can come mid-task. **A shared file is settled by one agreement**: the board posts an overlap that lasts once, all its files in one post, to the worker whose change came second, ending on the `agree` line. Run it, saying who changes which part, in what order; the other hears through it. It binds you both and corrects work already started; to change it, agree again. With no `@<seat>` in it, `--with <seat>` names the other party; one with no other party is refused.
