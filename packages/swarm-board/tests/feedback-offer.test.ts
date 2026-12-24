@@ -1,4 +1,4 @@
-// The feedback offer under a failed call: said when a member's call fails, once an hour, to a member only.
+// The feedback question: put to a member under its failed call and at its merge, once an hour in all, to a member only.
 import { SKILL_HOME } from "./fixtures/skill-home.ts";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { dueHourly } from "../src/host/hourly.ts";
 import { stopBoardServer } from "../src/server/server.ts";
+import { LINES, makeRepo, openTwoMembers } from "./fixtures/worktrees.ts";
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "swarm-feedback-offer-"));
 after(async () => {
@@ -34,11 +35,33 @@ test("a member's failed call offers it once; a call with no member, or from a ch
     return r.stderr;
   };
   const NPX = "npx -y swarmstorm@2.5.8";
-  const offered = /^optional: .* feedback "<what happened>" --from w9$/m;
+  const offered = /^Did swarmstorm itself get in your way .* feedback "<what happened, .* --from w9\. Nothing to report: go on\.$/m;
   assert.doesNotMatch(call(["doing", "x", "--as", "g/w9"], undefined), /feedback/);
   assert.match(call(["doing", "x", "--as", "g/w9"], NPX), offered);
   assert.doesNotMatch(call(["doing", "x", "--as", "g/w9"], NPX), /feedback/);
   assert.doesNotMatch(call(["close"], NPX), /feedback/);
   // asked for as a swarm verb: the answer gives the command it is
   assert.match(call(["feedback", "x"], NPX), /not a swarm verb but a tool of its own: \S*\s?npx -y swarmstorm@2\.5\.8 feedback "<what happened>"$/m);
+});
+
+test("a worker's merge asks it, before the line saying what to do next; its next merge within the hour does not", () => {
+  const saved = process.env.SWARMSTORM_NPX;
+  process.env.SWARMSTORM_NPX = "npx -y swarmstorm@2.5.8";
+  const r = makeRepo("swarm-feedback-merge-");
+  try {
+    openTwoMembers(r);
+    const merge = (file: string): string => {
+      r.commitFile(r.wtA, file, LINES);
+      return r.cli(r.wtA, "merge-lock", "--onto", "main", "--report", "the page", "--as", "review-tool/S3");
+    };
+    const first = merge("src/new.ts").trimEnd().split("\n");
+    const asked = first.findIndex((l) => l.startsWith("Did swarmstorm itself get in your way"));
+    assert.ok(asked > 0, first.join("\n"));
+    assert.ok(asked < first.length - 1, "the next step stays last");
+    assert.doesNotMatch(merge("src/newer.ts"), /Did swarmstorm/);
+  } finally {
+    if (saved === undefined) delete process.env.SWARMSTORM_NPX;
+    else process.env.SWARMSTORM_NPX = saved;
+    r.cleanup();
+  }
 });

@@ -1,7 +1,7 @@
 import type { Participant } from "../../../contract/board.ts";
 import { FOREGROUND_WAIT_MS } from "../../../contract/events.ts";
 import { endUnmergedLine } from "../../answer/code.ts";
-import { CODE_WORDING, feedbackOffer, shellWord, WORDING } from "../../answer/index.ts";
+import { CODE_WORDING, feedbackQuestion, shellWord, WORDING } from "../../answer/index.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
 import { stateLine } from "../../lines.ts";
@@ -16,7 +16,7 @@ export async function endVerb(ctx: VerbContext, asker: Participant): Promise<voi
     const line = WORDING.closedEndSummary(asker.run, asker.name);
     // ended: no link to start
     ctx.linkToStart = null;
-    ctx.emit({ member: asker.name, ended: true, closed: true, next: line }, [...feedbackOffer(ctx.cli, asker.seat), line].join("\n"));
+    ctx.emit({ member: asker.name, ended: true, closed: true, next: line }, [...feedbackQuestion(ctx.cli, asker.seat), line].join("\n"));
     return;
   }
   // board-split D30, D38: a member never ends itself while its run is open; the orchestrator ends a seat

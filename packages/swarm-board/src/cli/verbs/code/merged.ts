@@ -3,6 +3,7 @@ import type { HeldMergeLock } from "../../../contract/code.ts";
 import { git, gitAnswer } from "../../../host/git.ts";
 import { conflictsOf, MERGE_CONFLICTS_ENV } from "./conflicts.ts";
 import { CODE_WORDING, shellWord } from "../../answer/index.ts";
+import { askFeedback } from "../../ask-feedback.ts";
 import * as rules from "../../answer/rules.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
@@ -50,9 +51,12 @@ export async function mergedVerb(ctx: VerbContext, p: Participant): Promise<void
   const after = await ctx.situation(p);
   // the end-turn line, or the undelivered messages to read first (owesNothingLine says which); else those alone
   const endTurn = (reported ? rules.owesNothingLine(after) : null) ?? rules.unreadLine(after, "merged");
-  ctx.emit({ member: p.name, sha, files, tell, ...(reported ? { reported: reported.seq } : {}), ...(endTurn ? { next: endTurn } : {}) }, () => {
+  // its work is just finished: the one moment a worker is sure to pass with what got in its way fresh
+  const feedback = askFeedback(ctx, p.name);
+  ctx.emit({ member: p.name, sha, files, tell, ...(reported ? { reported: reported.seq } : {}), ...(feedback ? { feedback } : {}), ...(endTurn ? { next: endTurn } : {}) }, () => {
     console.log(`merged ${sha}: lock released${reported ? `; reported as #${reported.seq}` : ""}`);
     for (const line of tell) console.log(line);
+    if (feedback) console.log(feedback);
     if (endTurn) console.log(endTurn);
   });
 }

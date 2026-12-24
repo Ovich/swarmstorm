@@ -3,7 +3,7 @@ import type { Declared, Participant } from "../../../contract/board.ts";
 import { FOREGROUND_WAIT_MS, eventOf } from "../../../contract/events.ts";
 import { discoverGuides, guidesLine, shippedGuidesHome, type Guide } from "./guides.ts";
 import { resolveIn, worktreeOf } from "../../../host/place.ts";
-import { answer, CODE_WORDING, feedbackOffer, shellWord, WORDING } from "../../answer/index.ts";
+import { answer, CODE_WORDING, feedbackAhead, shellWord, WORDING } from "../../answer/index.ts";
 import type { VerbContext } from "../../context.ts";
 import { fail } from "../../fail.ts";
 import { rosterLine, shownOf } from "../../lines.ts";
@@ -68,7 +68,7 @@ export async function joinVerb(ctx: VerbContext): Promise<void> {
   const head = [`you are ${member.name}, ${member.nick}: @${member.seat} or @${member.nick.replace(/\s+/g, "")} mentions you`, ...composition.lines, ...rosterNow.map((r) => rosterLine(r, rosterNow))];
   // a seat taken back, or a run already under way: what came before is read back on demand, never delivered whole
   const history = joined.entry === "back" || (await ctx.board.currentPhase(member.run)) !== null ? WORDING.seatHistory(ctx.cli, member.run, member.seat) : null;
-  const tail = [...(as ? [as] : []), ...(guidesAtJoin ? [guidesAtJoin] : []), ...(guidesNotFound ? [guidesNotFound] : []), ...(history ? [history] : []), ...(lockNotHeldLine ? [lockNotHeldLine] : []), ...(commands ?? []), ...(drawing ? [drawing] : []), ...feedbackOffer(ctx.cli, member.seat), link];
+  const tail = [...(as ? [as] : []), ...(guidesAtJoin ? [guidesAtJoin] : []), ...(guidesNotFound ? [guidesNotFound] : []), ...(history ? [history] : []), ...(lockNotHeldLine ? [lockNotHeldLine] : []), ...(commands ?? []), ...(drawing ? [drawing] : []), ...feedbackAhead(ctx.cli, member.seat), link];
   // the phase and pause events are left out: the join's own phase or paused line states them (one fact, once)
   const statedByJoin = new Set(["phase", "pause"]);
   const shown = shownOf({ full: waiting.full.filter((m) => !statedByJoin.has(eventOf(m) ?? "")) });

@@ -6,9 +6,9 @@ import type { Participant } from "../contract/board.ts";
 import { BoardContractMismatch } from "../contract/wire.ts";
 import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
-import { dueHourly } from "../host/hourly.ts";
 import { DATA_ROOT } from "../host/home.ts";
-import { closedConnectionHint, codeUsage, coreUsage, feedbackElsewhere, feedbackOffer, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
+import { askFeedback } from "./ask-feedback.ts";
+import { closedConnectionHint, codeUsage, coreUsage, feedbackElsewhere, feedbackQuestion, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
 import { unknownFlagIn } from "./args.ts";
 import { contextFor, EXIT, type VerbContext } from "./context.ts";
 import { CliError } from "./fail.ts";
@@ -53,12 +53,13 @@ async function runAsItsCaller(verb: Verb, ctx: VerbContext): Promise<void> {
   return verb.run(ctx, p);
 }
 
-/** A failed call is when a member knows what got in its way: the feedback offer under the error, once an hour a member,
+/** A failed call is when a member knows what got in its way: the feedback question under the error, once an hour a member,
  *  and never where the answer already carries it (the close's first step). */
 function offerFeedback(ctx: VerbContext, said: string): void {
   const member = ctx.args.flag("--as");
-  const offer = member ? feedbackOffer(ctx.cli, member.slice(member.lastIndexOf("/") + 1)) : [];
-  if (offer.length && !said.includes(offer[0]) && dueHourly(path.join(DATA_ROOT, "feedback-offered.json"), member!)) console.error(offer[0]);
+  const [question] = member ? feedbackQuestion(ctx.cli, member.slice(member.lastIndexOf("/") + 1)) : [];
+  const asked = question && !said.includes(question) ? askFeedback(ctx, member!) : null;
+  if (asked) console.error(asked);
 }
 
 export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<number> {
