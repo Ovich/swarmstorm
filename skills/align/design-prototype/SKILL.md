@@ -48,9 +48,11 @@ description: "Align: use before building or changing any screen, or to improve o
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason; inside a prototype loop, so are the person's answer and approval: the loop takes those.
+
 - [ ] *Flow*, step 1 · `design-language.reference.md` read, or written with the person's answer to
   "does this match how you see the product?"
-- [ ] *Flow*, step 3 · the sibling screen named and the ASCII wireframe shown, before the HTML
+- [ ] *Flow*, step 3 · the sibling screen named, or the two or three directions; the ASCII wireframe, before the HTML
 - [ ] *Flow*, step 4 · every variant seen at the three viewport presets
 - [ ] *No component code* · the person's approval of the prototype, quoted, before any of it
 - [ ] *Flow*, step 5 · the handoff comment at the bottom of the file, its acceptance list

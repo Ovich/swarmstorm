@@ -40,6 +40,8 @@ When a slot lands, a plan finishes, a board opens for a slot, or the picture cha
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] *The two documents* · the tracker looked at in aiview after the last edit, no `mermaid failed`
 - [ ] *Slots and their state* · each slot's documents carrying its slug as a tag; each slot's state the one its tag finds
 - [ ] *Declare*, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed

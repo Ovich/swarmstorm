@@ -27,6 +27,8 @@ description: "Check: use when a project has no verifier for an area and an agent
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] *Before writing*, the four decisions · the person's answer to each
 - [ ] *Before writing*, the focus · no verifier with that focus among the project's local skills
 - [ ] *Before writing*, the inputs · each input a pass depends on, with its default, in the

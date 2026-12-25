@@ -41,6 +41,8 @@ description: "Build: use when writing a document that stays in the repository fo
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] *Flow*, step 1 · the reader, their question and the document type, named before the writing
 - [ ] *How it reads*, the structure drawn · the diagram's kind from the catalog; N/A with the reason
 - [ ] *Flow*, step 2 · the rendered document read

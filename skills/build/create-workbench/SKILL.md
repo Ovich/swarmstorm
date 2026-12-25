@@ -53,6 +53,8 @@ Each answer written into the bench skill's head as it lands: **the scope** (a ki
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] *Before building* · the project's local `workbench-*` skills read: the question added to
   the one whose scope covers it, or none covers it
 - [ ] *Define* · the five answers in the bench skill's head

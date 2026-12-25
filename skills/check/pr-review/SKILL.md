@@ -65,6 +65,8 @@ description: "Check: use when reviewing a pull request, branch or diff in any la
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] *Scope* · the scope script ran, exit 0; the head revision searched, or the line saying the
   blast radius was not repo-verified
 - [ ] *Scope*, a decision citation · `$T decisions` ran, exit 0, or exit 1 and each finding it

@@ -21,6 +21,8 @@ description: "Build: use when something non-trivial is to be built or reworked a
 
 ## Completion checklist
 
+An item that does not apply is N/A with its reason.
+
 - [ ] Step 2 · the *Intent* line as the person confirmed it; every decision left unasked a row with source `agent default`
 - [ ] Step 3 · a line in *Guides* for each guide that applies
 - [ ] Step 6 · tracker check and `$T decisions` ran on the last edit, each exit 0
