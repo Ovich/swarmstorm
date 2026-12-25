@@ -40,6 +40,8 @@ export interface DocumentResponse {
 
 /** One note about swarmstorm itself, a line of the feedback log. */
 export interface FeedbackNote {
+  /** Its number, by its place in the log; never another note's. */
+  n: number;
   at: string;
   kind: string;
   /** The seat or role that wrote it; null when it named none. */
@@ -48,9 +50,13 @@ export interface FeedbackNote {
   platform: string;
   node: string;
   text: string;
+  /** Null while the note is open; else when it was closed and why ("reported: <link>", "fixed in 2.5.11"). */
+  closed: { at: string; why: string } | null;
 }
 
 export interface FeedbackResponse {
+  /** The package's command, as an agent runs it. */
+  cli: string;
   /** The log's path on this machine. */
   file: string;
   /** The latest first. */

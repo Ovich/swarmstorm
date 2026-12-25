@@ -307,12 +307,14 @@ test("the version is the nearest plugin manifest's above the skill, at any depth
   assert.ok("version" in body, "GET /api/documents carries the version field");
 });
 
-test("/api/feedback: the notes of the log, the latest first; a line that is no note is passed over, no log is no note", async () => {
+test("/api/feedback: the notes of the log, the latest first, numbered, a closed one with why; a line that is no note is passed over, no log is no note", async () => {
   const ask = async () => (await (await fetch(`${base}/api/feedback`)).json()) as FeedbackResponse;
   const file = path.join(tmp, "feedback.jsonl");
-  assert.deepEqual(await ask(), { file, notes: [] });
+  const none = await ask();
+  assert.deepEqual([none.file, none.notes], [file, []]);
+  assert.match(none.cli, /^npx -y swarmstorm@(\d+|latest)$/);
   const note = (text: string) => ({ at: "2026-12-24T10:00:00.000Z", kind: "bug", from: "w3", version: "2.5.10", platform: "win32", node: "24", text });
-  fs.writeFileSync(file, `${JSON.stringify(note("first"))}\n{"at":"cut sh\nnull\n${JSON.stringify(note("second\nline"))}\n`);
-  assert.deepEqual((await ask()).notes, [note("second\nline"), note("first")]);
+  fs.writeFileSync(file, `${JSON.stringify(note("first"))}\n{"at":"cut sh\nnull\n${JSON.stringify(note("second\nline"))}\n{"closes":1,"at":"2026-12-25T10:00:00.000Z","why":"fixed"}\n{"closes":9,"at":"2026-12-25T10:00:00.000Z","why":"no such note"}\n`);
+  assert.deepEqual((await ask()).notes, [{ n: 2, ...note("second\nline"), closed: null }, { n: 1, ...note("first"), closed: { at: "2026-12-25T10:00:00.000Z", why: "fixed" } }]);
   fs.rmSync(file);
 });

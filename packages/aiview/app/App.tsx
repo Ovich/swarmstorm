@@ -364,7 +364,7 @@ export function App() {
         sketchesShown={!onPage && documentsShown && section === "sketches"}
         onDocuments={() => showDocuments("documents")}
         onSketches={() => showDocuments("sketches")}
-        feedbackNotes={feedback?.notes.length ?? 0}
+        feedbackNotes={feedback?.notes.length ? feedback.notes.filter((n) => !n.closed).length : null}
         feedbackShown={onFeedback}
         onFeedback={showFeedback}
       />

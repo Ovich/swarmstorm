@@ -119,7 +119,7 @@ export function Sidebar({
   onDocuments,
   sketchesShown = false,
   onSketches,
-  feedbackNotes = 0,
+  feedbackNotes = null,
   feedbackShown = false,
   onFeedback,
 }: {
@@ -143,8 +143,8 @@ export function Sidebar({
   /** The Sketches list is what is shown. */
   sketchesShown?: boolean;
   onSketches?: () => void;
-  /** How many notes agents left about swarmstorm itself; the menu names the page once there is one. */
-  feedbackNotes?: number;
+  /** How many open notes agents left about swarmstorm itself; null when none was ever left, and the menu names no page. */
+  feedbackNotes?: number | null;
   /** The Feedback page is what is shown. */
   feedbackShown?: boolean;
   onFeedback?: () => void;
@@ -264,13 +264,13 @@ export function Sidebar({
           <PinnedNav docs={inScope} currentId={documentsShown || sketchesShown || boardShown || feedbackShown ? null : currentId} onOpen={(id) => go(() => onOpen(id))()} folded={!open} />
         </nav>
         {/* about swarmstorm, not the project: apart from the menu's own entries */}
-        {(feedbackNotes > 0 || feedbackShown) && (
+        {(feedbackNotes !== null || feedbackShown) && (
           <div className="shrink-0 px-2 pb-2 max-md:p-0">
             <NavItem
               component="FeedbackNav"
               icon={<MessageSquareText size={16} strokeWidth={1.5} className="shrink-0" />}
               label="Feedback"
-              count={feedbackNotes}
+              count={feedbackNotes || undefined}
               active={feedbackShown}
               title="What agents noted about swarmstorm itself"
               onClick={go(() => onFeedback?.())}

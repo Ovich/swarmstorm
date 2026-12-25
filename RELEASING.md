@@ -56,6 +56,9 @@ published.**
 
 ## The sequence
 
+Read the open feedback notes first, `npx -y swarmstorm@2 feedback list`, and the repository's issues: what this release
+fixes is closed once it is published, `npx -y swarmstorm@2 feedback close <number> "fixed in <version>"`.
+
 ```bash
 # bump "version" to the SAME value in all four:
 #   .claude-plugin/plugin.json
