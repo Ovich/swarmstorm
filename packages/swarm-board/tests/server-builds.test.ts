@@ -10,6 +10,7 @@ import path from "node:path";
 import { openBoardReader } from "../src/client/reader.ts";
 import { ensureServer } from "../src/client/remote.ts";
 import { stopBoardServer } from "../src/server/server.ts";
+import { endProcess } from "./fixtures/server.ts";
 import { BUILT_VERSION_FILE, BoardContractMismatch, WIRE_MAJOR, boardVersion, readServerState } from "../src/contract/wire.ts";
 import { serverLogFile } from "../src/host/home.ts";
 
@@ -26,13 +27,31 @@ const buildCopy = (name: string, release: string, wire: number = WIRE_MAJOR): st
   return path.join(root, "swarm.mjs");
 };
 
-/** A data home of its own per test, its server stopped after. */
+/** Ends every server started on `home`, one still booting too: an older page's reader starts one while the newer takes
+ *  over, which on a loaded machine reaches the start lock only once the test's own server gave it up, and stays. */
+async function endServersOf(home: string): Promise<void> {
+  const read = (): string => {
+    try {
+      return fs.readFileSync(serverLogFile(home), "utf8");
+    } catch {
+      return ""; // refused before any server started
+    }
+  };
+  const started = (log: string): number => log.match(/^--- .* starts a server of /gm)?.length ?? 0;
+  const booted = (log: string): number[] => [...log.matchAll(/^serve: home .*, pid (\d+), started by /gm)].map((m) => Number(m[1]));
+  let log = read();
+  for (const until = Date.now() + 20_000; booted(log).length < started(log) && Date.now() < until; log = read()) await new Promise((r) => setTimeout(r, 50));
+  for (const pid of booted(log)) if (pid !== process.pid) endProcess(pid);
+}
+
+/** A data home of its own per test, its servers ended after. */
 async function withHome(name: string, body: (home: string) => Promise<void>): Promise<void> {
   const home = path.join(scratch, `home-${name}`);
   try {
     await body(home);
   } finally {
     await stopBoardServer(home);
+    await endServersOf(home);
   }
 }
 
