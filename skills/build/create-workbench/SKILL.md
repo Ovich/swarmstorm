@@ -50,3 +50,15 @@ Each answer written into the bench skill's head as it lands: **the scope** (a ki
 - **`workbench-<bench>/SKILL.md`** in the project's local skills, every deterministic step a script in its `scripts/`, in the shape of `references/bench-skill.md` (read first; the sentences outside its brackets carried as written).
 - **Prove it**: the feed run from a clean shell, the page reloaded with real data in the watched browser, one walk with the person. A bench whose feed never ran is not handed over.
 - **Handoff**: the page's URL, the skill's path, the sources and the feed's kind, what was walked.
+
+## Completion checklist
+
+An item that does not apply is N/A with its reason.
+
+- [ ] *Before building* · the project's local `workbench-*` skills read: the question added to
+  the one whose scope covers it, or none covers it
+- [ ] *Define* · the five answers in the bench skill's head
+- [ ] *Ergonomic for the agent* · `check.mjs` ran, exit 0; `shot.mjs` ran, exit 0, its
+  screenshot read
+- [ ] *Prove it* · the feed's exit 0 from a clean shell; the page after reload, `data-ready` on
+  the project's real data and no `data-error`; the person's words on the walk, quoted

@@ -18,3 +18,13 @@ description: "Build: use when something non-trivial is to be built or reworked a
 9. **Ask the person to approve.** First offer once the `interview` skill's walkthrough ("Walk you through it before you approve?"); on a yes, write its entries in the interview log and each fact it found into its section, a contradiction being a disagreement. The request opens on the disagreements (`W<n>`, the decisions named), then the `agent default` rows numbered, `contract` first ("4 decisions are mine: confirm them, or name the ones to change"), then the link. A changed `contract` row or phase goal goes back to step 7. The approval goes in the status line with the defaults it confirmed, then `$T aiview plan check <plan>`. Tasks are written at each phase's open, never now.
 
 **One increment at a time**: "I'll plan the whole feature while I have the context" misses what this increment will teach.
+
+## Completion checklist
+
+An item that does not apply is N/A with its reason.
+
+- [ ] Step 2 · the *Intent* line as the person confirmed it; every decision left unasked a row with source `agent default`
+- [ ] Step 3 · a line in *Guides* for each guide that applies
+- [ ] Step 6 · tracker check and `$T decisions` ran on the last edit, each exit 0
+- [ ] Steps 7 and 8 · the cold reader's `ready` on the plan as it now stands, after the mandate
+- [ ] Step 9 · the approval in the status line, with the defaults it confirmed; plan check's warnings: none, or each one answered

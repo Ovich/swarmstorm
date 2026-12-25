@@ -37,3 +37,13 @@ Through the `aiview` skill, in the product's group (created after the product wh
 When a slot lands, a plan finishes, a board opens for a slot, or the picture changed: derive every state again (landed only on the person's evidence), tag what is new, split the slot the work reached into pieces of work, ask the rows the next slot needs and hold it while one is open, write what changed and why in the redraw log, and retire the landed slot's groups.
 
 **Status**, read-only in chat: the iteration, the slot in progress, what blocks, the open rows for the slot ahead, the pieces the next slot lacks.
+
+## Completion checklist
+
+An item that does not apply is N/A with its reason.
+
+- [ ] *The two documents* · the tracker looked at in aiview after the last edit, no `mermaid failed`
+- [ ] *Slots and their state* · each slot's documents carrying its slug as a tag; each slot's state the one its tag finds
+- [ ] *Declare*, step 4 · each question and its answer in the interview log; each foundation row the first slot needs closed
+- [ ] *Redraw* · each landed slot with the person's evidence; what changed and why in the redraw log; the landed slot's groups retired
+- [ ] *Redraw*, the next slot · its pieces of work named; its foundation rows closed, or the slot held

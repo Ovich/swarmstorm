@@ -45,3 +45,15 @@ description: "Align: use before building or changing any screen, or to improve o
 - **Self-contained**: inline `<style>` and `<script>`, no CDN, nothing to build to open it (made from the product's own components when they can be built beside it in the data home, the output still this one file); the `<style>` opens with the design tokens as `:root` properties plus dark overrides under `prefers-color-scheme`, and uses only those; a new token is flagged in the handoff.
 - **Each region annotated `data-component="<Name>"`**, real copy and real-looking data, never lorem.
 - **A component drawn once is bound by the other prototypes that need it**, variants declared as buttons the viewer mirrors: `references/binding.md`, from the second prototype on.
+
+## Completion checklist
+
+An item that does not apply is N/A with its reason; inside a prototype loop, so are the person's answer and approval: the loop takes those.
+
+- [ ] *Flow*, step 1 · `design-language.reference.md` read, or written with the person's answer to
+  "does this match how you see the product?"
+- [ ] *Flow*, step 3 · the sibling screen named, or the two or three directions; the ASCII wireframe, before the HTML
+- [ ] *Flow*, step 4 · every variant seen at the three viewport presets
+- [ ] *No component code* · the person's approval of the prototype, quoted, before any of it
+- [ ] *Flow*, step 5 · the handoff comment at the bottom of the file, its acceptance list
+  (variants × viewports) and each new token in it
