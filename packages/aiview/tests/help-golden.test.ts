@@ -2,7 +2,7 @@
 // refusal, byte-compared to one golden file. AIVIEW_UPDATE_GOLDEN=1 rewrites the golden.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -50,6 +50,30 @@ test("every usage answer reads as its golden", () => {
     assert.equal(answers, fs.readFileSync(GOLDEN, "utf8"));
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("<verb> --help and -h print that verb's usage and run nothing, for every verb", async () => {
+  const { VERBS } = await import("../src/cli/verbs/index.ts");
+  const home = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aiview-verb-help-")), "home");
+  const ask = (name: string, flag: string, listed: boolean) =>
+    new Promise<void>((done, failed) => {
+      execFile(process.execPath, [CLI, name, flag], { env: { ...process.env, AIVIEW_ROOT: home, SWARMSTORM_HOME: home }, timeout: 30_000 }, (error, stdout, stderr) => {
+        try {
+          assert.equal(error, null, `${name} ${flag}: ${stderr}`);
+          assert.match(stdout, listed ? new RegExp(`^usage: aiview ${name}\\b`) : /^usage: aiview /, `${name} ${flag}`);
+          done();
+        } catch (e) {
+          failed(e);
+        }
+      });
+    });
+  try {
+    const asked = VERBS.flatMap((v) => ["--help", "-h"].map((flag) => () => ask(v.name, flag, v.help === "listed")));
+    for (let i = 0; i < asked.length; i += 4) await Promise.all(asked.slice(i, i + 4).map((a) => a()));
+    assert.equal(fs.existsSync(home), false, "no verb made the data home");
+  } finally {
+    fs.rmSync(path.dirname(home), { recursive: true, force: true });
   }
 });
 

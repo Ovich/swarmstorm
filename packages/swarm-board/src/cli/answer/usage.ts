@@ -104,8 +104,12 @@ export const coreUsage = (cli: Command): string =>
 /** The code verbs' help, apart from the core (D22). */
 export const codeUsage = (cli: Command): string => [CODE_WORDING.usageHead(cli), ...Object.values(CODE_VERB_USAGE).flatMap((u: VerbUsage) => u.lines(cli))].join("\n");
 
-/** A hidden verb's own help line: `serve` and `link` start nothing when asked for help. */
-export const hiddenUsage = (cli: Command, verb: keyof typeof HIDDEN_VERB_USAGE): string => HIDDEN_VERB_USAGE[verb].lines(cli).join("\n");
+/** `<verb> --help`: every line the helps have on that verb. */
+export const helpOf = (cli: Command, verb: VerbName): string => {
+  const [first, ...rest] = (VERB_USAGE[verb] as VerbUsage).lines(cli);
+  // a hidden verb's line opens on its own `usage:`
+  return [first.startsWith("usage: ") ? first : `usage: ${cli} ${first.trim().replace(/^(\S+)\s+/, "$1 ")}`, ...rest].join("\n");
+};
 
 /** V9: the usage of the verb being called alone, from its help line, and one corrected form, `as` the caller's --as in
  *  it; never the whole help, unless the verb has no help line. */

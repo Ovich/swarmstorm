@@ -61,6 +61,10 @@ export const unknownToNpm = (word: string): string =>
 
 export const TOP_USAGE = ["usage: aiview <verb> [--json]", ...Object.values(VERB_USAGE).flatMap((u) => u.lines.map((l) => `  ${l}`))].join("\n");
 
+/** `aiview <verb> --help`: every line the top-level usage has on that verb; all of it for a hidden one. */
+export const helpOf = (verb: string): string =>
+  Object.hasOwn(VERB_USAGE, verb) ? VERB_USAGE[verb as ListedVerb].lines.map((l) => `usage: aiview ${l}`).join("\n") : TOP_USAGE;
+
 /** A usage line without its trailing `# comment`. */
 const synopsis = (line: string): string => line.replace(/\s+# .*$/, "");
 

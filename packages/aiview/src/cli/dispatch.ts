@@ -4,7 +4,7 @@ import { openIndex, type Index } from "../store/index-db.ts";
 import { parseArgs, unknownFlagIn } from "./args.ts";
 import { contextFor, Refusal, type VerbContext } from "./context.ts";
 import { ensureDist, notifyIndexChanged } from "./server.ts";
-import { TOP_USAGE, unknownToNpm } from "./usage.ts";
+import { helpOf, TOP_USAGE, unknownToNpm } from "./usage.ts";
 
 export interface Verb {
   name: string;
@@ -26,6 +26,11 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     const asksForHelp = !args.verb || args.verb === "--help" || args.verb === "-h" || args.verb === "help";
     console.error(asksForHelp ? TOP_USAGE : unknownToNpm(args.verb!));
     return 1;
+  }
+  // asked for its help, a verb never runs
+  if (args.rest.includes("--help") || args.rest.includes("-h")) {
+    console.log(helpOf(verb.name));
+    return 0;
   }
   const unknownFlag = unknownFlagIn(args.rest);
   if (unknownFlag) {

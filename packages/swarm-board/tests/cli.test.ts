@@ -2,13 +2,14 @@ import { SKILL_HOME } from "./fixtures/skill-home.ts";
 import { test, beforeEach, afterEach } from "node:test";
 import { openRawStore } from "./fixtures/raw-store.ts";
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openBoard } from "../src/board/board.ts";
 import { codeVerbs } from "../src/packs/code/calls.ts";
+import { VERB_USAGE } from "../src/cli/answer/index.ts";
 import { stopServerOf } from "./fixtures/server.ts";
 
 /** A message's body as stored, null when no message has that seq (the read verb is gone). */
@@ -835,6 +836,29 @@ test("--help prints the core verbs, --help code the merge verbs; no verb the cor
   assert.equal(none.status, 1);
   assert.match(none.stderr, /^  endorse /m);
   assert.doesNotMatch(none.stderr, /^  claim /m);
+});
+
+test("<verb> --help and -h print that verb's usage and run nothing, for every verb", async () => {
+  const id = openRun();
+  const before = run("thread", "--run", String(id), "--json").stdout;
+  const asked = Object.keys(VERB_USAGE).flatMap((verb) => ["--help", "-h"].map((flag) => ({ verb, flag })));
+  const ask = ({ verb, flag }: { verb: string; flag: string }) =>
+    new Promise<void>((done, failed) => {
+      const argv = [CLI, verb, "--run", String(id), "--as", "review-tool/orchestrator", flag];
+      execFile(process.execPath, argv, { cwd: repo, env: env(), timeout: 30_000 }, (error, stdout, stderr) => {
+        try {
+          assert.equal(error, null, `${verb} ${flag}: ${stderr}`);
+          assert.match(stdout, new RegExp(`^usage: .+ ${verb}\\b`), `${verb} ${flag}`);
+          assert.equal(stderr, "", `${verb} ${flag}`);
+          done();
+        } catch (e) {
+          failed(e);
+        }
+      });
+    });
+  // four at a time: one process each
+  for (let i = 0; i < asked.length; i += 4) await Promise.all(asked.slice(i, i + 4).map(ask));
+  assert.equal(run("thread", "--run", String(id), "--json").stdout, before);
 });
 
 // SL12: subscriptions (D59) and seats added mid-run (D60)

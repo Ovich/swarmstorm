@@ -8,7 +8,7 @@ import { connectBoard, SERVER_CLOSED_CONNECTION } from "../client/remote.ts";
 import { refArg } from "../host/git.ts";
 import { DATA_ROOT } from "../host/home.ts";
 import { askFeedback } from "./ask-feedback.ts";
-import { closedConnectionHint, codeUsage, coreUsage, feedbackElsewhere, feedbackQuestion, hiddenUsage, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
+import { closedConnectionHint, codeUsage, coreUsage, feedbackElsewhere, feedbackQuestion, helpOf, KNOWN_VERBS, WORDING, type VerbName } from "./answer/index.ts";
 import { unknownFlagIn } from "./args.ts";
 import { contextFor, EXIT, type VerbContext } from "./context.ts";
 import { CliError } from "./fail.ts";
@@ -68,11 +68,6 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     console.error(coreUsage(ctx.cli));
     return EXIT.error;
   }
-  // a hidden verb's help never starts it (run 75: `serve --help` took the start lock and logged a start)
-  if ((ctx.verb === "serve" || ctx.verb === "link") && (ctx.args.has("--help") || ctx.args.has("-h"))) {
-    console.log(hiddenUsage(ctx.cli, ctx.verb));
-    return EXIT.ok;
-  }
   if (ctx.verb === "--help" || ctx.verb === "-h") {
     // the core verbs; `--help code` the claim and merge verbs (D22)
     console.log(ctx.args.positional[0] === "code" ? codeUsage(ctx.cli) : coreUsage(ctx.cli));
@@ -83,6 +78,11 @@ export async function dispatch(argv: string[], verbs: readonly Verb[]): Promise<
     // V-48: a word that is no verb names itself and where the verbs are, the same for every caller
     console.error((ctx.verb === "feedback" && feedbackElsewhere(ctx.cli)) || WORDING.unknownVerb(ctx.verb, ctx.cli, KNOWN_VERBS));
     return EXIT.error;
+  }
+  // asked for its help, a verb never runs (`serve --help` logged a start, `merge-lock --help` ran the merge)
+  if (ctx.args.has("--help") || ctx.args.positional.includes("-h")) {
+    console.log(helpOf(ctx.cli, ctx.verb as VerbName));
+    return EXIT.ok;
   }
   const unknownFlag = unknownFlagIn(ctx.args.rest);
   if (unknownFlag) {
