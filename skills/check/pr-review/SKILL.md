@@ -62,3 +62,15 @@ description: "Check: use when reviewing a pull request, branch or diff in any la
 - **Unverifiable from here is a question for the author**, not a block.
 - **A correctness bug hunt is the harness's own review**: when none ran, the report says "Correctness: not covered."
 - **The report is the deliverable**, the comment its condensate, the recommendation a draft of the reviewer's words; the merge stays theirs.
+
+## Completion checklist
+
+- [ ] *Scope* · the scope script ran, exit 0; the head revision searched, or the line saying the
+  blast radius was not repo-verified
+- [ ] *Scope*, a decision citation · `$T decisions` ran, exit 0, or exit 1 and each finding it
+  printed among the review's; N/A when no citation changed
+- [ ] *The five layers* · one line per layer, run or not run with its reason, in the analysis and
+  the verdict
+- [ ] *The documents* · the report's URL given, every pending card closed
+- [ ] *Running the layers* · each finding that carries the verdict re-verified, its source cited
+- [ ] *The verdict* · the bug hunt that ran, or the line "Correctness: not covered."

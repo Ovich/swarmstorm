@@ -24,3 +24,12 @@ description: "Check: use when a project has no verifier for an area and an agent
 **One quality pass through the new skill**, on the smallest delivered feature that exercises the focus, as the product stands now, proposed to the person with how it will run, then run by a fresh agent on `swarmstorm:verifier`, its brief the skill's name, the feature as scope and the inputs that differ from the defaults. **Proven when the pass is complete**: every part reached, judged against its inputs, the verdict and findings in its report; `not ready` proves it as well as `ready`, and what it finds on the app is reported, never fixed here. A part it could not reach is the skill's fault: fix it and run again.
 
 **Handoff**: the skill's path, its focus, the pass's report.
+
+## Completion checklist
+
+- [ ] *Before writing*, the four decisions · the person's answer to each
+- [ ] *Before writing*, the focus · no verifier with that focus among the project's local skills
+- [ ] *Before writing*, the inputs · each input a pass depends on, with its default, in the
+  skill's *Scope and inputs*
+- [ ] *Prove it* · the pass by a fresh `swarmstorm:verifier` agent: its report with a verdict and
+  its findings table, every part of the scope reached

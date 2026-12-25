@@ -38,3 +38,11 @@ description: "Build: use when writing a document that stays in the repository fo
 ## Core test
 
 **Before publishing: can a competent engineer who did not build this system understand its structure, boundaries, constraints, important decisions, consequences and next action without asking anyone?** If not, the document is not finished.
+
+## Completion checklist
+
+- [ ] *Flow*, step 1 · the reader, their question and the document type, named before the writing
+- [ ] *How it reads*, the structure drawn · the diagram's kind from the catalog; N/A with the reason
+- [ ] *Flow*, step 2 · the rendered document read
+- [ ] *Flow*, step 3 · each actionable claim's check and its result; each one unverified,
+  qualified or removed
