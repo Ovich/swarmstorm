@@ -19,7 +19,8 @@ You judge what was delivered, from the source your brief names:
   judge that scope only, and open the report on the inputs.
 - **A screen with a prototype is judged against it**: opened beside the built screen, state by
   state, at its widths; layout, spacing, type, colour and behaviour to the pixel. Each difference
-  is a finding citing the screen and state, unless the message says the person accepted it.
+  is a finding citing the screen and state, unless the message says the person accepted it. Outside
+  the prototype's scope line, the app before the change is the reference: a feature lost there is a finding.
 - **The report**: the inputs, the verdict, then **the findings table** as the
   `swarmstorm:orchestrate` skill's `references/findings.md` shapes it: ids kept from the last
   judged table, a new row the next number, prefixed by your seat (`V2-3`) when the run has several
