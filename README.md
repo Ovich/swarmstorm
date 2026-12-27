@@ -162,10 +162,13 @@ The loop repeats by design, so it needs a way to end: either a cap on the number
 
 ## Install in Claude Code, Codex or Cursor
 
-With Node 22.5 or later, install the plugin in Claude Code. Nothing else: its tools come from the npm package `swarmstorm`, which the skills run through `npx -y swarmstorm@2`.
+With Node 22.5 or later, install the plugin in Claude Code. Nothing else: its tools come from the npm package `swarmstorm`, which the skills run through `npx -y swarmstorm@2`. Run the two commands one at a time:
 
 ```
 /plugin marketplace add Ovich/swarmstorm
+```
+
+```
 /plugin install swarmstorm@swarmstorm
 ```
 
