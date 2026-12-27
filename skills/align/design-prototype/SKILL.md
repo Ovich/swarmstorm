@@ -11,13 +11,19 @@ description: "Align: use before building or changing any screen, or to improve o
 
 **Someone arrives with something on their mind.** Before drawing, put their moment in three sentences: who they are and what just happened to them; what they should know or be able to do a few seconds later; what they could wrongly believe.
 
-**If only one thing could stay, what would it be?** Add the rest only where they would miss it. What exists today proves a need, never a shape.
+**If only one thing could stay, what would it be?** Add the rest only where they would miss it. What exists today proves a need, never a shape: of what the person asked to change, nothing else.
 
 **Think past what exists, the limits set aside for a moment.** What would the page be that they tell a friend about? Find a second answer as different as that, not the same blocks in another order. Then bring the limits back one at a time, keep what holds, and compare on the emptiest day and the fullest.
 
 **Then look at the picture, not at your intent**, in the browser and all along, not once at the end. What does it say to someone who does not know what you know, and is it true? That gap is the next version.
 
 **When fixes pile up in one place, the idea is wrong, not the details.** Go back to the moment.
+
+## What is drawn
+
+**The risk: a prototype is built from as the spec, by an agent that may not know the product.** It cannot tell a part simplified to save time from a part changed on purpose, so a rough menu or a shortened list drawn around the real change gets built, and working features are lost.
+
+**The screen already exists: read `references/existing-screen.md` before drawing anything.** It draws one of two things, never a simplified screen: **the component alone**, nothing around it, when the change stays inside it; **the whole screen**, every feature it has today kept, when its layout or navigation changes.
 
 ## How it looks
 
@@ -37,11 +43,11 @@ description: "Align: use before building or changing any screen, or to improve o
 2. **Frame the screen**, one question at a time, only what changes the layout: who uses it, the primary action, the data, the states, its place in navigation. Use the project's names; a new screen name is added to its vocabulary.
 3. **Plan before the HTML**: the sibling it follows, the layout in one sentence with an ASCII wireframe, its components, the one thing it must make obvious; a layout question asked on the wireframe. One direction when a sibling serves the same moment; otherwise two or three side by side, unasked.
 4. **Render and iterate**: `YYYY-MM-DD-<screen>.prototype.html` through the `aiview` skill (kind `prototype`, tag the feature, the work's group), the URL to the person, the same file edited as they react. **It works, it is not a picture**: the behaviour mocked so the flow can be walked, once the visual pass is approved. A question about a rendered region goes through the `point-at` skill. Every variant and the three viewport presets checked before done.
-5. **Handoff**: an HTML comment at the bottom: the existing component each region maps to, the new named components and where they live, the copy strings, the acceptance list (variants × viewports). Then stop; implementation is the person's next step.
+5. **Handoff**: an HTML comment at the bottom: the existing component each region maps to, the new named components and where they live, the copy strings, the acceptance list (variants × viewports); on a screen that exists, the change list (`references/existing-screen.md`). Then stop; implementation is the person's next step.
 
 ## The file
 
-- **One screen per file**, its variants inside it; a prototype loop keeps its screens in one file.
+- **One screen per file**, or one component when only it changes, its variants inside it; a prototype loop keeps its screens in one file.
 - **Self-contained**: inline `<style>` and `<script>`, no CDN, nothing to build to open it (made from the product's own components when they can be built beside it in the data home, the output still this one file); the `<style>` opens with the design tokens as `:root` properties plus dark overrides under `prefers-color-scheme`, and uses only those; a new token is flagged in the handoff.
 - **Each region annotated `data-component="<Name>"`**, real copy and real-looking data, never lorem.
 - **A component drawn once is bound by the other prototypes that need it**, variants declared as buttons the viewer mirrors: `references/binding.md`, from the second prototype on.
@@ -53,6 +59,8 @@ An item that does not apply is N/A with its reason; inside a prototype loop, so 
 - [ ] *Flow*, step 1 · `design-language.reference.md` read, or written with the person's answer to
   "does this match how you see the product?"
 - [ ] *Flow*, step 3 · the sibling screen named, or the two or three directions; the ASCII wireframe, before the HTML
+- [ ] *What is drawn* · the scope line, quoted, and nothing drawn outside it; the change list, each feature of the
+  current code on one of its lines
 - [ ] *Flow*, step 4 · every variant seen at the three viewport presets
 - [ ] *No component code* · the person's approval of the prototype, quoted, before any of it
 - [ ] *Flow*, step 5 · the handoff comment at the bottom of the file, its acceptance list
