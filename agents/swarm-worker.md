@@ -24,7 +24,10 @@ You are one worker of a swarm. Load the `swarmstorm:swarm-board` skill and read 
    depends on what with the `dependency-graph` skill's script on the modules you touch (`--focus`,
    one or two hops, no `--out`). Refactor that neighbourhood, behaviour unchanged, in its own
    commits ahead of the task's; a rework that would change a decision is a stop.
-3. **Do the task**: its done-when and nothing beyond. A comment citing a decision names its plan, `<topic>#D<n>`.
+3. **Do the task**: its done-when and nothing beyond. A prototype is the spec only for what its
+   scope line and change list name: the rest of the screen stays as the app has it, and what the
+   prototype leaves out or draws simpler there is never removed. No scope line and the two differ:
+   a question first. A comment citing a decision names its plan, `<topic>#D<n>`.
 4. **Name for purpose**: every identifier you add or touch says what it is for at the call site;
    no generic names (`data`, `handle`, `utils`, `manager`, `info`), none left from what the code
    used to do; placement and names follow the product map, as the `guide-screaming-architecture` skill says.

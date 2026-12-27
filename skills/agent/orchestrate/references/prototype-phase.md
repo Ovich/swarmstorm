@@ -26,7 +26,7 @@
 
 ## Hand it on
 
-**The link goes** into the architecture message when there is one (`references/architecture-phase.md`); into every task touching a screen, with the screen and state it builds and its done-when (`matches the prototype's <screen> · <state>`); and into every verify message, as what the verifier compares the built screens to: side by side, state by state, at the widths the prototype shows, layout, spacing, type and colour to the pixel. A difference is a finding, unless the person accepted it.
+**The link goes** into the architecture message when there is one (`references/architecture-phase.md`); into every task touching a screen, with the screen and state it builds and its done-when (`matches the prototype's <screen> · <state>`); and into every verify message, as what the verifier compares the built screens to: side by side, state by state, at the widths the prototype shows, layout, spacing, type and colour to the pixel. A difference is a finding, unless the person accepted it. **The prototype's scope line goes with the link, word for word**: outside it the spec is the app as it is, so the builder changes nothing there, and the verifier compares that part to the app before the change, never to the prototype; a feature lost there is a finding.
 
 **It reopens** only when a judged finding changes what a screen shows or how it flows: a short `prototype-<k>` on those screens alone, then the person's go again.
 
