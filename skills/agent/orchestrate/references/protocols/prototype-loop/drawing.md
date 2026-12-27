@@ -7,7 +7,7 @@ For the agent that draws a direction, and for the prototyper, kept from the firs
   `design-prototype` skill, its *Thinking about a screen* above all. Dispatched here, you ask the
   person nothing: a doubt goes in your return.
 - **Only the screens your brief names**, and only the component when that is all it changes, as the
-  `design-prototype` skill's *What is drawn* says, its scope line included. A press that
+  `design-prototype` skill's `references/existing-screen.md` says, its scope line included. A press that
   leaves them shows one line, where it would go, and Back. An idea about the rest of the product is returned apart, never drawn.
 - **You work in the browser, looking at what you make** (`window.md`, beside this file).
 - **What is drawn means something**: a height, a size, a distance or a colour the visitor could ask about
