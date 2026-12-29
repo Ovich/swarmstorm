@@ -109,7 +109,10 @@ test("golden code flow: two workers, one run onto main", async () => {
     git(wt2, "push", "-q", ".", "HEAD:main");
     must("merged", git(wt2, "rev-parse", "HEAD"), "--report", "w2 changed b.ts", "--as", W2);
     const statusAfter = call("status").text;
-    assert.ok(!statusAfter.includes("unmerged: branch swarm/1-g/w2"), `status after w2's merge:\n${statusAfter}`);
+    assert.ok(!statusAfter.includes("unmerged:"), `status after w2's merge:\n${statusAfter}`);
+    const w2After = (JSON.parse(must("status", "--json")) as { open: { members: { name: string; unmerged: unknown }[] }[] }).open.flatMap((r) => r.members).find((m) => m.name === W2);
+    assert.ok(w2After, "g/w2 listed by status --json after its merge");
+    assert.equal(w2After.unmerged, null);
     // the report rides on the merge, the orchestrator's one wake
     pin("code.merged.report", call("wait", "--mentions", "--timeout", "200", "--as", ORCHESTRATOR));
     must("wait", "--mentions", "--timeout", "200", "--as", W2);
