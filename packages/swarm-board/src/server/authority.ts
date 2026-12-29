@@ -81,8 +81,11 @@ export function makeAuthority(board: Board): Authority {
     // writes run state: the run's own orchestrator, or anyone on the orchestrators board (closed with close --force)
     close: runsOrchestrator((args) => (args[2] as { run?: unknown } | undefined)?.run),
   };
+  /** `packCall(member, verb, input)` verbs that only read, open to any connection (run-restart#D22): any connection
+   *  already reads `snapshot`, `roster` and the seat worktrees, and `unmerged` adds only a branch name and a count. */
+  const PACK_READS_OF_MEMBER: ReadonlySet<string> = new Set(["unmerged"]);
   const packCall: Rule = (bound, args, method) => {
-    if (args[0] != null) return selfOrOwnRunsOrchestrator(bound, args, method);
+    if (args[0] != null) return PACK_READS_OF_MEMBER.has(String(args[1])) ? null : selfOrOwnRunsOrchestrator(bound, args, method);
     const verb = String(args[1]);
     const rule = Object.hasOwn(PACK_VERBS_WITHOUT_MEMBER, verb) ? PACK_VERBS_WITHOUT_MEMBER[verb] : null;
     return rule ? rule(bound, args, method) : `refused: packCall ${verb} needs a member`;

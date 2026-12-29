@@ -9,7 +9,24 @@ import { mergeLocksHeld } from "../../pack-calls.ts";
 export async function statusVerb(ctx: VerbContext): Promise<void> {
   const runs = await ctx.board.runs();
   // each member's worktree, null for a seat or an orchestrator (D64)
-  const membersOf = async (r: (typeof runs)[number]) => (await ctx.board.roster(r.repo)).filter((m) => m.run === r.id).map((m) => ({ name: m.name, nick: m.nick, worktree: m.worktree, state: m.state, activity: m.activity, context: m.context, progressAt: m.progressAt, aliveAt: m.aliveAt, files: m.held }));
+  // run-restart#D2, D4, D18: what each member's worktree holds not merged, as the code pack says it to done, end and join
+  const unmergedOf = async (member: string, worktree: string | null, repo: string | null) => {
+    if (!worktree) return null;
+    const p = await ctx.board.participant(member, repo);
+    if (!p) return null;
+    try {
+      return (await ctx.board.packCall(p, "unmerged", {})) as { branch: string; left: string; onto: string | null } | null;
+    } catch {
+      // run-restart#D5: one member's failed read leaves its line out, never the rest of status
+      return null;
+    }
+  };
+  const membersOf = async (r: (typeof runs)[number]) =>
+    Promise.all(
+      (await ctx.board.roster(r.repo))
+        .filter((m) => m.run === r.id)
+        .map(async (m) => ({ name: m.name, nick: m.nick, worktree: m.worktree, state: m.state, activity: m.activity, context: m.context, progressAt: m.progressAt, aliveAt: m.aliveAt, files: m.held, unmerged: await unmergedOf(m.name, m.worktree, r.repo) })),
+    );
   const cli = ctx.cli;
   const open = await Promise.all(
     runs.map(async (r) => {
@@ -33,6 +50,7 @@ export async function statusVerb(ctx: VerbContext): Promise<void> {
       for (const m of open[i].members) {
         const files = heldLine(m.files);
         console.log(`  ${m.name}  ${stateAndContextLine(m, true)}${files ? `  files: ${files}` : ""}`);
+        if (m.unmerged) console.log(CODE_WORDING.unmergedAtStatus(CODE_WORDING.unmergedFact(m.unmerged.branch, m.unmerged.left)));
       }
     }
     for (const line of orchestrators) console.log(line);
