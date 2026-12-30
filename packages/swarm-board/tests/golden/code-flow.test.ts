@@ -99,9 +99,20 @@ test("golden code flow: two workers, one run onto main", async () => {
     git(wt2, "commit", "-q", "-am", "w2 b");
     must("wait", "--mentions", "--timeout", "200", "--as", W2);
     pin("code.end.unmerged", call("end", "--seat", "w2", "--as", ORCHESTRATOR));
+    // run-restart#D7: status names the branch w2 left not merged, under its member line (not pinned: status prints paths and ages)
+    const unmergedW2 = "unmerged: branch swarm/1-g/w2 has 1 commit not merged into main";
+    const statusBefore = call("status").text;
+    assert.ok(statusBefore.includes(unmergedW2), `status before w2's merge:\n${statusBefore}`);
+    const w2Entry = (JSON.parse(must("status", "--json")) as { open: { members: { name: string; unmerged: { branch: string } | null }[] }[] }).open.flatMap((r) => r.members).find((m) => m.name === W2);
+    assert.equal(w2Entry?.unmerged?.branch, "swarm/1-g/w2");
     must("merge-lock", "--lock-only", "--onto", "main", "--as", W2);
     git(wt2, "push", "-q", ".", "HEAD:main");
     must("merged", git(wt2, "rev-parse", "HEAD"), "--report", "w2 changed b.ts", "--as", W2);
+    const statusAfter = call("status").text;
+    assert.ok(!statusAfter.includes("unmerged:"), `status after w2's merge:\n${statusAfter}`);
+    const w2After = (JSON.parse(must("status", "--json")) as { open: { members: { name: string; unmerged: unknown }[] }[] }).open.flatMap((r) => r.members).find((m) => m.name === W2);
+    assert.ok(w2After, "g/w2 listed by status --json after its merge");
+    assert.equal(w2After.unmerged, null);
     // the report rides on the merge, the orchestrator's one wake
     pin("code.merged.report", call("wait", "--mentions", "--timeout", "200", "--as", ORCHESTRATOR));
     must("wait", "--mentions", "--timeout", "200", "--as", W2);

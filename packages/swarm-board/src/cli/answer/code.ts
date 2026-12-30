@@ -126,6 +126,8 @@ export const CODE_WORDING = {
     `${member} ended; ${unmerged}, kept: dispatch a member to the seat to merge it, or merge it yourself`,
   /** D63: a done with commits not merged: accepted, the branch, the count and the merge step named, the command last */
   unmergedAtDone: (unmerged: string, cli: Command, onto: string, as: string) => `${unmerged}: merge it: ${cli} merge-lock --onto ${onto} --as ${as}`,
+  /** restart: `status`, a member whose branch holds work not merged, under its member line */
+  unmergedAtStatus: (unmerged: string) => `    unmerged: ${unmerged}`,
 
   // ── spec §7: an overlap, a path two members' worktrees both changed: the one told settles it with the other ──
   overlapSettle: (cli: Command, other: string, otherName: string, about: string, as: string) => `settle it: ${cli} agree ${other} --with ${otherName} --about ${about} --as ${as}`,

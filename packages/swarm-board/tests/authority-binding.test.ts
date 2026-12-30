@@ -202,6 +202,16 @@ test("addSeat and closeRun on an orchestrators-group run stay open; packCall clo
   await refused(anonymous, "packCall", null, "unmerged", {});
 });
 
+test("run-restart#D22: an anonymous packCall(member, unmerged) is a read and passes; a write verb for that member stays refused", async () => {
+  const { members } = await openWithMembers("g");
+  const anonymous = await welcomed();
+  await value(anonymous, "packCall", members.A.member, "unmerged", {});
+  assert.match(await refused(anonymous, "packCall", members.A.member, "release-merge-lock", {}), /names no member/);
+  // another member's connection: the read passes, the write stays refused
+  await value(members.B.c, "packCall", members.A.member, "unmerged", {});
+  await refused(members.B.c, "packCall", members.A.member, "release-merge-lock", {});
+});
+
 test("a hello naming a member that run does not have is refused", async () => {
   const { run, members } = await openWithMembers("g");
   assert.deepEqual((await hello({ member: { name: "g/nobody", run } })).reply, { type: "refused", reason: "member" });

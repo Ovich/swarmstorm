@@ -58,8 +58,16 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
 **Its state decides, never a guess.**
 
 - **`stopped`**: alive and not moving; *Interrupt*.
-- **`lost`**: `$T swarm end --seat <seat> --as <group>/orchestrator` frees its files and the merge lock; dispatch a fresh worker into the seat and repost its open task.
+- **`lost`**: `$T swarm end --seat <seat> --as <group>/orchestrator` frees its files and the merge lock. Its answer names a branch it kept with work not merged: that work is the fresh worker's starting point, so its brief names the branch and asks it to check the work against the task and finish it, never to redo it. The fresh worker's `join` answer names that branch and how to take the merge lock. Then dispatch the fresh worker into the seat and repost its open task.
 - **`away`**: it handed back; post its next task, then resume it (`SendMessage`), never re-dispatch. With no resume in the harness, a fresh agent joins the same seat.
+
+## After a restart
+
+A machine restart, or a session that took the run over, leaves the board, the plan and the worktrees, and no member. Take the run back up from the board, never from memory:
+
+- **`$T swarm status`** first: your run, its open phase, each member's state and each branch holding work not merged.
+- **Your link and your listener**, as the first answer that says `YOUR link … is down` asks.
+- **Each `lost` member** as *A lost member*; each `away` one resumed as that section says.
 
 ## Close
 
