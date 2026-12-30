@@ -12,8 +12,8 @@ export const badgeConfirmMs = (): number => Number(process.env.SWARM_BADGE_CONFI
 export const READINGS_KEPT_MS = 10 * 60 * 1000;
 /** board-split D55: lost needs its link unseen, its last sign, the server's start and its seating all this old: twelve
  *  missed heartbeats, longer than a server restart plus every link's reconnect, and the time a harness takes to start a
- *  member's link after `join` or a restart (D55 (6)). */
-export const LOST_MS = 60 * 1000;
+ *  member's link after `join` or a restart (D55 (6)). SWARM_LOST_MS: a test of a run cut off sets it short. */
+export const LOST_MS = Number(process.env.SWARM_LOST_MS) || 60 * 1000;
 
 /** A member's one state (simple-states), from three facts: is its link up, are its tokens moving, did it owe the open
  *  phase when its link dropped (the orchestrator always owes). Link up: `working` moving, `stopped` not. Link down:

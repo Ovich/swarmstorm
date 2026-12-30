@@ -61,16 +61,16 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
 - **`lost`**: `$T swarm end --seat <seat> --as <group>/orchestrator` frees its files and the merge lock. Its answer names a branch it kept with work not merged: that work is the fresh worker's starting point, so its brief names the branch and asks it to check the work against the task and finish it, never to redo it. The fresh worker's `join` answer names that branch and how to take the merge lock. Then dispatch the fresh worker into the seat and repost its open task.
 - **`away`**: it handed back; post its next task, then resume it (`SendMessage`), never re-dispatch. With no resume in the harness, a fresh agent joins the same seat.
 
-## After a restart
+## Take a run back up
 
-A machine restart, or a session that took the run over, leaves the board, the plan and the worktrees, and no member. Take the run back up from the board, never from memory:
+A machine restart, a crash, a session that took the run over or a run the board archived: the board, the plan and the worktrees are all there, the agents are not.
 
-- **`$T swarm status`** first: your run, its open phase, each member's state and each branch holding work not merged.
-- **Your link and your listener**, as the first answer that says `YOUR link … is down` asks.
-- **Each `lost` member** as *A lost member*; each `away` one resumed as that section says.
+- **`$T swarm resume --as <group>/orchestrator`**, with no message, before anything else; `$T swarm status` names the open runs and their groups. **Do what its answer says, in its order**: it knows each seat's state, its open task and its work not merged, so nothing is posted again, rebuilt or redone from memory.
+- **It takes up to a minute after a restart**, the time a live agent has to reconnect: let it end.
+- **A pause stays** until you lift it with a message (*Interrupt*).
 
 ## Close
 
 - **`$T swarm close --run <run>`** once the work is done (a task left to the person never holds it open) or the brainstorm concluded; do what its first answer names, then its `--confirm` call.
-- **Close before ending your session** unless the run is still being worked. A run idle for a day is archived on its own; `$T swarm reopen --run <run>` takes it back up.
+- **Close before ending your session** unless the run is still being worked. A run idle for a day is archived on its own; *Take a run back up* brings it back.
 - **The worktrees `close` keeps**, named with why: merge or discard them, then `$T swarm worktree prune`.

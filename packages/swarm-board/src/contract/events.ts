@@ -30,7 +30,7 @@ export const EVENTS: Record<CoreEventName, EventDef<CoreEventName>> = {
   opened: { name: "opened" },
   // a close by the orchestrator, or the board's own archive of a run idle a day (its body says which)
   closed: { name: "closed" },
-  // a closed run taken back up by its orchestrator (`reopen`): its members rejoin their seats
+  // a closed run taken back up by its orchestrator (`resume`): its members rejoin their seats
   reopened: { name: "reopened" },
   urgent: { name: "urgent", always: true },
   // the orchestrator opens a phase (`phase <name> <text>`), the current one ending with it: a separator on the thread;

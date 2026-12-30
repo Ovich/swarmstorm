@@ -57,6 +57,19 @@ export async function madeWorktree(ctx: VerbContext, p: Participant, verb: "join
   if (made?.made) ctx.callerWorktree = p.place;
 }
 
+/** What a member's worktree holds not merged, live or ended, as the code pack says it to done, end and join; null when
+ *  nothing, or when it has no worktree. A failed read is null too: one member never fails an answer about the run
+ *  (run-restart#D5). */
+export async function unmergedOf(ctx: VerbContext, member: string, repo: string): Promise<{ branch: string; left: string; onto: string | null } | null> {
+  const p = await ctx.board.participant(member, repo);
+  if (!p?.place) return null;
+  try {
+    return (await ctx.board.packCall(p, "unmerged", {})) as { branch: string; left: string; onto: string | null } | null;
+  } catch {
+    return null;
+  }
+}
+
 /** board-split D52 (U-F18): the merge lock of each project with an open run, its holder and since; none held: empty. */
 export async function mergeLocksHeld(ctx: VerbContext): Promise<{ project: string; holder: string; since: string; waiters: string[] }[]> {
   const projects = [...new Set((await ctx.board.runs()).map((r) => r.repo))];
