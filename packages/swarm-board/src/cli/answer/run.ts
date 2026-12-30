@@ -10,22 +10,35 @@ export const RUN_WORDING = {
   // ── the run's page ──
   /** board-split D41: the run's tab on aiview's board, the board's scoped URL (`#board&project=<name>`, D47), as aiview gives it, with the run in it */
   runBoardUrl: (boardUrl: string, run: number): string => `${boardUrl}${boardUrl.includes("#") ? "&" : "#"}run=${run}`,
-  /** trust-adaptations#D5: `close`, `reopen` and `seat add` resolve their caller, and only the run's orchestrator may run them */
-  orchestratorOnly: (verb: "close" | "reopen" | "seat add", run: number, caller: string | null, rerun: Command) =>
+  /** trust-adaptations#D5: `close`, `resume` of a run and `seat add` resolve their caller, and only the run's orchestrator may run them */
+  orchestratorOnly: (verb: "close" | "resume" | "seat add", run: number, caller: string | null, rerun: Command) =>
     `${verb}: refused: only the orchestrator of run ${run} may ${verb === "seat add" ? "add a seat to it" : `${verb} it`}${caller ? `, and ${caller} is not` : ""}. Run it as the orchestrator: ${rerun}`,
   closeRun: (cli: Command, run: number, as: string): Command => `${cli} close --run ${run} --as ${as}`,
-  reopenRun: (cli: Command, run: number, as: string): Command => `${cli} reopen --run ${run} --as ${as}`,
-  // ── a run idle a day is archived by the board; reopen takes it back up ──
+  resumeRun: (cli: Command, as: string): Command => `${cli} resume --as ${as}`,
+  // ── resume with no message: a run taken back up, closed (a run idle a day is archived by the board) or cut off ──
   reopened: (run: number) => `run ${run} reopened: its members ended when it closed, and its posts are as they were`,
-  reopenOpen: (run: number) => `reopen: run ${run} is open: there is nothing to reopen`,
-  reopenGone: (run: number, cli: Command) => `reopen: refused: run ${run} is unknown, or past the retention and its posts gone; open a new run instead (${cli} open --help)`,
+  takenUp: (run: number, phase: string) => `run ${run} taken back up, from what the board kept${phase}`,
+  readTask: (cli: Command, seq: number): Command => `${cli} read ${seq}`,
+  /** two sessions on one run: the board cannot tell which of them is asking */
+  orchestratorLinkUp: "the orchestrator's link is up: if it is not yours, another session holds this run; leave the run to it and stop here",
+  listenOnceLinked: (wait: Command) => `then listen, in the background: ${wait}`,
+  /** a declared seat of the run taken back up: what became of its agent, and the one move it asks */
+  seatRunning: (seat: string) => `${seat} is running: leave it`,
+  seatIdle: (seat: string) => `${seat} is away, owing nothing: post its next task, then resume its agent, or launch a fresh one in the seat if that agent is gone`,
+  seatOwing: (seat: string, state: "lost" | "away" | "none", task: Command | null, unmerged: string | null) =>
+    [
+      state === "away" ? `${seat} is away with work left: resume its agent, or launch a fresh one in the seat if that agent is gone` : `${seat} ${state === "lost" ? "is lost" : "has no agent"}: launch a fresh one in the seat`,
+      ...(task ? [`its task is still owed, never post it again: have it read it (${task})`] : []),
+      ...(unmerged ? [`${unmerged}: have it check that work against the task and finish it, never redo it`] : []),
+    ].join("; "),
+  reopenGone: (run: number, cli: Command) => `resume: refused: run ${run} is unknown, or past the retention and its posts gone; open a new run instead (${cli} open --help)`,
   reopenGroupOpen: (group: string, open: number, cli: Command) =>
-    `reopen: refused: group ${group} has run ${open} open on this project; carry the work on there, or close it first (${cli} close --run ${open} --as ${group}/orchestrator)`,
-  reopenNotLatest: (run: number, group: string, later: number, reopen: Command) =>
-    `reopen: refused: run ${later} of group ${group} came after run ${run}, and only a group's latest run is reopened: ${reopen}`,
+    `resume: refused: group ${group} has run ${open} open on this project; carry the work on there, or close it first (${cli} close --run ${open} --as ${group}/orchestrator)`,
+  reopenNotLatest: (run: number, group: string, later: number, resume: Command) =>
+    `resume: refused: run ${later} of group ${group} came after run ${run}, and only a group's latest run is taken back up: ${resume}`,
   /** the orchestrator of a closed run, at any of its verbs: the run may have been archived for idleness */
-  closedOrchestrator: (run: number, reopen: Command, end: Command) =>
-    `run ${run} closed: if its work goes on, reopen it (${reopen}); else run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
+  closedOrchestrator: (run: number, resume: Command, end: Command) =>
+    `run ${run} closed: if its work goes on, take it back up (${resume}); else run end and return your summary: ${end}; your link and listener background tasks end on their own now, and their end notices are not news`,
   /** board-fixes#D6: the second step of a close, the one that closes */
   closeConfirm: (cli: Command, run: number, as: string): Command => `${cli} close --run ${run} --confirm --as ${as}`,
   closeWaitRunning: (run: number, owing: string[], finish = "reported, done") =>

@@ -6,7 +6,7 @@ export const MEMBERS_WORDING = {
 
   // ── the link and the listener ──
   /** An orchestrator whose own link is down: the first line of the answer, since the last one was read past. */
-  orchestratorLinkDown: (link: Command) => `YOUR link, the orchestrator's, is down: the board shows you as gone. If no background task can stay up here, carry on, your verbs still work; else start it first, in the background (your harness's background task): ${link}`,
+  orchestratorLinkDown: (link: Command, resume: Command) => `YOUR link, the orchestrator's, is down: the board shows you as gone. If no background task can stay up here, carry on, your verbs still work; else start it first, in the background (your harness's background task): ${link}. Taking the run over, after a restart or from another session: ${resume} says where each seat stands`,
   linkStart: (link: Command) => `start your link now, in the background (your harness's background task): ${link}`,
   /** break-flow V-29: `end --seat`, to the orchestrator: the state its member was in, and the line it reads now */
   seatEnded: (member: string, was: string, told: string) => `${member} ended; it was ${was}; its next call answers: ${told}`,

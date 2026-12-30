@@ -134,7 +134,7 @@ test("in a harness session, the orchestrator's own link down is the first line o
   const r = spawnSync(process.execPath, [CLI, "post", "hello", "--as", "harness-plan/orchestrator"], { cwd: h.r.repo, encoding: "utf8", env: h.env, timeout: 30000 });
   assert.equal(r.status, 0, r.stderr);
   const lines = r.stdout.trimEnd().split(/\r?\n/);
-  assert.match(lines[0], new RegExp(`^YOUR link, the orchestrator's, is down: .* link --run ${h.run} --as harness-plan/orchestrator$`));
+  assert.match(lines[0], new RegExp(`^YOUR link, the orchestrator's, is down: .* link --run ${h.run} --as harness-plan/orchestrator\\. .* resume --as harness-plan/orchestrator says where each seat stands$`));
   assert.equal(lines.filter((l) => / link --run /.test(l)).length, 1, r.stdout);
 });
 

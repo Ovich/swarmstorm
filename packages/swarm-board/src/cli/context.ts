@@ -23,7 +23,7 @@ type ClusterAnswer = { lines: string[]; next: string | null; phase?: string | nu
 
 export interface VerbContext {
   readonly args: ParsedArgs;
-  /** the verb as called (`pause` or `resume` for their one entry) */
+  /** the verb as called (`post` or `agree` for their one entry) */
   readonly verb: string;
   readonly asJson: boolean;
   /** V1, G3: this CLI as every printed command runs it: the data home when not the default, node and this script,
@@ -52,7 +52,7 @@ export interface VerbContext {
   usageError(what: string, usage: string, example: string): never;
   caller(): Promise<Participant>;
   placedCaller(): Promise<Participant | null>;
-  orchestratorOf(verb: "close" | "reopen" | "seat add", run: number, rerun: (as: string) => string): Promise<void>;
+  orchestratorOf(verb: "close" | "resume" | "seat add", run: number, rerun: (as: string) => string): Promise<void>;
   situation(p: Participant, show?: boolean): Promise<Situation>;
   answeredGate(p: Participant, listener?: boolean): Promise<boolean>;
   refusedPaused(p: Participant): Promise<boolean>;
@@ -156,7 +156,7 @@ export function contextFor(argv: string[]): VerbContext {
       if (owner && owner.name !== p.name) fail(WORDING.asAnotherMember(cli, process.argv.slice(2).map(shellWord), as, owner.name));
       return p;
     },
-    /** `close`, `reopen` and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct
+    /** `close`, `resume` of a run and `seat add` (trust-adaptations#D5): the run's orchestrator alone, its calls declared on a direct
      *  connection (a closing run's link is told to stop); the orchestrators board stays open to every team orchestrator. */
     async orchestratorOf(verb, run, rerun) {
       const group = (await ctx.board.runs()).find((r) => r.id === run)?.group ?? (await ctx.board.repos()).flatMap((s) => s.runs).find((r) => r.run === run)?.group ?? null;
@@ -203,7 +203,7 @@ export function contextFor(argv: string[]): VerbContext {
       if (!ctx.linkToStart) return;
       const { name, run } = ctx.linkToStart;
       if (!name.endsWith("/orchestrator")) print(ctx.startLinkLine({ name, run }));
-      else if (sayLinkDown(DATA_ROOT, { name, run })) print(WORDING.orchestratorLinkDown([cli, ...linkVerbArgs({ name, run }).map(shellWord)].join(" ")));
+      else if (sayLinkDown(DATA_ROOT, { name, run })) print(WORDING.orchestratorLinkDown([cli, ...linkVerbArgs({ name, run }).map(shellWord)].join(" "), WORDING.resumeRun(cli, shellWord(name))));
       ctx.linkToStart = null;
     },
     /** An open run by id; null when closed or unknown. */

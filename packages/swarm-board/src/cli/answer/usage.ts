@@ -34,14 +34,19 @@ const CORE_VERB_USAGE = {
   pause: {
     lines: () => [`  pause   [<text>] [--as <member>]                               # every member stops where it is and waits; ${CODE_IN_CORE_HELP.pauseRefuses}, no stalled or lost alert until resume; with --person it waits on the person, the text its reason (orchestrator)`],
   },
-  resume: { lines: () => ["  resume  [<message>] [--as <member>]                             # lifts the pause; every member wakes on the message and continues (orchestrator)"] },
+  resume: {
+    lines: () => [
+      "  resume  <message> [--as <member>]                               # lifts the pause; every member wakes on the message and continues (orchestrator)",
+      "  resume  [--as <member>]                                         # no message: takes the run back up, closed, archived or cut off by a restart or a crash, and says where each seat stands and which agents to launch; a pause stays (orchestrator)",
+    ],
+  },
   done: { lines: () => ["  done    <phase> [--as <member>]                                 # your part of the current phase is in: tells the orchestrator; when every member is done, the board tells it"] },
   close: {
     lines: () => [`  close   --run <id> [--force] [--as <member>]                    # (orchestrator; --force for the orchestrators board, else refused); ${CODE_IN_CORE_HELP.closeRemoves}`],
     example: () => "close --run 3 --as my-team/orchestrator",
   },
   reopen: {
-    lines: () => ["  reopen  --run <id> [--as <member>]                              # takes a closed run back up, the latest of its group: a run idle a day is archived by the board on its own; prints how each seat rejoins (orchestrator)"],
+    lines: () => ["  reopen  --run <id> [--as <member>]                              # the same as resume with no message (orchestrator)"],
     example: () => "reopen --run 3 --as my-team/orchestrator",
   },
   join: {
@@ -77,7 +82,7 @@ const CORE_VERB_USAGE = {
     ],
   },
   "log-level": { lines: () => ["  log-level [off|info|debug|debug-extended]                       # info (default): the swarm's health as logfmt lines in <data home>/swarm-server.log; debug: every event too, in <data home>/logs/<day>/events.jsonl; debug-extended: each post's text too; 30 days kept"] },
-  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is archived on its own (reopen takes it back up); each run not on the orchestrators board, with the command registering it"] },
+  status: { lines: () => ["  status                                                          # data home, open runs, each run's phase and its n/m done; a run idle a day is archived on its own (resume takes it back up); each run not on the orchestrators board, with the command registering it"] },
 } satisfies Record<string, VerbUsage>;
 
 /** The hidden verbs: no line in either help; their own help never starts them. */

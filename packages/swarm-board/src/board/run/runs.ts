@@ -18,7 +18,7 @@ const PROTOCOL_NAME = /^[a-z0-9][a-z0-9-]*$/;
 const AUTHORITY_ROLE = /^[a-z0-9][a-z0-9-]*$/;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** An open run with no activity this long is archived by the board on its own; `reopen` takes it back up. */
+/** An open run with no activity this long is archived by the board on its own; `resume` takes it back up. */
 export const IDLE_ARCHIVE_MS = DAY_MS;
 
 export function makeRuns(store: Store, rows: Rows, messages: Messages, packs: PackBridge, view: MemberView) {

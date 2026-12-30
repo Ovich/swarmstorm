@@ -1,4 +1,4 @@
-// A run idle a day is archived by the board on its own, nothing lost; its orchestrator reopens it with `reopen`.
+// A run idle a day is archived by the board on its own, nothing lost; its orchestrator takes it back up with `resume`; `reopen` is its earlier name.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -146,7 +146,7 @@ const openRunCli = (group: string): number => {
   return Number(r.stdout.split("\n")[0].trim());
 };
 
-test("the server archives a run idle a day on its own; reopen, by its orchestrator alone, takes it back up", async () => {
+test("the server archives a run idle a day on its own; resume, by its orchestrator alone, takes it back up", async () => {
   const run = openRunCli("team");
   idleFor(run, 2 * DAY);
   // a server starting sweeps at its first tick
@@ -158,24 +158,25 @@ test("the server archives a run idle a day on its own; reopen, by its orchestrat
   openRunCli("other");
   const stranger = cli("reopen", "--run", String(run), "--as", "other/orchestrator");
   assert.notEqual(stranger.status, 0);
-  assert.match(stranger.stderr + stranger.stdout, new RegExp(`only the orchestrator of run ${run} may reopen it`));
+  assert.match(stranger.stderr + stranger.stdout, new RegExp(`only the orchestrator of run ${run} may resume it`));
 
-  const r = cli("reopen", "--run", String(run), "--as", "team/orchestrator");
+  const r = cli("resume", "--as", "team/orchestrator");
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, new RegExp(`^run ${run} reopened`, "m"));
   assert.match(r.stdout, new RegExp(`join --run ${run} --seat <seat>`));
   assert.match(cli("status").stdout, new RegExp(`^run ${run} `, "m"));
 
   const again = cli("reopen", "--run", String(run), "--as", "team/orchestrator");
-  assert.notEqual(again.status, 0);
-  assert.match(again.stderr + again.stdout, new RegExp(`run ${run} is open: there is nothing to reopen`));
+  // the earlier name, on a run open already: the same answer, nothing reopened twice
+  assert.equal(again.status, 0, again.stderr);
+  assert.match(again.stdout, new RegExp(`^run ${run} taken back up`, "m"));
 });
 
-test("a closed run's orchestrator is told it may reopen it", () => {
+test("a closed run's orchestrator is told how to take it back up", () => {
   const run = openRunCli("solo");
   const first = cli("close", "--run", String(run), "--as", "solo/orchestrator");
   assert.notEqual(first.status, 0);
   assert.equal(cli("close", "--run", String(run), "--confirm", "--as", "solo/orchestrator").status, 0, "the confirming close");
   const r = cli("post", "--as", "solo/orchestrator", "still here?");
-  assert.match(r.stdout + r.stderr, new RegExp(`run ${run} closed: if its work goes on, reopen it \\(.*reopen --run ${run} --as solo/orchestrator\\)`));
+  assert.match(r.stdout + r.stderr, new RegExp(`run ${run} closed: if its work goes on, take it back up \\(.*resume --as solo/orchestrator\\)`));
 });
