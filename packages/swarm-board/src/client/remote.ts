@@ -3,12 +3,13 @@
 import { hiddenSpawn, isAlive } from "../host/proc.ts";
 import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import type { Board } from "../board/board.ts";
 import type { RunId } from "../contract/board.ts";
-import { RPC_METHODS, BoardContractMismatch, boardVersion, decode, encode, liveStartLockHolder, meet, readServerState, serves, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
+import { RPC_METHODS, BoardContractMismatch, boardVersion, decode, encode, forgetServer, liveStartLockHolder, meet, readServerState, serves, SERVER_STARTER_ENV, type Frame, type RpcMethod, type ServerState } from "../contract/wire.ts";
 import { serverLogFile } from "../host/home.ts";
 import { linkPipe } from "../link/link.ts";
 import type { Binding } from "../link/shell.ts";
@@ -53,23 +54,86 @@ const DETACHED_CWD = os.tmpdir();
 const isCurrent = (s: ServerState | null, swarmEntry: string): boolean => !!s && serves(s.version, boardVersion(swarmEntry)) && isAlive(s.pid);
 
 
+/** Who answers where a state file says the server listens: `ours`, the server that wrote it, known by its ticket;
+ *  `other`, another program; `nobody`; `silent`, a port that took the call with no word in time, as a server deep in a
+ *  long call. */
+type Answering = "ours" | "other" | "nobody" | "silent";
+
+/** A plain request first, since it can be dropped: a WebSocket whose handshake gets no answer holds this process up for
+ *  minutes. Only a port that speaks is then greeted. */
+async function whoAnswers(state: ServerState): Promise<Answering> {
+  const spoke = await new Promise<Answering | "speaks">((resolve) => {
+    const req = http.get({ host: "127.0.0.1", port: state.port, agent: false }, (res) => (res.destroy(), resolve("speaks")));
+    req.setTimeout(START_TIMEOUT_MS, () => (resolve("silent"), req.destroy()));
+    req.on("error", (e: NodeJS.ErrnoException) => resolve(e.code === "ECONNREFUSED" ? "nobody" : "other"));
+  });
+  return spoke === "speaks" ? greeted(state) : spoke;
+}
+
+/** Whether what speaks at the port welcomes the state file's ticket, as only the server that wrote it does. */
+const greeted = (state: ServerState): Promise<Answering> =>
+  new Promise((resolve) => {
+    const ws = new WebSocket(`ws://127.0.0.1:${state.port}`);
+    const timer = setTimeout(() => answer("silent"), START_TIMEOUT_MS);
+    const answer = (who: Answering): void => {
+      clearTimeout(timer);
+      resolve(who);
+      ws.close();
+    };
+    ws.addEventListener("open", () => ws.send(encode({ type: "hello", version: state.version, ticket: state.ticket })), { once: true });
+    ws.addEventListener("message", (ev) => {
+      try {
+        answer(decode(String(ev.data)).type === "welcome" ? "ours" : "other");
+      } catch {
+        answer("other");
+      }
+    });
+    ws.addEventListener("error", () => answer("other"), { once: true });
+    ws.addEventListener("close", () => answer("other"), { once: true });
+  });
+
+/** How long a server that stopped answering has to take its state file with it, before the file is taken for left behind. */
+const CLOSING_MS = 500;
+
+/** The state file, once what it names is known: a live pid proves nothing, since after a machine's restart another
+ *  program can hold it. A file whose server is gone is removed and reads null. A server of another contract may not
+ *  answer our hello: while its port is open it stands, for the caller to refuse. */
+async function serverStanding(dataRoot: string, swarmEntry: string): Promise<{ state: ServerState; who: Answering } | null> {
+  for (let gone: ServerState | null = null; ; ) {
+    const state = readServerState(dataRoot);
+    if (!state || !isAlive(state.pid)) return null;
+    const who = await whoAnswers(state);
+    if (who === "ours" || who === "silent" || (who === "other" && meet(state.version, boardVersion(swarmEntry)) === "other contract")) return { state, who };
+    if (gone?.pid === state.pid && gone.port === state.port) {
+      forgetServer(dataRoot, state);
+      return null;
+    }
+    gone = state;
+    await pause(CLOSING_MS);
+  }
+}
+
 /** The running server's state, started first when the state file names no live process or an older release of
  *  this contract (D6, D28, T15); a server of another contract is refused (BoardContractMismatch), never replaced; a
  *  server that does not come up in time fails with the D19 message. `swarmEntry`:
  *  the swarm launcher a server is spawned and versioned from, this CLI's own by default (aiview names it). */
 export async function ensureServer(dataRoot: string, swarmEntry: string = entry()[0]): Promise<ServerState> {
   const found = readServerState(dataRoot);
-  if (found && isCurrent(found, swarmEntry)) return found;
+  const standing = await serverStanding(dataRoot, swarmEntry);
+  if (standing && isCurrent(standing.state, swarmEntry)) return standing.state;
   // T15: a server of another contract serves its own clients still; replacing it would cut them off
-  if (found && found.pid !== process.pid && isAlive(found.pid) && meet(found.version, boardVersion(swarmEntry)) === "other contract") {
-    throw new BoardContractMismatch(found.version, boardVersion(swarmEntry));
+  if (standing && standing.state.pid !== process.pid && meet(standing.state.version, boardVersion(swarmEntry)) === "other contract") {
+    throw new BoardContractMismatch(standing.state.version, boardVersion(swarmEntry));
   }
-  // an older release still running: stopped, then replaced by this newer one (D28, T15)
-  if (found && found.pid !== process.pid && isAlive(found.pid)) {
+  // an older release still running: stopped, then replaced by this newer one (D28, T15); only a server that answered as
+  // ours is ever stopped, the pid of one that did not could be any program's
+  if (standing && standing.state.pid !== process.pid) {
+    const { state, who } = standing;
+    if (who !== "ours") throw new Error(`swarm: the board server at port ${state.port} does not answer; run swarm serve to see it`);
     try {
-      process.kill(found.pid);
+      process.kill(state.pid);
     } catch {}
-    for (const until = Date.now() + START_TIMEOUT_MS; isAlive(found.pid) && Date.now() < until; ) await pause(START_POLL_MS);
+    for (const until = Date.now() + START_TIMEOUT_MS; isAlive(state.pid) && Date.now() < until; ) await pause(START_POLL_MS);
   }
   // D40: a live process holding the start lock is a server starting or running; never a second one
   const startedElsewhere = (): boolean => liveStartLockHolder(dataRoot) !== null;

@@ -240,6 +240,19 @@ export function serverLockHolder(dataRoot: string): number | null {
   }
 }
 
+/** The state file and the start lock a server that is gone left behind, removed; those of a server started since stay. */
+export function forgetServer(dataRoot: string, gone: ServerState): void {
+  const written = readServerState(dataRoot);
+  // Windows refuses a removal while another client removes or reads the same file: that client is clearing it too
+  const remove = (file: string): void => {
+    try {
+      fs.rmSync(file, { force: true, maxRetries: 5, retryDelay: 20 });
+    } catch {}
+  };
+  if (written?.pid === gone.pid && written.port === gone.port) remove(serverStateFile(dataRoot));
+  if (serverLockHolder(dataRoot) === gone.pid) remove(serverStartLock(dataRoot));
+}
+
 /** How long a start lock's holder may go without writing the state file before its lock is taken for
  *  stale: its pid reused by another process, or a server stuck starting. */
 const START_LOCK_GRACE_MS = 15_000;
