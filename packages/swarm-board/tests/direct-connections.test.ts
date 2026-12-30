@@ -51,6 +51,8 @@ async function recordingServer(home: string): Promise<Hello[]> {
 }
 
 const member = { name: "g/w1", run: 7 };
+/** The Hello every connection is preceded by: whether the state file's server is the one answering, asked for no member. */
+const identityCheck = { member: undefined, presence: undefined };
 
 test("a direct board for a member declares it in its Hello, with presence false", async () => {
   const home = tempHome();
@@ -58,7 +60,7 @@ test("a direct board for a member declares it in its Hello, with presence false"
   const board = await connectDirectBoard(home, member);
   await board.runs();
   board.close();
-  assert.deepEqual(hellos.map(({ member, presence, supersede }) => ({ member, presence, supersede })), [{ member, presence: false, supersede: undefined }]);
+  assert.deepEqual(hellos.map(({ member, presence, supersede }) => ({ member, presence, supersede })), [{ ...identityCheck, supersede: undefined }, { member, presence: false, supersede: undefined }]);
 });
 
 test("the fallback when no link answers declares the member, with presence false; an anonymous board declares none", async () => {
@@ -71,7 +73,7 @@ test("the fallback when no link answers declares the member, with presence false
   const anonymous = await connectBoard({ dataRoot: home });
   await anonymous.runs();
   anonymous.close();
-  assert.deepEqual(hellos.map(({ member, presence }) => ({ member, presence })), [{ member, presence: false }, { member: undefined, presence: undefined }]);
+  assert.deepEqual(hellos.map(({ member, presence }) => ({ member, presence })), [identityCheck, { member, presence: false }, identityCheck, { member: undefined, presence: undefined }]);
 });
 
 /** The real server, a run with S1 joined, and a raw Hello sender. */

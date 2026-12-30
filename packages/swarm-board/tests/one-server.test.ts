@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { ServerState } from "../src/contract/wire.ts";
+import { boardVersion, type ServerState } from "../src/contract/wire.ts";
 import { serverStartLock, serverStateFile } from "../src/host/home.ts";
 import { stopServerOf } from "./fixtures/server.ts";
 
@@ -136,4 +136,56 @@ test("a stale state file and start lock (a dead pid) are replaced by one new ser
   assert.notEqual(now, dead);
   assert.equal(fs.readFileSync(serverStartLock(home), "utf8").trim(), String(now));
   assert.deepEqual(await settledServesOf(launcher, 1), [now]);
+});
+
+/** After a machine's restart: the files of a server that is gone, its pid now another program's, `script` that program's.
+ *  Resolves once the program printed the port it holds. */
+async function pidTaken(home: string, script: string, version: string): Promise<{ pid: number; alive: () => boolean; stop: () => void }> {
+  const program = spawn(process.execPath, ["-e", script], { stdio: ["ignore", "pipe", "ignore"] });
+  const port = Number(await new Promise<string>((resolve) => program.stdout.once("data", (d) => resolve(String(d).trim()))));
+  fs.writeFileSync(serverStateFile(home), JSON.stringify({ pid: program.pid, port, ticket: "x", version }));
+  fs.writeFileSync(serverStartLock(home), String(program.pid));
+  return { pid: program.pid!, alive: () => program.exitCode === null && program.signalCode === null, stop: () => void program.kill() };
+}
+const NO_PORT = "console.log(1); setInterval(() => {}, 1000)";
+const WEB_SERVER = `const s = require("node:http").createServer((q, r) => r.end("hello")); s.listen(0, "127.0.0.1", () => console.log(s.address().port))`;
+const SAYS_NOTHING = `const s = require("node:net").createServer(() => {}); s.listen(0, "127.0.0.1", () => console.log(s.address().port))`;
+// the launcher of a test home declares no release, 0.0.0: older is a prerelease of it
+const OLDER = `${boardVersion().split("/")[0]}/0.0.0-0`;
+
+for (const [what, script, version] of [
+  ["a program with no port, the version this one", NO_PORT, boardVersion()],
+  ["a program with no port, an older version", NO_PORT, OLDER],
+  ["a web server on the very port, an older version", WEB_SERVER, OLDER],
+] as const)
+  test(`a dead server's pid taken by ${what}: one new server starts, and the program is left alone`, async () => {
+    const { home, launcher, client } = freshHome();
+    const program = await pidTaken(home, script, version);
+    try {
+      for (const r of await Promise.all(Array.from({ length: 3 }, () => runClient(home, client)))) assert.equal(r.code, 0, r.err);
+      assert.ok(program.alive(), "the program holding the pid was stopped");
+      assert.notEqual(stateOf(home).pid, program.pid);
+      assert.deepEqual(await settledServesOf(launcher, 1), [stateOf(home).pid]);
+    } finally {
+      program.stop();
+    }
+  });
+
+test("a server that takes the call and says nothing in time is neither stopped nor replaced", async () => {
+  const { home, launcher, client } = freshHome();
+  const silent = await pidTaken(home, SAYS_NOTHING, OLDER);
+  const before = process.env.SWARM_START_TIMEOUT_MS;
+  process.env.SWARM_START_TIMEOUT_MS = "1000";
+  try {
+    const r = await runClient(home, client);
+    assert.notEqual(r.code, 0);
+    assert.match(r.err, /does not answer/);
+    assert.ok(silent.alive());
+    assert.equal(stateOf(home).pid, silent.pid);
+    assert.deepEqual(await settledServesOf(launcher, 0), []);
+  } finally {
+    if (before === undefined) delete process.env.SWARM_START_TIMEOUT_MS;
+    else process.env.SWARM_START_TIMEOUT_MS = before;
+    silent.stop();
+  }
 });

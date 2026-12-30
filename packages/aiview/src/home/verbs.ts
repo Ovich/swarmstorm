@@ -4,7 +4,7 @@ import path from "node:path";
 import { SQLITE_PATH, TOOL_ROOT } from "../store/index-db.ts";
 import { projectForCwd } from "../store/projects.ts";
 import { DATA_ROOT, docsDirFor, DOCS_ROOT, ensureHome } from "../host/home.ts";
-import { readServerStatus } from "../host/serverstate.ts";
+import { checkedServerStatus } from "../cli/server.ts";
 import { fail, noProjectLine, noSuchProjectLine, projectOfVerb, resolveRef, withIndex, type VerbContext } from "../cli/context.ts";
 import { verbUsage } from "../cli/usage.ts";
 import type { Verb } from "../cli/dispatch.ts";
@@ -16,7 +16,7 @@ function runStatus(ctx: VerbContext): void {
   const cwdProject = projectForCwd(process.cwd(), index.allProjects())?.slug ?? null;
   const project = cwdProject;
   const projectDocs = cwdProject === null ? null : docsDirFor(cwdProject);
-  const server = readServerStatus();
+  const server = checkedServerStatus();
   ctx.emit({ home: DATA_ROOT, docs: DOCS_ROOT, project, projectDocs, cwdProject, sqlite: SQLITE_PATH, tool: TOOL_ROOT, documents, server }, () => {
     console.log(`home       ${DATA_ROOT}`);
     console.log(`docs       ${DOCS_ROOT}`);

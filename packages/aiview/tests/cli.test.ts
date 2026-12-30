@@ -1,6 +1,6 @@
 import { describe, test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -734,6 +734,25 @@ test("serve --detach records the server's own pid, even over a stale pid file a 
   }
   // the pid recorded was the one serving: once it is stopped, the port answers no more
   await assert.rejects(fetch(`http://127.0.0.1:${server.port}/api/documents`));
+});
+
+test("a dead server's pid taken by another program after a restart: status says down, serve starts a new server, the program is left alone", () => {
+  const program = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+  // an older version, the one a newer CLI stops and replaces; nothing listens on port 1
+  for (const [name, text] of [["pid", String(program.pid)], ["port", "1"], ["version", "0.0.1"], ["token", "x"]]) write(`aiview.${name}`, text);
+  try {
+    assert.match(run("status").stdout, /^server +down \(stale pidfile\)$/m);
+    const r = run("serve", "--detach", "--port", "0", "--json");
+    assert.equal(r.status, 0, r.stderr);
+    const { server } = JSON.parse(r.stdout) as { server: { pid: number; running: boolean } };
+    assert.equal(server.running, true);
+    assert.notEqual(server.pid, program.pid);
+    assert.doesNotThrow(() => process.kill(program.pid!, 0), "the program holding the pid was stopped");
+    assert.match(run("status").stdout, new RegExp(`^server +up \\(pid ${server.pid},`, "m"));
+  } finally {
+    stopServer();
+    program.kill();
+  }
 });
 
 test("the CLI's POSTs reach a live server with the token it wrote (trust-adaptations#D4)", async () => {

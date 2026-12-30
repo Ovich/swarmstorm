@@ -24,27 +24,44 @@ function postToServer(route: string, body: unknown): boolean {
 export function askServer(route: string, body: unknown): string | null {
   const st = readServerStatus();
   if (!st.running || st.port === null) return null;
+  const r = post(st.port, route, body);
+  return r.status === 0 ? r.stdout : null;
+}
+
+/** One POST to `port`, by a child of its own: exit 0 and the body on a 200, 1 on anything else, null when no answer came in time. */
+function post(port: number, route: string, body: unknown): { status: number | null; stdout: string } {
   const b = JSON.stringify(body);
   // the Host the server admits, and the token it wrote (trust-adaptations#D4)
   const headers = {
-    host: `127.0.0.1:${st.port}`,
+    host: `127.0.0.1:${port}`,
     "content-type": "application/json",
     "content-length": Buffer.byteLength(b),
     [TOKEN_HEADER]: readServerToken() ?? "",
   };
-  const r = hiddenSpawnSync(
+  return hiddenSpawnSync(
     process.execPath,
     [
       "-e",
       `const b=${JSON.stringify(b)};const q=require('node:http').request(
-         {host:'127.0.0.1',port:${st.port},path:${JSON.stringify(route)},method:'POST',
+         {host:'127.0.0.1',port:${port},path:${JSON.stringify(route)},method:'POST',
           headers:${JSON.stringify(headers)}},
          r=>{r.pipe(process.stdout);r.on('end',()=>process.exitCode=r.statusCode===200?0:1)});
        q.on('error',()=>process.exit(1));q.end(b);`,
     ],
     { timeout: 5000, encoding: "utf8" },
   );
-  return r.status === 0 ? r.stdout : null;
+}
+
+/** The server's files, checked against who answers: a live pid proves nothing, since after a machine's restart another
+ *  program can hold it. Down and stale when no aiview server answers at the port with the token the files give. `silent`:
+ *  the port took the call and said nothing in time, a server too busy to be judged. */
+export function checkedServerStatus(): ServerStatus & { silent?: true } {
+  const st = readServerStatus();
+  if (!st.running || st.port === null) return st;
+  // the harmless POST every release answers: an open tab reads its list again
+  const r = post(st.port, "/api/index-changed", {});
+  if (r.status === null) return { ...st, silent: true };
+  return r.status === 0 && r.stdout.includes('"ok":true') ? st : { ...st, running: false, stale: true };
 }
 
 /** The server's answer to a move of the tabs, null when no server answered. */
@@ -137,7 +154,7 @@ function stopServerProcess(pid: number): void {
  *  running server is reused. `asked` is the `--port` flag. */
 export function portOfInstalledServer(asked: string | undefined): number {
   const wanted = asked ?? process.env.AIVIEW_PORT;
-  const st: ServerStatus = readServerStatus();
+  const st = checkedServerStatus();
   // V2: a derived port another process already holds is passed over for the next free one; an asked port is kept as asked
   if (!st.running || st.port === null || st.pid === null) return spawnDetachedServer(wanted !== undefined ? Number(wanted) : firstFreePort(defaultPort()));
   const installed = collectionVersion(TOOL_ROOT);
@@ -149,6 +166,8 @@ export function portOfInstalledServer(asked: string | undefined): number {
     } catch {}
     fail(newerServerLine(st.version, installed));
   }
+  // only a server that answered as ours is ever stopped: the pid of one that did not could be any program's
+  if (st.silent) fail(`aiview: the running server (pid ${st.pid}, port ${st.port}) is an older version and does not answer; stop it and retry`);
   stopServerProcess(st.pid);
   return spawnDetachedServer(st.port);
 }

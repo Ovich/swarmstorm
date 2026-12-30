@@ -9,6 +9,8 @@ import { serverLogFile, serverStartLock, serverStateFile } from "../host/home.ts
 /** `serve stop` asks the running server here, over HTTP, the ticket in a header (D27). */
 const STOP_PATH = "/stop";
 const TICKET_HEADER = "x-swarm-ticket";
+/** How long the running server has to answer it. */
+const STOP_ANSWER_MS = 15_000;
 /** How often, and how many times, a start lock found empty (its taker mid-write) is read again. */
 const LOCK_READ_RETRY_MS = 50;
 const LOCK_READ_RETRIES = 20;
@@ -74,7 +76,7 @@ export async function takeInstance(dataRoot: string): Promise<Instance> {
 }
 
 /** What `serve stop` runs (D27): asks the running server to stop and waits for its state file to go.
- *  False when none ran; a state file left by a dead server is removed. */
+ *  False when none ran, or when it said nothing in time; a state file left by a dead server is removed. */
 export async function stopInstance(dataRoot: string): Promise<boolean> {
   const file = serverStateFile(dataRoot);
   let state: ServerState;
@@ -84,9 +86,11 @@ export async function stopInstance(dataRoot: string): Promise<boolean> {
     return false;
   }
   try {
-    const res = await fetch(`http://127.0.0.1:${state.port}${STOP_PATH}`, { method: "POST", headers: { [TICKET_HEADER]: state.ticket } });
+    const res = await fetch(`http://127.0.0.1:${state.port}${STOP_PATH}`, { method: "POST", headers: { [TICKET_HEADER]: state.ticket }, signal: AbortSignal.timeout(STOP_ANSWER_MS) });
     if (!res.ok) throw new Error(`refused ${res.status}`);
-  } catch {
+  } catch (e) {
+    // a server too busy to answer is no dead one: its files stay
+    if ((e as Error).name === "TimeoutError") return false;
     fs.rmSync(file, { force: true });
     // and the start lock its dead server left (D40)
     const holder = serverLockHolder(dataRoot);

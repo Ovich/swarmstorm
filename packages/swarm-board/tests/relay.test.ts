@@ -159,10 +159,15 @@ test("open ends on the command that starts the member's link, join prints it bef
 
 test("a server of another version is stopped and replaced by the verb (D28)", async () => {
   const r = fresh();
-  const old = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+  // it welcomes its own ticket, as a server does: only one that answers as ours is stopped
+  const script = `const { WebSocketServer } = require("ws");
+    const s = new WebSocketServer({ host: "127.0.0.1", port: 0 }, () => console.log(s.address().port));
+    s.on("connection", (c) => c.on("message", (d) => JSON.parse(String(d)).ticket === "x" && c.send(JSON.stringify({ type: "welcome", version: "another" }))));`;
+  const old = spawn(process.execPath, ["-e", script], { cwd: path.dirname(fileURLToPath(import.meta.url)), stdio: ["ignore", "pipe", "ignore"] });
   const gone = new Promise((resolve) => old.on("exit", resolve));
   try {
-    fs.writeFileSync(serverStateFile(r.home), JSON.stringify({ pid: old.pid, port: 1, ticket: "x", version: "another" }));
+    const port = Number(await new Promise<string>((resolve) => old.stdout.once("data", (d) => resolve(String(d)))));
+    fs.writeFileSync(serverStateFile(r.home), JSON.stringify({ pid: old.pid, port, ticket: "x", version: "another" }));
     const out = r.cli(r.repo, "status");
     assert.match(out, /no open run/);
     await gone;
