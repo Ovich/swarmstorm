@@ -74,9 +74,17 @@ function targetName(cwd: string, into: string): string {
   return /^[0-9a-f]{7,40}$/i.test(into) ? `commit ${into.slice(0, 8)} (the run's base; it was opened on no branch)` : into;
 }
 
+/** True when a folder is there without the `.git` every worktree has: git let go of it. On Windows `git worktree remove` empties and
+ *  unregisters a worktree, then fails on its folder while a live process is in it. */
+const isAbandoned = (wt: string): boolean => fs.existsSync(wt) && !fs.existsSync(path.join(wt, ".git"));
+const holdsNoFile = (dir: string): boolean => fs.readdirSync(dir, { withFileTypes: true }).every((e) => e.isDirectory() && holdsNoFile(path.join(dir, e.name)));
+/** An abandoned folder with no file in it: the worktree is gone, whether or not its folder can go yet. */
+const isEmptyShell = (wt: string): boolean => isAbandoned(wt) && holdsNoFile(wt);
+
 /** Why the worktree cannot go yet: uncommitted changes, or commits not in `into`; null when it can (or is gone). */
 function leftover(wt: string, into: string | null): string | null {
-  if (!fs.existsSync(wt)) return null;
+  if (!fs.existsSync(wt) || isEmptyShell(wt)) return null;
+  if (isAbandoned(wt)) return "git no longer has a worktree there, and files are left in the folder";
   const status = run(wt, "status", "--porcelain", "--untracked-files=all");
   if (!status.ok) return `git status failed: ${status.err}`;
   const changed = status.out.split(/\r?\n/).filter(Boolean).length;
@@ -93,13 +101,15 @@ function leftover(wt: string, into: string | null): string | null {
 
 /** `git worktree remove`, then prune; run from the repository's git dir, never from inside the worktree. Null on success, else why. */
 function removeWorktree(wt: string, repo: string): string | null {
-  if (!fs.existsSync(wt)) {
-    run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "prune");
+  const r = fs.existsSync(wt) && !isEmptyShell(wt) ? run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "remove", wt) : null;
+  run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "prune");
+  if (fs.existsSync(wt) && isEmptyShell(wt)) {
+    try {
+      fs.rmSync(wt, { recursive: true, force: true });
+    } catch {} // still held: the next sweep takes the empty folder
     return null;
   }
-  const r = run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "remove", wt);
-  run(os.tmpdir(), `--git-dir=${repo}`, "worktree", "prune");
-  return r.ok ? null : r.err || "git worktree remove failed";
+  return !r || r.ok ? null : r.err || "git worktree remove failed";
 }
 
 /** True when the worktree has no branch checked out: a check, which holds no work. */

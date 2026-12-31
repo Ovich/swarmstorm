@@ -187,6 +187,10 @@ test("open with aiview but no project for the repository refuses, opens no run, 
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /no aiview project covers .*so the run's board would show nowhere/);
   assert.match(r.stderr, /project add <slug> --path /);
+  assert.doesNotMatch(r.stderr, /known:/); // the stand-in lists no project
+  // another checkout of a project already there: its name is given, and what the command does with it
+  fs.writeFileSync(noProject, fs.readFileSync(noProject, "utf8").replace('else if (verb === "board")', 'else if (verb === "project") console.log(JSON.stringify([{ slug: "shop", paths: [] }, { slug: "blog", paths: [] }]));\nelse if (verb === "board")'));
+  assert.match(openWith(noProject).stderr, /^known: shop, blog; for another checkout of one of these, give its name as <slug>: this folder is added/m);
   assert.equal(r.stdout.trim(), "");
   assert.deepEqual(boardRepos(boards), []);
 });

@@ -183,6 +183,18 @@ test("no map: one line naming the guide's product-map reference, exit 0", () => 
   assert.equal(out.trim().split("\n").length, 1);
 });
 
+test("--map reads the map from the file it names; one with no map there is a usage error", () => {
+  const { repo, base } = fixtureRepo({ withMap: false });
+  writeFiles(repo, { "docs/product.md": `Our rules.\n\n${PRODUCT_MAP}`, "docs/other.md": "No map here.\n" });
+  const read = runChecker(repo, "--base", base, "--map", "docs/product.md");
+  assert.equal(read.status, 0, read.out);
+  assert.match(read.out, /product map docs\/product\.md;/);
+  assert.match(read.out, /M1 spread: 1 \(0 new\)/);
+  const none = runChecker(repo, "--base", base, "--map", "docs/other.md");
+  assert.equal(none.status, 2, none.out);
+  assert.match(none.out, /no "## Map" table .* in docs\/other\.md/);
+});
+
 test("a plural carries its word: `posts` is spread, `chattersLevel` drifts", () => {
   const { repo, base } = fixtureRepo();
   writeFiles(repo, { "src/members/posts.ts": "export const chattersLevel = 1;\n" });

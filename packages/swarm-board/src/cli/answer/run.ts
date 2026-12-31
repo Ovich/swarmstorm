@@ -85,6 +85,8 @@ export const RUN_WORDING = {
     `your seat is on the project's orchestrators board, run ${board}; take it back: ${joins.join(" ; ")}`,
   /** V-18: aiview's project add, with the same env prefix as every other command line */
   aiviewProjectAdd: (envPrefix: string, aiview: Command, cwd: string): Command => `${envPrefix}${aiview} project add <slug> --path ${cwd}`,
+  /** after it: a project already there covers another checkout of it by the same command */
+  projectsKnown: (slugs: readonly string[]) => (slugs.length ? `\nknown: ${slugs.join(", ")}; for another checkout of one of these, give its name as <slug>: this folder is added to those it covers` : ""),
   // ── T51 (board-split#D58): open and the run's identity ──
   /** a second open of a group already open on the project: refused, as `--as <group>/<seat>` would name two members */
   /** An open that failed after the board began the run: the run closed again, so none is left half-opened. */

@@ -30,4 +30,4 @@
 
 | phase | text |
 |---|---|
-| shakedown | `shakedown <k> on <branch> @ <sha>, @<verifier> walking; the steps are posted to you. Verifier: bring your instance up once and keep it up, browser open, until the run closes; at a blocker or major, post that row to @orchestrator and wait where you stand; on "delivered", restart only the processes serving the code, if it changed, check that step again, go on; minors in the final table, then done shakedown, and stay on call.` |
+| shakedown | `shakedown <k> on <branch> @ <sha>, @<verifier> walking; the steps are posted to you. Verifier: bring your instance up once and keep it up, browser open, until the run closes; at a blocker or major, post that row to @orchestrator and wait where you stand; on "delivered", restart only the processes serving the code, if it changed, check that step again, go on; minors in the final table, then done shakedown, and end your turn, on call, your instance still up: a message resumes you.` |

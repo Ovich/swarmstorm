@@ -52,7 +52,7 @@ test("G14, S26 target: the idle answer of a member owing nothing says end the tu
   try {
     s.call("wait", "--mentions", "--as", s.me, "--timeout", "200");
     expect(s.call("wait", "--mentions", "--as", s.me, "--timeout", "200"), [
-      "you owe nothing now: end your turn with your report, without end; the orchestrator resumes you by message with the next task",
+      "you owe nothing now: end your turn with your report, without end; you stay on call: the orchestrator resumes you by message with the next task",
     ]);
   } finally {
     s.stop();
