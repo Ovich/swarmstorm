@@ -9,11 +9,11 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { answerHelp } from "../help.mjs";
 
 answerHelp(
-  "usage: swarmstorm screaming-architecture-check [--base <ref>] [--all] [--scope <path>…]\nHow far a repository's folders and names stray from its product map, now and at a base.\nExit 0: no new violation (with --all: none). 1: violations. 2: usage.",
+  "usage: swarmstorm screaming-architecture-check [--base <ref>] [--all] [--scope <path>…] [--map <file>]\nHow far a repository's folders and names stray from its product map, now and at a base.\n--map: the file holding the map, from the repository's root; .claude/skills/guide-product-map/SKILL.md by default.\nExit 0: no new violation (with --all: none). 1: violations. 2: usage.",
   import.meta.url,
 );
 
@@ -27,14 +27,15 @@ const fail = (line) => {
 };
 
 function parseCommandLine(argv) {
-  const options = { base: null, all: false, scopes: [] };
+  const options = { base: null, all: false, scopes: [], map: null };
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === "--all") options.all = true;
     else if (flag === "--base" && argv[i + 1]) options.base = argv[++i];
+    else if (flag === "--map" && argv[i + 1]) options.map = normalizeFolder(argv[++i]);
     else if (flag === "--scope" && argv[i + 1]) {
       while (argv[i + 1] && !argv[i + 1].startsWith("--")) options.scopes.push(normalizeFolder(argv[++i]));
-    } else fail(`unknown argument ${flag}: usage: node check.mjs [--base <ref>] [--all] [--scope <path>…]`);
+    } else fail(`unknown argument ${flag}: usage: node check.mjs [--base <ref>] [--all] [--scope <path>…] [--map <file>]`);
   }
   return options;
 }
@@ -399,10 +400,12 @@ function main() {
   const top = tryGit(process.cwd(), ["rev-parse", "--show-toplevel"]);
   if (!top) fail("not inside a git repository: run it from the repository whose product map is checked");
   const root = top.trim();
-  const mapFile = join(root, MAP_PATH);
+  const mapPath = options.map ?? MAP_PATH;
+  const mapFile = resolve(root, mapPath);
   const map = existsSync(mapFile) ? readProductMap(readFileSync(mapFile, "utf8")) : null;
   if (!map) {
-    console.log(`no product map at ${MAP_PATH} (or no "## Map" table with word | entries | home | retired): write it as the guide-screaming-architecture skill's references/product-map.md says; nothing measured`);
+    if (options.map) fail(`no "## Map" table with word | entries | home | retired in ${mapPath}: --map takes the file holding it, from the repository's root`);
+    console.log(`no product map at ${MAP_PATH} (or no "## Map" table with word | entries | home | retired): pass --map <file> if it lives elsewhere, or write it as the guide-screaming-architecture skill's references/product-map.md says; nothing measured`);
     return 0;
   }
   const layout = layoutOf(map);
@@ -417,7 +420,7 @@ function main() {
     ...(tryGit(root, ["ls-files", "-z", "--others", "--exclude-standard"]) ?? "").split("\0").filter(Boolean),
   ]);
 
-  console.log(`product map ${MAP_PATH}; scope ${scopesShown}; base ${base.sha.slice(0, 8)} (${base.how})`);
+  console.log(`product map ${mapPath}; scope ${scopesShown}; base ${base.sha.slice(0, 8)} (${base.how})`);
   const shown = [];
   let newCount = 0;
   let totalCount = 0;

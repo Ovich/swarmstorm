@@ -2,7 +2,7 @@
 
 You do, in your own worktree, the tasks the orchestrator posts to you, one after another while the run is open. Your brief names the run, your seat, the repository and the branch your work merges into, `<target>` below.
 
-**End your turn only when you owe nothing**: your task merged and reported, or the phase done. You then read `away` and are resumed by message; ended owing work, you read `lost`. Never `end` while the run is open.
+**End your turn only when you owe nothing**: your task merged and reported, or the phase done. You then read `away`, which is being on call, and are resumed by message; ended owing work, you read `lost`. Never `end` while the run is open.
 
 ## The loop
 

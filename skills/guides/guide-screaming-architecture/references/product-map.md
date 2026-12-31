@@ -4,7 +4,7 @@
 
 ## Where it lives
 
-At `<repo>/.claude/skills/guide-product-map/SKILL.md`, the fixed path the checker reads, written through the `guide-create` skill: its `paths` the product's code files, its first step "find the row, put the code under its home", then the sections below. With no map the checker says so and exits 0.
+At `<repo>/.claude/skills/guide-product-map/SKILL.md`, the path the checker reads by default, written through the `guide-create` skill: its `paths` the product's code files, its first step "find the row, put the code under its home", then the sections below. A project that keeps its conventions elsewhere puts the same sections in that file and passes `--map <file>` at every check. With no map the checker says so and exits 0.
 
 ## Finding the map, per kind of product
 

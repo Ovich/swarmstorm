@@ -130,6 +130,23 @@ test("close removes the run's clean merged worktrees and names those it kept; wo
   assert.match(ok("--help", "code"), /worktree prune/);
 });
 
+test("a worktree git let go of, its folder left behind: an empty one is gone and never named as kept; one with files is kept, said why", () => {
+  const run = open("task", "g", ["w1", "w2"]);
+  join(run, "g", "w1");
+  join(run, "g", "w2");
+  // what `git worktree remove` leaves on Windows while a live process is in the folder
+  for (const seat of ["w1", "w2"]) {
+    git(repo, "worktree", "remove", wt(run, seat));
+    fs.mkdirSync(path.join(wt(run, seat), "src"), { recursive: true });
+  }
+  fs.writeFileSync(path.join(wt(run, "w2"), "src", "left.txt"), "x\n");
+  const closed = ok("close", "--run", run, "--confirm", "--as", "g/orchestrator");
+  assert.doesNotMatch(closed, /git status failed|w1 \(/);
+  assert.equal(fs.existsSync(wt(run, "w1")), false);
+  assert.match(closed, /kept .*w2 \(g\/w2\): git no longer has a worktree there, and files are left in the folder/);
+  assert.ok(fs.existsSync(path.join(wt(run, "w2"), "src", "left.txt")));
+});
+
 test("two runs whose group and seat join to the same text get their own folders and branches", () => {
   const one = open("task", "a-b", ["c"]);
   const two = open("task", "a", ["b-c"]);
