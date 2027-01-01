@@ -1,14 +1,8 @@
----
-name: guide-skill-writing
-description: "Use when a skill, an agent definition or one of their references is written or reworded in this repository. Produces short instructions in the field's professional terms, each behaviour described in one place. Not for code names (guide-product-map) or the CLI's answers."
-paths: ["skills/**/*.md", "agents/*.md"]
----
+# Writing skills
 
-# Guide: skill writing
+How the prompts swarmstorm ships are worded: skills, their references, agent definitions. For whoever edits them in this repository.
 
-**Applies** to every prompt the plugin ships: skills, their references, agent definitions.
-
-## Shaping step
+## The instruction
 
 1. **Name the behaviour with the field's term** (*Terms*), then give the instruction. The term recalls the practice; the instruction says what this product asks of it.
 2. **Find the section that owns it.** What one behaviour asks of each role stands together there; any other file points at it in one line.
@@ -49,7 +43,7 @@ paths: ["skills/**/*.md", "agents/*.md"]
 
 A term missing here that two skills need is a new row, in the same change.
 
-## Ok at merge
+## Before merging
 
 - Each behaviour the change touches is described in one section; other files only point at it.
 - Every term used is in the table or plain English; no product word was replaced where an agent types or reads it.
