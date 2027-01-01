@@ -10,7 +10,7 @@
 # It also runs on demand, for the cases the push trigger cannot cover: a bump that
 # landed before this workflow existed, or a tag deleted by hand. Manual runs tag whatever
 # the checked-out ref declares, so they are refused anywhere but main. A manual run finds
-# an existing tag and releases nothing: a publish that failed after its tag was pushed is
+# an existing tag and releases nothing, and creates the version's GitHub release when it is missing: a publish that failed after its tag was pushed is
 # retried with "Re-run failed jobs" on that same run.
 
 name: release
@@ -132,3 +132,44 @@ jobs:
     with:
       tag: ${{ needs.tag.outputs.tag }}
       publish: true
+
+  # the GitHub release, once npm has published: its notes are the release commit's body (RELEASING.md).
+  # A manual run creates the one missing for the version main declares
+  notes:
+    needs: [tag, npm]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && (needs.npm.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.tag.outputs.tag }}
+          fetch-depth: 0 # the release commit may sit below the tagged one
+      - name: Publish the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version=${TAG#swarmstorm--v}
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG already has its release."
+            exit 0
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && ! npm view "swarmstorm@$version" version > /dev/null 2>&1; then
+            echo "::error::npm does not serve swarmstorm@$version: a release is announced once it is published."
+            exit 1
+          fi
+          commit=$(git log -1 --format=%H -E --grep="^release: v${version//./\\.}\$")
+          notes="$RUNNER_TEMP/notes.md"
+          if [ -n "$commit" ]; then
+            git log -1 --format=%b "$commit" | sed -E '/^(Co-Authored-By|Claude-Session|Signed-off-by):/Id' > "$notes"
+          fi
+          if grep -q '[^[:space:]]' "$notes" 2> /dev/null; then
+            gh release create "$TAG" --verify-tag --title "Swarmstorm $version" --notes-file "$notes"
+          else
+            echo "::warning::The release commit of $version has no body: GitHub lists the merged pull requests instead."
+            gh release create "$TAG" --verify-tag --title "Swarmstorm $version" --generate-notes
+          fi
