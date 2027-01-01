@@ -117,6 +117,8 @@ export function makeAuthority(board: Board): Authority {
     addSeat: runsOrchestrator((args) => args[0]),
     // open: no actor, or read-only
     openRun: open,
+    // the session a run was handed from: no seat to act as
+    tell: open,
     join: open,
     participant: open,
     identify: open,

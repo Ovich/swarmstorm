@@ -27,7 +27,7 @@ Never end your turn while the run is open.
 | **Claude Code** | the plugin's `orchestrator` agent (`subagent_type: "swarmstorm:orchestrator"`), fresh, from the brief; or `subagent_type: "fork"` when the conversation holds what the charter does not say well (it inherits it). Background, either way. **A fork may be refused the `Agent` tool**: its first dispatch tells; then it prepares the briefs and this session dispatches, as the last row says. | the orchestrator dispatches them itself (`Agent`, nested): `swarm-worker`, `verifier`, `brainswarm-seat` |
 | **Codex** | a spawned agent (`spawn_agent`, or asked in words: "spawn an orchestrator agent with this brief"), fresh context, the brief above; **`agents.max_depth` must be 2 or more** in the Codex config (`[agents]`), else it cannot spawn its members. Run it without waiting on it. | spawned by the orchestrator, each brief naming its skill side (the `swarm-board` skill's worker side, the `verifier` rules of the kind's skill), since Codex reads no plugin agent definitions |
 | **Cursor** | a subagent in the background (`is_background: true`, or asked to run in the background), clean context, the brief above; it needs the Task tool to launch its members (hooks or tool policies may block it). Cursor allows one level: the orchestrator launches the members, a member launches none. | the plugin's agents (`swarm-worker`, `verifier`, `brainswarm-seat`), which the Cursor plugin installs, launched by the orchestrator, each brief naming its skill side |
-| **Nesting refused** (Codex at `max_depth` 1, a Cursor policy blocking the Task tool, a harness whose subagents cannot spawn) | the orchestrator still holds the run, but asks this session for each dispatch on the board (`@main dispatch w1–w3: <briefs' document>`); this session dispatches them and answers with the ids | dispatched here, on the orchestrator's briefs |
+| **Nesting refused** (Codex at `max_depth` 1, a Cursor policy blocking the Task tool, a harness whose subagents cannot spawn) | the orchestrator still holds the run, but asks this session for each dispatch in its report (`dispatch w1–w3: <briefs' document>`); this session dispatches them and answers with the ids | dispatched here, on the orchestrator's briefs |
 
 **Where an agent cannot be resumed**, a kept one (a prototyper, a design critic) is replaced by a fresh one given its own last report and the run's record.
 
@@ -40,6 +40,7 @@ this session dispatching.
 - **One line per escalation to the person**, naming the run, its question and your
   recommendation; their answer goes back to that orchestrator verbatim. When the person is afk, you
   answer it yourself within the afk mandate, as the `orchestrate` skill's `references/authority.md` says.
+- **A change goes into the run's document first, then to its orchestrator on the board**: `npx -y swarmstorm@2 swarm tell --run <id> "<what changed, where it is written>"`, `--file <path>` when it is long. It wakes an orchestrator that is busy or paused, and the board keeps it; a direct message alone can sit unread until its turn ends.
 - **Stages agreed after the handoff** ("fixes, then a check, then the release") go to the orchestrator as a list, one line
   each: the phase's name, who has a part in it, what ends it. In prose they stay in the message, and the board shows
   the person one phase that never moves.

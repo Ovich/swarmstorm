@@ -22,6 +22,7 @@ import { readVerb } from "./conversation/read.ts";
 import { rosterVerb } from "./members/roster.ts";
 import { seatVerb } from "./run/seat.ts";
 import { serveVerb } from "./serve.ts";
+import { tellVerb } from "./conversation/tell.ts";
 import { statusVerb } from "./run/status.ts";
 import { threadVerb } from "./conversation/thread.ts";
 import { waitVerb } from "./conversation/wait.ts";
@@ -41,6 +42,7 @@ export const VERBS: readonly Verb[] = [
   { names: ["join"], server: "board", help: "core", who: "anyone", run: joinVerb },
   { names: ["doing"], server: "board", help: "core", who: "member", refusedPaused: true, run: doingVerb },
   { names: ["post", "agree"], server: "board", help: "core", who: "member", run: postVerb },
+  { names: ["tell"], server: "board", help: "core", who: "anyone", run: tellVerb },
   { names: ["endorse"], server: "board", help: "core", who: "member", run: endorseVerb },
   { names: ["wait"], server: "board", help: "core", who: "listener", run: waitVerb },
   { names: ["roster"], server: "board", help: "core", who: "member-if-as", run: rosterVerb },

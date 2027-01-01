@@ -76,11 +76,12 @@ export function makeDelivery(store: Store, rows: Rows, messages: Messages, packs
     const messages = transaction(() => {
       const unseen = unseenRows(me);
       // idea 2, D8: a paused run is silent for everyone in it: nothing wakes a member but urgent (and the pause itself,
-      // for a member other than the orchestrator); what came meanwhile stays for the resume
+      // for a member other than the orchestrator; for the orchestrator, the session's word, which may be the answer the
+      // pause waits on); what came meanwhile stays for the resume
       const silentWhilePaused = runRow(me.run).paused != null;
       const woken = (r: Row): boolean =>
         silentWhilePaused
-          ? eventOf(asMessage(r)) === "urgent" || (me.seat !== ORCHESTRATOR && eventOf(asMessage(r)) === "pause")
+          ? eventOf(asMessage(r)) === "urgent" || (eventOf(asMessage(r)) === (me.seat === ORCHESTRATOR ? EVENTS.told.name : EVENTS.pause.name) && named(asMessage(r)))
           : named(asMessage(r)) || wakes(asMessage(r), me);
       // a wake in a whole-thread run brings every unread post of the run with it, never the waking one alone
       const rows = !unseen.some(woken) ? [] : unseen.filter((r) => woken(r) || (!(silentWhilePaused && fromWait) && ownPost(asMessage(r))));

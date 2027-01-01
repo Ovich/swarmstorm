@@ -18,6 +18,7 @@ usage: swarm <verb> [--json]        (swarm --help code: the merge verbs)
   doing   [--as <member>] <text>
   post    [--as <member>] <body> | --file <path> [--about <path|decision id>] [--urgent] [--task] [--after <seats>]   # prints the seq; --task (orchestrator): the post is the one seat it mentions's task, owed until its done; --after w1,w2 implies it and wakes that seat as each of them lands its work, is done or leaves; --urgent (orchestrator only) wakes every waiter of the run, a pause included; --file for a long body (tables, quotes), never through shell quoting
   agree   [--as <member>] <terms> [--about <path|decision id>] [--with <seat>[,<seat>]]  # prints the seq; parties: its @-mentions, --with, else the file's other holders
+  tell    --run <id> <text> | --file <path>                       # from the session that handed the run over, no seat needed: wakes the run's orchestrator, busy or paused; prints the seq
   endorse [--as <member>] <seq>                                   # backs an agreement; prints the endorsement's seq
   wait    [--as <member>] [--timeout <ms>] [--mentions]           # blocks until a message to you (a mention, an event addressed to you) or an urgent post, then says how to re-arm; nothing on timeout or end; a newer wait supersedes it
           # once your run is closed, wait, roster --as, post, agree, endorse, doing and done answer: run <id> closed: run end …

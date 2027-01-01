@@ -415,3 +415,9 @@ describe("the view table: an event's word and tone", () => {
     expect([read.kind, "word" in read ? read.word : null, "tone" in read ? read.tone : "tier" in read ? read.tier : null]).toEqual([kind, word, tone]);
   });
 });
+
+test("the session's word to the orchestrator reads as a message, never an event line", () => {
+  const e = { ...PHASE, seq: 9001, event: "told" as const, from: "session", body: "opened the wrong file: look again", meta: null };
+  const items = conversation({ ...PHASED, events: [e] }, { run: PHASED.runs.find((r) => r.code === "NM")!.run, follow: null });
+  expect(items.map((i) => [i.kind, i.from, i.text])).toEqual([["message", "session", "opened the wrong file: look again"]]);
+});

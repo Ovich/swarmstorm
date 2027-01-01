@@ -1,8 +1,8 @@
 // The board's rows read back (codebase-rework#D8): a run, a participant, a message, as the store keeps them.
-import { nameHandle } from "./conversation/mentions.ts";
+import { nameHandle, SESSION_AUTHOR } from "./conversation/mentions.ts";
 import { profileOf } from "../contract/kinds.ts";
 import type { Message, MessageKind, MessageMeta, Participant, RunId } from "../contract/board.ts";
-import { type EventName, isEvent } from "../contract/events.ts";
+import { type EventName, EVENTS, isEvent } from "../contract/events.ts";
 import { funnyName } from "./members/names.ts";
 import type { Phase } from "./types.ts";
 import { kindPackOf, kindVerifyOf } from "./pack-bridge.ts";
@@ -84,7 +84,7 @@ export function makeRows(store: Store) {
     return {
     seq: Number(r.seq),
     repo: String(r.repo),
-    from: author.name,
+    from: r.event === EVENTS.told.name ? SESSION_AUTHOR : author.name,
     body: String(r.body),
     about: r.about == null ? null : String(r.about),
     kind: String(r.kind) as MessageKind,

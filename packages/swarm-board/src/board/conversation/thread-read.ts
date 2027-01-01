@@ -8,7 +8,7 @@ import { makeRunThread } from "../openings.ts";
 
 /** The board's events a thread page shows without `events`: the ones that mark the work, not the members' comings and
  *  goings; a pack's landing events (`lands`) beside them. */
-const THREAD_EVENTS: ReadonlySet<string> = new Set(["phase", "done", "pause", "resume", "closed"]);
+const THREAD_EVENTS: ReadonlySet<string> = new Set(["phase", "done", "pause", "resume", "closed", "told"]);
 
 const shownInThread = (event: string | null): boolean => event !== null && (THREAD_EVENTS.has(event) || (isEvent(event) && !!eventDef(event).lands));
 
