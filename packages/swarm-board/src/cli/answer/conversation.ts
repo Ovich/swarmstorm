@@ -33,6 +33,12 @@ export const CONVERSATION_WORDING = {
   postToLost: (member: string) => `${member} is lost: dispatch a fresh agent into its seat`,
   mentionNobody: (name: string, guesses: string[]) => `@${name} matched nobody on the board${guesses.length ? `: did you mean ${guesses.join(", ")}?` : ""}`,
 
+  // ── tell ──
+  tellNoRun: (run: number, status: Command) => `tell: run ${run} is not open; the open runs: ${status}`,
+  tellReached: (orchestrator: string) => `${orchestrator} is woken with it, at its current call's end if it is in one; its answer comes back to you as its other reports do`,
+  tellGone: (orchestrator: string, resume: Command) => `no agent holds ${orchestrator} now: the message is kept for it; hand the run to a fresh orchestrator, whose first command is ${resume}`,
+  toldStep: (phase: Command) => `from the session that handed you the run: act on it; a new stage of the work opens as its own phase first (${phase})`,
+
   // ── agree ──
   /** S5: every party, the author marked, sorted by name so the line reads the same whoever agrees */
   agreeParties: (author: string, others: string[]) =>

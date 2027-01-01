@@ -106,3 +106,5 @@ export function unmatchedMentions(body: string, senderPlan: string, plans: strin
 
 /** board-split D51: the author the snapshot gives the board's own alarms; no member has this name. */
 export const BOARD_AUTHOR = "swarm";
+/** The author a message of `tell` is read under: the session the run was handed from, which has no seat. */
+export const SESSION_AUTHOR = "session";

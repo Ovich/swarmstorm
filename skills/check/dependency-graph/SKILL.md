@@ -22,7 +22,7 @@ $T dependency-graph --root <the package's folder> [--from <path>] [--to <path>] 
 - **Folders, not files**: `--level 2` folds `src/<area>/…` into one node per area; the coarser view first, then open the part that matters.
 - **Noise out**: `--exclude "tests|generated"`; node_modules and Node's own modules are always out.
 
-The root is the folder holding the package's `tsconfig.json` (its `extends` resolves from there); in a monorepo, one package per graph. The first run installs dependency-cruiser and the project's TypeScript (TypeScript 6 for a project on 7 or later) into a cache, needing the network once.
+The root is the folder holding the package's `tsconfig.json` (its `extends` resolves from there); in a monorepo, one package per graph. The first run installs dependency-cruiser and that TypeScript into a cache, needing the network once.
 
 ## The document
 

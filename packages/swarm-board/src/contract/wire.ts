@@ -39,6 +39,7 @@ export const RPC_METHODS = [
   "heldBy",
   "post",
   "endorse",
+  "tell",
   "deliverMentions",
   "wait",
   "repos",

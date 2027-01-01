@@ -249,7 +249,7 @@ describe("flags (D10)", () => {
   /** The flag a row raises, as the board's line reader reads it, or null. */
   const flagOf = (e: SnapshotEvent) => {
     const read = readEvent(e);
-    return read.kind === "flag" ? { writer: read.writer, paths: read.paths, holder: read.holder } : null;
+    return read.kind === "flag" ? { writer: read.writer, paths: read.paths, holders: read.holders } : null;
   };
   const P = "a.ts";
   const at = (s: number, kind: SnapshotEvent["kind"], from: string, body: string, about: string | null = P): SnapshotEvent => ({
@@ -269,20 +269,20 @@ describe("flags (D10)", () => {
   ];
 
   test("a flag is read from its body, as an old message or the flag event", () => {
-    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
-    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
+    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
     expect(flagOf(events[0])).toBeNull();
   });
 
   test("a flag event is read from its event name and mentions first, whatever its body (D11)", () => {
     const named: SnapshotEvent = { ...at(30, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S2", "p/S1"] };
-    expect(flagOf(named)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(named)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
     expect(flagOf({ ...at(31, "event", "p/S1", "merged x: rebase your branch onto it."), event: "merged", mentions: [] })).toBeNull();
   });
 
   test("a flag posted to its writer alone names its two members in its meta", () => {
     const toWriter: SnapshotEvent = { ...at(32, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S1"], meta: { holder: "p/S2", writer: "p/S1" } };
-    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
   });
 
   test("settled by an agreement, answered by a post, open otherwise", () => {
@@ -364,8 +364,8 @@ describe("a phase separator (swarm phase)", () => {
   });
 });
 
-test("idea 2, B12: the run header's chip says On you for a pause --person, Paused for the orchestrator's (D57)", () => {
-  expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "approve idea 1", person: true } })).toEqual({ label: "On you", reason: "approve idea 1" });
+test("idea 2, B12: the run header's chip says Needs your input for a pause --person, Paused for the orchestrator's (D57)", () => {
+  expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "approve idea 1", person: true } })).toEqual({ label: "Needs your input", reason: "approve idea 1" });
   expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "hold on", person: false } })).toEqual({ label: "Paused", reason: "hold on" });
   expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "", person: false } })).toEqual({ label: "Paused", reason: null });
   expect(pauseChip(run(1, "alpha", "AL"))).toBeNull();
@@ -414,4 +414,10 @@ describe("the view table: an event's word and tone", () => {
     const read = conversation(board(RUNS, lostRoster, events, [{ path: "a.ts", holders: ["beta/S2", "alpha/S1"] }]), { run: 1, follow: null }).find((i) => i.seq === seq)!;
     expect([read.kind, "word" in read ? read.word : null, "tone" in read ? read.tone : "tier" in read ? read.tier : null]).toEqual([kind, word, tone]);
   });
+});
+
+test("the session's word to the orchestrator reads as a message, never an event line", () => {
+  const e = { ...PHASE, seq: 9001, event: "told" as const, from: "session", body: "opened the wrong file: look again", meta: null };
+  const items = conversation({ ...PHASED, events: [e] }, { run: PHASED.runs.find((r) => r.code === "NM")!.run, follow: null });
+  expect(items.map((i) => [i.kind, i.from, i.text])).toEqual([["message", "session", "opened the wrong file: look again"]]);
 });

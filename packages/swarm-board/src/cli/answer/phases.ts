@@ -30,7 +30,7 @@ export const PHASES_WORDING = {
   doneWaitNext: (wait: Command) => `wait for the next phase, in the foreground (${FOREGROUND_NOTE}): ${wait}`,
   doneNone: "no phase is open: nothing to mark",
   /** simple-states: a member owing nothing (its task merged and reported, its phase done) ends its turn; the board reads it away */
-  owesNothingEndTurn: "you owe nothing now: end your turn with your report, without end; the orchestrator resumes you by message with the next task",
+  owesNothingEndTurn: "you owe nothing now: end your turn with your report, without end; you stay on call: the orchestrator resumes you by message with the next task",
 
   // ── the orchestrator's verbs ──
   phaseHeard: (watch: string[]) =>

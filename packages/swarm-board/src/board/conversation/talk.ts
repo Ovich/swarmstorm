@@ -1,5 +1,6 @@
-// Talk (codebase-rework#D8): a member's post, an agreement, an endorsement.
+// Talk (codebase-rework#D8): a member's post, an agreement, an endorsement; the session's word to the orchestrator.
 import { parseMentions } from "./mentions.ts";
+import { EVENTS } from "../../contract/events.ts";
 import { ORCHESTRATOR, type Row, type Rows } from "../rows.ts";
 import type { Messages } from "./messages.ts";
 import type { PhaseReads } from "../phases/phase-reads.ts";
@@ -10,7 +11,7 @@ import type { Store } from "../../store/store.ts";
 export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: PackBridge, owing: PhaseReads) {
   const { db } = store;
   const transaction = store.tx;
-  const { participantById, openPlans, activeNames, live, runRow } = rows;
+  const { participantById, openPlans, activeNames, live, runRow, orchestratorIn } = rows;
   const { insertMessage } = messages;
   const { packOf, packCtxOf } = packs;
   /** The open phase when `seat`, a member not ended, owes it nothing: a task to it then is work the phase does not
@@ -23,7 +24,7 @@ export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: Pa
     const told = db.prepare("INSERT OR IGNORE INTO liveness_warned (run, member, cond) VALUES (?, ?, ?)").run(run, ORCHESTRATOR, `task outside #${owing.phaseOpenedSeqOf(run)}`);
     return Number(told.changes) === 1 ? String(r.phase) : null;
   };
-  const verbs: Pick<Board, "post" | "endorse"> = {
+  const verbs: Pick<Board, "post" | "tell" | "endorse"> = {
     post(p, body, opts = {}) {
       const fresh = live(p);
       let named: string[] | undefined;
@@ -58,6 +59,11 @@ export function makeTalk(store: Store, rows: Rows, messages: Messages, packs: Pa
         const outsidePhase = outsidePhaseOnce(fresh.run, target.slice(target.lastIndexOf("/") + 1));
         return outsidePhase ? { ...message, outsidePhase } : message;
       });
+    },
+
+    tell(run, body) {
+      const orchestrator = orchestratorIn(run);
+      return transaction(() => insertMessage(orchestrator, body, null, "event", [orchestrator.name], { event: EVENTS.told.name }));
     },
 
     endorse(p, seq) {

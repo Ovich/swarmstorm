@@ -129,6 +129,10 @@ export type RunSummary = {
   phase?: Phase | null;
   /** The current phase's done count, null before the first phase. */
   progress?: PhaseProgress | null;
+  /** Every phase the run opened, in order: in a snapshot only; absent from a reader before it. */
+  phases?: { name: string; seq: number; at: string }[];
+  /** When the run closed, null while it is open: in a snapshot only; absent from a reader before it. */
+  closedAt?: string | null;
   /** The run's stall window: a member whose tokens did not move this long reads stopped. */
   stallMs?: number;
   /** The protocol the run follows (build-verify, debate…), null when it names none; absent from a reader before it. */
@@ -318,6 +322,9 @@ export interface Board {
    *  later task to it; `after` (implies `task`): the seats whose merged, done or leaving wake the task's seat (D4).
    *  `outsidePhase`: the open phase, when the task goes to a member with no part left in it; once per opening. */
   post(p: Participant, body: string, opts?: { about?: string; kind?: MessageKind; with?: string[]; task?: boolean; after?: string[] }): Message & { outsidePhase?: string };
+  /** The session a run was handed from, which holds no seat, tells its orchestrator something: it wakes the orchestrator,
+   *  in a pause too, and waits for it while no agent holds the seat. Throws on a closed run. */
+  tell(run: RunId, body: string): Message;
   /** An agreement backed; throws on a message that is not an agreement, or on one's own. */
   endorse(p: Participant, seq: number): Message;
   /** The first delivery, or empty on timeout or once `p` has ended (D49): only a message to `p` (a mention, its group's

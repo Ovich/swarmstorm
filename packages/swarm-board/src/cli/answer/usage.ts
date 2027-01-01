@@ -58,6 +58,10 @@ const CORE_VERB_USAGE = {
     lines: () => ["  post    [--as <member>] <body> | --file <path> [--about <path|decision id>] [--urgent] [--task] [--after <seats>]   # prints the seq; --task (orchestrator): the post is the one seat it mentions's task, owed until its done; --after w1,w2 implies it and wakes that seat as each of them lands its work, is done or leaves; --urgent (orchestrator only) wakes every waiter of the run, a pause included; --file for a long body (tables, quotes), never through shell quoting"],
   },
   agree: { lines: () => ["  agree   [--as <member>] <terms> [--about <path|decision id>] [--with <seat>[,<seat>]]  # prints the seq; parties: its @-mentions, --with, else the file's other holders"] },
+  tell: {
+    lines: () => ["  tell    --run <id> <text> | --file <path>                       # from the session that handed the run over, no seat needed: wakes the run's orchestrator, busy or paused; prints the seq"],
+    example: () => `tell --run 3 "the person wants the export checked before the docs"`,
+  },
   endorse: { lines: () => ["  endorse [--as <member>] <seq>                                   # backs an agreement; prints the endorsement's seq"] },
   wait: {
     lines: () => [

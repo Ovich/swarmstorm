@@ -9,7 +9,7 @@ const worker: Situation = {
   cli: "swarm", as: "g/w1", run: 1, seat: "w1", ended: false, listenerRunning: true, listens: "background",
   wholeThread: false, closed: false, pause: null, phase: null, owed: null, phaseFirst: null, owesNothing: true,
 };
-const END_TURN = "you owe nothing now: end your turn with your report, without end; the orchestrator resumes you by message with the next task";
+const END_TURN = "you owe nothing now: end your turn with your report, without end; you stay on call: the orchestrator resumes you by message with the next task";
 
 test("board-fixes#D3: owing nothing, a post gives no step (never the listener line); done ends the turn", () => {
   assert.deepEqual(answer({ verb: "heard", lines: ["#5"] }, worker).lines, ["#5"]);

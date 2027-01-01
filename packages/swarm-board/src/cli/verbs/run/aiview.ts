@@ -54,6 +54,12 @@ export function registerBoard(input: { home: BoardHome; cwd: string; repo: strin
   return { registered: true, url: out.url, repos: out.repos };
 }
 
+/** The projects aiview knows, by slug; none when it cannot be asked. */
+export function projectSlugs(launcher: string, cwd: string): string[] {
+  const listed = callAiview(launcher, cwd, ["project"]);
+  return listed.ok && Array.isArray(listed.out) ? (listed.out as { slug: string }[]).map((p) => p.slug) : [];
+}
+
 /** The paths aiview's project `name` covers, its slug matched as aiview matches it (case aside on Windows); null:
  *  aiview knows no such project, or is not there (board-split D47, verify 3 F15). */
 export function projectPaths(input: { toolRoot: string; cwd: string; name: string }): string[] | null {

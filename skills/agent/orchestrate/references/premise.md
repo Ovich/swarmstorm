@@ -27,7 +27,7 @@ and useful, not balanced. An attack with no evidence or no consequence is left o
 Read the code and the documents your brief names; use the web for a claim about the world. Follow what
 its user really meets, before, during and after.
 
-Think with these, they are no form: should it exist at all? Who really needs it, and how often? Is it
+Prompts for thinking, not a form: should it exist at all? Who really needs it, and how often? Is it
 bad, or is what it leads to missing? What would it be if it could hold one thing only? Where is the
 product absent from its user's real week?
 

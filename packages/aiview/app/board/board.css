@@ -306,15 +306,12 @@
 .board .aempty code { font-family: ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface-2); border-radius: 4px; padding: 1px 5px; color: var(--foreground); }
 
 /* a run tab's head: its pause, its phases and the open phase's count */
-.board .runhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted-foreground); padding: 10px 0 4px; flex: none; }
-/* the run's current phase, after its line: the name as a phase separator writes it */
-.board .runhead .runphase { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; padding-left: 10px; border-left: 1px solid var(--border); }
-.board .runhead .runphase .name { flex: none; white-space: nowrap; font-weight: 600; color: var(--foreground); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.board .runhead { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; font-size: 13px; color: var(--muted-foreground); padding: 10px 0 4px; flex: none; }
 /* ── The Swarmstorm identity over the board: sentence case, sans for prose and times,
    monospace for paths only, the signal blue on the open tab, no card around the page. ── */
 .board { height: calc(100vh - 48px); border: 0; border-radius: 0; background: var(--background); }
 .board .label, .board .who, .board .tag, .board .phase .label, .board .roster-group .ghead,
-.board .archive .kchip, .board .runhead .runphase .name {
+.board .archive .kchip {
   text-transform: none; letter-spacing: 0;
 }
 .board .label { font-size: 12px; font-weight: 500; color: var(--muted-foreground); }
@@ -364,10 +361,9 @@
 .board .menu.pill .n { color: var(--foreground); }
 .board .menu.pill[aria-expanded="true"] { color: var(--foreground); border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: var(--accent-soft); }
 
-/* the phase bar: the current phase the one bold shape, the run line after it, the view switch at the end */
+/* the run's head: its pause, then its phases */
 .board .runhead { gap: 12px; height: auto; min-height: 48px; padding: 10px 20px; }
 .board .runhead .runline { margin-left: auto; font-size: 12px; color: var(--muted-foreground); }
-.board .runhead .runphase + .runline { margin-left: 0; }
 /* a paused run says so first, amber, in the phase chip's shape (D57): it waits (on the person, or on its orchestrator's resume); the reason on hover */
 .board .runhead .runpause { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--radius-sm); white-space: nowrap;
   background: color-mix(in srgb, var(--amber) 14%, transparent); box-shadow: inset 3px 0 0 var(--amber); color: var(--amber); cursor: help; }
@@ -428,19 +424,48 @@
   .board .side { border-left: 0; border-top: 1px solid var(--border); }
 }
 
-/* the phase line: one slim chip a phase, its name alone; the done ones ticked, the current one in the accent */
-.board .runhead .phases { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.board .pseg, .board .runhead .runphase { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: none; font: inherit; font-size: 12.5px; white-space: nowrap; color: var(--muted-foreground); transition: color .15s, border-color .15s, background-color .15s; }
-.board .pseg .name, .board .runhead .runphase .name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; font-weight: 500; letter-spacing: normal; text-transform: none; color: inherit; }
-.board .pseg svg { flex: none; width: 12px; height: 12px; margin-left: -2px; color: var(--ok); }
-.board .pseg.now, .board .runhead .runphase { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
-.board button.pseg { cursor: pointer; }
-.board button.pseg.done:hover { color: var(--foreground); border-color: var(--faint-foreground); }
-.board button.pseg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.board .pseg.earlier { border-color: transparent; padding: 0 4px; cursor: help; }
-/* the phase row: phases take the row */
-.board .runhead { flex-wrap: nowrap; }
-.board .runhead .phases { flex: 1 1 auto; }
+/* the run's phases, always one row: each its name and its time, the last one outside the part that scrolls */
+.board .runhead.timed { position: relative; align-items: flex-start; height: 66px; padding: 0 20px; }
+.board .runhead.timed .runpause { margin-top: 10px; }
+.board .runhead .phases { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.board .phases .track { flex: 0 1 auto; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.board .phases .track::-webkit-scrollbar { display: none; }
+.board .phases .track.more-left { mask-image: linear-gradient(to right, transparent, #000 28px); }
+.board .phases .track.more-right { mask-image: linear-gradient(to left, transparent, #000 28px); }
+.board .phases .track.more-left.more-right { mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.board .ph { flex: none; display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 48px; padding: 0 14px 0 2px; border: 0; background: none; font: inherit; color: var(--muted-foreground); text-align: left; white-space: nowrap; cursor: pointer; }
+.board .ph .what { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); }
+.board .ph .what svg { flex: none; width: 11px; height: 11px; color: var(--ok); }
+.board .ph .name { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+.board .ph .when { font-size: 11px; line-height: 15px; font-variant-numeric: tabular-nums; }
+.board .ph.fold .what { font-weight: 400; color: var(--muted-foreground); }
+.board .ph.last { max-width: 62%; padding-right: 2px; }
+.board .ph.last .what { font-weight: 600; }
+.board .ph:hover .what, .board .ph.lit .what { color: var(--accent); }
+.board .ph:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.board .phases .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--muted-foreground); cursor: pointer; }
+.board .phases .step:hover { background: var(--surface-2); color: var(--foreground); }
+.board .phases .step:focus-visible { outline: 2px solid var(--accent); }
+.board .phases .step svg { width: 12px; height: 12px; }
+/* the running phase: a sonar dot where a done one has its tick; amber and still while the run is paused */
+.board .sonar { position: relative; flex: none; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--accent); }
+.board .sonar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--accent); animation: board-sonar 2.4s ease-out infinite; }
+@keyframes board-sonar { from { transform: scale(1); opacity: .7; } 70%, to { transform: scale(2.7); opacity: 0; } }
+.board .runhead.paused .sonar { background: var(--amber); }
+.board .runhead.paused .sonar::after { display: none; }
+/* the timeline: a thin line edge to edge, a dot where each phase starts; its whole height takes the click */
+.board .timeline { position: absolute; left: 20px; right: 20px; bottom: 4px; height: 14px; display: flex; }
+.board .timeline .span { --dot: color-mix(in srgb, var(--faint-foreground) 55%, var(--card)); position: relative; flex: 1 1 0; min-width: 7px; padding: 0; border: 0; background: none; cursor: pointer; }
+.board .timeline .span::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--border); transition: background-color .15s; }
+.board .timeline .span::after { content: ""; position: absolute; left: 0; top: 3.5px; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); transition: background-color .15s; }
+.board .timeline .span.newday { margin-left: 6px; }
+.board .timeline .span.live { --dot: var(--accent); min-width: 10px; }
+.board .timeline .span.live::before { background: color-mix(in srgb, var(--accent) 45%, var(--card)); }
+.board .runhead.paused .timeline .span.live { --dot: var(--amber); }
+.board .runhead.paused .timeline .span.live::before { background: color-mix(in srgb, var(--amber) 45%, var(--card)); }
+.board .timeline .span:hover, .board .timeline .span.lit { --dot: var(--accent); }
+.board .timeline .span:hover::before, .board .timeline .span.lit::before { background: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .board .sonar::after { display: none; } .board .timeline .span::before, .board .timeline .span::after { transition: none; } }
 /* Archive, a tab at the row's start like a menu entry; its drawer opens inside the board, never under the menu */
 .board .run.menu { gap: 6px; color: var(--muted-foreground); }
 .board .run.menu svg { width: 14px; height: 14px; }
@@ -498,15 +523,17 @@
   .board .rail-row .t { max-width: 160px; }
   .board > * { min-width: 0; }
   .board .runs { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-  .board .runhead { flex-wrap: wrap; }
-  .board .runhead .phases { flex: 1 1 100%; }
-  .board .pseg.done { max-width: 160px; }
   .board .run-body.with-roster { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
   .board .agent-strip { max-height: 34vh; }
   .board .post-md { overflow-wrap: anywhere; }
   .board .post-md pre, .board .post-md table { max-width: 100%; overflow-x: auto; }
 }
 @media (max-width: 480px) {
+  .board .runhead.timed { padding: 0 10px; gap: 8px; }
+  .board .runhead .phases { gap: 4px; }
+  .board .timeline { left: 10px; right: 10px; }
+  .board .timeline .span { min-width: 4px; }
+  .board .timeline .span::after { width: 5px; height: 5px; top: 4.5px; }
   .board .content { padding: 10px; }
   .board .run { padding: 8px 9px 7px; font-size: 12.5px; }
   .board .agent-strip { max-height: 26vh; }

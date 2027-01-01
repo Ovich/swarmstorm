@@ -28,7 +28,7 @@ function LockHistory({ history }: { history: BoardSnapshot["lockHistory"] }) {
     >
       <div className="label">Merge lock history</div>
       {history.length === 0 ? (
-        <p className="nr">No turn yet.</p>
+        <p className="nr">Not used yet.</p>
       ) : (
         <table>
           <thead>
