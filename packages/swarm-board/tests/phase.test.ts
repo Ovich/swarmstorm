@@ -133,3 +133,16 @@ test("the run keeps its current phase, plan runs too: runs(), currentPhase and t
   assert.deepEqual(board.currentPhase(plan.id), { name: "end", text: "merged and verified" });
 });
 
+test("the snapshot's run carries every phase it opened, those older than the messages it shows too, and when it closed", () => {
+  const plan = board.openRun({ repo: REPO, group: "review-tool", title: "R", seats: [{ id: "S1", blockers: [] }] });
+  const orchestrator = board.participant("review-tool/orchestrator")!;
+  const shown = () => board.snapshot(REPO).runs.find((r) => r.run === plan.id)!;
+  assert.deepEqual([shown().phases, shown().closedAt], [[], null]);
+  board.phase(orchestrator, "build", "the first wave");
+  for (let i = 0; i < 510; i++) board.post(orchestrator, `post ${i}`);
+  board.phase(orchestrator, "verify", "read it back");
+  assert.ok(!board.snapshot(REPO).events.some((e) => e.event === "phase" && e.body.startsWith("phase build")));
+  assert.deepEqual(shown().phases!.map((p) => p.name), ["build", "verify"]);
+  assert.ok(shown().phases!.every((p) => p.seq > 0 && !Number.isNaN(Date.parse(p.at))));
+});
+

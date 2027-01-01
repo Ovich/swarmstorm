@@ -129,6 +129,10 @@ export type RunSummary = {
   phase?: Phase | null;
   /** The current phase's done count, null before the first phase. */
   progress?: PhaseProgress | null;
+  /** Every phase the run opened, in order: in a snapshot only; absent from a reader before it. */
+  phases?: { name: string; seq: number; at: string }[];
+  /** When the run closed, null while it is open: in a snapshot only; absent from a reader before it. */
+  closedAt?: string | null;
   /** The run's stall window: a member whose tokens did not move this long reads stopped. */
   stallMs?: number;
   /** The protocol the run follows (build-verify, debate…), null when it names none; absent from a reader before it. */

@@ -6,6 +6,7 @@ import type { Message, RunId } from "../contract/board.ts";
 import { STALL_MS_DEFAULT } from "./stall.ts";
 import type { MemberState, RunSummary, SnapshotMember, SnapshotMemberState, QueueSeat, Board } from "./types.ts";
 import { SEAT_STATE_SQL, ORCHESTRATOR, type Row, authorityOf, type Rows } from "./rows.ts";
+import { makeRunThread } from "./openings.ts";
 import { retentionCutoff } from "./run/retention.ts";
 import type { Paths } from "./paths.ts";
 import type { PackBridge } from "./pack-bridge.ts";
@@ -43,6 +44,7 @@ export function makeSnapshot(store: Store, rows: Rows, paths: Paths, packs: Pack
   const { progressOf } = owing;
   const { seatStateOf, memberStateOf, activityShown, statesOf, livenessOf, contextOf } = view;
   const { unreadOf } = delivery;
+  const { openingsOf } = makeRunThread(store, rows);
   // The page's view (D39, D46): open runs and every closed run within the retention.
   const listedRuns = (): Row[] =>
     db
@@ -192,7 +194,8 @@ export function makeSnapshot(store: Store, rows: Rows, paths: Paths, packs: Pack
       return {
         repo,
         name: projectFolderName(repo),
-        runs: runRows.map(runSummary),
+        // the phases whole, not read off `events`: a long run's first ones are older than the messages shown
+        runs: runRows.map((r) => ({ ...runSummary(r), phases: openingsOf(Number(r.id)), closedAt: r.closed_at == null ? null : String(r.closed_at) })),
         ...packPart.fields,
         roster,
         events,

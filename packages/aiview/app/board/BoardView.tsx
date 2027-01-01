@@ -92,14 +92,6 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
   const items = useMemo(() => (snapshot ? conversation(snapshot, { run: picked, follow: focus }) : []), [snapshot, picked, focus]);
   // a closed run picked reads "Archived <when> · read only · <done> of <of> slices" first, a brainstorm its seats
   const shown = useMemo(() => narrow(items, narrowing), [items, narrowing]);
-  // every phase the run opened, in order, whoever is followed: the phase strip's segments
-  const phases = useMemo(
-    () =>
-      snapshot && picked !== null
-        ? conversation(snapshot, { run: picked, follow: null }).flatMap((i) => (i.kind === "phase" ? [{ name: i.name, seq: i.seq }] : []))
-        : [],
-    [snapshot, picked],
-  );
   const archivedLine = useMemo(() => (archived ? { closed: archived.closed, summary: archived.kind === "brainstorm" || archived.kind === "task" ? seatCount(archived.of) : `${archived.done} of ${archived.of} slices` } : null), [archived]);
 
   const pickRun = (r: RunId | null): void => {
@@ -110,7 +102,7 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
     setMenuOpen(false);
   };
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  // a phase picked in the strip: the conversation scrolls to its separator, its first messages under it
+  // a phase picked in the head: the conversation scrolls to its separator, its first messages under it
   const toPhase = (seq: number): void => document.getElementById(`seq-${seq}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
 
   const notYet = (state: "error" | "loading", text: string) => (
@@ -150,7 +142,9 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
             </p>
           ) : (
             <>
-              {selectedRun && <RunViewSwitch pause={pauseChip(selectedRun)} phase={selectedRun.phase ?? null} phases={phases} onPhase={toPhase} />}
+              {selectedRun && (
+                <RunViewSwitch key={selectedRun.run} pause={pauseChip(selectedRun)} phases={selectedRun.phases} closedAt={selectedRun.closedAt} shownFrom={snapshot.events[0]?.seq} onPhase={toPhase} />
+              )}
               {/* the roster sits left of the conversation, under a run tab only: All has none */}
               <div className={selectedRun && members.length > 0 ? (rosterOpen ? "run-body with-roster" : "run-body with-roster roster-folded") : "run-body"}>
                 {selectedRun && members.length > 0 && (
