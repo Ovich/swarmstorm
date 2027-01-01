@@ -191,7 +191,7 @@ export const PHASE: SnapshotEvent = {
 };
 export const PHASED: BoardSnapshot = {
   ...BRAINSTORM_ONLY,
-  runs: BRAINSTORM_ONLY.runs.map((r) => (r.run === BRAINSTORM.run ? { ...r, phase: { name: "diverge", text: "every name a run could carry, no judgment yet" } } : r)),
+  runs: BRAINSTORM_ONLY.runs.map((r) => (r.run === BRAINSTORM.run ? { ...r, phase: { name: "diverge", text: "every name a run could carry, no judgment yet" }, phases: [{ name: "diverge", seq: PHASE.seq, at: PHASE.at }], closedAt: null } : r)),
   events: [...BRAINSTORM_ONLY.events, PHASE].sort((a, b) => a.at.localeCompare(b.at) || a.seq - b.seq),
 };
 
