@@ -1,11 +1,18 @@
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
-import { BOARD_AUTHOR } from "swarm-board/src/client/reader.ts";
+import { BOARD_AUTHOR, SESSION_AUTHOR } from "swarm-board/src/client/reader.ts";
 import { SEQ_REF } from "./conversation/post.ts";
 import { runHue, memberLabel } from "./names.ts";
 
+/** The authors that hold no seat: the board itself (D51), and the session a run was handed from. */
+const SEATLESS = new Map([
+  [BOARD_AUTHOR, { title: "the board", mark: "SW" }],
+  [SESSION_AUTHOR, { title: "the session the run was handed from", mark: "SE" }],
+]);
+
 /** A member's chip, "RT·S3": the KindChip recipe at its light tone, in its run's hue (D19). */
 export function MemberTag({ name, plan = true }: { name: string; plan?: boolean }) {
-  if (name === BOARD_AUTHOR) return <span className="who board" data-component="MemberTag" title="the board">swarm</span>;
+  const seatless = SEATLESS.get(name);
+  if (seatless) return <span className="who board" data-component="MemberTag" title={seatless.title}>{name}</span>;
   const { code, seat } = memberLabel(name);
   const h = runHue(code);
   const s = 60;
@@ -20,8 +27,8 @@ export function MemberTag({ name, plan = true }: { name: string; plan?: boolean 
 /** An agent's mark: a rounded square in its run's hue, its seat in two or three letters
  *  ("S9", "W13", "OR"); the orchestrator's outlined. */
 export function MemberMark({ name }: { name: string }) {
-  // D51: the board's own alarms are authored by the board, no member: its own mark
-  if (name === BOARD_AUTHOR) return <span className="mark board" aria-hidden="true" data-component="MemberMark">SW</span>;
+  const seatless = SEATLESS.get(name);
+  if (seatless) return <span className="mark board" aria-hidden="true" data-component="MemberMark">{seatless.mark}</span>;
   const { code, seat } = memberLabel(name);
   const orch = seat === "orchestrator";
   const m = seat.match(/^([a-z])[a-z-]*?(\d+)$/i);
@@ -53,8 +60,9 @@ export function MemberName({ name, plan = true }: { name: string; plan?: boolean
  *  The mark carries the run's colour and the short role, so no chip repeats them; the full
  *  "RT·S3" is the tooltip. With no name, the role alone. */
 export function MemberLabel({ name, role = true }: { name: string; role?: boolean }) {
-  if (name === BOARD_AUTHOR) return <span className="alabel" data-component="MemberLabel" title="the board"><span className="nick">swarm</span></span>;
   const nick = useContext(NicksContext).get(name);
+  const seatless = SEATLESS.get(name);
+  if (seatless) return <span className="alabel" data-component="MemberLabel" title={seatless.title}><span className="nick">{name}</span></span>;
   const { code, seat } = memberLabel(name);
   return (
     <span className="alabel" data-component="MemberLabel" title={`${code}·${seat}`}>

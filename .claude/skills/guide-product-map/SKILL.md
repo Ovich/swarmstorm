@@ -28,7 +28,7 @@ paths: ["packages/**/*.{ts,tsx,js,mjs}"]
 |---|---|---|---|
 | run, runs, retention, orchestrators | open, seat, close, reopen, pause, resume, status | packages/swarm-board/src/board/run, packages/swarm-board/src/cli/verbs/run, packages/aiview/app/board/run | |
 | members, member, liveness, guides | join, end, roster, doing, link | packages/swarm-board/src/board/members, packages/swarm-board/src/cli/verbs/members, packages/aiview/app/board/members | runner |
-| conversation, mention, mentions, talk, messages, delivery | post, agree, endorse, read, thread, wait | packages/swarm-board/src/board/conversation, packages/swarm-board/src/cli/verbs/conversation, packages/aiview/app/board/conversation | |
+| conversation, mention, mentions, talk, messages, delivery | post, agree, endorse, tell, read, thread, wait | packages/swarm-board/src/board/conversation, packages/swarm-board/src/cli/verbs/conversation, packages/aiview/app/board/conversation | |
 | phases, owing, all-done | phase, done | packages/swarm-board/src/board/phases, packages/swarm-board/src/cli/verbs/phases, packages/aiview/app/board/phases | |
 | code, claim, claims, conflicts, overlap, worktrees, check | merge-lock, merged, worktree, checkout | packages/swarm-board/src/packs/code, packages/swarm-board/src/cli/verbs/code, packages/aiview/app/board/code | |
 | board | board, Board | packages/swarm-board/src/board, packages/aiview/src/board, packages/aiview/app/board | |

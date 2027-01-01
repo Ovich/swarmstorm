@@ -102,3 +102,28 @@ test("a paused run raises no stopped or lost alert; after resume the stillness c
   tick2(board, run.id, new Date(Date.now() + 6_000), linked);
   assert.deepEqual(alerts().map((e) => e.event), ["stopped"]);
 });
+
+test("the session's word wakes the orchestrator's listener, read as from the session; no other member gets it", async () => {
+  const { run, a, orchestrator } = setup();
+  board.deliverMentions(orchestrator);
+  const waiting = (await another()).wait(orchestrator, { mentionsOnly: true, timeoutMs: 5000 });
+  const m = (await another()).tell(run.id, "the person wants the export checked first");
+  assert.deepEqual([m.from, m.event, m.body], ["session", "told", "the person wants the export checked first"]);
+  assert.deepEqual((await waiting).full.map((x) => [x.seq, x.from]), [[m.seq, "session"]]);
+  assert.match(stepOf("told")(m, orchestrator, "swarm")!, /^from the session that handed you the run: .*swarm phase <name>/);
+  assert.equal(stepOf("told")(m, a, "swarm"), null);
+  assert.deepEqual(board.deliverMentions(a).full.filter((x) => x.event === "told"), []);
+  assert.equal(board.snapshot(REPO).events.find((e) => e.seq === m.seq)!.from, "session");
+  assert.ok(board.thread(REPO, run.id, { phase: "all" }).posts.some((p) => p.seq === m.seq));
+});
+
+test("the session's word reaches the orchestrator of a paused run, once; a closed run refuses it", () => {
+  const { run, orchestrator } = setup();
+  board.deliverMentions(orchestrator);
+  board.pause(orchestrator, "which format?", { person: true });
+  const m = board.tell(run.id, "the person says CSV");
+  assert.deepEqual(board.deliverMentions(orchestrator).full.map((x) => x.seq), [m.seq]);
+  assert.deepEqual(board.resume(orchestrator, "CSV").held, []);
+  board.closeRun(run.id);
+  assert.throws(() => board.tell(run.id, "one more thing"), /is closed/);
+});
