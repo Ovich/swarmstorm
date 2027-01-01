@@ -15,6 +15,7 @@ import { MergedFilesRow } from "./code/MergedFilesRow.tsx";
 import { RunTabs } from "./run/RunTabs.tsx";
 import { MergeLock } from "./code/MergeLock.tsx";
 import { RunViewSwitch } from "./run/RunViewSwitch.tsx";
+import { PhaseStrip } from "./phases/PhaseStrip.tsx";
 import { Conversation } from "./conversation/Conversation.tsx";
 import { TipLayer } from "./Tip.tsx";
 import "./board.css";
@@ -143,7 +144,9 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
           ) : (
             <>
               {selectedRun && (
-                <RunViewSwitch key={selectedRun.run} pause={pauseChip(selectedRun)} phases={selectedRun.phases} closedAt={selectedRun.closedAt} shownFrom={snapshot.events[0]?.seq} onPhase={toPhase} />
+                <RunViewSwitch pause={pauseChip(selectedRun)}>
+                  {selectedRun.phases?.length ? <PhaseStrip key={selectedRun.run} phases={selectedRun.phases} closedAt={selectedRun.closedAt} shownFrom={snapshot.events[0]?.seq} onPhase={toPhase} /> : null}
+                </RunViewSwitch>
               )}
               {/* the roster sits left of the conversation, under a run tab only: All has none */}
               <div className={selectedRun && members.length > 0 ? (rosterOpen ? "run-body with-roster" : "run-body with-roster roster-folded") : "run-body"}>

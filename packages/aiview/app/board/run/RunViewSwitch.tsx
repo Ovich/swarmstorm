@@ -1,6 +1,5 @@
+import type { ReactNode } from "react";
 import { type PauseChip } from "./runs.ts";
-import { PhaseStrip } from "./PhaseStrip.tsx";
-import type { OpenedPhase } from "./phases.ts";
 
 /** A paused run's chip (board-split#D57): the phase chip's shape, amber, a pause icon, `On you` or `Paused`, the reason
  *  on hover; `code`: the run's code before the label, where several runs show side by side (All runs, U-F33). */
@@ -21,25 +20,19 @@ export function RunPause({ pause, code = null }: { pause: PauseChip; code?: stri
 /** A run tab's head (plan D31), always one row: its pause and its phases; none before the first phase and while it runs
  *  unpaused. What a phase asks is read in the conversation, never here. */
 export function RunViewSwitch({
-  phases = [],
-  closedAt = null,
-  shownFrom,
   pause = null,
-  onPhase,
+  children,
 }: {
-  /** Every phase the run opened, in order. */
-  phases?: OpenedPhase[];
-  closedAt?: string | null;
-  shownFrom?: number;
-  onPhase?: (seq: number) => void;
   /** The run's pause (`On you` or `Paused`, its reason), null when it runs (D57). */
   pause?: PauseChip | null;
+  /** Its phases, null before the first. */
+  children?: ReactNode;
 }) {
-  if (phases.length === 0 && !pause) return null;
+  if (!children && !pause) return null;
   return (
-    <div className={["runhead", phases.length > 0 && "timed", pause && "paused"].filter(Boolean).join(" ")} data-component="RunViewSwitch" data-state="conversation">
+    <div className={["runhead", children && "timed", pause && "paused"].filter(Boolean).join(" ")} data-component="RunViewSwitch" data-state="conversation">
       {pause && <RunPause pause={pause} />}
-      {phases.length > 0 && <PhaseStrip phases={phases} closedAt={closedAt} shownFrom={shownFrom} onPhase={onPhase} />}
+      {children}
     </div>
   );
 }

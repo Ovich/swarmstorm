@@ -7,7 +7,8 @@ import type { BoardState } from "./board/useBoard.ts";
 import { ALL_CLOSED, APP, BRAINSTORM, CLOSED, LIVE, NICKS, OTHER, PHASED, REPOS, SITE } from "./board/fixtures.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { phaseLabels } from "./board/run/phases.ts";
+import { phaseLabels } from "./board/phases/phases.ts";
+import { PhaseStrip } from "./board/phases/PhaseStrip.tsx";
 import { RunViewSwitch } from "./board/run/RunViewSwitch.tsx";
 
 const source = vi.hoisted(() => ({
@@ -587,7 +588,7 @@ test("a phase opened more than once reads its iteration; one opened once stays b
 });
 
 test("the last day's phases are named with their time, each other day folds to its date and count; a click names it, the last phase staying", () => {
-  render(<RunViewSwitch phases={THREE_DAYS} closedAt={at(12, 11)} />);
+  render(<PhaseStrip phases={THREE_DAYS} closedAt={at(12, 11)} />);
   expect(phaseNames()).toEqual(["verify 2", "docs"]);
   expect([...document.querySelectorAll(".ph .when")].map((n) => n.textContent)).toEqual(["2 phases", "1 phase", "09:00 · 30m", "09:30 · 1h 30m"]);
   fireEvent.click(document.querySelector(".ph.fold")!);
@@ -597,28 +598,28 @@ test("the last day's phases are named with their time, each other day folds to i
 });
 
 test("the timeline is to scale: one span a phase, as wide as it lasted, a gap at each new day", () => {
-  render(<RunViewSwitch phases={THREE_DAYS} closedAt={at(12, 11)} />);
+  render(<PhaseStrip phases={THREE_DAYS} closedAt={at(12, 11)} />);
   expect(spans().map((s) => Number(s.style.flexGrow) / 3600)).toEqual([2, 22, 24, 0.5, 1.5]);
   expect(spans().map((s) => s.classList.contains("newday"))).toEqual([false, false, true, true, false]);
 });
 
 test("an open run's last phase runs, still when the run is paused; a closed run's is done", () => {
-  render(<RunViewSwitch phases={THREE_DAYS} />);
+  render(<PhaseStrip phases={THREE_DAYS} />);
   expect(document.querySelector(".ph.last .sonar")).not.toBeNull();
   expect(document.querySelector(".ph.last .when")?.textContent).toMatch(/^since 09:30 · /);
   expect(spans().at(-1)!.classList.contains("live")).toBe(true);
   cleanup();
-  render(<RunViewSwitch phases={THREE_DAYS} pause={{ label: "On you", reason: "Which format?" }} />);
+  render(<RunViewSwitch pause={{ label: "On you", reason: "Which format?" }}><PhaseStrip phases={THREE_DAYS} /></RunViewSwitch>);
   expect(document.querySelector(".runhead.paused .sonar")).not.toBeNull();
   expect(ruleOf(".board .runhead.paused .sonar::after")).toContain("display: none");
   cleanup();
-  render(<RunViewSwitch phases={THREE_DAYS} closedAt={at(12, 11)} />);
+  render(<PhaseStrip phases={THREE_DAYS} closedAt={at(12, 11)} />);
   expect(document.querySelector(".sonar, .live, [aria-current]")).toBeNull();
 });
 
 test("a phase clicked, by its name or on the line, hands back its separator's seq; one older than the messages shown has nowhere to go and says so", () => {
   const picked: number[] = [];
-  render(<RunViewSwitch phases={THREE_DAYS} closedAt={at(12, 11)} shownFrom={9} onPhase={(s) => picked.push(s)} />);
+  render(<PhaseStrip phases={THREE_DAYS} closedAt={at(12, 11)} shownFrom={9} onPhase={(s) => picked.push(s)} />);
   fireEvent.click(document.querySelector(".ph.last")!);
   fireEvent.click(spans()[1]);
   expect(phaseNames()).toEqual(["build 1", "verify 1", "docs"]);
