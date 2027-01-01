@@ -206,7 +206,7 @@ const KILL_WAYS: Record<string, (rest: string, before: KillWay) => KillWay> = {
   pkill: () => "name",
   killall: () => "name",
   taskkill: (rest, before) => (/\/IM\b/i.test(rest) ? "name" : /\/PID\s+\d+(\s|$)/i.test(rest) && !/[$%]/.test(rest) ? before : "fed"),
-  "stop-process": (rest, before) => (/-Name\b|-ProcessName\b/i.test(rest) ? "name" : /-Id\s+[\d,\s]+$/i.test(rest) ? before : "fed"),
+  "stop-process": (rest, before) => (/-Name\b|-ProcessName\b/i.test(rest) ? "name" : /(^|\s)-Id[\s:]+\d+(\s*,\s*\d+)*(\s|$)/i.test(rest) && !/[$%]/.test(rest) ? before : "fed"),
   kill: (rest, before) => (rest.split(/\s+/).every((w) => /^(-\d+|-[A-Z]+|-s|\d+)$/.test(w)) ? before : "fed"),
   wmic: (rest, before) => (/\b(delete|terminate)\b/i.test(rest) ? "name" : before),
   "invoke-cimmethod": (rest, before) => (/terminate/i.test(rest) ? "fed" : before),

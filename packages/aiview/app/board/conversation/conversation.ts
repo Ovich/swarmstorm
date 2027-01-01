@@ -39,17 +39,17 @@ function memberText(snap: BoardSnapshot, member: string): string {
 // ── flags, and the talk they start (D10) ────────────────────────────────────────────
 
 /** The posts that answer a flag: after it, `--about` one of its paths or the flag itself (`#<seq>`), an agreement by
- *  anyone or a post by one of its two members; never another flag or a board event. */
+ *  anyone or a post by one of its members; never another flag or a board event. */
 function answersOf(flag: SnapshotEvent, events: SnapshotEvent[]): SnapshotEvent[] {
   const f = readEvent(flag);
   if (f.kind !== "flag") return [];
   const abouts = new Set([...f.paths, `#${flag.seq}`]);
   return events.filter(
-    (e) => e.seq > flag.seq && e.about != null && abouts.has(e.about) && e.kind !== "event" && readEvent(e).kind !== "flag" && (e.kind === "agreement" || e.from === f.writer || e.from === f.holder),
+    (e) => e.seq > flag.seq && e.about != null && abouts.has(e.about) && e.kind !== "event" && readEvent(e).kind !== "flag" && (e.kind === "agreement" || e.from === f.writer || f.holders.includes(e.from)),
   );
 }
 
-/** Settled by the agreement that leaves none of its paths without one, else over once its two members no longer both
+/** Settled by the agreement that leaves none of its paths without one, else over once its writer and a holder no longer both
  *  change any of them (`files`, who changes what now), else answered by the first post, else open. */
 type FlagAnswer = { state: "settled" | "answered"; seq: number } | { state: "open" | "over" };
 
@@ -63,7 +63,7 @@ export function flagAnswer(flag: SnapshotEvent, events: SnapshotEvent[], files: 
     else left.delete(e.about!);
     if (!left.size) return { state: "settled", seq: e.seq };
   }
-  const shared = f.kind === "flag" && files.some((x) => left.has(x.path) && x.holders.includes(f.writer) && x.holders.includes(f.holder));
+  const shared = f.kind === "flag" && files.some((x) => left.has(x.path) && x.holders.includes(f.writer) && f.holders.some((h) => x.holders.includes(h)));
   if (!shared) return { state: "over" };
   return answers.length ? { state: "answered", seq: answers[0].seq } : { state: "open" };
 }
@@ -121,9 +121,9 @@ const said = (site: ItemSite, kind: ItemKind, tier: Tier, word: string | null, t
 const ITEM_OF: { [K in Reading["kind"]]: (reading: Extract<Reading, { kind: K }>, site: ItemSite) => Item } = {
   phase: (r, site) => ({ ...baseOf(site), kind: "phase", about: null, name: r.name, text: r.text }),
   flag: (r, site) => {
-    // the body mentions the member told and names the other bare: both read as mentions on the page, which wakes no one
+    // the body mentions the member told and names the others bare: all read as mentions on the page, which wakes no one
     const bare = (name: string): RegExp => new RegExp(`(^|[^@\\w/-])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w/-])`, "g");
-    const text = [r.writer, r.holder].reduce((t, name) => t.replace(bare(name), (_m, pre: string) => `${pre}@${name}`), site.e.body);
+    const text = [r.writer, ...r.holders].reduce((t, name) => t.replace(bare(name), (_m, pre: string) => `${pre}@${name}`), site.e.body);
     const answer = flagAnswer(site.e, site.snap.events, site.snap.files);
     if (answer.state === "settled") return { ...said(site, "settled", "decided", `⚑ flag settled by #${answer.seq}`, TIPS.settled, "settled"), text };
     if (answer.state === "over") return { ...said(site, "settled", "decided", "⚑ flag over", TIPS.over, "over"), text };

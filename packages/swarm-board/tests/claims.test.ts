@@ -8,6 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { openBoard, type Board } from "../src/board/board.ts";
+import { codeEventStep } from "../src/cli/answer/code.ts";
 import { codeVerbs } from "../src/packs/code/calls.ts";
 
 const REPO = "/repos/claims/.git";
@@ -77,34 +78,63 @@ test("an overlap on a path nobody changed in between is a new one: posted again,
   const { w1, w2, w3, code } = seated();
   const flagged = () => overlaps().map((e) => [e.about, (e.mentions ?? [])[0]]);
   for (const w of [w1, w2, w3]) code.changes(w, ["src/a.ts"]);
-  assert.equal(overlaps().length, 3, "w2 on w1, w3 on w1 and on w2");
-  // two of the three merge it and change it again while w3 still changes it: each is told of w3, whom it now comes after,
-  // and w2 is not told of w1 again
+  assert.equal(overlaps().length, 2, "w2 on w1, w3 on both in one post");
+  // two of the three merge it and change it again while w3 still changes it: w3 was told of each, so neither pair is
+  // told again the other way round
   code.merged(w1, SHA, ["src/a.ts"]);
   code.merged(w2, sha("b"), ["src/a.ts"]);
   code.changes(w1, ["src/a.ts"]);
   code.changes(w2, ["src/a.ts"]);
-  assert.equal(overlaps().length, 5, "w1 on w3 and w2 on w3; w2 on w1 was posted already");
+  assert.equal(overlaps().length, 2, "each pair was posted already, whoever changed it second");
   // every one of them is out of it, by a merge, a revert and an end: the next overlap on it is posted again
   code.merged(w1, sha("c"), ["src/a.ts"]);
   code.changes(w2, []);
   board.end(w3);
   assert.equal(fileOf("src/a.ts"), undefined);
   code.changes(w2, ["src/a.ts"]);
-  assert.equal(overlaps().length, 5, "alone on it: no overlap");
+  assert.equal(overlaps().length, 2, "alone on it: no overlap");
   code.changes(w1, ["src/a.ts"]);
-  assert.equal(overlaps().length, 6);
+  assert.equal(overlaps().length, 3);
   assert.deepEqual(flagged().at(-1), ["src/a.ts", "g/w1"], "to w1, whose change came second");
   code.changes(w1, []);
   code.changes(w1, ["src/a.ts"]);
-  assert.equal(overlaps().length, 6, "w2 changed it throughout: not again");
+  assert.equal(overlaps().length, 3, "w2 changed it throughout: not again");
   // an agreement about the path outlasts it: these two are not told again
   board.post(w1, "@w2 w1 keeps the top, w2 appends", { kind: "agreement", about: "src/a.ts" });
   code.changes(w1, []);
   code.changes(w2, []);
   code.changes(w2, ["src/a.ts"]);
   code.changes(w1, ["src/a.ts"]);
-  assert.equal(overlaps().length, 6);
+  assert.equal(overlaps().length, 3);
+});
+
+test("a list every member changes: who joins it is told once, of all who share it, and one agreement settles them all", () => {
+  const { w1, w2, w3, code } = seated();
+  code.changes(w1, ["src/list.json"]);
+  code.changes(w2, ["src/list.json", "src/b.ts"]);
+  code.changes(w3, ["src/list.json"]);
+  const last = overlaps().at(-1)!;
+  assert.equal(overlaps().length, 2);
+  assert.deepEqual(last.meta, { holder: "g/w1", writer: "g/w3", holders: ["g/w1", "g/w2"] });
+  assert.match(last.body, /changes src\/list\.json, which g\/w1 and g\/w2 change too\. Settle it here, in one agreement\./);
+  const step = codeEventStep(last as never, w3, "swarm")!;
+  assert.match(step, /agree "@w1 @w2 <who changes what>" --with g\/w1,g\/w2 --about src\/list\.json --as g\/w3/);
+  // the agreement w3 makes with both binds w1 and w2 to each other too: nobody is told once all start afresh
+  board.post(w3, "@w1 @w2 each its own lines", { kind: "agreement", about: "src/list.json" });
+  for (const w of [w1, w2, w3]) code.changes(w, []);
+  for (const w of [w2, w1, w3]) code.changes(w, ["src/list.json"]);
+  assert.equal(overlaps().length, 2);
+});
+
+test("members sharing different paths with one are told apart, each with its own paths", () => {
+  const { w1, w2, w3, code } = seated();
+  code.changes(w1, ["src/a.ts", "src/b.ts"]);
+  code.changes(w2, ["src/c.ts"]);
+  code.changes(w3, ["src/a.ts", "src/b.ts", "src/c.ts"]);
+  assert.deepEqual(overlaps().map((e) => e.meta), [
+    { holder: "g/w1", writer: "g/w3", paths: ["src/a.ts", "src/b.ts"] },
+    { holder: "g/w2", writer: "g/w3" },
+  ]);
 });
 
 test("a merged event carries its files; a resolved conflict is told to who merged the file since the merger's branch last met the target, and to who changes it now", () => {

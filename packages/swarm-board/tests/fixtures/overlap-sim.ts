@@ -129,8 +129,9 @@ export async function simulate(seed: number, steps: number, script?: string[]): 
       const told = new Set<string>();
       for (const r of rows) {
         lastSeq = Number(r.seq);
-        const meta = JSON.parse(r.meta) as { holder: string; writer: string; paths?: string[] };
-        const flag: Flagged = { at: now, writer: meta.writer.slice(2), holder: meta.holder.slice(2), paths: meta.paths ?? [String(r.about)] };
+        const meta = JSON.parse(r.meta) as { holder: string; holders?: string[]; writer: string; paths?: string[] };
+        for (const holder of meta.holders ?? [meta.holder]) {
+        const flag: Flagged = { at: now, writer: meta.writer.slice(2), holder: holder.slice(2), paths: meta.paths ?? [String(r.about)] };
         const [w, h] = [flag.writer, flag.holder].map((s) => members.find((m) => m.seat === s)!);
         const says = `flag to ${w.seat} on ${h.seat}`;
         if (told.has(says)) faults.push(`${says}: told twice in one look, one post would do`);
@@ -143,9 +144,10 @@ export async function simulate(seed: number, steps: number, script?: string[]): 
           else if (!clash(w, h, f)) fault("one of them only took it from another member");
           else if ([w, h].some((m) => now - (m.since.get(f) ?? now) < SETTLE_MS)) fault("one of them has only just begun to change it");
           if (agreed.has(pairKey(w.seat, h.seat, f))) fault("they had agreed on it");
-          if (flags.some((o) => o.writer === flag.writer && o.holder === flag.holder && o.paths.includes(f) && o.at >= episode.get(f)!)) fault("told before");
+          if (flags.some((o) => pairKey(o.writer, o.holder, f) === pairKey(flag.writer, flag.holder, f) && o.paths.includes(f) && o.at >= episode.get(f)!)) fault("told before");
         }
         flags.push(flag);
+        }
       }
     };
     /** Every lasting overlap was told or agreed. */
