@@ -249,7 +249,7 @@ describe("flags (D10)", () => {
   /** The flag a row raises, as the board's line reader reads it, or null. */
   const flagOf = (e: SnapshotEvent) => {
     const read = readEvent(e);
-    return read.kind === "flag" ? { writer: read.writer, paths: read.paths, holder: read.holder } : null;
+    return read.kind === "flag" ? { writer: read.writer, paths: read.paths, holders: read.holders } : null;
   };
   const P = "a.ts";
   const at = (s: number, kind: SnapshotEvent["kind"], from: string, body: string, about: string | null = P): SnapshotEvent => ({
@@ -269,20 +269,20 @@ describe("flags (D10)", () => {
   ];
 
   test("a flag is read from its body, as an old message or the flag event", () => {
-    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
-    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(oldFlag)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
+    expect(flagOf(newFlag)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
     expect(flagOf(events[0])).toBeNull();
   });
 
   test("a flag event is read from its event name and mentions first, whatever its body (D11)", () => {
     const named: SnapshotEvent = { ...at(30, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S2", "p/S1"] };
-    expect(flagOf(named)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(named)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
     expect(flagOf({ ...at(31, "event", "p/S1", "merged x: rebase your branch onto it."), event: "merged", mentions: [] })).toBeNull();
   });
 
   test("a flag posted to its writer alone names its two members in its meta", () => {
     const toWriter: SnapshotEvent = { ...at(32, "event", "p/S1", "reworded"), event: "flag", mentions: ["p/S1"], meta: { holder: "p/S2", writer: "p/S1" } };
-    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", paths: [P], holder: "p/S2" });
+    expect(flagOf(toWriter)).toEqual({ writer: "p/S1", paths: [P], holders: ["p/S2"] });
   });
 
   test("settled by an agreement, answered by a post, open otherwise", () => {

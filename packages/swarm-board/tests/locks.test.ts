@@ -53,6 +53,9 @@ test("D5: the link reads a kill by name or pattern as a breach, once per command
     assert.equal(b?.kind, "pattern", c);
   }
   assert.equal(kills(["taskkill /PID 1234 /F"]), null, "by PID: never");
+  for (const c of ["Stop-Process -Id 1234", "Stop-Process -Id 1234 -Force", "Stop-Process -Id 12, 34 -Force -ErrorAction SilentlyContinue", "Stop-Process -Force -Id 1234", "Get-Process -Id 1234; Stop-Process -Id 1234 -Force"])
+    assert.equal(kills([c]), null, `${c}: by PID, whatever options come with it`);
+  for (const c of ["Get-Process node | ForEach-Object { Stop-Process -Id $_.Id -Force }", "Stop-Process -Name node -Force"]) assert.equal(kills([c])?.kind, "pattern", c);
   assert.equal(kills(["echo taskkill /IM node.exe"]), null, "quoted or echoed: not a kill");
   const port = kills(["Get-NetTCPConnection -LocalPort 4413 | ForEach-Object { Stop-Process -Id $_.OwningProcess }"]);
   assert.deepEqual([port?.kind, port?.ports], ["port", [4413]]);

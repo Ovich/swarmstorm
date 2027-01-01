@@ -185,14 +185,14 @@ export function codeEventStep(m: Message, me: Participant, cli: string, event: E
     return me.seat !== "orchestrator" && m.mentions.includes(me.name) ? CODE_WORDING.mergeLockFree(cli, shellWord(me.name)) : null;
   }
   if (event !== "flag") return undefined;
-  // spec §7: an overlap names the two members whose worktrees changed the path; the one it is posted to settles it
-  // with the other (a row from before the meta: its mentions, the holder then the writer)
+  // spec §7: an overlap names the members whose worktrees changed the path; the one it is posted to settles it
+  // with the others, in one agreement (a row from before the meta: its mentions, the holder then the writer)
   const [holder, writer] = m.meta && "holder" in m.meta ? [m.meta.holder, m.meta.writer] : m.mentions;
   // several paths in one overlap: one agreement about the post settles them all
   const about = m.about ?? (m.meta && "paths" in m.meta && m.meta.paths ? `#${m.seq}` : null);
   if (!about || !holder || !writer || (me.name !== holder && me.name !== writer)) return null;
-  const other = me.name === holder ? writer : holder;
-  return CODE_WORDING.overlapSettle(cli, shellWord(`${mentionFrom(me, other)} <who changes what>`), shellWord(other), shellWord(about), shellWord(me.name));
+  const others = me.name === holder ? [writer] : m.meta && "holders" in m.meta && m.meta.holders ? m.meta.holders : [holder];
+  return CODE_WORDING.overlapSettle(cli, shellWord(`${others.map((o) => mentionFrom(me, o)).join(" ")} <who changes what>`), shellWord(others.join(",")), shellWord(about), shellWord(me.name));
 }
 
 /** codebase-rework#D13: an end refused over work not merged: uncommitted work is committed first, then merged. */
