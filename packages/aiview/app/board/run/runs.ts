@@ -58,17 +58,17 @@ export function openingRun(snap: BoardSnapshot): RunId | null {
   return Math.max(...open.map((r) => r.run));
 }
 
-/** The run header's pause chip (board-split#D57): `On you` for `pause --person`, `Paused` for the orchestrator's
+/** The run header's pause chip (board-split#D57): `Needs your input` for `pause --person`, `Paused` for the orchestrator's
  *  pause, its reason for the tooltip; null when the run is not paused. */
 export interface PauseChip {
-  label: "On you" | "Paused";
+  label: "Needs your input" | "Paused";
   reason: string | null;
 }
 
 export function pauseChip(run: RunSummary): PauseChip | null {
   const pause = run.paused;
   if (!pause) return null;
-  return { label: pause.person ? "On you" : "Paused", reason: pause.text || null };
+  return { label: pause.person ? "Needs your input" : "Paused", reason: pause.text || null };
 }
 
 // ── a run's members ─────────────────────────────────────────────────────────────────

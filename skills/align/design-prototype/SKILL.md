@@ -11,7 +11,7 @@ description: "Align: use before building or changing any screen, or to improve o
 
 **Someone arrives with something on their mind.** Before drawing, put their moment in three sentences: who they are and what just happened to them; what they should know or be able to do a few seconds later; what they could wrongly believe.
 
-**If only one thing could stay, what would it be?** Add the rest only where they would miss it. What exists today proves a need, never a shape: of what the person asked to change, nothing else.
+**If only one thing could stay, what would it be?** Add the rest only where they would miss it. For what the person asked to change, and only that, today's screen proves a need, never a shape.
 
 **Think past what exists, the limits set aside for a moment.** What would the page be that they tell a friend about? Find a second answer as different as that, not the same blocks in another order. Then bring the limits back one at a time, keep what holds, and compare on the emptiest day and the fullest.
 

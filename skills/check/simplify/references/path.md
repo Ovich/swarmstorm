@@ -17,7 +17,7 @@
 1. Run the brief's tests, green, before touching anything.
 2. Move each caller to the replacement.
 3. Delete the old path and the tests listed for deletion, one commit per removed unit, its message naming what superseded it.
-4. Run the project's type check, tests and unused-code finder, then `$T net-lines <base> --scope <files…>` from the repository: it prints `code -<n> +<n>`, tests apart, built bundles not counted, and any file touched outside the scope, exiting non-zero when the code did not go negative or the scope was left.
+4. Run the project's type check, tests and unused-code finder, then `$T net-lines <base> --scope <files…>` from the repository. It prints `code -<n> +<n>` (tests apart, built bundles not counted) and any file touched outside the scope, exiting non-zero when the code did not go negative or the scope was left.
 
 ## Stop and report instead of guessing
 

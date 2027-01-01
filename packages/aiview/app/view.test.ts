@@ -364,8 +364,8 @@ describe("a phase separator (swarm phase)", () => {
   });
 });
 
-test("idea 2, B12: the run header's chip says On you for a pause --person, Paused for the orchestrator's (D57)", () => {
-  expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "approve idea 1", person: true } })).toEqual({ label: "On you", reason: "approve idea 1" });
+test("idea 2, B12: the run header's chip says Needs your input for a pause --person, Paused for the orchestrator's (D57)", () => {
+  expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "approve idea 1", person: true } })).toEqual({ label: "Needs your input", reason: "approve idea 1" });
   expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "hold on", person: false } })).toEqual({ label: "Paused", reason: "hold on" });
   expect(pauseChip({ ...run(1, "alpha", "AL"), paused: { text: "", person: false } })).toEqual({ label: "Paused", reason: null });
   expect(pauseChip(run(1, "alpha", "AL"))).toBeNull();

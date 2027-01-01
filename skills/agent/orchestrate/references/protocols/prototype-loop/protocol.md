@@ -36,10 +36,10 @@ drawing: one question, the three levels, your recommendation first.
 - **Isolation is chosen, never an accident of where you run.** Agents load the instructions of the
   repository the session is in: in the product's own, a rethink's brief says to set them aside; from
   elsewhere, a refresh's and a rework's name the product's, to be read first.
-- **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line:
-  tokens spent on UI and UX design are well spent, a direction costs minutes to draw and months to
-  regret, and the same page run at two or three levels shows what each is worth. With the cost of one
-  run and of three; then their number, never pushed. Each run is its own: its level, record, group and
+- **One run by default, and say that more is worth trying.** Asking for the number, tell them in a line,
+  with the cost of one run and of three: tokens spent on UI and UX design are well spent, a direction
+  costs minutes to draw and months to regret, and the same page run at two or three levels shows what
+  each is worth. Then their number, never pushed. Each run is its own: its level, record, group and
   agents, none reading another's; the research can be shared, each given its part.
 - **The person moves the level at any time**; "not ambitious enough" is one level up, and back to step 1.
 - **Ambition goes deeper into the screen, never wider into the product**: an idea about another part of it
@@ -161,8 +161,8 @@ visitors were simulated, and what no visitor has seen since it was changed.
 - **A small change asked here, you check yourself**; one that changes a layout gets a new visitor.
 - **The person away, the go waits for them**, nothing built on it, unless their afk mandate names it:
   you would be approving your own prototype. **Before they leave**, one message: the mandate, the frame
-  to correct, and that the loop will stop at its goal or its cap with the go waiting. Then run it to
-  there without them, on what you proposed when they left without answering.
+  to correct, and that the loop will stop at its goal or its cap with the go waiting. Then run it
+  that far without them, on what you proposed if they left without answering.
 - **Their go meets the `design-prototype` skill's gate.** Then offer the next step once: a plan, or a run.
 
 ## The agents

@@ -62,7 +62,7 @@ const unreadKept = (p: { state: string }): boolean => p.state === "away";
 function UnreadCount({ p }: { p: SnapshotMember }) {
   if (!p.unread) return null;
   return unreadKept(p) ? (
-    <span className="unread kept" data-component="UnreadCount" title="kept for its return">{p.unread} unread</span>
+    <span className="unread kept" data-component="UnreadCount" title="delivered when the member returns">{p.unread} unread</span>
   ) : (
     <span className="unread" data-component="UnreadCount">{p.unread} unread</span>
   );

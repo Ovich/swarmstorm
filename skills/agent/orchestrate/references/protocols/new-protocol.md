@@ -37,7 +37,7 @@ description: "Use when [the kind of work] is to be done by [a brainswarm | a tas
 
 # Protocol [template]: [label]
 
-**A [template of the `orchestrate` skill's `<protocol>` protocol | protocol]**, owned by this project: load the `orchestrate` skill and the kind's skill that runs it ([`brainswarm` | `swarm` | `orchestrate-plan`]); this file [fills the protocol's inputs and never changes its phases | is the protocol's `protocol.md`]. The run's dossier and record go to aiview, never here.
+**A [template of the `orchestrate` skill's `<protocol>` protocol | protocol]**, owned by this project: load the `orchestrate` skill and the kind's skill that runs it ([`brainswarm` | `task-swarm` | `orchestrate-plan`]); this file [fills the protocol's inputs and never changes its phases | is the protocol's `protocol.md`]. The run's dossier and record go to aiview, never here.
 
 [the template's or the protocol's sections, below]
 ```

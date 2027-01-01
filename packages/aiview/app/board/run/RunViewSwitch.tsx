@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { type PauseChip } from "./runs.ts";
 
-/** A paused run's chip (board-split#D57): the phase chip's shape, amber, a pause icon, `On you` or `Paused`, the reason
+/** A paused run's chip (board-split#D57): the phase chip's shape, amber, a pause icon, `Needs your input` or `Paused`, the reason
  *  on hover; `code`: the run's code before the label, where several runs show side by side (All runs, U-F33). */
 export function RunPause({ pause, code = null }: { pause: PauseChip; code?: string | null }) {
-  const reason = pause.reason ?? (pause.label === "On you" ? "The run waits on you" : "The orchestrator paused the run");
+  const reason = pause.reason ?? (pause.label === "Needs your input" ? "The run is waiting for your input" : "The orchestrator paused the run");
   return (
-    <span className="runpause" data-component="RunPause" data-pause={pause.label === "On you" ? "person" : "orchestrator"} title={code ? `${code}: ${reason}` : reason}>
+    <span className="runpause" data-component="RunPause" data-pause={pause.label === "Needs your input" ? "person" : "orchestrator"} title={code ? `${code}: ${reason}` : reason}>
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <rect x="4" y="3" width="3" height="10" rx="1" />
         <rect x="9" y="3" width="3" height="10" rx="1" />
@@ -23,7 +23,7 @@ export function RunViewSwitch({
   pause = null,
   children,
 }: {
-  /** The run's pause (`On you` or `Paused`, its reason), null when it runs (D57). */
+  /** The run's pause (`Needs your input` or `Paused`, its reason), null when it runs (D57). */
   pause?: PauseChip | null;
   /** Its phases, null before the first. */
   children?: ReactNode;
