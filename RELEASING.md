@@ -73,10 +73,16 @@ node ci/release-check.mjs                  # builds packages/* from the lock, th
                                                 # and every package's tests pass, the skills pin the major,
                                                 # and every call they write is one the built CLI knows
                                                 # (the skills' scripts are packages/tools, tested by its `test`)
-git add -A && git commit -m "release: v<version>"
+git add -A && git commit -m "release: v<version>" -m "<notes>"   # *The release notes*, below
 claude plugin validate .                        # manifests, skills, commands
 git push                                        # the tag is created for you
 ```
+
+**The release notes are the release commit's body.** Two to five bullets, one line each, on what
+changes for the user, never a list of commits; an outside contributor is credited with their pull
+request; a release with nothing visible says `Internal changes only.` Once npm has published,
+`tag-release.yml` creates the GitHub release from them; a manual run of that workflow creates a missing one. There is no `CHANGELOG.md`: the notes live
+in one place.
 
 **The npm release follows the tag.** `.github/workflows/tag-release.yml`, once it has pushed a
 `swarmstorm--v<version>` tag, calls `.github/workflows/npm-package.yml` (a tag pushed with
