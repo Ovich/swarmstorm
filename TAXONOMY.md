@@ -13,6 +13,8 @@ The professional terms swarmstorm uses, and how its prompts (skills, their refer
 
 - **A product word wins over its field term** wherever an agent types it, or reads it on the board or in a plan: a worker is given a `done-when`, never "acceptance criteria".
 - **Never two words for one concept** (AGENTS rule 12). A term replaces the phrase it improves in every file, in one change.
+- **Already the field's own, never replaced**: orchestrator, subagent, verifier, cold read, fresh agent and fresh context, brief, handoff, claim, worktree, merge lock, escalate, `done-when`, `references`.
+- **Ours by choice, kept**: `charter`, `seat`, `member`, `roster`, `protocol`, `phase`; the board and its commands speak them.
 - **No term for its own sake**: where a plain verb says it exactly, keep the verb.
 
 ## Terms
