@@ -92,7 +92,7 @@ final
 - **Listen in the background and judge each wake by its event**: a report re-run, a finding
   judged, a phase opened; an on-call seat's `done` needs nothing.
 - **Push the branch at every phase close**, so side work the person starts bases on the pushed tip.
-- **Write the record as each phase closes**; at the close, one table of the ideas and their state.
+- **Write the record as each phase closes**, as `documents.md` says.
 
 ## Phase messages
 

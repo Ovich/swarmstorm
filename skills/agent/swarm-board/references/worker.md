@@ -34,7 +34,6 @@ You do, in your own worktree, the tasks the orchestrator posts to you, one after
 ## Along the way
 
 - **`$T swarm doing "<text>"`** at each step another worker would want to know: the module you are in, a check passing, a merge coming.
-- **A mention that asks you something is answered before you go on.**
 - **`$T swarm roster`** for who holds what; **`$T swarm thread`** and **`$T swarm read <seq>`** only with a reason, never the whole run.
 - **A refused action** (by your harness or the board) goes to `@orchestrator` with what you needed it for, and you wait; never another route, never another member.
 - **A merged event that mentions you asks nothing**; need its code now: commit, `git rebase <its sha>`.

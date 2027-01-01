@@ -7,7 +7,7 @@
 Every task outside the tests phase:
 
 ```markdown
-**Tests**: write none and touch none. At the end, run the tests your task names (`<command>`) once and list every test your change breaks, by name, in the return; do not repair, skip or delete them. The proof in your acceptance criteria is not a test: whatever drives it is scratch, outside the repository, never under a name the suite collects.
+**Tests**: write none and touch none. At the end, run the tests your task names (`<command>`) once and list every test your change breaks, by name, in the return; do not repair, skip or delete them. The proof in your done-when is not a test: whatever drives it is scratch, outside the repository, never under a name the suite collects.
 ```
 
 A task of the tests phase (its post carries this line):

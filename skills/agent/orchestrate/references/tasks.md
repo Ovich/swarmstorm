@@ -22,7 +22,7 @@
 - **Files** are `interface` when another task imports or calls through them, `inside` when only this task reads them. A file two tasks of the phase edit is named in both; the two workers settle it on the board.
 - **A task that outgrows a post** (a module's design, a migration, a screen's states) links a short aiview document, kind `task`, in the plan's group when there is a plan; the post keeps its goal, files and done-when. The exception, never the habit.
 - **Done when**: a task writing code, in a project with a product map, names the `guide-screaming-architecture` skill's checker; a task including tests says the test run has finished before the report or the merge lock.
-- **Its tests are the narrowest covering the seat's change**, named as files or a filter, never the full suites; the full check is the orchestrator's, on the merged branch. Never a test for a workbench (the `create-workbench` skill).
+- **What it may ask a worker to run**: *Verification scope*, below. Never a test for a workbench (the `create-workbench` skill).
 - **A decision the task needs and does not carry** goes to whoever holds that role in the charter's `authority:`, never taken in the task: the design is the plan's, or the run's.
 
 ## Cutting a phase into tasks
@@ -32,8 +32,15 @@
 - **A phase's tasks never block each other**; work that must wait for merged work goes in a later phase.
 - **Every merge leaves the branch green**: complete, or inert where it is not yet, the task saying what makes it inert.
 - **A fix task names the findings it fixes** (`FIX F1 + F4`), from the judged table.
-- **Width comes from independence, not from disjoint files**: each worker has its own worktree, the board flags an overlap once, one agreement settles it, and merge-lock rebases the merges one at a time; so two tasks may share a file, named in both tasks' files. The real limits: work that must wait on another's merge (a later phase), your capacity to judge the returns, and churn on one hot file (more than two tasks on it: fold them).
+- **Width comes from independence, not from disjoint files**: each worker has its own worktree, the board flags an overlap once, one agreement settles it, and merge-lock rebases the merges one at a time; so two tasks may share a file. The real limits: work that must wait on another's merge (a later phase), your capacity to judge the returns, and churn on one hot file (more than two tasks on it: fold them).
 - **Cut to the seats the person chose**; a split that is not natural (a task too small to be worth a member, or one waiting on another) is said in one line, with fewer seats offered. More seats than the work cuts into naturally: split further (by part of the feature, by layer, code apart from its tests, a later phase's independent part brought forward) until each seat has a task in the phase. Fewer: merge tasks.
+
+## Verification scope
+
+- **Change-level checks belong to the task**: its done-when is the narrowest check that proves the seat's own change, tests named as files or a filter.
+- **System-level checks run once, at integration**: the full suite, an end-to-end run, a benchmark or a comparison against a baseline is the orchestrator's, on the merged branch, once the phase's tasks are in. A regression found there is bisected across their merges. Only a task whose goal is the measure itself carries one, scoped to what it changes.
+- **Exclusive runs are serialized**: a check that needs the machine to itself (a benchmark, a load test) starts on the orchestrator's go, never on an announcement; it grants one at a time, every other heavy run held until the holder posts the end.
+- **A worker escalates before it runs**: a done-when asking for a system-level check or an exclusive run goes back to `@orchestrator` first, to narrow it, defer it to integration or grant the slot.
 
 ## A report
 

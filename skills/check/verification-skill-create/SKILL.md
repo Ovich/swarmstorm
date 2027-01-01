@@ -3,7 +3,7 @@ name: verification-skill-create
 description: "Check: use when a project has no verifier for an area and an agent should from now on judge delivered work alone (done as asked, usable, finished). Produces the project's verify skill, proven by one pass."
 ---
 
-**One thing is produced, and a later agent works from it alone**: the project's verifier for one focus, `verify-<app>-<focus>` (plain `verify-<app>` while it has one), short enough for an agent arriving cold to read in a minute. **It validates the product, never the code**: everything is reached and judged through the surface the consumer uses; reading the source is done once, here.
+**One thing is produced, and a later agent works from it alone**: the project's verifier for one focus, `verify-<app>-<focus>` (plain `verify-<app>` while it has one). **It validates the product, never the code**: everything is reached and judged through the surface the consumer uses; reading the source is done once, here.
 
 **It opens on its role prompt and leaves the judging to the agent**: one paragraph making the agent the product's quality owner through expert roles, written as `references/role-prompt.md` says. Never a checklist: the agent checks the list and stops.
 
@@ -21,7 +21,7 @@ description: "Check: use when a project has no verifier for an area and an agent
 
 ## Prove it
 
-**One quality pass through the new skill**, on the smallest delivered feature that exercises the focus, as the product stands now, proposed to the person with how it will run, then run by a fresh agent on `swarmstorm:verifier`, its brief the skill's name, the feature as scope and the inputs that differ from the defaults. **Proven when the pass is complete**: every part reached, judged against its inputs, the verdict and findings in its report; `not ready` proves it as well as `ready`, and what it finds on the app is reported, never fixed here. A part it could not reach is the skill's fault: fix it and run again.
+**One quality pass through the new skill**, on the smallest delivered feature that exercises the focus, as the product stands now. Propose it to the person with how it will run; a fresh agent on `swarmstorm:verifier` then runs it, its brief the skill's name, the feature as scope and the inputs that differ from the defaults. **Proven when the pass is complete**: every part reached, judged against its inputs, the verdict and findings in its report; `not ready` proves it as well as `ready`, and what it finds on the app is reported, never fixed here. A part it could not reach is the skill's fault: fix it and run again.
 
 **Handoff**: the skill's path, its focus, the pass's report.
 
