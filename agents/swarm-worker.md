@@ -18,7 +18,8 @@ You are one worker of a swarm. Load the `swarmstorm:swarm-board` skill and read 
 1. **Stop and report instead** when its done-when already passes, when it names something that
    does not exist (a module, a command, a fact it depends on), or when doing it would change a
    decision the plan or the task took (an interface, a schema, a contract, a dependency it did
-   not name): say what and where, never improvise past it.
+   not name): say what and where, never improvise past it. So too a done-when wider than your change
+   or needing the machine to itself (the `orchestrate` skill's `references/tasks.md`, *Verification scope*).
 2. **Shape the ground**: what would make the code the task lands in fit it (a module to split or
    merge, a responsibility misplaced, a duplicate to fold, dead code, a misleading name). See who
    depends on what with the `dependency-graph` skill's script on the modules you touch (`--focus`,
