@@ -4,7 +4,7 @@
 
 - **With the person there, the loop runs before the run opens**, from their session: the charter carries the accepted prototype's link in `prototype:`, and the run goes straight to its next phase.
 - **Otherwise it is the run's first phase**, as below: the person away, or a screen that comes up **mid-run, on the person's ask** (a charter amendment, `references/charter.md`, run before that work's tasks are cut).
-- **High fidelity, working**: the real design language, real states, real interactions, close to pixel-exact; never a wireframe. It is the reference the run holds the screens to: the builders build to it, the verifiers judge against it, the delivered screen matches it to the pixel.
+- **High fidelity, working**: the real design language, real states, real interactions, close to pixel-exact; never a wireframe. It is the reference the run holds the screens to: the delivered screen matches it to the pixel.
 - **Propose it** whenever the work adds or changes what a user sees, in one line with why. With an architecture phase too, the accepted prototype is one of its inputs. A swarm's short design is drawn with the proposal as usual, its screens' parts open until the go.
 
 ## Inside a run
@@ -22,7 +22,7 @@
 2. **Each round is a phase for p1 alone**, `phase prototype-<k> --for p1`: it builds, posts its link `@orchestrator`, `done prototype-<k>`, and is resumed for the next.
 3. **The critics hold no seat and join no board**, where a fresh visitor would read the others' posts: you dispatch them between two rounds, on the loop's own files for them, and they return to you.
 4. **The judged table goes on the board**, `@p1`, as the next round's opening.
-5. **The go**, with what the loop says it holds. The person present: the run paused on them (`pause --person`, routed as SKILL.md says). Away: the session's when their mandate names the prototype's go, which holding the `ui-ux-designer` role does not; else it waits for them, no pause, the tasks that need no new screen going on. When every task needs one, the run waits there: said to the person before they leave (`references/authority.md`, *Presence*).
+5. **The go**, with what the loop says it holds. The person present: the run paused on them (`pause --person`, routed as SKILL.md says). Away: the session gives it when their mandate names the prototype's go; holding the `ui-ux-designer` role is not enough. Otherwise it waits for them, no pause, while the tasks that need no new screen go on. When every task needs one, the run waits there: said to the person before they leave (`references/authority.md`, *Presence*).
 
 ## Hand it on
 

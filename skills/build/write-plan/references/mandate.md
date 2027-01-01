@@ -9,21 +9,21 @@ into the approval of the defaults; their rules are `references/phases.md`.
 
 **Draw the run first** (its phases, seats and what each waits on, through the `sketch` skill),
 **then its numbered table**, the same in every question: each phase, the merged work it waits on,
-its goal, who works in it (seats, validator, person), every seat's role and area. Only the word
+its goal, who works in it (seats, verifier, person), every seat's role and area. Only the word
 *phase*, never wave, step or round. A `👤` step or an orchestrator step is a row of its own, named
 as such. Then one field per message, each proposed from the work with its reason:
 
 | Field | Asked as |
 |---|---|
-| `phases:` | the table: is the order right, a phase with no merge to wait on, one missing. A phase narrower than the seats is said, with the offer to merge or shrink it. An extra (a baseline, a cross-review, a gate) is offered with its cost, in only on a yes. |
+| `phases:` | the table: is the order right, a phase with no merge to wait on, one missing. A phase narrower than the seats is said here, as `references/phases.md` says. An extra (a baseline, a cross-review, a gate) is offered with its cost, in only on a yes. |
 | `authority:` | as the `orchestrate` skill's `references/authority.md` says; when the person will leave while it runs, the afk mandate too (its *Presence*). |
-| `seats:` | how many work at once, from the estimate of the work (the `propose-run` skill): the widest phase's tasks. The person's number wins, the tasks re-cut to it. |
+| `seats:` | how many work at once, from the estimate of the work (the `propose-run` skill): the widest phase's tasks. |
 | `verify:` | `after each phase`, `at the end` or `off`. On, the plan runs the build-verify protocol, and **`loop:`** is asked with it: how many fix phases a verify may add beyond the plan's (`until ready · cap 3` recommended). |
 | `shakedown:`, `simplify:`, `docs:` | as `references/charter.md` gives them; `shakedown:` asked with `verify:` and only when it is on; `simplify:` with `verify:`; `docs:` whatever the others are, `end` proposed when its trigger list matches the plan's slices. |
 
 - **The verifier's source**, with `verify:` on: a project `verify-<app>-<focus>` skill that fits the
   plan's work, or an instructed verifier you define (what, how, which tools), proposed with why,
-  also when a skill exists but misses what the plan changes; no is `verify: off`. A validator
+  also when a skill exists but misses what the plan changes; no is `verify: off`. A verifier
   seat runs it alone in its own phases, scoped by you to what the phases before merged. What the
   person adds to watch goes into the *Mandate* in their words. Any other special seat (a reviewer
   of every merge) is asked the same way.

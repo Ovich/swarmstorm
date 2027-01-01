@@ -4,7 +4,7 @@
 
 ## Proposing it
 
-**You check it once, before proposing the run**, and again for each new piece of work a run on call takes: does the work asked (the person's ask, the plan's slices, the tasks foreseen) add, remove, rename or change one of these, **the trigger list**, also the one the inventory reads:
+**You check it once, before proposing the run**, and again for each new piece of work a run on call takes: does the work asked (the person's ask, the plan's slices, the tasks foreseen) add, remove, rename or change anything on **the trigger list**, which the inventory reads too:
 
 - a CLI command, subcommand or option, or its output;
 - a configuration key, an environment variable, a default;
@@ -30,7 +30,7 @@
 
 1. **Inventory**: one read-only task to one seat. From the run's range `<base>..<head>` (its diff, its commit messages, the stale documents the reports named), list what a document might describe, as the trigger list says; search the repository's documents for each, leaving out generated and vendored files and the conventions files. Posted to you as one table: document, section, what is stale, the change that made it so.
 2. **Choose**: judge the rows. A row that would need a new document is no task: kept for the close, offered there once through the `technical-writing` skill.
-3. **Update**: **one task per document**, never per code task (a shared document edited in parallel, or updated by one task and staled by the next), to the builder who knows that area, as `references/tasks.md` says; its files that document alone, never code, rewritten whole so it reads as one. Tasks on different documents run at once. The done-when is read-only: each command and option the updated section shows matches the CLI's own `--help` or the code that defines it. No document command is run to prove it (one that serves never exits, takes a port, or writes to the person's data); what must be seen running is a verifier's step, on its own instance.
+3. **Update**: **one task per document**, never per code task (a shared document edited in parallel, or updated by one task and staled by the next), to the builder who knows that area, as `references/tasks.md` says. Its files are that document alone, never code, rewritten whole so it reads as one. Tasks on different documents run at once. The done-when is read-only: each command and option the updated section shows matches the CLI's own `--help` or the code that defines it. No document command is run to prove it (one that serves never exits, takes a port, or writes to the person's data); what must be seen running is a verifier's step, on its own instance.
 4. **Summary**, once the phase closes, on the board and in the run's report: one row per document (what changed, its commit), what was left and why, and what no document describes.
 
 **Every seat without a task is on call**: answers a question on the code it knows, changes nothing, `done docs` at once.

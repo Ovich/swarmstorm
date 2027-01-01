@@ -32,7 +32,7 @@
 - **A phase's tasks never block each other**; work that must wait for merged work goes in a later phase.
 - **Every merge leaves the branch green**: complete, or inert where it is not yet, the task saying what makes it inert.
 - **A fix task names the findings it fixes** (`FIX F1 + F4`), from the judged table.
-- **Width comes from independence, not from disjoint files**: each worker has its own worktree, the board flags an overlap once, one agreement settles it, and merge-lock rebases the merges one at a time; so two tasks may share a file, named in both tasks' files. The real limits: work that must wait on another's merge (a later phase), your capacity to judge the returns, and churn on one hot file (more than two tasks on it: fold them).
+- **Width comes from independence, not from disjoint files**: each worker has its own worktree, the board flags an overlap once, one agreement settles it, and merge-lock rebases the merges one at a time; so two tasks may share a file. The real limits: work that must wait on another's merge (a later phase), your capacity to judge the returns, and churn on one hot file (more than two tasks on it: fold them).
 - **Cut to the seats the person chose**; a split that is not natural (a task too small to be worth a member, or one waiting on another) is said in one line, with fewer seats offered. More seats than the work cuts into naturally: split further (by part of the feature, by layer, code apart from its tests, a later phase's independent part brought forward) until each seat has a task in the phase. Fewer: merge tasks.
 
 ## Verification scope

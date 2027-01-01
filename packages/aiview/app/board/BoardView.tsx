@@ -156,8 +156,8 @@ export function BoardView({ repos, run: asked }: { repos: string[]; run: number 
                       className="roster-toggle"
                       data-component="RosterToggle"
                       aria-expanded={rosterOpen}
-                      aria-label={rosterOpen ? "Fold the agents" : "Show the agents"}
-                      title={rosterOpen ? "Fold the agents" : "Show the agents"}
+                      aria-label={rosterOpen ? "Hide members" : "Show members"}
+                      title={rosterOpen ? "Hide members" : "Show members"}
                       onClick={() => setRoster(!rosterOpen)}
                     >
                       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

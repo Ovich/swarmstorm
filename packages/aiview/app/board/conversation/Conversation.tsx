@@ -139,7 +139,7 @@ export function Conversation({
             ),
           )
         ) : (
-          <li className="none">No item yet.</li>
+          <li className="none">No activity yet.</li>
         )}
       </ol>
     </section>

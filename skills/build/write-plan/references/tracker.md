@@ -36,7 +36,7 @@ done when: <the command that exits 0, or what is observed>
 
 ## Phases
 
-- **A phase's seats are arms from the phase before, joined at the next**, the join labeled with what it waits on (`phase 1 merged, check green`); its done-when is the full check on the merged branch.
+- **A phase's seats are arms from the phase before, joined at the next**, the join labeled with what it waits on (`phase 1 merged, check green`); its done-when is the system-level check on the merged branch.
 - **Until a phase opens, one subgraph `SL<phase>0` stands for it**, its one step naming its goal, replaced by its seats' subgraphs when its tasks are posted.
 
 ## The state node
@@ -69,4 +69,4 @@ slots, one subgraph per iteration, and a slot's glyph is derived from the docume
 tag**: ⬜ empty or in design, ▶ being drawn, planned or run (one per iteration), ⏸ blocked on a
 foundation row or another slot, ✅ landed on the person's evidence, ✖ dropped with the reason.
 The state node holds the iteration, the slot in progress, next, blocked and the open foundation
-rows. No verdict lines and no mandate line.
+rows. No verdict or mandate lines.

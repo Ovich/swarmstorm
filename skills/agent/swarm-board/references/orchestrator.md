@@ -58,7 +58,7 @@ You told the board the work, you watch the run, and you alone interrupt it. Ever
 **Its state decides, never a guess.**
 
 - **`stopped`**: alive and not moving; *Interrupt*.
-- **`lost`**: `$T swarm end --seat <seat> --as <group>/orchestrator` frees its files and the merge lock. Its answer names a branch it kept with work not merged: that work is the fresh worker's starting point, so its brief names the branch and asks it to check the work against the task and finish it, never to redo it. The fresh worker's `join` answer names that branch and how to take the merge lock. Then dispatch the fresh worker into the seat and repost its open task.
+- **`lost`**: `$T swarm end --seat <seat> --as <group>/orchestrator` frees its files and the merge lock. When its answer names a branch kept with work not merged, the fresh worker starts from that work: its brief names the branch and asks it to check the work against the task and finish it, never to redo it; the worker's `join` answer names the branch and how to take the merge lock. Then dispatch the fresh worker into the seat and repost its open task.
 - **`away`**: it handed back; post its next task, then resume it (`SendMessage`), never re-dispatch. With no resume in the harness, a fresh agent joins the same seat.
 
 ## Take a run back up

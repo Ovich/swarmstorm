@@ -609,7 +609,7 @@ test("an open run's last phase runs, still when the run is paused; a closed run'
   expect(document.querySelector(".ph.last .when")?.textContent).toMatch(/^since 09:30 · /);
   expect(spans().at(-1)!.classList.contains("live")).toBe(true);
   cleanup();
-  render(<RunViewSwitch pause={{ label: "On you", reason: "Which format?" }}><PhaseStrip phases={THREE_DAYS} /></RunViewSwitch>);
+  render(<RunViewSwitch pause={{ label: "Needs your input", reason: "Which format?" }}><PhaseStrip phases={THREE_DAYS} /></RunViewSwitch>);
   expect(document.querySelector(".runhead.paused .sonar")).not.toBeNull();
   expect(ruleOf(".board .runhead.paused .sonar::after")).toContain("display: none");
   cleanup();
@@ -646,9 +646,9 @@ test("a run that names a protocol shows it on its tab's hover, the kind otherwis
 
 const pausedRun = (paused: { text: string; person: boolean } | null) => ({ ...LIVE, runs: LIVE.runs.map((r) => (r.run === 1 ? { ...r, paused } : r)) }) as BoardSnapshot;
 
-// board-split#D57: the phase chip's shape, amber, a pause icon, 'On you' or 'Paused', the reason in the tooltip
+// board-split#D57: the phase chip's shape, amber, a pause icon, 'Needs your input' or 'Paused', the reason in the tooltip
 test.each([
-  [{ text: "approve the mockup", person: true }, "On you", "person"],
+  [{ text: "approve the mockup", person: true }, "Needs your input", "person"],
   [{ text: "hold for the review", person: false }, "Paused", "orchestrator"],
 ])("the conversation's head shows the run's pause chip: %o", (paused, label, by) => {
   show([APP], 1, [pausedRun(paused)]);
@@ -677,7 +677,7 @@ test("an away seat's unread reads quiet, kept for its return: no alarm, no atten
   const unread = card.querySelector('[data-component="UnreadCount"]')!;
   expect(unread.textContent).toBe("4 unread");
   expect(unread.classList.contains("kept")).toBe(true);
-  expect((unread as HTMLElement).title).toBe("kept for its return");
+  expect((unread as HTMLElement).title).toBe("delivered when the member returns");
   expect(card.querySelector(".doing")).toBeNull();
   expect(badgeOf(card)).toBeNull();
   cleanup();

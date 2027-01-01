@@ -26,11 +26,11 @@ flowchart TB
   end
 
   subgraph SL20["P2 · seat1–seat4 · the tests"]
-    S20.1["⬜ S20.1 tasks posted at the phase's open<br/>done when: the full check exits 0 on the merged branch"]
+    S20.1["⬜ S20.1 tasks posted at the phase's open<br/>done when: the system-level check exits 0 on the merged branch"]
   end
 
-  subgraph SL30["P3 · validator alone · validation"]
-    S30.1["⬜ S30.1 the validator walks the merged result<br/>done when: its verdict has no blocker"]
+  subgraph SL30["P3 · verifier alone · validation"]
+    S30.1["⬜ S30.1 the verifier walks the merged result<br/>done when: its verdict has no blocker"]
   end
 
   subgraph SL40["the check on dev · 👤"]
