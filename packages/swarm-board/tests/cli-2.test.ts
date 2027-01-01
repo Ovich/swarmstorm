@@ -428,3 +428,20 @@ test("open starts no poller process, and the hidden poll verb is gone (US6, D13)
   const poll = spawnSync(process.execPath, [CLI, "poll", "--run", String(id)], { cwd: repo, encoding: "utf8", env: live, timeout: 20000 });
   assert.notEqual(poll.status, 0, "poll is no verb");
 });
+
+test("tell reaches a run's orchestrator from a session with no seat; an unknown run and an empty message are refused", () => {
+  openBrainstorm();
+  const id = (JSON.parse(run("status", "--json").stdout).open as { run: number }[])[0].run;
+  const told = run("tell", "--run", String(id), "the person wants it in French", "--json");
+  assert.equal(told.status, 0, told.stderr);
+  const out = JSON.parse(told.stdout) as { to: string; seq: number; next: string };
+  assert.equal(out.to, "idea/orchestrator");
+  assert.ok(out.next);
+  const heard = run("wait", "--mentions", "--as", "idea/orchestrator", "--timeout", "3000");
+  assert.match(heard.stdout, /session \(event\)/);
+  assert.match(heard.stdout, /the person wants it in French/);
+  const none = run("tell", "--run", "999", "x");
+  assert.equal(none.status, 1);
+  assert.match(none.stderr, /run 999 is not open/);
+  assert.match(run("tell", "--run", String(id)).stderr, /nothing to say/);
+});

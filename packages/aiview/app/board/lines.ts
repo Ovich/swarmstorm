@@ -30,6 +30,8 @@ export type Reading =
 /** The row read: a phase, a flag, a board event, else a post. */
 export function readEvent(e: SnapshotEvent): Reading {
   if (e.kind === "event" && e.event === "phase") return { kind: "phase", ...phaseOf(e) };
+  // the session's word to the orchestrator reads as the message it is
+  if (e.event === "told") return { kind: "message" };
   const flag = flagOf(e);
   if (flag) return { kind: "flag", ...flag };
   if (e.kind === "event") return BOARD_ALARMS.get(e.event ?? "")?.(e) ?? { kind: "event", ...eventLine(e.body) };

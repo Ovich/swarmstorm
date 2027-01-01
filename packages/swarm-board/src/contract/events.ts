@@ -4,7 +4,7 @@
 import { CODE_EVENTS, type CodeEventName } from "./code.ts";
 import type { Message, Participant } from "./board.ts";
 
-export type CoreEventName = "agreement" | "endorsement" | "joined" | "ended" | "opened" | "closed" | "reopened" | "urgent" | "phase" | "pause" | "resume" | "done" | "all-done" | "stopped" | "lost" | "unlocked" | "breach" | "composition" | "all-joined" | "awaited";
+export type CoreEventName = "agreement" | "endorsement" | "joined" | "ended" | "opened" | "closed" | "reopened" | "urgent" | "phase" | "pause" | "resume" | "done" | "all-done" | "stopped" | "lost" | "unlocked" | "breach" | "composition" | "all-joined" | "awaited" | "told";
 export type EventName = CoreEventName | CodeEventName;
 
 export interface EventDef<N extends string = EventName> {
@@ -61,6 +61,9 @@ export const EVENTS: Record<CoreEventName, EventDef<CoreEventName>> = {
   // board-fixes#D4: a seat a task waits on (`post --after`) merged, finished its part or left; to the task's seat alone,
   // once per awaited seat, posted in the awaited seat's name
   awaited: { name: "awaited" },
+  // the session the run was handed from tells its orchestrator something (`tell`): it holds no seat, so the message is
+  // stored under the orchestrator's row, read as from `session`, and reaches the orchestrator in a pause too
+  told: { name: "told", toAuthor: true },
 };
 
 /** board-fixes#D4: what an awaited seat did that wakes the seat of a task waiting on it (`post --after`): a core end of its

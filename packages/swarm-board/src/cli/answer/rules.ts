@@ -140,6 +140,8 @@ export function eventStep(m: Message, me: Participant, cli: string, event: Event
       return orchestrator || own ? null : W.resumeGoOn;
     case "all-done":
       return orchestrator ? W.openNextPhase(cli, as, m.run) : null;
+    case "told":
+      return orchestrator ? W.toldStep(W.phaseCommand(cli, as)) : null;
     case "stopped":
       return orchestrator ? W.swarmStopped(cli, as) : null;
     case "all-joined":
