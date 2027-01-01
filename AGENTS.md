@@ -45,7 +45,7 @@ file the person was looking for. Refresh the cache with
 
 ## Skills
 
-Before writing or rewording a skill or an agent definition, read `SKILL-WRITING.md`: the field's terms and how an instruction is written.
+Before writing or rewording a skill or an agent definition, read `TAXONOMY.md`: the field's terms and how an instruction is written.
 
 1. **MUST reference another skill by its name alone, the `<name>` skill.** The harness resolves a skill by name wherever it is installed; a path, relative or absolute, breaks on the next layout and is paid for at every load. A file inside another skill is named as that skill's `references/<topic>.md` or `scripts/<name>`.
 
@@ -91,4 +91,4 @@ Before writing or rewording a skill or an agent definition, read `SKILL-WRITING.
 
 ## Documents
 
-7. **MUST NOT commit a board, spec, plan, prototype or report to this repository.** They are working material and go to the data home through `aiview path`; a document in the tree gets reviewed, goes stale and outlives its use. The README, `RELEASING.md` and `SKILL-WRITING.md` are deliverables and belong here.
+7. **MUST NOT commit a board, spec, plan, prototype or report to this repository.** They are working material and go to the data home through `aiview path`; a document in the tree gets reviewed, goes stale and outlives its use. The README, `RELEASING.md` and `TAXONOMY.md` are deliverables and belong here.

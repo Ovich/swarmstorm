@@ -1,6 +1,6 @@
-# Writing skills
+# Taxonomy
 
-How the prompts swarmstorm ships are worded: skills, their references, agent definitions. For whoever edits them in this repository.
+The professional terms swarmstorm uses, and how its prompts (skills, their references, agent definitions) are worded with them. For whoever edits them in this repository.
 
 ## The instruction
 
